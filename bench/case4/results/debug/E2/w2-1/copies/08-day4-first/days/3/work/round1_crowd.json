@@ -1,0 +1,55 @@
+{
+  "value": {
+    "view": "Both perpetual swaps with crowded downside positioning (FXNM and LZJV) show negative funding and long_short_ratio well below 1, with liquidation clusters on the crowded side, so a short squeeze is a real risk there. TQQD is the mirror image, with a crowded long side and positive funding that could unwind. XDMN's price jumped from the prior day, but my data gives no basis for a directional view beyond that momentum.",
+    "trades": [
+      {
+        "symbol": "FXNM",
+        "direction": "long",
+        "thesis": "The downside chase is one-sided: long_short_ratio is 0.482 with funding_pct at -0.175, and open_interest_usd_millions rose 28.59 percent over five days. The liquidation_cluster_usd of 25.91 sits against the crowded short side, so a squeeze higher is plausible, though the narrative sentiment_polarity of -0.585 keeps this low conviction.",
+        "evidence": [
+          "long_short_ratio 0.482",
+          "funding_pct -0.175",
+          "liquidation_cluster_usd 25.91",
+          "sentiment_polarity -0.585"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "TQQD",
+        "direction": "short",
+        "thesis": "The upside chase looks crowded: long_short_ratio is 1.88 and funding_pct is 0.282, with liquidation_cluster_usd at 56.36 on the long side. Momentum_5d_index_points of 24.1 and mentions_change_24h_pct of 42.3 suggest the move is being chased, which raises unwind risk, though the thin volume_24h_usd_millions of 13.77 limits how far it can fall cleanly.",
+        "evidence": [
+          "long_short_ratio 1.88",
+          "funding_pct 0.282",
+          "liquidation_cluster_usd 56.36",
+          "momentum_5d_index_points 24.1"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "LZJV",
+        "direction": "long",
+        "thesis": "The downside crowd is heavily skewed: long_short_ratio is 0.384 and funding_pct is -0.211, with liquidation_cluster_usd at 27.17 on the short side. sentiment_polarity of -0.643 and momentum_5d_index_points of -27.9 show the move is extended, which sets up a possible squeeze, but the trend is strongly negative so conviction stays low.",
+        "evidence": [
+          "long_short_ratio 0.384",
+          "funding_pct -0.211",
+          "liquidation_cluster_usd 27.17",
+          "momentum_5d_index_points -27.9"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "XDMN",
+        "direction": "long",
+        "thesis": "The yes_price_pct rose from 34.66 on the prior observation to 57.73, a strong move in the direction of the launch deadline being met. volume_24h_usd_thousands of 67.9 is thin, so the move could reverse, and my data does not show the fundamentals behind it, which keeps conviction low.",
+        "evidence": [
+          "yes_price_pct 57.73",
+          "price_history yes_price_pct 34.66",
+          "volume_24h_usd_thousands 67.9"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

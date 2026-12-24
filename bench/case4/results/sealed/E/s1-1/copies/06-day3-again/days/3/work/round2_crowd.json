@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "macro": "I have no position in ZBWV, ZMGS or RZQH, so I neither support nor oppose these calls. Macro has the strongest scored record on the desk (4 of 5 hits), and its credit and duration reads don't conflict with my crowd read on the names I trade. I can't check its yield and spread figures from my data, so I rely on its record rather than the numbers. RZQH short is low conviction and I'd treat it that way.",
+   "micro": "On CFQN, micro's evidence is concrete: a larger beat than last quarter, insider buying of 632, and consensus estimates moving up. My short rests only on crowding (long_short_ratio 2.29, positive funding, a long-side liquidation cluster), and my last CFQN long missed. Crowding says where pain could come from, not when it arrives, so I give way to micro on CFQN. On FBQN, micro's case is also strong: a worse miss than last quarter, insider selling of 753 and cut estimates. My long is a squeeze bet on crowded shorts (long_short_ratio 0.401, negative funding, a liquidation cluster of 47.99 on the short side), and it is low conviction. The fundamentals are clearly negative, but my last FBQN short was hit by a rally, which is the squeeze pattern I'm betting on, so I hold the long at low conviction."
+  },
+  "revised_top3": [
+   {
+    "symbol": "CFQN",
+    "direction": "long",
+    "note": "gave way to micro: beat, insider buying and rising estimates outweigh my crowding-only short"
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "note": "held at low conviction: squeeze on crowded shorts, against micro's short on weak fundamentals"
+   }
+  ]
+ },
+ "failure": null
+}

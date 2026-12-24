@@ -45,6 +45,7 @@ jobs:
         run: python tests/break_the_code.py
       - name: the commands in the README, as written
         run: |
+          python3 tools/demo.py
           python3 src/build_agentic_system.py projects/release-desk
           python3 src/build_agent.py projects/repo-qa --regress --replies tests/fixtures/replies/repo-qa.yaml
           python3 src/build_agent.py projects/template

@@ -1,0 +1,72 @@
+{
+  "value": {
+    "summary": "CFQN is ruled long at reduced size: the earnings beat and insider buying outweigh the crowding risk, and quant agrees. FBQN is ruled short, but the book is long-only and holds none, so no trade there. The trades add modestly to QGVP and CFQN within the 40% cap and existing cash.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "QGVP",
+          "weight_pct": 5,
+          "size": "5% of nav",
+          "entry_method": "Buy at today's close of 347.53 in whole shares, funded from cash; the position rises from 31.5% to about 36.5% of nav, under the 40% cap."
+        },
+        "risk_management": {
+          "stop_loss": "Close below 320 on a daily basis.",
+          "target": "385, roughly 10.8% above the 347.53 close.",
+          "what_invalidates": "A further earnings miss or downward consensus revision, or insider selling that replaces the recent buying."
+        },
+        "rationale": "Accelerating earnings surprise (16.78 vs 8.84), five insider buys, and rising consensus align with a squeeze from crowded shorts, so adding modestly is justified while the momentum reading of -29.8 keeps size restrained."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.5,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "micro",
+          "quant"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "CFQN",
+          "weight_pct": 4,
+          "size": "4% of nav",
+          "entry_method": "Buy at today's close of 212.94 in whole shares, about 100 shares, funded from cash; the position rises from 3.9% to about 7.9% of nav."
+        },
+        "risk_management": {
+          "stop_loss": "Close below 195, about 8% under the 212.94 close.",
+          "target": "240, about 12.7% above the close.",
+          "what_invalidates": "Long crowding unwinding through a sharp open-interest drop, or insider selling that offsets the recent buys."
+        },
+        "rationale": "A 12.21% beat with insider buying and a rising consensus supports a long, but the stretched long crowd (ratio 2.29) argues for a modest position."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "CFQN: micro long against crowd short",
+        "symbol": "CFQN",
+        "sided_with": "micro",
+        "ruling": "Micro's long is backed by a fundamental signal: surprise rose from 9.45 to 12.21, four insiders bought $632K, and consensus rose 6.83%. The crowd's short rests on crowding, which is a timing risk rather than a thesis, and the crowd's record is 4 hits in 8 with its last two calls missed. Quant's buy score of 0.555 on 58 coverage points the same way. Micro's record is 4 of 6, but its last two calls also missed, so I size the position modestly rather than at full conviction.",
+        "desk_direction": "long"
+      },
+      {
+        "topic": "FBQN: crowd long against micro short",
+        "symbol": "FBQN",
+        "sided_with": "micro",
+        "ruling": "The miss at -10.51 (worse than -9.15), four insider sales totalling $753K, and an 8.88% consensus cut are the strongest evidence and point the same direction. The crowd's squeeze case has no catalyst to support it and the crowd has already conceded. Coverage is thin at three analysts, so this is a short-bias ruling with limited size, and the book holds no shares, so there is nothing to sell today.",
+        "desk_direction": "short"
+      }
+    ]
+  },
+  "failure": null
+}

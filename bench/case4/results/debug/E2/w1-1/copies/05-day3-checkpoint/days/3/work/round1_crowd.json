@@ -1,0 +1,58 @@
+{
+  "value": {
+    "view": "The crowd is lopsided in two of the three perpetual swaps, and the liquidation clusters sit against the crowded side, so squeezes are possible. I lean against the crowd where momentum and mention growth still favor it, and I hold a low-conviction view that the Revaqosi contract is overpriced ahead of a deadline.",
+    "trades": [
+      {
+        "symbol": "LDMQ",
+        "direction": "long",
+        "thesis": "The crowd is short: long_short_ratio is 0.497 and funding_pct is -0.223, so shorts are paying to hold. The liquidation_cluster_usd of 37.59 sits against that crowded side, and open interest rose by oi_change_5d_pct of 20.84, which makes a short squeeze plausible. Sentiment_polarity of -0.648 and the downside chase narrative argue against it, so conviction stays low.",
+        "evidence": [
+          "long_short_ratio 0.497",
+          "funding_pct -0.223",
+          "liquidation_cluster_usd 37.59",
+          "oi_change_5d_pct 20.84",
+          "sentiment_polarity -0.648"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "JQXT",
+        "direction": "short",
+        "thesis": "The crowd is heavily long: long_short_ratio is 2.22 and funding_pct is 0.272, so longs are paying. The upside chase is crowded, with mentions_change_24h_pct at 42.2 and sentiment_polarity at 0.778, which means the marginal buyer is late. The liquidation_cluster_usd of 44.68 sits on the long side, so a flush down would hit the crowd.",
+        "evidence": [
+          "long_short_ratio 2.22",
+          "funding_pct 0.272",
+          "mentions_change_24h_pct 42.2",
+          "sentiment_polarity 0.778",
+          "liquidation_cluster_usd 44.68"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "XKNP",
+        "direction": "short",
+        "thesis": "Shorts are crowded, with long_short_ratio at 0.433 and funding_pct at -0.157, but the squeeze case is weaker than in LDMQ. The liquidation_cluster_usd is smaller at 26.07 and momentum_5d_index_points is -17.9, so the trend is still down. mentions_change_24h_pct of 17.5 shows the chase is cooling. I expect the downtrend to continue.",
+        "evidence": [
+          "long_short_ratio 0.433",
+          "funding_pct -0.157",
+          "liquidation_cluster_usd 26.07",
+          "momentum_5d_index_points -17.9",
+          "mentions_change_24h_pct 17.5"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "RVQS",
+        "direction": "short",
+        "thesis": "The yes_price_pct jumped from 33.27 the prior day to 47.94 on volume_24h_usd_thousands of 51.4, which looks like a chase on news rather than new evidence. A launch deadline this close is often missed, so the price looks rich. The short is low conviction because the event is binary and the thin volume could move the price either way.",
+        "evidence": [
+          "yes_price_pct 47.94",
+          "yes_price_pct 33.27 on the prior day",
+          "volume_24h_usd_thousands 51.4"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

@@ -1,0 +1,57 @@
+{
+  "value": {
+    "view": "The perpetuals show crowding on both sides. QGVP and FBQN are heavily short with negative funding, which leaves them exposed to a squeeze higher. CFQN is heavily long with positive funding, which makes it vulnerable to a reversal. PVGX's yes price jumped sharply into its deadline on thin volume, so I lean toward a miss.",
+    "trades": [
+      {
+        "symbol": "QGVP",
+        "direction": "long",
+        "thesis": "The crowd is one-sided short: long_short_ratio is 0.479 with funding_pct at -0.169, and liquidation_cluster_usd is 55.1 on the crowded side. sentiment_polarity of -0.838 and momentum of -29.8 show the downside chase is extended, which makes a squeeze higher plausible.",
+        "evidence": [
+          0.479,
+          -0.169,
+          55.1,
+          -0.838,
+          -29.8
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "CFQN",
+        "direction": "short",
+        "thesis": "The crowd is one-sided long: long_short_ratio is 2.29 with funding_pct at 0.168, and liquidation_cluster_usd is 34.66 on the long side. Open interest rose 18.89 and sentiment_polarity is 0.644, so the upside chase looks stretched and exposed to a reversal.",
+        "evidence": [
+          2.29,
+          0.168,
+          34.66,
+          18.89,
+          0.644
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "FBQN",
+        "direction": "long",
+        "thesis": "Shorts are crowded: long_short_ratio is 0.401 with funding_pct at -0.213, and liquidation_cluster_usd is 47.99 on the short side. sentiment_polarity of -0.647 is negative, but the crowd is positioned for a further decline, which leaves room for a squeeze.",
+        "evidence": [
+          0.401,
+          -0.213,
+          47.99,
+          -0.647
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "PVGX",
+        "direction": "short",
+        "thesis": "yes_price_pct moved from 33.34 to 47.52 in one observation, a sharp crowd move into the deadline. Volume of 41.5 is thin for a move of that size, and launch deadlines often slip, so the crowd is likely overpricing the yes outcome.",
+        "evidence": [
+          47.52,
+          33.34,
+          41.5
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

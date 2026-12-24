@@ -1,0 +1,87 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "LDMQ long",
+    "why": "My data shows the 10Y falling 28.3bp over 5 days and the market pricing a terminal rate of 2.76 against FFR 4.18 (2026-12-18). That easing backdrop supports risk-taking in equities generally, which is consistent with a long on a name with a 15.99% earnings beat and insider buying. My macro view does not cover the company itself, so I agree on direction only and take no position on the magnitude."
+   },
+   {
+    "analyst": "micro",
+    "trade": "XKNP short",
+    "why": "ISM manufacturing at 48.8 (2026-12-18) is still contracting and below the 49.01 reading of 2026-11-20, which is a weak industrial backdrop for a company with a second straight earnings miss and four insider sellers. The macro data does not single out XKNP, so this agreement rests on the sector-wide demand signal, not on the company's own data."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "LDMQ short",
+    "why": "Crowd data flags LDMQ as short-crowded (long_short_ratio 0.497, funding_pct -0.223 on 2026-12-18 snapshot). My macro view gives no direct read on this name, but a falling-yield, easing-cycle environment with ISM services at 53.28 (2026-12-18) does not argue strongly for a short. I agree only in the narrow sense that the crowd signal is worth tracking, not that the short itself is well supported."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "XKNP long",
+    "why": "Crowd data shows XKNP short-crowded (long_short_ratio 0.433, funding_pct -0.157). With HY OAS at 368.2bp, down 20.7bp over 5 days (2026-12-18), credit is not stressed, so a squeeze in a short-crowded name is not contradicted by my data. I agree that a squeeze path is plausible, though I hold no view on its size."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "LDMQ long",
+    "why": "The micro call rests on earnings, insider and consensus signals that are company-specific, so it carries no macro content to test. My concern is the sizing consequence: the micro analyst calls LDMQ high confidence while the book is already concentrated in 9070 shares, and the crowd analyst reports a 37.59 USD million liquidation cluster on the short side. Macro cannot resolve that, but concentration plus a crowded counterparty argues against adding exposure.",
+    "my_data_says": "Core PCE 2.98 (2026-12-18, up from 2.92 on 2026-11-20) and VIX 27.21 mean that a hot inflation print or a volatility spike could hit broad equity multiples regardless of the company's beat."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "JQXT short",
+    "why": "The crowd analyst shorts JQXT because it is long-crowded (long_short_ratio 2.22, funding_pct 0.272). My macro data says the easing repricing (10Y at 3.82, down 28.3bp over 5 days; HY OAS 368.2bp, down 20.7bp) supports risk appetite, and a crowded long can persist while liquidity is supplied. A flush needs a macro catalyst such as a hot core PCE print, which I cannot see after 2026-12-18.",
+    "my_data_says": "HY OAS at 368.2bp, down 20.7bp over 5 days (2026-12-18), shows no credit stress that would force a deleveraging of crowded longs."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "RVQS long",
+    "why": "The crowd analyst's RVQS call is a prediction-market repricing on 51.4 USD thousand of volume. Macro cannot judge a month-end launch outcome, but the bullish move is thinly supported and the macro regime does not supply a catalyst for it.",
+    "my_data_says": "Nothing in my inputs addresses the RVQS launch. The macro picture (ISM manufacturing 48.8, 2026-12-18) gives no reason to expect a launch-linked upside."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "QHQJ long",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "The micro and crowd views do not bear on the rates trade. The micro note that the book is concentrated in LDMQ adds an indirect risk: a broad equity drawdown would hit the book's largest exposure while QHQJ is a rates hedge, so the trade is not diversifying in that scenario. Conviction holds at medium because the core PCE risk is unchanged."
+   },
+   {
+    "trade": "HBQF short",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "The micro view that XKNP is weak does not change my sector view. Crowd and micro data are silent on HBQF. ISM services at 53.28 (2026-12-18) still argues against a broad economic slowdown, so I keep low conviction."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether the easing repricing (10Y down 28.3bp, terminal 2.76 vs FFR 4.18, 2026-12-18) supports crowded equity longs or leaves them exposed to a flush.",
+   "who_is_right": "The crowd analyst is more likely right about positioning risk, because funding and liquidation clusters show the crowd is one-sided. The micro analyst is likely right about the earnings catalyst. Macro data cannot settle the flush question; it shows the easing backdrop is intact but gives no timing.",
+   "what_to_watch": "Core PCE print versus the 2.98 level (2026-12-18), and the 10Y yield relative to 3.82 (2026-12-18). A hot core PCE that lifts the 10Y back above 4 would test crowded longs first."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QHQJ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "The 10Y at 3.82 (2026-12-18, down 28.3bp over 5 days) and a market terminal rate of 2.76 against FFR 4.18 support a duration rally if cuts are delivered. The book's concentration in LDMQ makes QHQJ a partial diversifier only in a rates-driven selloff; core PCE 2.98 (2026-12-18) is the main risk to the trade."
+   },
+   {
+    "symbol": "HBQF",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "ISM manufacturing at 48.8 (2026-12-18), still below 50, points to weak industrial demand. ISM services at 53.28 offsets this, so conviction stays low and the sector short is a small position."
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "Crowd data shows a short-crowded name (long_short_ratio 0.433, funding_pct -0.157) with a 26.07 USD million short-side liquidation cluster. Credit is not stressed (HY OAS 368.2bp, 2026-12-18), so a squeeze is plausible. The micro short on XKNP's earnings miss conflicts with this, so I hold low conviction and treat it as a tactical position, not a core one."
+   }
+  ]
+ },
+ "run": "macro-r2-0018",
+ "task": "desk-days.t0018"
+}

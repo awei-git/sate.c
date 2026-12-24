@@ -1,0 +1,115 @@
+{
+ "task_id": "desk-days.t0027",
+ "agent": "crowd-r2",
+ "run_id": "crowd-r2-0027",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "LDJQ short",
+    "why": "The crowd data supports the short on positioning. LDJQ-PERP is the most crowded long in the set, with long_short_ratio 2.71, funding 0.229 per 8h, a long-side liquidation cluster of 56.27, and mentions up 41.9% in 24h. Micro's fundamentals add an independent reason for the short: an EPS miss of -13.57%, five insiders selling $677K, and seven analysts cutting consensus by -5.52%. Two unrelated lines point the same way, though the squeeze risk is real."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "CZLQ long",
+    "why": "Micro's earnings beat (+9.24%), the four-insider buying cluster ($955K) and upward revisions are fundamental evidence I cannot see. My data shows a crowded long on CZLQ-PERP, which makes a long chase risky: long_short_ratio 2.27, funding 0.249 per 8h, open interest up 27.12 to 81.7 million over 5 days, and a long-side liquidation cluster of 32.59. A crowded long can still rise on good fundamentals, but the squeeze-and-cascade risk argues against adding exposure at these levels.",
+    "my_data_says": "CZLQ-PERP long_short_ratio 2.27, funding 0.249 per 8h, OI +27.12 over 5 days to 81.7 million, long liquidation cluster 32.59, upside-chase mentions 414 with polarity 0.733."
+   },
+   {
+    "analyst": "micro",
+    "trade": "KZNH short",
+    "why": "Micro's EPS miss (-6.67%), insider selling ($712K) and downward revisions (-7.09%) are real fundamental signals, and I agree the direction may be negative over weeks. My data shows the short side is already crowded: long_short_ratio 0.432 and funding -0.214 per 8h mean shorts pay longs, and a 51.45 short-side liquidation cluster sits above price. Adding a short here means joining a crowded trade that can squeeze, so I see the downside as late and the squeeze risk as high.",
+    "my_data_says": "KZNH-PERP long_short_ratio 0.432, funding -0.214 per 8h, downside-chase sentiment -0.681, momentum -20.7, short liquidation cluster 51.45, mentions up 40.5%."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "CZLQ short",
+    "old_confidence": "medium",
+    "new_confidence": "low",
+    "reason": "Micro's beat, insider cluster and upward revisions are fundamental support for the long side that my crowd data cannot rule out. My short rests only on crowding and is a days-horizon fade. I am lowering conviction and keeping the size reduced."
+   },
+   {
+    "trade": "LDJQ short",
+    "old_confidence": "low",
+    "new_confidence": "medium",
+    "reason": "Micro's independent fundamental signals (EPS miss of -13.57%, insider selling of $677K, consensus cut of -5.52%) agree with the crowding read. The squeeze risk from the crowded long remains, so I am raising conviction to medium but not to high, and I note that the short offsets the book's existing 1593-share LDJQ long."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Direction of CZLQ: micro is long on a earnings beat and insider buying, while I am short on crowded long positioning (long_short_ratio 2.27, funding 0.249 per 8h, OI up 27.12 over 5 days).",
+   "who_is_right": "Micro is more likely right on direction over weeks, because the beat and cluster insider buying are fundamental signals that crowd data cannot see. My short is a days-horizon contrarian call on positioning, so it is more likely to be right on timing. I hold the short at low confidence with reduced sizing, and I do not add to it.",
+   "what_to_watch": "CZLQ-PERP funding and open interest over the next scored sessions. If OI keeps rising while price stalls below the 2026-12-18 close, the crowd short is confirmed. If price holds and funding stays positive with insiders not selling by 2026-12-31, micro's long is more likely right and my short should be cut."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Two independent lines agree. Micro shows a second consecutive EPS miss (-13.57%), five insiders selling $677K and a consensus cut of -5.52%. The crowd shows LDJQ-PERP as the most crowded long (long_short_ratio 2.71, funding 0.229 per 8h, long liquidation cluster 56.27). The squeeze risk is real, and the short partly offsets the book's existing 1593-share long, so sizing stays moderate."
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Held on crowding alone. CZLQ-PERP is crowded long (long_short_ratio 2.27, funding 0.249 per 8h, OI 81.7 million, up 27.12 over 5 days, long liquidation cluster 32.59). Micro's beat and four-insider buying cluster are a fundamental counter I cannot assess, so this is a reduced-size, days-horizon fade. I will cut it if the 2026-12-18 close holds with OI still rising or insiders keep buying."
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "A squeeze trade against a crowded short. KZNH-PERP has long_short_ratio 0.432 and funding -0.214 per 8h, so shorts pay longs, with a short liquidation cluster at 51.45. Micro's fundamental miss and insider selling argue the downside may still be valid, so this long is low conviction and exists only for a squeeze, not for a fundamental recovery. Invalidation if the downside-chase narrative keeps building and no squeeze forms over the next days."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.004075,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 21.277535915374756,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "5ba00749031f0e9e",
+    "outcome": "ok",
+    "elapsed_s": 0.06024003028869629,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "940882b4a32cc53c",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

@@ -1,0 +1,99 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "macro",
+    "trade": "ZMGS short",
+    "why": "Macro's HY OAS of 324.2 bp (up 49.8 bp over 5 days) and IG-HY gap of 227.4 bp point to credit widening, which fits a short on a credit fund. My data shows no company-level catalyst for ZMGS, so this rests on macro and I hold it at medium."
+   },
+   {
+    "analyst": "micro",
+    "trade": "QGVP short",
+    "why": "My own data: EPS miss of -12.66% after -6.68% the prior quarter (two consecutive misses, above the 5% strong threshold), four insider sells totaling 613K on 2026-12-18 (four insiders, strongest tier), and six analysts revising consensus by -6.98 (meaningful). Micro's read matches my data, so I agree."
+   },
+   {
+    "analyst": "micro",
+    "trade": "CFQN short",
+    "why": "Same signal structure as QGVP: EPS miss of -9.85% after -5.24% (two consecutive misses), three insider sells totaling 896K on 2026-12-18, and five analysts revising consensus by -6.66. Micro's data supports the short."
+   },
+   {
+    "analyst": "micro",
+    "trade": "FBQN long",
+    "why": "Micro's EPS beat of +15.15% after +7.02% (two consecutive beats), three insider buys totaling 624K on 2026-12-18, and three analysts revising by +5.05. This is consistent with the company-level data I can see."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "FBQN long",
+    "why": "Crowd's squeeze thesis treats the negative funding and low long/short ratio as a reason to buy. My data says FBQN has the strongest earnings and insider signals of the set, but crowd's squeeze read is about positioning, which I cannot see, so my disagreement is about sizing rather than direction: I would not let a positioning bet override two consecutive beats and insider buying.",
+    "my_data_says": "EPS beat +15.15% (1.786 vs 1.551) after +7.02% prior quarter; three insider buys totaling 624K on 2026-12-18; three analysts revising consensus +5.05."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "QGVP long",
+    "why": "Crowd's long on QGVP runs directly against the company-level evidence: a second consecutive EPS miss, an insider sell cluster of 613K, and a -6.98 consensus revision. A squeeze thesis does not address any of these, so I disagree.",
+    "my_data_says": "EPS miss -12.66% after -6.68% (two consecutive misses); four insider sells totaling 613K on 2026-12-18; six analysts revising consensus -6.98."
+   },
+   {
+    "analyst": "macro",
+    "trade": "RZQH short",
+    "why": "Macro's ISM and unemployment read is a sector-level thesis, and I cannot see sector data. I have no company-level signal for RZQH in today's dataset, so I cannot confirm or refute it. I neither agree nor disagree on the evidence; I am declining to form a view.",
+    "my_data_says": "No RZQH data in my company-level feed."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "QGVP short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Crowd's long-side squeeze view does not alter my earnings and insider read. The book's 368 QGVP shares make the short an exit decision, which I flagged already."
+   },
+   {
+    "trade": "CFQN short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Crowd's squeeze thesis on CFQN does not address the earnings miss or insider sells. Macro's credit view is not company-specific, so it does not change my conviction either."
+   },
+   {
+    "trade": "FBQN long",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Crowd's squeeze long is a positioning thesis at low conviction, which agrees in direction but not in basis. My conviction stays at medium because the company-level signals, though strong, have a record of two missed prior FBQN calls."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "QGVP long (crowd) versus QGVP short (micro): whether a crowded short with negative social momentum outweighs two consecutive EPS misses and a 613K insider sell cluster.",
+   "who_is_right": "Micro is more likely right on QGVP. Crowd's squeeze signal is a positioning read that I cannot verify, while micro's earnings and insider evidence is company-specific, recent (2026-12-18), and clears the strong-signal thresholds.",
+   "what_to_watch": "Any insider buy filing or positive analyst revision on QGVP before 2026-12-25 would weaken micro's short; a further EPS miss or additional sells would confirm it."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Two consecutive EPS misses (-12.66% after -6.68%), four insider sells totaling 613K on 2026-12-18, and six analysts revising consensus -6.98. Crowd's squeeze long is a low-conviction positioning view that does not address these signals. Invalidation: an insider buy filing or positive revision before 2026-12-25. The book holds 368 shares, so this is an exit decision."
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS miss -9.85% after -5.24% (two consecutive misses), three insider sells totaling 896K on 2026-12-18, and five analysts revising consensus -6.66. Invalidation: insider buy or upward revision before 2026-12-25. Correlated with QGVP on the same 2026-12-18 catalyst; the book holds 227 shares, so the short conflicts with an existing long."
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "EPS beat +15.15% after +7.02% (two consecutive beats), three insider buys totaling 624K on 2026-12-18, and three analysts revising +5.05. Crowd's squeeze view supports the direction at low conviction. Invalidation: downward revision or insider sell filing before 2026-12-25."
+   },
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Macro's credit-widening read (HY OAS 324.2 bp, up 49.8 bp over 5 days) supports a short on a credit fund. I have no company-level signal for ZMGS, so this rests on macro and I hold it at low weight within the desk's view."
+   }
+  ]
+ },
+ "run": "micro-r2-0026",
+ "task": "desk-days.t0026"
+}

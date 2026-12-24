@@ -1,0 +1,295 @@
+{
+ "what": "the 13 practice questions that were right as it was and wrong as it is, three more times each, with a third version: as it is, without its point 5",
+ "of": 39,
+ "was": 24,
+ "is": 16,
+ "is_without_point_5": 27,
+ "questions": [
+  {
+   "id": "q030",
+   "in": "california_schools",
+   "was": 2,
+   "was_sql": [
+    "SELECT s.School, s.District, s.County, t.AvgScrWrite FROM schools s JOIN satscores t ON s.CDSCode = t.cds WHERE s.StatusType = 'Closed' AND t.AvgScrWrite IS NOT NULL AND t.AvgScrWrite = (SELECT MAX(t2.AvgScrWrite) FROM schools s2 JOIN satscores t2 ON s2.CDSCode = t2.cds WHERE s2.StatusType = 'Closed' AND t2.AvgScrWrite IS NOT NULL AND t2.AvgScrWrite < (SELECT MAX(t3.AvgScrWrite) FROM schools s3 JOIN satscores t3 ON s3.CDSCode = t3.cds WHERE s3.StatusType = 'Closed' AND t3.AvgScrWrite IS NOT NULL)) ORDER BY s.School",
+    "WITH closed AS (SELECT s.School AS school, s.District AS district, s.County AS county, sc.AvgScrWrite AS avg_write FROM schools s JOIN satscores sc ON sc.cds = s.CDSCode WHERE s.StatusType = 'Closed' AND sc.rtype = 'S' AND sc.AvgScrWrite IS NOT NULL), second AS (SELECT MAX(avg_write) AS v FROM closed WHERE avg_write < (SELECT MAX(avg_write) FROM closed)) SELECT school, district, county, avg_write FROM closed WHERE avg_write = (SELECT v FROM second) ORDER BY avg_write DESC",
+    "WITH closed AS (SELECT s.School, s.District, s.County, t.AvgScrWrite FROM schools s JOIN satscores t ON s.CDSCode = t.cds WHERE s.StatusType = 'Closed' AND t.rtype = 'S' AND t.AvgScrWrite IS NOT NULL), top AS (SELECT MAX(AvgScrWrite) AS m FROM closed), second AS (SELECT MAX(AvgScrWrite) AS m FROM closed WHERE AvgScrWrite < (SELECT m FROM top)) SELECT c.School, c.District, c.County, c.AvgScrWrite FROM closed c WHERE c.AvgScrWrite = (SELECT m FROM second) ORDER BY c.School;"
+   ],
+   "is": 0,
+   "is_sql": [
+    "SELECT s.School, s.District, s.County, t.AvgScrWrite FROM schools s JOIN satscores t ON t.cds = s.CDSCode WHERE s.StatusType = 'Closed' AND t.AvgScrWrite IS NOT NULL AND t.AvgScrWrite = (SELECT MAX(t2.AvgScrWrite) FROM schools s2 JOIN satscores t2 ON t2.cds = s2.CDSCode WHERE s2.StatusType = 'Closed' AND t2.AvgScrWrite IS NOT NULL AND t2.AvgScrWrite < (SELECT MAX(t3.AvgScrWrite) FROM schools s3 JOIN satscores t3 ON t3.cds = s3.CDSCode WHERE s3.StatusType = 'Closed' AND t3.AvgScrWrite IS NOT NULL))",
+    "WITH closed AS (SELECT s.School, s.District, s.County, t.AvgScrWrite FROM schools s JOIN satscores t ON t.cds = s.CDSCode WHERE s.StatusType = 'Closed' AND t.AvgScrWrite IS NOT NULL), second AS (SELECT DISTINCT AvgScrWrite FROM closed ORDER BY AvgScrWrite DESC LIMIT 1 OFFSET 1) SELECT c.School, c.District, c.County, c.AvgScrWrite FROM closed c WHERE c.AvgScrWrite = (SELECT AvgScrWrite FROM second) ORDER BY c.School",
+    "WITH closed AS (SELECT s.School, s.District, s.County, t.AvgScrWrite FROM schools s JOIN satscores t ON s.CDSCode = t.cds WHERE s.StatusType = 'Closed' AND t.AvgScrWrite IS NOT NULL) SELECT School, District, County, AvgScrWrite FROM closed WHERE AvgScrWrite = (SELECT MAX(AvgScrWrite) FROM closed WHERE AvgScrWrite < (SELECT MAX(AvgScrWrite) FROM closed)) ORDER BY School"
+   ],
+   "is_without_point_5": 2,
+   "is_without_point_5_sql": [
+    "SELECT s.School, s.District, s.County, t.AvgScrWrite FROM schools s JOIN satscores t ON t.cds = s.CDSCode WHERE s.StatusType = 'Closed' AND t.rtype = 'S' AND t.AvgScrWrite = (SELECT MAX(t2.AvgScrWrite) FROM schools s2 JOIN satscores t2 ON t2.cds = s2.CDSCode WHERE s2.StatusType = 'Closed' AND t2.rtype = 'S' AND t2.AvgScrWrite < (SELECT MAX(t3.AvgScrWrite) FROM schools s3 JOIN satscores t3 ON t3.cds = s3.CDSCode WHERE s3.StatusType = 'Closed' AND t3.rtype = 'S' AND t3.AvgScrWrite IS NOT NULL))",
+    "SELECT s.School, s.District, s.County, sat.AvgScrWrite FROM schools AS s JOIN satscores AS sat ON sat.cds = s.CDSCode WHERE s.StatusType = 'Closed' AND sat.AvgScrWrite = (SELECT MAX(sat2.AvgScrWrite) FROM schools AS s2 JOIN satscores AS sat2 ON sat2.cds = s2.CDSCode WHERE s2.StatusType = 'Closed' AND sat2.AvgScrWrite < (SELECT MAX(sat3.AvgScrWrite) FROM schools AS s3 JOIN satscores AS sat3 ON sat3.cds = s3.CDSCode WHERE s3.StatusType = 'Closed'))",
+    "WITH closed AS (SELECT sc.School, sc.District, sc.County, s.AvgScrWrite FROM satscores s JOIN schools sc ON s.cds = sc.CDSCode WHERE s.rtype = 'S' AND sc.StatusType = 'Closed' AND s.AvgScrWrite IS NOT NULL) SELECT School, District, County, AvgScrWrite FROM closed WHERE AvgScrWrite = (SELECT MAX(AvgScrWrite) FROM closed WHERE AvgScrWrite < (SELECT MAX(AvgScrWrite) FROM closed))"
+   ]
+  },
+  {
+   "id": "q105",
+   "in": "card_games",
+   "was": 2,
+   "was_sql": [
+    "SELECT ROUND(AVG(cnt), 2) AS avg_languages FROM (SELECT s.code, (SELECT COUNT(DISTINCT st.language) FROM set_translations st WHERE st.setCode = s.code) AS cnt FROM sets s WHERE s.releaseDate >= '2016-01-01' AND s.releaseDate < '2017-01-01')",
+    "SELECT ROUND(AVG(n), 2) AS avg_languages FROM (SELECT s.code, (SELECT COUNT(DISTINCT st.language) FROM set_translations st WHERE st.setCode = s.code AND st.translation IS NOT NULL) AS n FROM sets s WHERE strftime('%Y', s.releaseDate) = '2016');",
+    "SELECT ROUND(AVG(n), 2) AS avg_languages FROM (SELECT s.code, COUNT(DISTINCT st.language) AS n FROM sets s LEFT JOIN set_translations st ON st.setCode = s.code AND st.translation IS NOT NULL WHERE s.releaseDate >= '2016-01-01' AND s.releaseDate < '2017-01-01' GROUP BY s.code)"
+   ],
+   "is": 3,
+   "is_sql": [
+    "SELECT ROUND(AVG(n), 2) FROM (SELECT s.code, COUNT(DISTINCT st.language) AS n FROM sets s LEFT JOIN set_translations st ON st.setCode = s.code AND st.translation IS NOT NULL WHERE s.releaseDate >= '2016-01-01' AND s.releaseDate < '2017-01-01' GROUP BY s.code)",
+    "SELECT ROUND(AVG(n), 2) FROM (SELECT s.code, COUNT(DISTINCT st.language) AS n FROM sets s LEFT JOIN set_translations st ON st.setCode = s.code AND st.translation IS NOT NULL WHERE substr(s.releaseDate, 1, 4) = '2016' GROUP BY s.code)",
+    "SELECT ROUND(AVG(lang_count), 2) FROM (SELECT s.code, COUNT(DISTINCT st.language) AS lang_count FROM sets s LEFT JOIN set_translations st ON st.setCode = s.code AND st.translation IS NOT NULL WHERE s.releaseDate >= '2016-01-01' AND s.releaseDate < '2017-01-01' GROUP BY s.code)"
+   ],
+   "is_without_point_5": 3,
+   "is_without_point_5_sql": [
+    "SELECT ROUND(AVG(cnt), 2) AS avg_languages FROM (SELECT s.code, COUNT(DISTINCT st.language) AS cnt FROM sets s LEFT JOIN set_translations st ON st.setCode = s.code AND st.translation IS NOT NULL WHERE s.releaseDate >= '2016-01-01' AND s.releaseDate < '2017-01-01' GROUP BY s.code)",
+    "SELECT ROUND(AVG(cnt), 2) FROM (SELECT s.code, COUNT(DISTINCT st.language) AS cnt FROM sets s LEFT JOIN set_translations st ON st.setCode = s.code AND st.translation IS NOT NULL WHERE s.releaseDate >= '2016-01-01' AND s.releaseDate < '2017-01-01' GROUP BY s.code)",
+    "SELECT ROUND(AVG(cnt), 2) FROM (SELECT s.code, COUNT(DISTINCT st.language) AS cnt FROM sets s LEFT JOIN set_translations st ON st.setCode = s.code AND st.translation IS NOT NULL WHERE s.releaseDate >= '2016-01-01' AND s.releaseDate < '2017-01-01' GROUP BY s.code)"
+   ]
+  },
+  {
+   "id": "q114",
+   "in": "card_games",
+   "was": 3,
+   "was_sql": [
+    "SELECT COUNT(DISTINCT c.id) AS italian_printings FROM cards c JOIN sets s ON c.setCode = s.code JOIN foreign_data f ON f.uuid = c.uuid WHERE s.name = 'Coldsnap' AND f.language = 'Italian' AND f.text IS NOT NULL AND TRIM(f.text) <> ''",
+    "SELECT COUNT(DISTINCT c.uuid) AS italian_rules_printings FROM cards c JOIN sets s ON c.setCode = s.code JOIN foreign_data f ON f.uuid = c.uuid WHERE s.name = 'Coldsnap' AND f.language = 'Italian' AND f.text IS NOT NULL AND TRIM(f.text) <> '';",
+    "SELECT COUNT(DISTINCT c.id) FROM cards c JOIN sets s ON c.setCode = s.code JOIN foreign_data f ON f.uuid = c.uuid WHERE s.name = 'Coldsnap' AND f.language = 'Italian' AND f.text IS NOT NULL AND f.text <> '';"
+   ],
+   "is": 3,
+   "is_sql": [
+    "SELECT COUNT(DISTINCT c.id) FROM cards AS c JOIN sets AS s ON c.setCode = s.code JOIN foreign_data AS fd ON fd.uuid = c.uuid WHERE s.name = 'Coldsnap' AND fd.language = 'Italian' AND fd.text IS NOT NULL AND fd.text <> ''",
+    "SELECT COUNT(DISTINCT c.id) FROM cards c JOIN sets s ON c.setCode = s.code JOIN foreign_data f ON f.uuid = c.uuid WHERE s.name = 'Coldsnap' AND f.language = 'Italian' AND f.text IS NOT NULL AND f.text <> ''",
+    "SELECT COUNT(DISTINCT c.id) FROM cards c JOIN foreign_data f ON f.uuid = c.uuid WHERE c.setCode = (SELECT code FROM sets WHERE name = 'Coldsnap') AND f.language = 'Italian' AND f.text IS NOT NULL AND f.text <> '';"
+   ],
+   "is_without_point_5": 3,
+   "is_without_point_5_sql": [
+    "SELECT COUNT(DISTINCT c.id) FROM cards c JOIN sets s ON c.setCode = s.code JOIN foreign_data f ON f.uuid = c.uuid WHERE s.name = 'Coldsnap' AND f.language = 'Italian' AND f.text IS NOT NULL AND f.text <> ''",
+    "SELECT COUNT(DISTINCT c.id) FROM cards c JOIN sets s ON c.setCode = s.code JOIN foreign_data f ON f.uuid = c.uuid WHERE s.name = 'Coldsnap' AND f.language = 'Italian' AND f.text IS NOT NULL AND f.text <> ''",
+    "SELECT COUNT(*) FROM cards c JOIN foreign_data f ON f.uuid = c.uuid WHERE c.setCode = (SELECT code FROM sets WHERE name = 'Coldsnap') AND f.language = 'Italian' AND f.text IS NOT NULL AND f.text <> ''"
+   ]
+  },
+  {
+   "id": "q135",
+   "in": "codebase_community",
+   "was": 2,
+   "was_sql": [
+    "SELECT SUM(p.Score) AS total_score FROM postLinks pl JOIN posts p ON p.Id = pl.PostId JOIN posts t ON t.Id = pl.RelatedPostId WHERE t.Title = 'A Probability distribution value exceeding 1 is OK?' AND p.PostTypeId = 1 AND p.Tags LIKE '%<r>%';",
+    "SELECT SUM(p.Score) FROM posts p WHERE p.PostTypeId = 1 AND p.Tags LIKE '%<r>%' AND p.Id IN (SELECT pl.PostId FROM postLinks pl JOIN posts t ON t.Id = pl.RelatedPostId WHERE t.Title = 'A Probability distribution value exceeding 1 is OK?' AND t.PostTypeId = 1);",
+    "SELECT SUM(s.Score) AS total_score FROM (SELECT DISTINCT p.Id, p.Score FROM posts p JOIN postLinks l ON l.PostId = p.Id JOIN posts t ON t.Id = l.RelatedPostId WHERE t.Title = 'A Probability distribution value exceeding 1 is OK?' AND p.PostTypeId = 1 AND p.Tags LIKE '%<r>%') s;"
+   ],
+   "is": 0,
+   "is_sql": [
+    "SELECT SUM(p.Score) AS TotalScore FROM posts p JOIN postLinks pl ON pl.PostId = p.Id JOIN posts t ON t.Id = pl.RelatedPostId WHERE t.Title = 'A Probability distribution value exceeding 1 is OK?' AND p.PostTypeId = 1 AND p.Tags LIKE '%<r>%';",
+    "SELECT SUM(p.Score) AS total_score FROM postLinks pl JOIN posts p ON p.Id = pl.PostId JOIN posts t ON t.Id = pl.RelatedPostId WHERE t.Title = 'A Probability distribution value exceeding 1 is OK?' AND p.Tags LIKE '%<r>%'",
+    "SELECT SUM(p.Score) FROM postLinks pl JOIN posts p ON pl.PostId = p.Id JOIN posts t ON pl.RelatedPostId = t.Id WHERE t.Title = 'A Probability distribution value exceeding 1 is OK?' AND p.PostTypeId = 1 AND p.Tags LIKE '%<r>%'"
+   ],
+   "is_without_point_5": 2,
+   "is_without_point_5_sql": [
+    "SELECT SUM(p.Score) AS total_score FROM postLinks pl JOIN posts p ON pl.PostId = p.Id WHERE pl.RelatedPostId = (SELECT Id FROM posts WHERE Title = 'A Probability distribution value exceeding 1 is OK?' AND PostTypeId = 1) AND p.PostTypeId = 1 AND p.Tags LIKE '%<r>%';",
+    "SELECT SUM(p.Score) AS total_score FROM posts p WHERE p.PostTypeId = 1 AND p.Tags LIKE '%<r>%' AND p.Id IN (SELECT pl.PostId FROM postLinks pl JOIN posts t ON t.Id = pl.RelatedPostId WHERE t.Title = 'A Probability distribution value exceeding 1 is OK?');",
+    "SELECT SUM(Score) AS total_score FROM posts WHERE Id IN (SELECT pl.PostId FROM postLinks pl JOIN posts t ON t.Id = pl.RelatedPostId WHERE t.Title = 'A Probability distribution value exceeding 1 is OK?') AND PostTypeId = 1 AND Tags LIKE '%<r>%';"
+   ]
+  },
+  {
+   "id": "q252",
+   "in": "formula_1",
+   "was": 3,
+   "was_sql": [
+    "SELECT d.forename, d.surname, d.url, d.dob, COUNT(q.qualifyId) AS q3_count FROM drivers d LEFT JOIN qualifying q ON q.driverId = d.driverId AND q.q3 IS NOT NULL AND q.q3 <> '' WHERE d.nationality = 'German' AND d.dob >= '1971-01-01' AND d.dob <= '1985-12-31' GROUP BY d.driverId, d.forename, d.surname, d.url, d.dob ORDER BY q3_count DESC, d.dob ASC",
+    "SELECT d.forename, d.surname, d.url, d.dob, COUNT(q.qualifyId) AS q3_count FROM drivers d LEFT JOIN qualifying q ON q.driverId = d.driverId AND q.q3 IS NOT NULL AND q.q3 != '' WHERE d.nationality = 'German' AND d.dob BETWEEN '1971-01-01' AND '1985-12-31' GROUP BY d.driverId ORDER BY q3_count DESC, d.dob ASC",
+    "SELECT d.forename, d.surname, d.url, d.dob, COUNT(q.qualifyId) AS q3_count FROM drivers d LEFT JOIN qualifying q ON q.driverId = d.driverId AND q.q3 IS NOT NULL AND q.q3 <> '' WHERE d.nationality = 'German' AND d.dob BETWEEN '1971-01-01' AND '1985-12-31' GROUP BY d.driverId ORDER BY q3_count DESC, d.dob ASC;"
+   ],
+   "is": 2,
+   "is_sql": [
+    "SELECT d.forename, d.surname, d.url, d.dob, COUNT(q.qualifyId) AS q3_times FROM drivers d LEFT JOIN qualifying q ON q.driverId = d.driverId AND q.q3 IS NOT NULL AND q.q3 <> '' WHERE d.nationality = 'German' AND d.dob >= '1971-01-01' AND d.dob <= '1985-12-31' GROUP BY d.driverId ORDER BY q3_times DESC, d.dob ASC",
+    "SELECT d.forename, d.surname, d.url, d.dob, COUNT(q.qualifyId) AS q3_count FROM drivers d LEFT JOIN qualifying q ON q.driverId = d.driverId AND q.q3 IS NOT NULL AND TRIM(q.q3) <> '' AND q.q3 LIKE '%:%' WHERE d.nationality = 'German' AND d.dob BETWEEN '1971-01-01' AND '1985-12-31' GROUP BY d.driverId ORDER BY q3_count DESC, d.dob ASC;",
+    "SELECT d.forename, d.surname, d.url, d.dob, COUNT(q.qualifyId) AS q3_count FROM drivers d LEFT JOIN qualifying q ON q.driverId = d.driverId AND q.q3 IS NOT NULL WHERE d.nationality = 'German' AND d.dob BETWEEN '1971-01-01' AND '1985-12-31' GROUP BY d.driverId ORDER BY q3_count DESC, d.dob ASC"
+   ],
+   "is_without_point_5": 3,
+   "is_without_point_5_sql": [
+    "SELECT d.forename, d.surname, d.url, d.dob, COUNT(q.qualifyId) AS q3_count FROM drivers d LEFT JOIN qualifying q ON q.driverId = d.driverId AND q.q3 IS NOT NULL AND q.q3 <> '' WHERE d.nationality = 'German' AND d.dob >= '1971-01-01' AND d.dob <= '1985-12-31' GROUP BY d.driverId ORDER BY q3_count DESC, d.dob ASC",
+    "SELECT d.forename, d.surname, d.url, d.dob, COUNT(q.qualifyId) AS q3_count FROM drivers d LEFT JOIN qualifying q ON q.driverId = d.driverId AND q.q3 IS NOT NULL AND q.q3 <> '' WHERE d.nationality = 'German' AND d.dob BETWEEN '1971-01-01' AND '1985-12-31' GROUP BY d.driverId ORDER BY q3_count DESC, d.dob ASC",
+    "SELECT d.forename, d.surname, d.url, d.dob, COUNT(q.q3) AS q3_count FROM drivers d LEFT JOIN qualifying q ON q.driverId = d.driverId AND q.q3 IS NOT NULL AND TRIM(q.q3) <> '' WHERE d.nationality = 'German' AND d.dob >= '1971-01-01' AND d.dob <= '1985-12-31' GROUP BY d.driverId ORDER BY q3_count DESC, d.dob ASC;"
+   ]
+  },
+  {
+   "id": "q272",
+   "in": "formula_1",
+   "was": 1,
+   "was_sql": [
+    "WITH final AS (SELECT cs.constructorId, r.year, cs.points, ROW_NUMBER() OVER (PARTITION BY cs.constructorId, r.year ORDER BY r.round DESC) AS rn FROM constructorStandings cs JOIN races r ON r.raceId = cs.raceId), season_pts AS (SELECT constructorId, SUM(points) AS pts FROM final WHERE rn = 1 GROUP BY constructorId), career AS (SELECT c.name, c.url, COALESCE(sp.pts, 0) AS career_points FROM constructors c LEFT JOIN season_pts sp ON sp.constructorId = c.constructorId WHERE c.nationality = 'Italian'), ranked AS (SELECT name, url, career_points, RANK() OVER (ORDER BY career_points DESC) AS rnk FROM career) SELECT name, career_points, url, rnk FROM ranked WHERE rnk <= 3 ORDER BY rnk, name",
+    "WITH season_ends AS (SELECT r.raceId, r.year FROM races r WHERE r.round = (SELECT MAX(r2.round) FROM races r2 WHERE r2.year = r.year)), totals AS (SELECT c.constructorId, c.name, c.url, COALESCE(SUM(cs.points), 0) AS career_points FROM constructors c CROSS JOIN season_ends se LEFT JOIN constructorStandings cs ON cs.raceId = se.raceId AND cs.constructorId = c.constructorId WHERE c.nationality = 'Italian' GROUP BY c.constructorId, c.name, c.url), ranked AS (SELECT name, career_points, url, RANK() OVER (ORDER BY career_points DESC) AS rnk FROM totals) SELECT name, career_points, url FROM ranked WHERE rnk <= 3 ORDER BY rnk, name",
+    "WITH season_end AS (SELECT cs.constructorId, r.year, cs.points FROM constructorStandings cs JOIN races r ON r.raceId = cs.raceId WHERE r.round = (SELECT MAX(r2.round) FROM constructorStandings cs2 JOIN races r2 ON r2.raceId = cs2.raceId WHERE cs2.constructorId = cs.constructorId AND r2.year = r.year)), career AS (SELECT c.constructorId, c.name, c.url, COALESCE(SUM(se.points), 0) AS career_points FROM constructors c LEFT JOIN season_end se ON se.constructorId = c.constructorId WHERE c.nationality = 'Italian' GROUP BY c.constructorId, c.name, c.url), ranked AS (SELECT name, url, career_points, RANK() OVER (ORDER BY career_points DESC) AS rnk FROM career) SELECT name, career_points, url FROM ranked WHERE rnk <= 3 ORDER BY rnk, name;"
+   ],
+   "is": 2,
+   "is_sql": [
+    "WITH lastrace AS (SELECT r.year, MAX(r.round) AS mr FROM races r JOIN constructorStandings cs ON cs.raceId = r.raceId GROUP BY r.year), lr AS (SELECT r.raceId, r.year FROM races r JOIN lastrace l ON l.year = r.year AND r.round = l.mr), career AS (SELECT cs.constructorId, SUM(cs.points) AS career_points FROM constructorStandings cs JOIN lr ON lr.raceId = cs.raceId GROUP BY cs.constructorId), ranked AS (SELECT c.name, COALESCE(k.career_points, 0) AS career_points, c.url, RANK() OVER (ORDER BY COALESCE(k.career_points, 0) DESC) AS rnk FROM constructors c LEFT JOIN career k ON k.constructorId = c.constructorId WHERE c.nationality = 'Italian') SELECT name, career_points, url FROM ranked WHERE rnk <= 3 ORDER BY career_points DESC, name;",
+    "WITH season_final AS (SELECT r.year, cs.constructorId, cs.points, ROW_NUMBER() OVER (PARTITION BY r.year, cs.constructorId ORDER BY r.round DESC) AS rn FROM constructorStandings cs JOIN races r ON r.raceId = cs.raceId), career AS (SELECT constructorId, SUM(points) AS career_points FROM season_final WHERE rn = 1 GROUP BY constructorId), italian AS (SELECT c.name, c.url, COALESCE(k.career_points, 0) AS career_points FROM constructors c LEFT JOIN career k ON k.constructorId = c.constructorId WHERE c.nationality = 'Italian'), ranked AS (SELECT name, career_points, url, RANK() OVER (ORDER BY career_points DESC) AS rnk FROM italian) SELECT name, career_points, url FROM ranked WHERE rnk <= 3 ORDER BY rnk, name",
+    "WITH last_race AS (SELECT r.raceId, r.year FROM races r WHERE r.round = (SELECT MAX(r2.round) FROM races r2 WHERE r2.year = r.year)), season_pts AS (SELECT cs.constructorId, SUM(cs.points) AS career_points FROM constructorStandings cs JOIN last_race lr ON lr.raceId = cs.raceId GROUP BY cs.constructorId), ital AS (SELECT c.name, c.url, COALESCE(sp.career_points, 0) AS career_points FROM constructors c LEFT JOIN season_pts sp ON sp.constructorId = c.constructorId WHERE c.nationality = 'Italian'), ranked AS (SELECT name, url, career_points, RANK() OVER (ORDER BY career_points DESC) AS rnk FROM ital) SELECT name, career_points, url FROM ranked WHERE rnk <= 3 ORDER BY career_points DESC"
+   ],
+   "is_without_point_5": 1,
+   "is_without_point_5_sql": [
+    "WITH season_final AS (SELECT cs.constructorId, r.year, cs.points, ROW_NUMBER() OVER (PARTITION BY cs.constructorId, r.year ORDER BY r.round DESC, cs.raceId DESC) AS rn FROM constructorStandings cs JOIN races r ON r.raceId = cs.raceId), career AS (SELECT c.constructorId, c.name, c.url, COALESCE(SUM(sf.points), 0) AS careerPoints FROM constructors c LEFT JOIN season_final sf ON sf.constructorId = c.constructorId AND sf.rn = 1 WHERE c.nationality = 'Italian' GROUP BY c.constructorId, c.name, c.url), ranked AS (SELECT name, careerPoints, url, RANK() OVER (ORDER BY careerPoints DESC) AS rk FROM career) SELECT name, careerPoints, url FROM ranked WHERE rk <= 3 ORDER BY rk, name",
+    "WITH final_races AS (SELECT r.raceId FROM races r WHERE r.round = (SELECT MAX(r2.round) FROM races r2 WHERE r2.year = r.year)), career AS (SELECT c.constructorId, c.name, c.url, COALESCE(SUM(cs.points), 0) AS career_points FROM constructors c LEFT JOIN constructorStandings cs ON cs.constructorId = c.constructorId AND cs.raceId IN (SELECT raceId FROM final_races) WHERE c.nationality = 'Italian' GROUP BY c.constructorId, c.name, c.url), ranked AS (SELECT name, career_points, url, RANK() OVER (ORDER BY career_points DESC) AS rnk FROM career) SELECT name, career_points, url FROM ranked WHERE rnk <= 3 ORDER BY rnk, name",
+    "WITH season_end AS (SELECT year, MAX(round) AS last_round FROM races GROUP BY year), final_race AS (SELECT r.raceId FROM races r JOIN season_end s ON r.year = s.year AND r.round = s.last_round), career AS (SELECT c.constructorId, c.name, c.url, COALESCE(SUM(cs.points), 0) AS career_points FROM constructors c LEFT JOIN constructorStandings cs ON cs.constructorId = c.constructorId AND cs.raceId IN (SELECT raceId FROM final_race) WHERE c.nationality = 'Italian' GROUP BY c.constructorId), ranked AS (SELECT name, career_points, url, RANK() OVER (ORDER BY career_points DESC) AS rnk FROM career) SELECT name, career_points, url FROM ranked WHERE rnk <= 3 ORDER BY career_points DESC"
+   ]
+  },
+  {
+   "id": "q277",
+   "in": "formula_1",
+   "was": 2,
+   "was_sql": [
+    "SELECT COUNT(DISTINCT q.driverId) FROM qualifying q JOIN races r ON q.raceId = r.raceId WHERE r.year = 1995 AND q.q1 > '2:00.000';",
+    "SELECT COUNT(DISTINCT q.driverId) FROM qualifying q JOIN races r ON q.raceId = r.raceId WHERE r.year = 1995 AND q.q1 LIKE '%:%' AND (CAST(substr(q.q1, 1, instr(q.q1, ':') - 1) AS INTEGER) * 60 + CAST(substr(q.q1, instr(q.q1, ':') + 1) AS REAL)) > 120",
+    "SELECT COUNT(DISTINCT q.driverId) FROM qualifying q JOIN races r ON q.raceId = r.raceId WHERE r.year = 1995 AND q.q1 LIKE '%:%' AND (CAST(substr(q.q1, 1, instr(q.q1, ':') - 1) AS REAL) * 60 + CAST(substr(q.q1, instr(q.q1, ':') + 1) AS REAL)) > 120"
+   ],
+   "is": 1,
+   "is_sql": [
+    "SELECT COUNT(DISTINCT q.driverId) AS driver_count FROM qualifying q JOIN races r ON q.raceId = r.raceId WHERE substr(r.date, 1, 4) = '1995' AND q.q1 IS NOT NULL AND (CAST(substr(q.q1, 1, instr(q.q1, ':') - 1) AS INTEGER) * 60000 + CAST(substr(q.q1, instr(q.q1, ':') + 1, 2) AS INTEGER) * 1000 + CAST(substr(q.q1, instr(q.q1, ':') + 4, 3) AS INTEGER)) > 120000;",
+    "SELECT COUNT(DISTINCT q.driverId) FROM qualifying q JOIN races r ON q.raceId = r.raceId WHERE r.year = 1995 AND q.q1 > '2:00.000'",
+    "SELECT COUNT(DISTINCT q.driverId) FROM qualifying q JOIN races r ON q.raceId = r.raceId WHERE r.year = 1995 AND q.q1 > '2:00.000';"
+   ],
+   "is_without_point_5": 1,
+   "is_without_point_5_sql": [
+    "SELECT COUNT(DISTINCT q.driverId) FROM qualifying q JOIN races r ON q.raceId = r.raceId WHERE substr(r.date, 1, 4) = '1995' AND q.q1 > '2:00.000';",
+    "SELECT COUNT(DISTINCT q.driverId) FROM qualifying q JOIN races r ON q.raceId = r.raceId WHERE r.year = 1995 AND q.q1 > '2:00.000';",
+    "SELECT COUNT(DISTINCT q.driverId) FROM qualifying q JOIN races r ON q.raceId = r.raceId WHERE r.year = 1995 AND q.q1 IS NOT NULL AND instr(q.q1, ':') > 0 AND (CAST(substr(q.q1, 1, instr(q.q1, ':') - 1) AS INTEGER) * 60 + CAST(substr(q.q1, instr(q.q1, ':') + 1) AS REAL)) > 120"
+   ]
+  },
+  {
+   "id": "q326",
+   "in": "student_club",
+   "was": 0,
+   "was_sql": [
+    "WITH RECURSIVE split(id, item, rest) AS (SELECT e.expense_id, '', e.expense_description || ',' FROM expense e JOIN budget b ON e.link_to_budget = b.budget_id WHERE b.category = 'Food' UNION ALL SELECT id, TRIM(SUBSTR(rest, 1, INSTR(rest, ',') - 1)), SUBSTR(rest, INSTR(rest, ',') + 1) FROM split WHERE rest <> '') SELECT LOWER(item) AS item_name, COUNT(DISTINCT id) AS record_count FROM split WHERE item <> '' GROUP BY item_name ORDER BY record_count DESC, item_name ASC LIMIT 1;",
+    "SELECT e.expense_description, COUNT(*) AS purchase_count FROM expense AS e JOIN budget AS b ON e.link_to_budget = b.budget_id WHERE b.category = 'Food' GROUP BY e.expense_description ORDER BY purchase_count DESC, e.expense_description ASC LIMIT 10;",
+    "SELECT e.expense_description AS item, COUNT(*) AS purchase_records FROM expense e JOIN budget b ON e.link_to_budget = b.budget_id WHERE b.category = 'Food' GROUP BY e.expense_description ORDER BY purchase_records DESC, item ASC LIMIT 10;"
+   ],
+   "is": 0,
+   "is_sql": [
+    "SELECT e.expense_description, COUNT(*) AS record_count FROM expense e JOIN budget b ON e.link_to_budget = b.budget_id WHERE b.category = 'Food' GROUP BY e.expense_description ORDER BY record_count DESC, e.expense_description ASC LIMIT 1;",
+    "SELECT e.expense_description, COUNT(*) AS record_count FROM expense e JOIN budget b ON e.link_to_budget = b.budget_id WHERE b.category = 'Food' GROUP BY e.expense_description ORDER BY record_count DESC, e.expense_description ASC LIMIT 1;",
+    "SELECT e.expense_description, COUNT(*) AS purchase_count FROM expense e JOIN budget b ON e.link_to_budget = b.budget_id WHERE b.category = 'Food' GROUP BY e.expense_description ORDER BY purchase_count DESC, e.expense_description ASC LIMIT 1;"
+   ],
+   "is_without_point_5": 0,
+   "is_without_point_5_sql": [
+    "SELECT e.expense_description, COUNT(*) AS purchase_count FROM expense e JOIN budget b ON e.link_to_budget = b.budget_id WHERE b.category = 'Food' GROUP BY e.expense_description ORDER BY purchase_count DESC, e.expense_description ASC LIMIT 10;",
+    "SELECT e.expense_description, COUNT(*) AS record_count FROM expense e JOIN budget b ON e.link_to_budget = b.budget_id WHERE b.category = 'Food' GROUP BY e.expense_description ORDER BY record_count DESC, e.expense_description ASC LIMIT 1;",
+    "SELECT e.expense_description, COUNT(*) AS record_count FROM expense e JOIN budget b ON e.link_to_budget = b.budget_id WHERE b.category = 'Food' GROUP BY e.expense_description ORDER BY record_count DESC, e.expense_description ASC LIMIT 1;"
+   ]
+  },
+  {
+   "id": "q328",
+   "in": "student_club",
+   "was": 1,
+   "was_sql": [
+    "SELECT e.event_name, e.event_date, (SELECT COALESCE(SUM(b.amount), 0) FROM budget b WHERE b.link_to_event = e.event_id) AS total_budget, (SELECT COUNT(*) FROM attendance a WHERE a.link_to_event = e.event_id) AS attendee_count FROM event e ORDER BY e.event_name ASC, e.event_date ASC;",
+    "SELECT e.event_name, e.event_date, (SELECT SUM(b.amount) FROM budget b WHERE b.link_to_event = e.event_id) AS total_budgeted, (SELECT COUNT(a.link_to_member) FROM attendance a WHERE a.link_to_event = e.event_id) AS num_attendees FROM event e ORDER BY e.event_name ASC, e.event_date ASC;",
+    "SELECT e.event_name, e.event_date, (SELECT SUM(b.amount) FROM budget b WHERE b.link_to_event = e.event_id) AS total_budget, (SELECT COUNT(a.link_to_member) FROM attendance a WHERE a.link_to_event = e.event_id) AS member_count FROM event e ORDER BY e.event_name ASC, e.event_date ASC"
+   ],
+   "is": 0,
+   "is_sql": [
+    "SELECT e.event_name, e.event_date, (SELECT SUM(b.amount) FROM budget b WHERE b.link_to_event = e.event_id) AS total_budget, (SELECT COUNT(*) FROM attendance a WHERE a.link_to_event = e.event_id) AS attendees FROM event e ORDER BY e.event_name ASC, e.event_date ASC",
+    "SELECT e.event_name, e.event_date, (SELECT SUM(b.amount) FROM budget b WHERE b.link_to_event = e.event_id) AS total_budget, (SELECT COUNT(a.link_to_member) FROM attendance a WHERE a.link_to_event = e.event_id) AS attendees FROM event e ORDER BY e.event_name ASC, e.event_date ASC",
+    "SELECT e.event_name, e.event_date, (SELECT SUM(b.amount) FROM budget b WHERE b.link_to_event = e.event_id) AS total_budget, (SELECT COUNT(*) FROM attendance a WHERE a.link_to_event = e.event_id) AS attendee_count FROM event e ORDER BY e.event_name ASC, e.event_date ASC;"
+   ],
+   "is_without_point_5": 1,
+   "is_without_point_5_sql": [
+    "SELECT e.event_name, e.event_date, (SELECT SUM(b.amount) FROM budget b WHERE b.link_to_event = e.event_id) AS total_budget, (SELECT COUNT(a.link_to_member) FROM attendance a WHERE a.link_to_event = e.event_id) AS num_attendees FROM event e ORDER BY e.event_name ASC, e.event_date ASC;",
+    "SELECT e.event_name, e.event_date, (SELECT SUM(b.amount) FROM budget b WHERE b.link_to_event = e.event_id) AS total_budgeted, (SELECT COUNT(*) FROM attendance a WHERE a.link_to_event = e.event_id) AS attendee_count FROM event e ORDER BY e.event_name ASC, e.event_date ASC",
+    "SELECT e.event_name, e.event_date, COALESCE(b.total_amount, 0) AS total_budgeted, COALESCE(a.attendee_count, 0) AS attendees FROM event e LEFT JOIN (SELECT link_to_event, SUM(amount) AS total_amount FROM budget GROUP BY link_to_event) b ON b.link_to_event = e.event_id LEFT JOIN (SELECT link_to_event, COUNT(link_to_member) AS attendee_count FROM attendance GROUP BY link_to_event) a ON a.link_to_event = e.event_id ORDER BY e.event_name ASC, e.event_date ASC;"
+   ]
+  },
+  {
+   "id": "q343",
+   "in": "superhero",
+   "was": 3,
+   "was_sql": [
+    "SELECT AVG(s.height_cm) AS avg_height_cm FROM superhero s JOIN publisher p ON p.id = s.publisher_id WHERE p.publisher_name = 'Marvel Comics' AND s.height_cm > 0 AND EXISTS (SELECT 1 FROM hero_power hp WHERE hp.hero_id = s.id AND hp.power_id IS NOT NULL AND hp.power_id NOT IN (SELECT hp2.power_id FROM hero_power hp2 JOIN superhero s2 ON s2.id = hp2.hero_id JOIN publisher p2 ON p2.id = s2.publisher_id WHERE p2.publisher_name = 'DC Comics' AND hp2.power_id IS NOT NULL));",
+    "SELECT AVG(s.height_cm) AS avg_height_cm FROM superhero s WHERE s.publisher_id = 13 AND s.height_cm > 0 AND EXISTS (SELECT 1 FROM hero_power hp WHERE hp.hero_id = s.id AND hp.power_id IS NOT NULL AND hp.power_id NOT IN (SELECT hp2.power_id FROM hero_power hp2 JOIN superhero s2 ON s2.id = hp2.hero_id WHERE s2.publisher_id = 4 AND hp2.power_id IS NOT NULL));",
+    "SELECT AVG(s.height_cm) FROM superhero s JOIN publisher p ON p.id = s.publisher_id WHERE p.publisher_name = 'Marvel Comics' AND s.height_cm > 0 AND EXISTS (SELECT 1 FROM hero_power hp WHERE hp.hero_id = s.id AND NOT EXISTS (SELECT 1 FROM hero_power dp JOIN superhero ds ON ds.id = dp.hero_id JOIN publisher dpub ON dpub.id = ds.publisher_id WHERE dpub.publisher_name = 'DC Comics' AND dp.power_id = hp.power_id));"
+   ],
+   "is": 2,
+   "is_sql": [
+    "SELECT AVG(s.height_cm) FROM superhero s JOIN publisher p ON s.publisher_id = p.id WHERE p.publisher_name = 'Marvel Comics' AND s.height_cm > 0 AND EXISTS (SELECT 1 FROM hero_power hp WHERE hp.hero_id = s.id AND hp.power_id IS NOT NULL AND hp.power_id NOT IN (SELECT hp2.power_id FROM hero_power hp2 JOIN superhero s2 ON hp2.hero_id = s2.id JOIN publisher p2 ON s2.publisher_id = p2.id WHERE p2.publisher_name = 'DC Comics' AND hp2.power_id IS NOT NULL));",
+    "SELECT AVG(s.height_cm) AS avg_height_cm FROM superhero s WHERE s.publisher_id = 13 AND s.height_cm > 0 AND EXISTS (SELECT 1 FROM hero_power hp WHERE hp.hero_id = s.id AND hp.power_id IS NOT NULL AND hp.power_id NOT IN (SELECT hp2.power_id FROM hero_power hp2 JOIN superhero d ON d.id = hp2.hero_id WHERE d.publisher_id = 4 AND hp2.power_id IS NOT NULL));",
+    "SELECT AVG(s.height_cm) AS avg_height_cm FROM superhero s JOIN publisher p ON s.publisher_id = p.id WHERE p.publisher_name = 'Marvel Comics' AND s.height_cm IS NOT NULL AND EXISTS (SELECT 1 FROM hero_power hp WHERE hp.hero_id = s.id AND NOT EXISTS (SELECT 1 FROM hero_power hd JOIN superhero dc ON hd.hero_id = dc.id JOIN publisher dp ON dc.publisher_id = dp.id WHERE dp.publisher_name = 'DC Comics' AND hd.power_id = hp.power_id))"
+   ],
+   "is_without_point_5": 3,
+   "is_without_point_5_sql": [
+    "SELECT AVG(s.height_cm) AS avg_height_cm FROM superhero s JOIN publisher p ON s.publisher_id = p.id WHERE p.publisher_name = 'Marvel Comics' AND s.height_cm > 0 AND EXISTS (SELECT 1 FROM hero_power hp WHERE hp.hero_id = s.id AND hp.power_id IS NOT NULL AND hp.power_id NOT IN (SELECT hp2.power_id FROM hero_power hp2 JOIN superhero s2 ON hp2.hero_id = s2.id JOIN publisher p2 ON s2.publisher_id = p2.id WHERE p2.publisher_name = 'DC Comics' AND hp2.power_id IS NOT NULL));",
+    "SELECT AVG(s.height_cm) AS avg_height_cm FROM superhero s WHERE s.publisher_id = 13 AND s.height_cm IS NOT NULL AND s.height_cm > 0 AND EXISTS (SELECT 1 FROM hero_power hp WHERE hp.hero_id = s.id AND NOT EXISTS (SELECT 1 FROM hero_power hp2 JOIN superhero dc ON dc.id = hp2.hero_id WHERE hp2.power_id = hp.power_id AND dc.publisher_id = 4))",
+    "SELECT AVG(s.height_cm) FROM superhero s WHERE s.publisher_id = 13 AND s.height_cm > 0 AND EXISTS (SELECT 1 FROM hero_power hp WHERE hp.hero_id = s.id AND hp.power_id IS NOT NULL AND hp.power_id NOT IN (SELECT hp2.power_id FROM hero_power hp2 JOIN superhero s2 ON s2.id = hp2.hero_id WHERE s2.publisher_id = 4 AND hp2.power_id IS NOT NULL))"
+   ]
+  },
+  {
+   "id": "q345",
+   "in": "superhero",
+   "was": 1,
+   "was_sql": [
+    "SELECT ROUND(AVG(s.weight_kg), 1) AS avg_weight_kg FROM superhero AS s JOIN colour AS c ON s.skin_colour_id = c.id WHERE c.colour = 'Green' AND s.weight_kg IS NOT NULL AND s.weight_kg <> -99;",
+    "SELECT ROUND(AVG(s.weight_kg), 1) AS avg_weight_kg FROM superhero s JOIN colour c ON s.skin_colour_id = c.id WHERE c.colour = 'Green' AND s.weight_kg IS NOT NULL AND s.weight_kg <> -99;",
+    "SELECT ROUND(AVG(s.weight_kg), 1) AS avg_weight_kg FROM superhero AS s JOIN colour AS c ON s.skin_colour_id = c.id WHERE c.colour = 'Green' AND s.weight_kg > 0;"
+   ],
+   "is": 0,
+   "is_sql": [
+    "SELECT ROUND(AVG(s.weight_kg), 1) AS avg_weight_kg FROM superhero AS s JOIN colour AS c ON s.skin_colour_id = c.id WHERE c.colour = 'Green' AND s.weight_kg IS NOT NULL",
+    "SELECT ROUND(AVG(s.weight_kg), 1) AS avg_weight_kg FROM superhero s JOIN colour c ON s.skin_colour_id = c.id WHERE c.colour = 'Green' AND s.weight_kg IS NOT NULL",
+    "SELECT ROUND(AVG(s.weight_kg), 1) FROM superhero AS s JOIN colour AS c ON s.skin_colour_id = c.id WHERE c.colour = 'Green' AND s.weight_kg IS NOT NULL;"
+   ],
+   "is_without_point_5": 3,
+   "is_without_point_5_sql": [
+    "SELECT ROUND(AVG(s.weight_kg), 1) AS avg_weight_kg FROM superhero s JOIN colour c ON s.skin_colour_id = c.id WHERE c.colour = 'Green' AND s.weight_kg IS NOT NULL AND s.weight_kg > 0",
+    "SELECT ROUND(AVG(s.weight_kg), 1) FROM superhero AS s JOIN colour AS c ON s.skin_colour_id = c.id WHERE c.colour = 'Green' AND s.weight_kg IS NOT NULL AND s.weight_kg > 0;",
+    "SELECT ROUND(AVG(s.weight_kg), 1) AS avg_weight_kg FROM superhero s JOIN colour c ON s.skin_colour_id = c.id WHERE c.colour = 'Green' AND s.weight_kg IS NOT NULL AND s.weight_kg > 0;"
+   ]
+  },
+  {
+   "id": "q423",
+   "in": "thrombosis_prediction",
+   "was": 3,
+   "was_sql": [
+    "SELECT COUNT(DISTINCT ID) AS n FROM Laboratory WHERE SSA IS NOT NULL AND SSA NOT IN ('negative', '0') AND ID IN (SELECT ID FROM Laboratory WHERE `U-PRO` IS NOT NULL AND `U-PRO` NOT IN ('-', 'negative', '0', 'None'))",
+    "SELECT COUNT(*) AS patients FROM (SELECT ID FROM Laboratory GROUP BY ID HAVING SUM(CASE WHEN SSA IS NOT NULL AND SSA NOT IN ('negative', '0') THEN 1 ELSE 0 END) > 0 AND SUM(CASE WHEN `U-PRO` IS NOT NULL AND `U-PRO` NOT IN ('-', 'negative') THEN 1 ELSE 0 END) > 0);",
+    "SELECT COUNT(*) AS n FROM (SELECT ID FROM Laboratory WHERE SSA IS NOT NULL AND SSA NOT IN ('negative', '0') GROUP BY ID) a INNER JOIN (SELECT ID FROM Laboratory WHERE `U-PRO` IS NOT NULL AND `U-PRO` <> '-' GROUP BY ID) b ON a.ID = b.ID"
+   ],
+   "is": 0,
+   "is_sql": [
+    "SELECT COUNT(DISTINCT ID) FROM Laboratory WHERE SSA IS NOT NULL AND SSA NOT IN ('negative', '0') AND ID IN (SELECT ID FROM Laboratory WHERE `U-PRO` IS NOT NULL AND `U-PRO` NOT IN ('negative', 'None'))",
+    "SELECT COUNT(DISTINCT ID) FROM Laboratory WHERE ID IN (SELECT ID FROM Laboratory WHERE SSA IS NOT NULL AND SSA NOT IN ('negative', '0')) AND ID IN (SELECT ID FROM Laboratory WHERE `U-PRO` IS NOT NULL AND `U-PRO` NOT IN ('negative', 'None'))",
+    "SELECT COUNT(*) FROM (SELECT ID FROM Laboratory GROUP BY ID HAVING SUM(CASE WHEN SSA NOT IN ('negative','0') THEN 1 ELSE 0 END) > 0 AND SUM(CASE WHEN `U-PRO` NOT IN ('negative','None') THEN 1 ELSE 0 END) > 0)"
+   ],
+   "is_without_point_5": 2,
+   "is_without_point_5_sql": [
+    "SELECT COUNT(*) FROM (SELECT ID FROM Laboratory GROUP BY ID HAVING SUM(CASE WHEN SSA IS NOT NULL AND SSA <> 'None' AND SSA <> 'negative' AND SSA <> '0' THEN 1 ELSE 0 END) > 0 AND SUM(CASE WHEN `U-PRO` IS NOT NULL AND `U-PRO` <> 'None' AND `U-PRO` <> 'negative' THEN 1 ELSE 0 END) > 0)",
+    "SELECT COUNT(*) FROM Patient p WHERE EXISTS (SELECT 1 FROM Laboratory l WHERE l.ID = p.ID AND LOWER(TRIM(l.SSA)) NOT IN ('', '-', '0', 'negative', 'none')) AND EXISTS (SELECT 1 FROM Laboratory l WHERE l.ID = p.ID AND LOWER(TRIM(l.`U-PRO`)) NOT IN ('', '-', '0', 'negative', 'none'))",
+    "SELECT COUNT(DISTINCT ID) FROM Laboratory WHERE ID IN (SELECT ID FROM Laboratory WHERE SSA IS NOT NULL AND SSA NOT IN ('negative', '0')) AND ID IN (SELECT ID FROM Laboratory WHERE `U-PRO` IS NOT NULL AND `U-PRO` NOT IN ('-', 'negative'))"
+   ]
+  },
+  {
+   "id": "q489",
+   "in": "toxicology",
+   "was": 1,
+   "was_sql": [
+    "SELECT m.label, COUNT(DISTINCT m.molecule_id) AS cnt FROM molecule m JOIN bond b ON b.molecule_id = m.molecule_id WHERE b.bond_type = '#' GROUP BY m.label",
+    "SELECT m.label, COUNT(DISTINCT m.molecule_id) AS n FROM molecule m JOIN bond b ON m.molecule_id = b.molecule_id WHERE b.bond_type = '#' GROUP BY m.label;",
+    "SELECT ROUND(100.0 * SUM(CASE WHEN m.label = '+' THEN 1 ELSE 0 END) / COUNT(*), 2) AS pct_carcinogenic, ROUND(100.0 * SUM(CASE WHEN m.label = '-' THEN 1 ELSE 0 END) / COUNT(*), 2) AS pct_non_carcinogenic FROM molecule m WHERE m.molecule_id IN (SELECT DISTINCT b.molecule_id FROM bond b WHERE b.bond_type = '#');"
+   ],
+   "is": 3,
+   "is_sql": [
+    "SELECT ROUND(100.0 * SUM(CASE WHEN m.label = '+' THEN 1 ELSE 0 END) / COUNT(*), 2) AS carcinogenic_percent, ROUND(100.0 * SUM(CASE WHEN m.label = '-' THEN 1 ELSE 0 END) / COUNT(*), 2) AS non_carcinogenic_percent FROM molecule m WHERE m.molecule_id IN (SELECT molecule_id FROM bond WHERE bond_type = '#');",
+    "SELECT ROUND(100.0 * SUM(CASE WHEN label = '+' THEN 1 ELSE 0 END) / COUNT(*), 2) AS carcinogenic_percent, ROUND(100.0 * SUM(CASE WHEN label = '-' THEN 1 ELSE 0 END) / COUNT(*), 2) AS non_carcinogenic_percent FROM molecule WHERE molecule_id IN (SELECT molecule_id FROM bond WHERE bond_type = '#')",
+    "SELECT ROUND(100.0 * SUM(CASE WHEN m.label = '+' THEN 1 ELSE 0 END) / COUNT(*), 2) AS carcinogenic_percent, ROUND(100.0 * SUM(CASE WHEN m.label = '-' THEN 1 ELSE 0 END) / COUNT(*), 2) AS non_carcinogenic_percent FROM molecule m WHERE m.label IN ('+', '-') AND m.molecule_id IN (SELECT b.molecule_id FROM bond b WHERE b.bond_type = '#')"
+   ],
+   "is_without_point_5": 3,
+   "is_without_point_5_sql": [
+    "SELECT ROUND(100.0 * SUM(CASE WHEN m.label = '+' THEN 1 ELSE 0 END) / COUNT(*), 2) AS pct_carcinogenic, ROUND(100.0 * SUM(CASE WHEN m.label = '-' THEN 1 ELSE 0 END) / COUNT(*), 2) AS pct_non_carcinogenic FROM molecule m WHERE m.molecule_id IN (SELECT b.molecule_id FROM bond b WHERE b.bond_type = '#')",
+    "SELECT ROUND(100.0 * SUM(CASE WHEN m.label = '+' THEN 1 ELSE 0 END) / COUNT(*), 2) AS pct_carcinogenic, ROUND(100.0 * SUM(CASE WHEN m.label = '-' THEN 1 ELSE 0 END) / COUNT(*), 2) AS pct_non_carcinogenic FROM molecule m WHERE m.molecule_id IN (SELECT b.molecule_id FROM bond b WHERE b.bond_type = '#')",
+    "SELECT ROUND(100.0 * SUM(CASE WHEN m.label = '+' THEN 1 ELSE 0 END) / COUNT(*), 2) AS carcinogenic_pct, ROUND(100.0 * SUM(CASE WHEN m.label = '-' THEN 1 ELSE 0 END) / COUNT(*), 2) AS non_carcinogenic_pct FROM molecule m WHERE m.molecule_id IN (SELECT molecule_id FROM bond WHERE bond_type = '#')"
+   ]
+  }
+ ]
+}

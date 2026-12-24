@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "Fexanomi (FXNM) and Teqaqodi (TQQD) both missed EPS, with the misses widening versus their previous surprises (-13.45 vs -5.17, and -9.77 vs -7.52), alongside insider selling and downward analyst revisions. Lezajovi (LZJV) beat by 18.08 with insider buying and upward revisions of 5.61. My recent TQQD short missed and LZJV short missed, so I am giving the TQQD short low conviction and keeping LZJV on the long side, where my recent calls have hit.",
+  "trades": [
+   {
+    "symbol": "FXNM",
+    "direction": "short",
+    "thesis": "EPS surprise of -13.45 is worse than the previous -5.17, insiders are net sellers, and the consensus EPS change is -6.54. Every signal points the same way.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "short",
+    "thesis": "EPS surprise of -9.77 is worse than the previous -7.52, and the consensus EPS change of -8.24 is negative with insider selling. My recent TQQD short missed, so I size this as low conviction.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "long",
+    "thesis": "EPS surprise of 18.08 beats the previous 5.32, insiders are buying, and the consensus EPS change is 5.61. The beat is accelerating and is backed by both insider and analyst signals.",
+    "conviction": "high"
+   }
+  ]
+ },
+ "failure": null
+}

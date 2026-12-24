@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "All three names reported earnings beats on the same day, with insiders buying and analyst consensus revising upward. The beats are broadly similar, so I see the signals as a shared positive backdrop rather than a clear ranking. Conviction is modest because a single-day benchmark comparison is noisy.",
+    "trades": [
+      {
+        "symbol": "QGVP",
+        "direction": "long",
+        "thesis": "QGVP has the strongest combined picture of the three: surprise_pct 11.45 is the largest beat on the desk and improves on previous_surprise_pct 6.87. Insider filings show a buy of total_usd_thousands 792 across 4 insiders, and the analyst consensus_eps_change_pct moved to 8.28.",
+        "evidence": [
+          11.45,
+          6.87,
+          792,
+          8.28
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "CFQN",
+        "direction": "long",
+        "thesis": "CFQN beat with surprise_pct 10.75, up from previous_surprise_pct 6.62, and insiders bought total_usd_thousands 634. The analyst consensus_eps_change_pct of 6.76 is the weakest revision of the three, and it rests on only a small analyst count, so conviction is low.",
+        "evidence": [
+          10.75,
+          6.62,
+          634,
+          6.76
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "FBQN",
+        "direction": "long",
+        "thesis": "FBQN has the largest insider buy, total_usd_thousands 943 across 4 insiders, and a surprise_pct of 10.41 over previous_surprise_pct 5.37. Its consensus_eps_change_pct of 5.17 is the smallest revision, so the momentum case is solid but less strong than QGVP's.",
+        "evidence": [
+          10.41,
+          5.37,
+          943,
+          5.17
+        ],
+        "conviction": "medium"
+      }
+    ]
+  },
+  "failure": null
+}

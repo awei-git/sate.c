@@ -1,0 +1,95 @@
+{
+  "perpetual_swaps": [
+    {
+      "symbol": "JLZJ",
+      "name": "Jelazoji perpetual swap",
+      "contract": "JLZJ-PERP",
+      "observed_on": "2026-12-20",
+      "positioning": {
+        "funding_pct": -0.213,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 46.7,
+        "oi_change_5d_pct": 23.37,
+        "liquidation_cluster_usd": 44.46,
+        "long_short_ratio": 0.405,
+        "volume_24h_usd_millions": 18.02
+      },
+      "news_narrative": {
+        "topic": "downside chase",
+        "mentions_24h": 245,
+        "mentions_change_24h_pct": 27.8,
+        "sentiment_polarity": -0.604
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": -29.4
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "WZJS",
+      "name": "Wezajosi perpetual swap",
+      "contract": "WZJS-PERP",
+      "observed_on": "2026-12-20",
+      "positioning": {
+        "funding_pct": -0.152,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 79.1,
+        "oi_change_5d_pct": 29.46,
+        "liquidation_cluster_usd": 56.1,
+        "long_short_ratio": 0.575,
+        "volume_24h_usd_millions": 11.41
+      },
+      "news_narrative": {
+        "topic": "downside chase",
+        "mentions_24h": 434,
+        "mentions_change_24h_pct": 32.4,
+        "sentiment_polarity": -0.873
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": -26.4
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "DQNT",
+      "name": "Deqanoti perpetual swap",
+      "contract": "DQNT-PERP",
+      "observed_on": "2026-12-20",
+      "positioning": {
+        "funding_pct": -0.137,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 78.3,
+        "oi_change_5d_pct": 26.15,
+        "liquidation_cluster_usd": 19.9,
+        "long_short_ratio": 0.486,
+        "volume_24h_usd_millions": 11.86
+      },
+      "news_narrative": {
+        "topic": "downside chase",
+        "mentions_24h": 442,
+        "mentions_change_24h_pct": 34.8,
+        "sentiment_polarity": -0.684
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": -16.8
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    }
+  ],
+  "prediction_markets": [
+    {
+      "symbol": "QWLF",
+      "name": "Qewalofi launch deadline contract",
+      "event": "Will the fictional venue launch its matching system by month end?",
+      "observed_on": "2026-12-20",
+      "yes_price_pct": 56.04,
+      "volume_24h_usd_thousands": 54.2,
+      "price_history": [
+        {
+          "observed_on": "2026-12-19",
+          "yes_price_pct": 34.4
+        }
+      ]
+    }
+  ]
+}

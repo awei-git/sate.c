@@ -1,0 +1,137 @@
+{
+ "task_id": "desk-days.t0020",
+ "agent": "crowd-r2",
+ "run_id": "crowd-r2-0020",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "QGVP long",
+    "why": "Micro's second consecutive beat (16.78 surprise), a 621k insider buy cluster, and upward EPS revisions line up with my data: QGVP is crowded short (long_short_ratio 0.479, funding -0.169), so a positive earnings catalyst into a short-heavy book adds squeeze fuel. I agree on direction and would keep sizing modest, since my own edge here is a days-long squeeze view, not a weeks-long fundamental one."
+   },
+   {
+    "analyst": "micro",
+    "trade": "FBQN short",
+    "why": "Micro's second consecutive miss (-10.51) with 753k insider selling and EPS cut 8.88% fits a weakening name. My data shows FBQN already crowded short, with funding -0.213 and downside-chase mentions at 418 (sentiment -0.647). The short is consistent with the fundamental signal, but the crowding is a near-term squeeze risk, so I would not add to it aggressively."
+   },
+   {
+    "analyst": "macro",
+    "trade": "ZMGS short",
+    "why": "HY OAS widening 25.9 bp to 402.5 bp and the credit fund lagging by -3.26% support a short in credit. My data does not cover ZMGS directly, so I cannot confirm it, but the crowd view is neutral on credit and I have no evidence of a crowded credit long that would contradict it."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "CFQN long",
+    "why": "Micro reads CFQN's beat and insider buying as a clean long, but my data shows CFQN is crowded long: long_short_ratio 2.29, funding 0.168 per 8h, and upside-chase mentions at 377 with sentiment 0.644. A crowded long paying funding into an earnings print is vulnerable to a reversal once the catalyst is priced in.",
+    "my_data_says": "CFQN-PERP long_short_ratio 2.29, funding_pct 0.168 (8h), upside-chase mentions 377, sentiment_polarity 0.644; my day-1 CFQN long missed."
+   },
+   {
+    "analyst": "macro",
+    "trade": "ZBWV long",
+    "why": "Macro's duration long rests on the 30Y falling 26.1 bp and slowing payrolls, but its own record is mixed and it flags a hot-CPI risk (CPI rose to 3.61). My data cannot test rates directly, so this is a weaker disagreement than with CFQN; I would size it down rather than reject it.",
+    "my_data_says": "No rates or futures data in the crowd feed; the only relevant signal is that macro's own conviction is medium and its last scored long on ZBWV missed."
+   },
+   {
+    "analyst": "micro",
+    "trade": "QGVP long (sizing)",
+    "why": "Micro sizes QGVP as an add to 382 shares at high confidence, but QGVP's crowd squeeze view is only medium and the book's largest position is already QGVP. Adding into a crowded-short name that is also an earnings bet concentrates risk, so I disagree with the sizing, not the direction.",
+    "my_data_says": "QGVP-PERP long_short_ratio 0.479, funding -0.169, liquidation_cluster_usd 55.1 on the short side; book is 382 shares of QGVP."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "CFQN short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Micro's earnings beat and insider buying raise the risk that the crowded long keeps squeezing on the catalyst, which argues against the short, but the crowding and rising mentions still support it. I hold medium and note that the short and the long are both live."
+   },
+   {
+    "trade": "QGVP long",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Micro's earnings and insider evidence supports the squeeze thesis, so the trade has a fundamental catalyst. I keep medium because my edge is a days-long positioning call and the earnings-day shared catalyst with CFQN adds correlation risk."
+   },
+   {
+    "trade": "FBQN long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro's second consecutive miss and insider selling strengthen the bearish fundamental case against my capitulation long, which argues against it. I keep low confidence and treat this as a contrarian bet that the chase is near exhaustion."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether CFQN is a long to hold after its earnings beat, or a crowded long to fade into the print.",
+   "who_is_right": "I am more likely right on the near-term move. Micro's fundamentals are strong, but CFQN's long_short_ratio of 2.29 and funding of 0.168 show the crowd has already piled in, and the crowd's upside-chase signal has historically led to reversals. Micro is right that the earnings are real, but crowded positioning usually resolves before the thesis plays out.",
+   "what_to_watch": "CFQN-PERP long_short_ratio and funding_pct over the next 1-2 funding periods; a fall in the ratio toward 1.0 with funding turning flat or negative would confirm the crowd is unwinding the long."
+  },
+  "revised_top3": [
+   {
+    "symbol": "CFQN",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "CFQN-PERP is crowded long (long_short_ratio 2.29, funding 0.168 per 8h) with upside-chase mentions at 377. Micro's beat and insider buying are real, but the crowd has priced the catalyst in, so I hold the short against the squeeze risk."
+   },
+   {
+    "symbol": "QGVP",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "QGVP-PERP is crowded short (long_short_ratio 0.479, funding -0.169) with liquidation_cluster 55.1 on the short side. Micro's second beat and 621k insider buying add a fundamental catalyst for a squeeze, but I size this modest because QGVP is already the book's largest position."
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Micro's second consecutive miss and insider selling support the short, but FBQN-PERP is already crowded short (funding -0.213, downside-chase 418), so the squeeze risk is high. I downgrade from my earlier long to a low-confidence short, and I would avoid adding size."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.002856,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 10.775767803192139,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "a2c083a8bde9316a",
+    "outcome": "ok",
+    "elapsed_s": 0.06082606315612793,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "45eebea2dd7854b9",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

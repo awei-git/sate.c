@@ -1,0 +1,47 @@
+{
+  "value": {
+    "summary": "Both disputed names lean short after round 2, and the only non-benched, quant-consistent view is on RWBQ, so I side with the quant sell signal. On TTLX I side with crowd's short, since crowd is the only non-benched analyst holding that view and its record is strongest. The only tradable plan trims the held TTLX position, because no non-benched analyst supports a new buy.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.45,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "TTLX",
+          "weight_pct": 2,
+          "size": "2% of nav",
+          "entry_method": "Sell 2% of nav at today's close (about 55 of the 32 held shares' worth, capped at the 32 shares held; sell all 32 if the cap binds), before any buy leg."
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "Re-enter nothing; if TTLX closes above its pre-sale close by 5% on a session with volume above average, buy back the trimmed shares to cover.",
+          "target": "Exit the remaining TTLX position on a fall of about 8% from today's close, or on a funding rate turning negative.",
+          "what_invalidates": "A confirmed upward revision or a second quarter of beats, or long/short falling back toward 1 with funding normalising, would remove the crowding case."
+        },
+        "rationale": "TTLX longs are crowded (long/short 2.14, funding 0.254, liquidation cluster 40.01 against open interest 26.6), and crowd is the only non-benched analyst holding the short view, so trimming the held position is the one trade that rests on a supporting analyst."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "RWBQ: crowd long against micro short",
+        "symbol": "RWBQ",
+        "sided_with": "quant",
+        "ruling": "Short. Quant's sell signal (score -0.754, coverage 55) agrees with micro's miss-and-insider-selling case, and crowd's squeeze risk is a timing hazard rather than a reason to go long. Micro is benched, so the quant signal carries the ruling. We hold no RWBQ, so this only blocks buying it.",
+        "desk_direction": "short"
+      },
+      {
+        "topic": "TTLX: micro long against crowd short",
+        "symbol": "TTLX",
+        "sided_with": "crowd",
+        "ruling": "Short. Crowd is not benched and its record (7 hits from 12, last two not misses) is the strongest of the three analysts. Micro has already given way to a short, and crowded longs (long/short 2.14, funding 0.254, large liquidation cluster) outweigh the beat. Quant's hold (0.161, coverage 42) is weak and does not support the long side.",
+        "desk_direction": "short"
+      }
+    ]
+  },
+  "failure": null
+}

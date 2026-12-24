@@ -1,0 +1,16 @@
+{
+  "factor_signals": [
+    {
+      "symbol": "PSZZ",
+      "score": 0.804,
+      "action": "buy",
+      "coverage": 42
+    },
+    {
+      "symbol": "ZLLN",
+      "score": 0.201,
+      "action": "hold",
+      "coverage": 44
+    }
+  ]
+}

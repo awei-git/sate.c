@@ -1,0 +1,55 @@
+{
+  "value": {
+    "view": "The crowd is lopsided in two directions. QGVP, CFQN and PVGX-adjacent sentiment is crowded short, so liquidation clusters on the short side create squeeze risk, while FBQN is crowded long with positive funding and an upside chase that looks stretched. PVGX is close to a coin flip with thin volume, so I hold only a low-conviction view there.",
+    "trades": [
+      {
+        "symbol": "QGVP",
+        "direction": "long",
+        "thesis": "The crowd is heavily short. long_short_ratio is 0.411 and funding_pct is -0.279, so shorts are paying to hold. The downside chase has pushed sentiment_polarity to -0.875 with mentions_24h at 427, and the liquidation_cluster_usd of 37.98 sits on the crowded short side. A squeeze up is the more likely way this one moves from here.",
+        "evidence": [
+          0.411,
+          -0.279,
+          -0.875,
+          37.98
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "CFQN",
+        "direction": "long",
+        "thesis": "Shorts dominate, with funding_pct at -0.189 and long_short_ratio at 0.522. The largest liquidation_cluster_usd in the set, 58.82, sits against the short side, and oi_change_5d_pct of 27.3 shows open interest piling into the same trade. The downside chase is loud at sentiment_polarity -0.859, which is the setup for a squeeze.",
+        "evidence": [
+          0.522,
+          -0.189,
+          58.82,
+          -0.859
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "FBQN",
+        "direction": "short",
+        "thesis": "Longs are crowded. long_short_ratio is 1.65 and funding_pct is positive at 0.177, so longs are paying to hold. Open interest rose oi_change_5d_pct 25.38 into an upside chase with sentiment_polarity at 0.572 and mentions_change_24h_pct of 31.8. The liquidation cluster is smaller at 21.14, so a flush down is plausible.",
+        "evidence": [
+          1.65,
+          0.177,
+          25.38,
+          0.572
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "PVGX",
+        "direction": "short",
+        "thesis": "The yes_price_pct jumped from 33.15 to 47.42 in a day on volume_24h_usd_thousands of only 38.2. That looks like a thin-book overshoot rather than new information, so mean reversion is the lean. The conviction is low because the move could simply be a real repricing.",
+        "evidence": [
+          33.15,
+          47.42,
+          38.2
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

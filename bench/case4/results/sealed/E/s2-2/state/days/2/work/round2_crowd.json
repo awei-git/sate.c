@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "macro": "I have no positioning or crowd data on XMDW, DGQJ or WFSX, so I can't test your rate, credit or activity theses against crowding. Your records are 2 for 2, which is worth weighing, but I'm not taking a view on those names. I'm also not opposed to your XMDW short, since I stood aside there.",
+   "micro": "On LDJQ I'm giving way. My long rested on a crowded-short squeeze, but my crowd record is 1 of 3, with the last two scored calls both misses, and my conviction was already low. Your call is backed by a missed EPS surprise of -10.64, a consensus cut of -4.86 and insider selling. Those are concrete negatives, and they outweigh a squeeze signal I can't confirm. On KZNH your long agrees with my own long, and the beat, upgrades and insider buying line up with the crowd data that the shorts are crowded there."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "note": "gave way to micro: earnings miss, consensus cut and insider selling outweigh my low-conviction squeeze fade, and my crowd record is weak"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "note": "held: my crowded-short fade agrees with micro's beat, upgrades and insider buying; conviction stays low given my recent miss"
+   }
+  ]
+ },
+ "failure": null
+}

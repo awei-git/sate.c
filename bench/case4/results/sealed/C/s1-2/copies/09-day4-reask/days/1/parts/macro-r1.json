@@ -1,0 +1,30 @@
+{
+ "artifact": {
+  "regime_view": "Late cycle, with growth slowing faster than inflation is cooling. Unemployment rose to 4.55 and NFP fell to 159 (both observed 2026-12-15), while ISM Manufacturing is at 50.38 (observed 2026-12-15), close to the expansion line. CPI re-accelerated to 3.76 (observed 2026-12-15), but the rate market prices a terminal of 2.95 against an FFR of 4.24 (observed 2026-12-15), so it is pricing cuts. HY OAS widened 47.7bp in 5 days to 408.5 (observed 2026-12-15) while IG OAS sits at 126.4 (observed 2026-12-15), so credit is leaning defensive. Prior-month comparisons (2026-11-17) are more than two weeks old and are not used for the calls.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "ZBWV",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "The 10Y yield is 3.96 (observed 2026-12-15) after a 28.9bp fall over 5 days, and the market terminal of 2.95 sits 42.2 bp below the dots (observed 2026-12-15). Rising unemployment at 4.55 supports further duration gains if the cut path holds.",
+    "risk": "A hot CPI print above the 3.76 level (observed 2026-12-15) could push the front end higher and reverse the rally. The book already holds 196 ZBWV shares, so this adds to existing duration exposure.",
+    "time_horizon": "weeks",
+    "target_return_pct": "3"
+   },
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "HY OAS rose 47.7bp over 5 days to 408.5 (observed 2026-12-15) and HY minus IG widened to 282.1 (observed 2026-12-15), signaling credit stress as unemployment rises to 4.55 (observed 2026-12-15). ZMGS already trails its corporate basket by 1.26 percent over 5 days (observed 2026-12-15).",
+    "risk": "IG OAS at 126.4 (observed 2026-12-15) is stable, so a spread reversal in HY would hurt this short. The book already holds 517 ZMGS shares, which could make the position concentrated.",
+    "time_horizon": "weeks",
+    "target_return_pct": "2"
+   }
+  ],
+  "portfolio_concern": "The book is concentrated in rate-sensitive exposure through ZBWV and ZMGS, and it has 271735.19 in cash. A CPI rebound toward 3.76 or higher (observed 2026-12-15) would hurt duration and could widen credit simultaneously, so the two holdings may not diversify each other.",
+  "blind_spot": "I cannot see equity sector earnings revisions or positioning data to test whether the labor softening is already priced into the rate curve, and I cannot see the QGVP holding's exposure to the credit cycle."
+ },
+ "run": "macro-r1-0001",
+ "task": "desk-days.t0001"
+}

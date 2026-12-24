@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "Qecacoci (QCCC) and Rewaboqi (RWBQ) both missed EPS estimates, with surprises of -13.04 and -13.29, and both had insider selling and negative consensus revisions. Tetaloxi (TTLX) beat with a surprise of 8.73, insiders bought, and consensus moved up by 8.99. The data points to weakness in the first two and strength in the third.",
+  "trades": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "thesis": "Surprise of -13.29 is much worse than the previous -5.75, insiders sold 801 thousand USD across 4 filings, and consensus EPS was revised by -7.31 across 7 analysts. Every signal points the same way.",
+    "conviction": "high"
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "thesis": "Surprise of -13.04 deteriorated from the previous -9.04, insiders sold 883 thousand USD, and consensus EPS was revised by -6.67. The signals are negative, but my last QCCC short missed, so I hold this at moderate size.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "long",
+    "thesis": "Surprise of 8.73 improved on the previous 6.45, insiders bought 719 thousand USD, and consensus EPS was revised by 8.99. Earnings, insider activity and analyst revisions all lean positive.",
+    "conviction": "medium"
+   }
+  ]
+ },
+ "failure": null
+}

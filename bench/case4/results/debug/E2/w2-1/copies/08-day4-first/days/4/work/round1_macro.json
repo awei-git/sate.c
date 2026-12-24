@@ -1,0 +1,45 @@
+{
+  "value": {
+    "view": "Rates and credit are moving the wrong way for duration and credit holders, with high-yield spreads widening sharply over the past five days. Growth data is mixed but manufacturing is expanding, which keeps the equity sector fund resilient. My conviction is modest because the desk's recent record has been weak.",
+    "trades": [
+      {
+        "symbol": "GTHQ",
+        "direction": "short",
+        "thesis": "The ten-year yield is at 4.03 after a change_5d_bp of 16.4, and core PCE inflation rose to 3.12 from 2.51. That backdrop points to continued pressure on government duration, and the fund already trails its benchmark by -2.29 over five days.",
+        "evidence": [
+          4.03,
+          16.4,
+          3.12,
+          2.51,
+          -2.29
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "RLQM",
+        "direction": "short",
+        "thesis": "High-yield OAS is 399.0 and widened by 51.4 basis points in five days, with the hy_minus_ig_bp spread at 294.9. The credit fund already lags its benchmark by -2.54, so momentum in spread widening favors further underperformance.",
+        "evidence": [
+          399.0,
+          51.4,
+          294.9,
+          -2.54
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "WXTH",
+        "direction": "long",
+        "thesis": "ISM manufacturing improved to 52.39 from 49.38, showing expansion, and the sector fund is already ahead of its benchmark by 1.57. Equities have held up despite a VIX of 24.2, which supports a modest long over the next day.",
+        "evidence": [
+          52.39,
+          49.38,
+          1.57,
+          24.2
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

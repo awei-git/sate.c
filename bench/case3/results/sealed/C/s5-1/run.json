@@ -1,0 +1,57 @@
+{
+  "model_calls": 62,
+  "usd": 0.170187,
+  "seconds": 370.7,
+  "attempts": 1,
+  "exit": "record",
+  "engine": {
+    "status": "accepted",
+    "detail": "",
+    "attempts_of_all_agents": 11,
+    "tool_calls": 54,
+    "delegations": 8,
+    "asked": [
+      {
+        "to": "macro-r1",
+        "task_id": "debate-desk.t0002",
+        "status": "accepted"
+      },
+      {
+        "to": "micro-r1",
+        "task_id": "debate-desk.t0003",
+        "status": "accepted"
+      },
+      {
+        "to": "crowd-r1",
+        "task_id": "debate-desk.t0004",
+        "status": "accepted"
+      },
+      {
+        "to": "macro-r2",
+        "task_id": "debate-desk.t0005",
+        "status": "accepted"
+      },
+      {
+        "to": "micro-r2",
+        "task_id": "debate-desk.t0006",
+        "status": "accepted"
+      },
+      {
+        "to": "crowd-r2",
+        "task_id": "debate-desk.t0007",
+        "status": "accepted"
+      },
+      {
+        "to": "cio",
+        "task_id": "debate-desk.t0008",
+        "status": "not_accepted"
+      },
+      {
+        "to": "cio",
+        "task_id": "debate-desk.t0009",
+        "status": "accepted"
+      }
+    ],
+    "ledger_usd": 0.170187
+  }
+}

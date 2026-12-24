@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "The macro view concerns the rates curve, government bond duration and credit spreads (LVPZ, ZZPG). It gives no read on TTLX, RWBQ or QCCC, so it does not change either opposed call. I have no basis to dispute the LVPZ short or the ZZPG long from the single-name data I hold.",
+   "crowd": "On TTLX, I hold long. The crowd's crowded-long and funding evidence (long_short_ratio 1.75, funding 0.271) is a real squeeze-reversal risk, but it describes positioning, not earnings. My evidence is a widening beat (13.5 vs 7.73 prior), three insiders buying 615k USD, and consensus EPS revisions up 4.34 across 6 analysts. Fundamental revisions and insider buying are the stronger signal here. On RWBQ, I hold short. The crowd's squeeze argument on crowded shorts (long_short_ratio 0.561, funding -0.254) is a valid timing risk, and the crowd itself rates its long at low conviction. But the miss deepened (-6.92 vs -5.59), four insiders sold 856k USD, and consensus fell 4.33 across 7 analysts. The downside mentions chase (27.9%) is narrative, not a fundamental change. I see no reason to give way."
+  },
+  "revised_top3": [
+   {
+    "symbol": "TTLX",
+    "direction": "long",
+    "note": "held. Widening beat, insider buying of 615k USD and upward consensus revisions outweigh the crowded-long fade case, which is positioning rather than earnings."
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "note": "held. Deeper miss, insider selling of 856k USD and downward consensus revisions; squeeze risk from crowded shorts acknowledged, with the crowd's own long conviction low."
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "long",
+    "note": "held, consistent with the crowd's long. Improving beat, insider buying of 899k USD and upward consensus revisions; crowded shorts add squeeze support."
+   }
+  ]
+ },
+ "failure": null
+}

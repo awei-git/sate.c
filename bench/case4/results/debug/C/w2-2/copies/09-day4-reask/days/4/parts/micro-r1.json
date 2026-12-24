@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Company-level data only. Two of three names missed EPS (FXNM -13.45, TQQD -9.77) with net insider selling and falling consensus. LZJV beat (18.08) with net insider buying and rising consensus. I see no macro, sector, or price data, so this is a stock-selection read, not a market call.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "LZJV",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "EPS actual 1.404 against estimate 1.189 is a surprise of 18.08%, well above the 5% strong threshold and up from 5.32 last period. Three insiders bought 807 (thousand USD) filed 2026-12-21, and five analysts raised consensus EPS by 5.61%. Insider and earnings signals both point up, and LZJV's long calls have hit in 2 of 2 scored instances.",
+    "risk": "The beat may be a one-quarter event, and a reversal of the 5.61% consensus raise within 5 days would weaken the thesis.",
+    "time_horizon": "weeks",
+    "target_return": "5"
+   },
+   {
+    "symbol": "FXNM",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS actual 1.564 against estimate 1.807 is a surprise of -13.45%, a miss beyond the 5% strong threshold and worse than the previous -5.17. Three insiders sold 898 (thousand USD) filed 2026-12-21, the strongest insider tier, and three analysts cut consensus by -6.54%. Insider and earnings signals agree, but FXNM short was missed on day 3, so I sized conviction to medium.",
+    "risk": "A recovery of the price above the day-1 close within 5 days would invalidate the short. A post-earnings buyback or contradicting insider filing would also invalidate it. The book holds 1276 long FXNM shares, so this call conflicts with an existing position.",
+    "time_horizon": "weeks",
+    "target_return": "-5"
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS actual 1.293 against estimate 1.433 is a surprise of -9.77%, a strong miss and a second consecutive miss after -7.52. Three insiders sold 857 (thousand USD) filed 2026-12-21, and five analysts cut consensus by -8.24%. Earnings, insider, and consensus signals all agree, though TQQD long calls missed twice, so conviction stays at medium.",
+    "risk": "A consensus reversal above the -8.24% cut or a new insider buy filing within 5 days would invalidate the short. Any reversal would also need a later filing to confirm it.",
+    "time_horizon": "weeks",
+    "target_return": "-5"
+   }
+  ],
+  "portfolio_concern": "The book holds 1276 FXNM shares long, and FXNM posted a -13.45% miss with insider selling and a -6.54% consensus cut, so that position carries the largest near-term risk. The desk is also short-biased on this set while its own record is weak, with the last two scored calls missed. I would size the FXNM short against the existing long rather than add a new long on top of it.",
+  "blind_spot": "Price, volume, and short interest for these three names, the sector and macro backdrop behind the misses, and whether the insider sales were scheduled or discretionary."
+ },
+ "run": "micro-r1-0023",
+ "task": "desk-days.t0023"
+}

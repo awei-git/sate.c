@@ -1,0 +1,77 @@
+{
+  "model_calls": 70,
+  "usd": 0.187228,
+  "seconds": 522.0,
+  "attempts": 3,
+  "exit": "record",
+  "engine": {
+    "status": "not_accepted",
+    "detail": "assignments-accounted; record-keeps-rules-1-to-4",
+    "attempts_of_all_agents": 18,
+    "tool_calls": 58,
+    "delegations": 12,
+    "asked": [
+      {
+        "to": "macro-r1",
+        "task_id": "debate-desk.t0002",
+        "status": "accepted"
+      },
+      {
+        "to": "macro-r1",
+        "task_id": "debate-desk.t0003",
+        "status": "accepted"
+      },
+      {
+        "to": "micro-r1",
+        "task_id": "debate-desk.t0004",
+        "status": "accepted"
+      },
+      {
+        "to": "crowd-r1",
+        "task_id": "debate-desk.t0005",
+        "status": "accepted"
+      },
+      {
+        "to": "macro-r2",
+        "task_id": "debate-desk.t0006",
+        "status": "accepted"
+      },
+      {
+        "to": "micro-r2",
+        "task_id": "debate-desk.t0007",
+        "status": "blocked"
+      },
+      {
+        "to": "micro-r2",
+        "task_id": "debate-desk.t0008",
+        "status": "blocked"
+      },
+      {
+        "to": "crowd-r2",
+        "task_id": "debate-desk.t0009",
+        "status": "accepted"
+      },
+      {
+        "to": "cio",
+        "task_id": "debate-desk.t0010",
+        "status": "blocked"
+      },
+      {
+        "to": "cio",
+        "task_id": "debate-desk.t0011",
+        "status": "accepted"
+      },
+      {
+        "to": "micro-r2",
+        "task_id": "debate-desk.t0012",
+        "status": "blocked"
+      },
+      {
+        "to": "micro-r2",
+        "task_id": "debate-desk.t0013",
+        "status": "blocked"
+      }
+    ],
+    "ledger_usd": 0.187228
+  }
+}

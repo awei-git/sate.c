@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Perpetual swaps show crowded positioning in both directions: FXNM (long_short_ratio 0.469, funding_pct -0.163) and TQQD (long_short_ratio 0.407, funding_pct -0.119) are crowded short with downside-chase narratives, while LZJV (long_short_ratio 2.65, funding_pct 0.121) is crowded long with an upside-chase narrative. Liquidation clusters sit against the crowded side in each case, so squeezes are the main risk.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "FXNM",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "FXNM-PERP (perpetual swap, 8h funding) has long_short_ratio 0.469 and funding_pct -0.163, so shorts are crowded and paying to hold. The liquidation_cluster_usd of 57.96 sits against the crowded short side, and sentiment_polarity of -0.819 on the downside chase narrative looks stretched, so a short squeeze is plausible.",
+    "risk": "The downside-chase narrative keeps building (mentions_change_24h_pct 16.7) and the crowd stays short, so the position may keep falling before any squeeze.",
+    "time_horizon": "days",
+    "target_return": "6"
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "TQQD-PERP (perpetual swap, 8h funding) has long_short_ratio 0.407 and funding_pct -0.119, a crowded short with a liquidation_cluster_usd of 54.13 on the short side. Mentions rose 33.5 percent in 24h on the downside chase, which suggests the short is near exhaustion.",
+    "risk": "Momentum is strongly negative (momentum_5d_index_points -24.9) and volume_24h_usd_millions of 19.39 is thin, so a squeeze may not develop and the decline may continue.",
+    "time_horizon": "days",
+    "target_return": "5"
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "LZJV-PERP (perpetual swap, 8h funding) has long_short_ratio 2.65 and funding_pct 0.121, so longs are heavily crowded and paying funding. Open interest of 88.1 with oi_change_5d_pct of 20.22 and a liquidation_cluster_usd of 49.83 on the long side point to a cascade risk if upside chase fades (sentiment_polarity 0.576).",
+    "risk": "The upside-chase narrative is still accelerating (mentions_change_24h_pct 24.8) and the crowd may keep adding longs, pushing funding higher before any reversal.",
+    "time_horizon": "days",
+    "target_return": "7"
+   }
+  ],
+  "portfolio_concern": "The book holds FXNM at 1792 shares, the crowded short where my long call sits against the crowd, so a continued downside chase could lose money on that position. My data does not cover GTHQ, RLQM or WXTH, so their exposure cannot be assessed.",
+  "blind_spot": "Spot order flow, fundamentals and order book depth would show whether the liquidation clusters will actually be tested, and the XDMN prediction market (yes_price_pct 59.93, up from 36.81) has no fundamental context to judge its jump."
+ },
+ "run": "crowd-r1-0003",
+ "task": "desk-days.t0003"
+}

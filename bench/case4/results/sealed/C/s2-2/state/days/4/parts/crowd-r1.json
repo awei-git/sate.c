@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Crowd positioning is one-sided: CZLQ and LDJQ carry crowded longs (long_short_ratio 2.27 and 2.71) with high funding, while KZNH shows a crowded short (long_short_ratio 0.432, funding -0.214). Narrative is chasing price in both directions, so reversal and liquidation-cascade risk is elevated.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "CZLQ-PERP shows a crowded long: long_short_ratio 2.27 and funding 0.249 per 8 hour period, with open_interest_usd_millions 81.7 up 27.12 over 5 days. Upside-chase narrative (mentions 414, sentiment polarity 0.733) against a liquidation cluster of 32.59 suggests a cascade risk if price stalls. Sizing reduced because positioning is crowded.",
+    "risk": "Momentum continues and the upside-chase narrative keeps pulling in new longs, squeezing the shorts.",
+    "time_horizon": "days",
+    "target_return": "3"
+   },
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "LDJQ-PERP has the most crowded long in the set: long_short_ratio 2.71, funding 0.229 per 8 hour period, and a liquidation cluster of 56.27 on the long side. Mentions rose 41.9 percent in 24 hours while the information gap notes few mentions of the liquidation risk. This is a contrarian fade with reduced sizing, against an existing long in the book.",
+    "risk": "The squeeze extends and funding stays positive, so the short is pressed further before any unwind.",
+    "time_horizon": "days",
+    "target_return": "2"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "KZNH-PERP is crowded short: long_short_ratio 0.432 and funding -0.214 per 8 hour period, with downside-chase sentiment at -0.681 and momentum at -20.7. Negative funding means shorts pay longs, which can fuel a squeeze if the 51.45 liquidation cluster on the short side is hit. Confidence is low because the downside narrative is still accelerating.",
+    "risk": "The downside-chase narrative keeps building (mentions up 40.5 percent) and the squeeze never triggers.",
+    "time_horizon": "days",
+    "target_return": "2"
+   }
+  ],
+  "portfolio_concern": "The book is long LDJQ, and the LDJQ short call runs against that position, so the desk's net exposure to LDJQ depends on which side is taken. Crowded positioning in the long-side names also raises the chance of a sharp reversal across the book.",
+  "blind_spot": "I cannot see spot flows, order book depth, or fundamentals, so I cannot tell whether the crowded positioning is being absorbed or whether a real catalyst is behind the narrative."
+ },
+ "run": "crowd-r1-0024",
+ "task": "desk-days.t0024"
+}

@@ -1,0 +1,30 @@
+{
+ "artifact": {
+  "regime_view": "Late-cycle with easing inflation. ISM Manufacturing rose to 52.48 from 50.51 and ISM Services to 54.98 from 51.47 (both released 2026-12-17, prior 2026-11-19; the prior is more than 2 weeks old, so treat the comparison as potentially stale). Core PCE fell to 2.97 from 3.33 and CPI to 3.65 from 3.69 (2026-12-17). Unemployment rose to 4.62 from 4.46 (2026-12-17). Yields fell across the curve: 10Y 4.37 at -19.6bp over 5 days and 2Y 3.42 at -28.5bp (both observed 2026-12-17). HY OAS fell -52.8bp over 5 days to 327.8 (2026-12-17). Policy: ffr_pct 4.01 against market_terminal_pct 3.43, with dots_minus_futures_bp 29.1 (2026-12-17). The market is pricing more easing than the dots, and that gap is the main support for duration.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "QHQJ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "The 10Y yield_pct is 4.37 with change_5d_bp -19.6, and the 2Y is 3.42 with change_5d_bp -28.5 (both observed 2026-12-17). Market_terminal_pct 3.43 sits well below ffr_pct 4.01, and dots_minus_futures_bp is 29.1 (2026-12-17), so the market prices more cuts than the Fed's dots, which favours the duration fund. Core PCE eased to 2.97 from 3.33 (released 2026-12-17). Entry about 85 on NAV 84.67 (2026-12-17). Stop about 82. Target about 88. Size 4% of book. Risk/reward about 2 to 1.",
+    "risk": "ISM Manufacturing at 52.48 and ISM Services at 54.98 (2026-12-17) could push yields back up if growth data keeps surprising, and the dots-futures gap could close. Invalidation: 10Y yield_pct rises back above 4.37 or ffr-to-terminal spread narrows toward zero. Stale-data note: the ISM prior values are from 2026-11-19.",
+    "time_horizon": "weeks",
+    "target_return": "3"
+   },
+   {
+    "symbol": "QNTZ",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "HY OAS fell -52.8bp over 5 days to 327.8, and the HY-minus-IG differential is 224.3 bp with IG OAS at 103.5 (all observed 2026-12-17), so credit risk appetite is improving. Unemployment rose to 4.62 from 4.46 (2026-12-17), which limits how far spreads can compress. Entry about 62 on NAV 62.12 (2026-12-17). Stop about 59. Target about 65. Size 3% of book, which keeps the combined duration and credit exposure at 7%, under the 15% cap.",
+    "risk": "Rising unemployment (4.62 on 2026-12-17) and a reversal in the VIX term structure (contango, vix_3m_minus_spot 3.67 with vix_index 18.61 on 2026-12-17) could widen spreads again. Invalidation: hy_oas_bp rises back above 327.8, or vix_index moves above 18.61 with the term structure flipping to backwardation. Expected return is modest because spreads are already tight.",
+    "time_horizon": "weeks",
+    "target_return": "2"
+   }
+  ],
+  "portfolio_concern": "The book holds 8553 LDMQ shares, which is large relative to the other positions, with cash of 263712.86. My data cannot size or assess that exposure, and it may be the largest concentration risk on the desk.",
+  "blind_spot": "I cannot see LDMQ's underlying exposure, so I cannot tell whether the book's largest position is correlated with the duration and credit calls. I also cannot see the earnings-driven drivers behind HBQF's sector-fund NAV of 40.38 (2026-12-17), so I have no view on it."
+ },
+ "run": "macro-r1-0008",
+ "task": "desk-days.t0008"
+}

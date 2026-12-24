@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "All three perpetual swaps show crowded longs: long_short_ratio runs from 1.72 to 2.76, funding is positive, and liquidation clusters of 44.36 to 54.21 sit against the crowded side, while news is an upside chase with rising mentions. My record shows crowd-following longs missing more often than hitting, so I fade the crowd on the three perps and stand aside on ZMLQ, whose yes price moved from 36.74 to 63.75 with no clear positioning read.",
+  "trades": [
+   {
+    "symbol": "KZNH",
+    "direction": "short",
+    "thesis": "long_short_ratio 2.76 is the most one-sided positioning in the set, with funding_pct 0.186 paying longs and liquidation_cluster_usd 44.36 sitting against the crowded side. The upside-chase narrative is still building, so a squeeze through that cluster would be the path to a reversal.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "thesis": "long_short_ratio 1.72 and funding_pct 0.187 show a crowded long base, and liquidation_cluster_usd 50.2 is positioned to be hit on a downside move. Mention momentum is positive but the information gap notes that the liquidation risk is under-reported, which supports fading the chase.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "thesis": "liquidation_cluster_usd 54.21 is large relative to open_interest_usd_millions 18.4, and sentiment_polarity 0.848 is the most extreme in the set, which marks a crowd at its most exposed. My recent short on this name missed, so I size my conviction low.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

@@ -1,0 +1,16 @@
+{
+ "response": {
+  "responses": {
+   "macro": "I have no crowd-positioning read on XMDW, so I am neither for nor against the duration long. Growth cooling (ISM 49.27, payrolls 154) and CPI at 2.83 fit a rates rally, but my records on the crowd side have been weak lately, so I will not rely on my own signals to judge that call. Credit spreads are tight and the funds are ahead of benchmark, which I can't check against crowd data. I take no position on XMDW.",
+   "micro": "On KZNH, micro's case is real: an EPS miss, insiders selling 712k, and consensus cuts all point down. I still hold my long. The crowd is short at long_short_ratio 0.432 with funding at -0.214, and the liquidation cluster of 51.45 sits on the short side, so forced buying is a plausible driver even if fundamentals are weak. Crowded shorts can stay right while fundamentals keep sliding, so my conviction stays low, and I may be wrong. My recent crowd record is also weak, so I am treating this as a contrarian squeeze bet and not a high-confidence call. I agree with micro on LDJQ and CZLQ direction in the data, but I am standing aside on both because I don't trust crowd signals there right now."
+  },
+  "revised_top3": [
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "note": "held: crowded short with negative funding and a short-side liquidation cluster outweighs micro's negative earnings, insider and estimate data for a low-conviction squeeze trade; micro's EPS miss is a genuine risk to this call."
+   }
+  ]
+ },
+ "failure": null
+}

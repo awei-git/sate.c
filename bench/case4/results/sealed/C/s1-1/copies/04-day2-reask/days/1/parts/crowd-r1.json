@@ -1,0 +1,30 @@
+{
+ "artifact": {
+  "regime_view": "Crowded, negatively funded shorts sit in CFQN and QGVP alongside extreme downside-chase narratives, while FBQN shows crowded longs, so squeeze risk is the main crowd-driven hazard.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "CFQN",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "CFQN perpetual swap (8 hour funding period) shows funding -0.189 and long_short_ratio 0.522, so shorts are crowded. Its liquidation_cluster_usd of 58.82 is the largest in the set, so a short squeeze could cascade upward. Sentiment_polarity -0.859 with a downside chase narrative looks stretched. Sized REDUCED.",
+    "risk": "The downside chase narrative keeps building, and the liquidation cluster triggers on the downside instead of the upside.",
+    "time_horizon": "days",
+    "target_return": "5"
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "FBQN perpetual swap (8 hour funding period) shows funding 0.177 and long_short_ratio 1.65, so longs are crowded, with open_interest_usd_millions at 62.6 and oi_change_5d_pct at 25.38. Upside chase sentiment of 0.572 and social momentum of 13.8 point to a crowded trade that could unwind. Sized REDUCED because the liquidation cluster of 21.14 is modest.",
+    "risk": "The upside chase accelerates, and the crowded longs keep adding instead of unwinding.",
+    "time_horizon": "days",
+    "target_return": "4"
+   }
+  ],
+  "portfolio_concern": "The book holds QGVP at 261 shares into funding of -0.279 and a long_short_ratio of 0.411. That position sits against a downside chase with mentions_change_24h_pct at 34.6, and a squeeze or continued selling both put it at risk.",
+  "blind_spot": "Spot flows and order book depth, which would show whether the crowded shorts are being covered or whether sellers are still absorbing supply."
+ },
+ "run": "crowd-r1-0003",
+ "task": "desk-days.t0003"
+}

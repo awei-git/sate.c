@@ -1,0 +1,93 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "macro",
+    "trade": "LVPZ short",
+    "why": "My micro data says nothing on rates, but the macro view that duration is exposed to re-accelerating inflation (CPI yoy 3.88 on 2026-12-17, up from 2.98 on 2026-11-19) is consistent with a steeper curve. The 10Y change_5d_bp of 22.3 and 30Y of 25.5 are macro inputs I cannot verify, so I agree on direction only as a sector-neutral observation and not as a micro thesis."
+   },
+   {
+    "analyst": "micro",
+    "trade": "QCCC long",
+    "why": "This is my anchor call. surprise_pct 14.93 (actual_eps_usd 1.563 vs estimate_eps_usd 1.36) is above the 5% strong threshold, the prior surprise_pct of 9.23 shows a sequence, and 5 insiders bought total_usd_thousands 942 on 2026-12-17, which is the strongest insider tier. Crowd data showing upside-chase narratives is a stretched-positioning concern, not a refutation of the fundamentals."
+   },
+   {
+    "analyst": "micro",
+    "trade": "TTLX long",
+    "why": "surprise_pct 14.29 on 2026-12-17 is strong and follows a prior 7.13 beat. Three insiders bought total_usd_thousands 879, which clears the significant tier. The crowd analyst's squeeze argument on TTLX (funding -0.184, long_short_ratio 0.554) is consistent with the insider-led long, so the two views reinforce each other."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "TTLX long",
+    "why": "Crowd data shows shorts crowded with negative funding of -0.184 and a long_short_ratio of 0.554, so a squeeze higher is plausible. This agrees with the micro long on direction, though the squeeze view is a timing argument and my micro signals are the anchor."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "RWBQ short",
+    "why": "My micro data shows four insiders bought total_usd_thousands 897 on 2026-12-17, and 7 analysts raised consensus by consensus_eps_change_pct 8.25 after a surprise_pct 9.15 beat. Insider and earnings signals rank above crowd positioning in the desk's hierarchy, and the crowd funding reading of 0.286 with long_short_ratio 2.41 describes positioning, not fundamentals.",
+    "my_data_says": "RWBQ surprise_pct 9.15 (actual_eps_usd 1.705 vs estimate_eps_usd 1.562), 4 insiders bought total_usd_thousands 897, 7 analysts raised consensus by consensus_eps_change_pct 8.25, all dated 2026-12-17."
+   },
+   {
+    "analyst": "macro",
+    "trade": "ZZPG short",
+    "why": "I have no company-level signal on ZZPG and cannot judge the HY-IG spread argument. The macro call rests on spreads widening (hy_oas_change_5d_bp 36.6), which I cannot see in my data, so I do not endorse it.",
+    "my_data_says": "No earnings, insider, or consensus signal for ZZPG appears in my inputs, so I have no basis to confirm or refute the short."
+   },
+   {
+    "analyst": "macro",
+    "trade": "BXMN short",
+    "why": "My data does not cover ISM or yields, so I cannot test the macro thesis. I note the macro view itself concedes that ism_services_index of 53.4 offsets the call, which weakens the case. I have no micro signal for BXMN to support a short.",
+    "my_data_says": "No earnings, insider, or consensus signal for BXMN appears in my inputs."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "QCCC long",
+    "old_confidence": "high",
+    "new_confidence": "high",
+    "reason": "Crowd's upside-chase concern and stretched longs are a positioning risk, but the fresh surprise_pct 14.93, the 5-insider buy total of 942, and the 3 analysts raising consensus by 6.92 remain uncontested by any company-level data. Holding high, with the crowd risk noted for sizing."
+   },
+   {
+    "trade": "RWBQ long",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Crowd's funding and long-short evidence is real and points to a flush risk, which I cannot rule out. My insider and earnings signals remain intact, so I hold medium rather than raise it."
+   },
+   {
+    "trade": "TTLX long",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "The crowd squeeze argument supports the long direction, but it does not add company-level conviction. Crowd is a timing input and does not change my anchor signals, so confidence stays medium."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "RWBQ direction: micro long on earnings and insider buying versus crowd short on stretched long positioning",
+   "who_is_right": "Micro is more likely right over this horizon. Its signals are company-level and dated 2026-12-17, and they outrank crowd positioning, which measures stretch but not fundamentals. The crowd short is a flush-timing call that could be right on the days horizon even if the weeks-horizon thesis holds.",
+   "what_to_watch": "Insider filings on RWBQ within 30 days of 2026-12-17 (any sells would invalidate the micro long), and the RWBQ-PERP funding and open interest path over the next scored day against the 19.5 million long liquidation cluster."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QCCC",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "surprise_pct 14.93 (actual_eps_usd 1.563 vs estimate_eps_usd 1.36) above the 5% strong threshold, after a prior surprise_pct 9.23. Five insiders bought total_usd_thousands 942 on 2026-12-17, and 3 analysts raised consensus by 6.92. Crowd's upside-chase concern is a sizing constraint, not an invalidation."
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "surprise_pct 9.15 on 2026-12-17, up from a prior 6.25. Four insiders bought total_usd_thousands 897 and 7 analysts raised consensus by 8.25. Crowd's short on stretched longs (funding 0.286, long_short_ratio 2.41) is a flush-timing risk that I weigh but do not let override the company-level signals. Invalidated by any insider sells within 30 days of 2026-12-17."
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "surprise_pct 14.29 on 2026-12-17, up from a prior 7.13, with three insiders buying total_usd_thousands 879. The crowd squeeze setup (funding -0.184, long_short_ratio 0.554) supports the direction. Adds to the existing 122-share position, so size stays modest. Invalidated by insider sells within 30 days of 2026-12-17."
+   }
+  ]
+ },
+ "run": "micro-r2-0019",
+ "task": "desk-days.t0019"
+}

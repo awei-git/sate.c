@@ -1,0 +1,228 @@
+{
+  "state": "s5",
+  "round1": {
+    "macro": {
+      "trades": [
+        {
+          "symbol": "LTZR",
+          "direction": "long",
+          "thesis": "The 10Y yield sits at 4.01 after falling -24.2 bp over five days, and the market terminal rate of 3.32 is well below the 3.84 policy rate. With ISM manufacturing at 48.38, the easing path supports government duration.",
+          "evidence": "4.01; -24.2; 3.32; 3.84; 48.38"
+        },
+        {
+          "symbol": "ZVPS",
+          "direction": "short",
+          "thesis": "The sector fund has lagged its benchmark with a relative return of -1.96 over five days, while ISM manufacturing has slipped to 48.38. VIX at 17.84 leaves equity volatility cheap to hedge against a further growth slowdown.",
+          "evidence": "-1.96; 48.38; 17.84"
+        }
+      ],
+      "view": "Rates have rallied sharply, with the 10Y yield at 4.01 after a -24.2 bp move over five days, and the market terminal rate at 3.32 sits well below the policy rate of 3.84. Growth is cooling: ISM manufacturing is at 48.38, below 50. Inflation is re-accelerating, with CPI at 3.33, but core PCE is easing at 2.41. Credit spreads are tight, with HY OAS at 377.9. I favor duration over equity-sector risk while growth data weakens."
+    },
+    "micro": {
+      "trades": [
+        {
+          "symbol": "DQNT",
+          "direction": "long",
+          "thesis": "DQNT beat with an actual EPS of 1.459 against a 1.318 estimate, a surprise of 10.7 that improved on the prior 7.44. Insiders bought 761 thousand USD across 5 filings while consensus EPS was revised up 7.52, all pointing to positive momentum.",
+          "evidence": "1.459; 1.318; 10.7; 7.44; 761; 7.52"
+        },
+        {
+          "symbol": "JLZJ",
+          "direction": "short",
+          "thesis": "JLZJ missed with an actual EPS of 1.789 against a 2.002 estimate, a surprise of -10.64 that deepened from -8.21 previously. Four insiders sold 953 thousand USD and consensus EPS was revised down -6.73, indicating deteriorating fundamentals.",
+          "evidence": "1.789; 2.002; -10.64; -8.21; 953; -6.73"
+        },
+        {
+          "symbol": "WZJS",
+          "direction": "short",
+          "thesis": "WZJS missed with an actual EPS of 1.291 against a 1.441 estimate, a surprise of -10.41 that is a repeat of the prior -9.27. Three insiders sold 661 thousand USD and consensus EPS was revised down -6.68 across 6 analysts.",
+          "evidence": "1.291; 1.441; -10.41; -9.27; 661; -6.68"
+        }
+      ],
+      "view": "Mixed picture with a clear split. DQNT shows the strongest fundamentals: an earnings beat of 10.7 on an actual EPS of 1.459 versus 1.318 estimated, an improving prior surprise of 7.44, insiders buying (5 insiders, 761 thousand USD), and consensus estimates revised up 7.52 across 7 analysts. JLZJ and WZJS both missed on EPS (surprise of -10.64 and -10.41 respectively), are repeating misses (previous -8.21 and -9.27), show insider selling (953 and 661 thousand USD), and face downward consensus revisions (-6.73 and -6.68). The bearish signals are consistent across both names, so the trade set favors a long on DQNT and shorts on the two laggards."
+    },
+    "crowd": {
+      "trades": [
+        {
+          "symbol": "WZJS",
+          "direction": "long",
+          "thesis": "WZJS has the most crowded downside setup, with a long/short ratio of 0.575 and liquidation_cluster_usd of 56.1 sitting against the crowded side. Its sentiment_polarity of -0.873 and mentions_change_24h_pct of 32.4 suggest the downside chase is extended, so a squeeze higher could force covering.",
+          "evidence": "0.575; 56.1; -0.873; 32.4"
+        }
+      ],
+      "view": "Crowded downside positioning across all three perpetual swaps. Long/short ratios sit below parity on JLZJ (0.405) and WZJS (0.575) and near it on DQNT (0.486), while open interest rose sharply over five days on every name (JLZJ 23.37%, WZJS 29.46%, DQNT 26.15%). Negative funding (-0.213, -0.152, -0.137) and a 24-hour news narrative dominated by 'downside chase' with strongly negative polarity (-0.604, -0.873, -0.684) point to a one-sided, crowded short bias. The information gap flagged on all three is that clustered liquidations against the crowded side are under-reported, so a sharp squeeze higher is a real risk. The current book is roughly equal-weight short-biased exposure to these names, so the best expression is to reduce or hedge that exposure rather than add to it. The prediction market QWLF moved from 34.4 to 56.04 on a launch-deadline contract, which is a separate, less liquid signal and I have no trade there."
+    }
+  },
+  "round2": {
+    "macro": {
+      "revised_top3": [
+        {
+          "symbol": "LTZR",
+          "direction": "long",
+          "thesis": "Rates have rallied with the 10Y at 4.01 after -24.2 bp over five days. The market terminal rate of 3.32 sits well below the 3.84 policy rate, and ISM manufacturing at 48.38 signals cooling growth that supports government duration. Headline CPI at 3.33 is a risk, but core PCE easing to 2.41 partly offsets it."
+        },
+        {
+          "symbol": "DQNT",
+          "direction": "long",
+          "thesis": "Actual EPS of 1.459 beat the 1.318 estimate by 10.7, improving on the prior 7.44 surprise. Five insiders bought 761 thousand USD and consensus EPS was revised up 7.52, so the fundamental momentum is the strongest in the set."
+        },
+        {
+          "symbol": "JLZJ",
+          "direction": "short",
+          "thesis": "EPS of 1.789 missed the 2.002 estimate by -10.64, deepening from -8.21. Four insiders sold 953 thousand USD and consensus was revised down -6.73. The crowded short positioning on JLZJ (long/short 0.405, negative funding) is a squeeze risk, so I keep sizing modest."
+        }
+      ],
+      "response": "I agree with the micro view that DQNT's beat, upward revisions and insider buying make it the cleanest long, and that JLZJ and WZJS show repeat misses with insider selling and downward revisions. I disagree with the crowd view's long on WZJS: the short-crowding and squeeze risk it flags is real, but it is a positioning argument about a stock I would rather keep short on fundamentals, and it does not justify flipping to long. I also disagree with my own round-1 ZVPS short, because the -1.96 relative return and a VIX at 17.84 in contango is thin evidence for a hedge, and the sector fund's weakness is not tied to a specific catalyst. I keep LTZR long, since the 10Y at 4.01 after a -24.2 bp move, a 3.32 market terminal rate below the 3.84 policy rate, and ISM manufacturing falling to 48.38 all point toward duration, though core PCE easing to 2.41 against CPI at 3.33 makes the path less clean than the headline suggests."
+    },
+    "micro": {
+      "revised_top3": [
+        {
+          "symbol": "DQNT",
+          "direction": "long",
+          "thesis": "Beat with EPS 1.459 vs 1.318 (surprise 10.7, up from 7.44), five insiders bought $761k, and consensus revised up 7.52% across seven analysts. The strongest confirmed fundamental signal in the set, and it has the largest book weight, so hold it."
+        },
+        {
+          "symbol": "JLZJ",
+          "direction": "short",
+          "thesis": "Second consecutive miss, with surprise deepening to -10.64 from -8.21, four insiders sold $953k, and consensus cut 6.73%. Crowd's negative funding and crowded-short signal raise squeeze risk, so keep the short but size it below its current weight."
+        },
+        {
+          "symbol": "WZJS",
+          "direction": "short",
+          "thesis": "Repeat miss at -10.41 (prior -9.27), three insiders sold $661k, and consensus cut 6.68% across six analysts. Crowd's squeeze risk argues for trimming, not exiting, so I keep a reduced short."
+        }
+      ],
+      "response": "Crowd's short-bias view on JLZJ and WZJS is directionally consistent with my misses and downward revisions, so I agree the laggards are weak, but crowded shorts with negative funding and clustered liquidations argue for trimming the short size rather than adding. Macro's rates and growth calls are outside my data, so I neither endorse nor dispute them, though I note the ISM read is a sector-level signal, not a company one. Crowd's squeeze risk on WZJS is real, so I'm reducing that short and keeping the DQNT long, where insider buying and upward revisions are the strongest fundamental confirmation in the set. I disagree with Crowd's proposed WZJS long, since the earnings miss, repeat surprise, and insider selling don't support flipping it."
+    },
+    "crowd": {
+      "revised_top3": [
+        {
+          "symbol": "WZJS",
+          "direction": "long",
+          "thesis": "WZJS has the most extreme crowded-downside setup (long/short 0.575, sentiment -0.873, 32.4% mention surge, liquidation cluster 56.1M against the crowded side), so a squeeze higher could force shorts to cover. This flips my round-1 short-biased framing into a squeeze-risk long, which also hedges the book's short-leaning fundamental exposure from micro."
+        },
+        {
+          "symbol": "JLZJ",
+          "direction": "short",
+          "thesis": "JLZJ shows crowded shorts (long/short 0.405, funding -0.213, open interest up 23.37% over five days), but micro's repeated EPS miss, insider selling and downward revisions give a fundamental reason to stay short. The squeeze risk from the 44.46M liquidation cluster argues for sizing this down rather than adding."
+        },
+        {
+          "symbol": "DQNT",
+          "direction": "short",
+          "thesis": "DQNT is the least crowded of the three (long/short 0.486, liquidation cluster 19.9M) and has negative funding and a downside-chase narrative, but micro's beat and insider buying argue against it. I hold it only as a light, hedged position with low conviction, since the fundamentals conflict with the positioning read."
+        }
+      ],
+      "response": "I agree with macro that growth is cooling and rates are rallying, but that is a broad backdrop, not a reason to short specific swaps; I hold no position in LTZR or ZVPS since they are outside my data. I agree with micro that JLZJ and WZJS show repeated misses, insider selling and downward estimate revisions, which reinforces the bearish read, though I'd note those are fundamentals my positioning data does not directly test. I disagree with micro's long on DQNT: its beat and insider buying conflict with my crowded-downside reading on the same name, so I'd rather not add it. My round-1 view said to reduce short-biased exposure because a squeeze could force covering, and the revised ranking keeps that view while weighting the crowding signal more heavily on WZJS, the most extreme name. Overall I'm lowering conviction on the outright shorts, since fundamental confirmation from micro and crowding risk from my side point in opposite directions."
+    }
+  },
+  "synthesis": {
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "quant"
+        ],
+        "sell_leg": {
+          "symbol": "JLZJ",
+          "size": "3% of book (trim from current 31.7% weight, reducing the short-side exposure rather than adding; net target ~28.7% gross book weight)",
+          "entry_method": "Scale out of the existing JLZJ short in 2-3 tranches over 3-5 sessions, using limit orders near the mid-market and avoiding the open and close; no new short exposure added beyond the current position."
+        },
+        "buy_leg": {
+          "symbol": "DQNT",
+          "size": "3% of book (add to current 34.6% weight as a long, sized as the strongest fundamental name)",
+          "entry_method": "Buy in 2 tranches over 2-4 sessions with limit orders, adding on any pullback toward recent levels; hold existing core position rather than chasing strength."
+        },
+        "risk_management": {
+          "stop_loss": "JLZJ: close the reduced short if price rises 8% from entry, given the 44.46M liquidation cluster and negative funding squeeze risk. DQNT: exit the added tranche if price falls 6% below average entry.",
+          "target": "JLZJ: cover the remaining short on a further fundamental deterioration confirmed by next earnings or a downward estimate revision beyond -6.73%. DQNT: take partial profit at a 10% gain on the added tranche and reassess consensus upward momentum.",
+          "what_invalidates": "A new earnings beat or upward estimate revision for JLZJ, a sharp drop in its short-crowding metrics with funding turning positive, or any evidence that the DQNT beat was one-off (e.g., insider buying reversing or estimates being cut). Quant signal on JLZJ (score 0.601, buy) conflicting with the short would also trigger a review."
+        }
+      },
+      {
+        "id": "T2",
+        "confidence": 0.45,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "WZJS",
+          "size": "2% of book (reduce from current 33.7% weight; a partial trim, not an exit)",
+          "entry_method": "Reduce the short in 2 tranches over 3-5 sessions with limit orders, prioritizing sells into any short-term squeeze strength to lock in better prices."
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": null,
+          "entry_method": null
+        },
+        "risk_management": {
+          "stop_loss": "If WZJS trades 7% above the average price of the remaining short, cover the rest of the short to cap squeeze losses given 56.1M liquidation cluster and sentiment at -0.873.",
+          "target": "Reduce further toward a 15-20% book weight if the repeat-miss and insider-selling fundamentals persist; consider full exit if the next print confirms a third consecutive miss.",
+          "what_invalidates": "A reversal in WZJS fundamentals (EPS beat, upward revisions, or insider buying) or the quant model's buy signal (score 0.665) strengthening into a larger position. A sustained squeeze above the stop level also invalidates the reduced short thesis."
+        }
+      },
+      {
+        "id": "T3",
+        "confidence": 0.3,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "macro"
+        ],
+        "sell_leg": {
+          "symbol": null,
+          "size": null,
+          "entry_method": null
+        },
+        "buy_leg": {
+          "symbol": "LTZR",
+          "size": "1% of book (small starter long, since the rates view sits outside the current book)",
+          "entry_method": "Buy in a single order near the current level, or add on a pullback, with a tight limit to avoid chasing the rate move."
+        },
+        "risk_management": {
+          "stop_loss": "Exit if the 10Y yield retraces 15 bp from the entry level, signalling the rally has reversed.",
+          "target": "Take profit if the 10Y yield moves toward 3.8 or the market terminal rate converges toward the 3.84 policy rate.",
+          "what_invalidates": "Core PCE re-accelerating or CPI at 3.33 translating into a hawkish repricing, or ISM manufacturing rebounding above 50."
+        }
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "Whether to flip WZJS from short to long on crowded-downside squeeze risk (crowd's proposal)",
+        "sided_with": "micro",
+        "ruling": "Reject the flip to long. The earnings miss, repeat surprise (-10.41 vs prior -9.27), insider selling and downward revision are fundamental evidence that a squeeze risk alone does not overturn. Crowd's squeeze warning is valid, so the short is trimmed rather than exited or reversed."
+      },
+      {
+        "topic": "Whether DQNT is a long (micro) or a short (crowd) given crowding and fundamentals",
+        "sided_with": "micro",
+        "ruling": "Keep DQNT long. Its beat, insider buying (761k USD) and upward revisions (7.52) are the strongest confirmed fundamental signal in the set. Crowd's negative funding and downside-chase read on DQNT is low-conviction (liquidation cluster 19.9M is the least crowded) and does not outweigh the fundamentals."
+      },
+      {
+        "topic": "Size and conviction of the JLZJ and WZJS shorts given crowded positioning and squeeze risk",
+        "sided_with": "crowd",
+        "ruling": "Trim both shorts rather than hold full size. Crowd's point on clustered liquidations (44.46M on JLZJ, 56.1M on WZJS) is valid, so the shorts keep their fundamental thesis but are sized down to limit squeeze damage."
+      },
+      {
+        "topic": "Whether macro's LTZR duration long belongs in the book",
+        "sided_with": "macro",
+        "ruling": "Allow a small starter position only. The rates signal (10Y at 4.01, terminal 3.32 below policy 3.84) is real, but it sits outside micro's and crowd's data and core PCE at 2.41 against CPI at 3.33 leaves the path ambiguous, so the sizing is kept minimal with a short horizon."
+      },
+      {
+        "topic": "Whether to keep the ZVPS equity-sector short from round 1",
+        "sided_with": "macro",
+        "ruling": "Drop ZVPS. Macro itself withdrew it in round 2: the -1.96 relative return and VIX at 17.84 are thin evidence for a hedge, and no other analyst supported it, so it is excluded from the plan set."
+      },
+      {
+        "topic": "Quant model's buy signals on JLZJ (0.601) and WZJS (0.665) against the fundamental and crowd short views",
+        "sided_with": "quant",
+        "ruling": "Treat the quant buy signals as a counter-signal that argues against adding to either short and supports trimming. The quant output is not decisive on its own (coverage 37 and 56), so it limits sizing rather than reversing the shorts outright; a quant buy signal is noted as the invalidation trigger for both."
+      }
+    ],
+    "summary": "Two trade plans carry the book: a DQNT long funded by trimming the JLZJ short, and a reduced WZJS short, reflecting micro's fundamental evidence (beat, insider buying and upward revisions for DQNT; repeat misses and insider selling for the laggards) and crowd's squeeze-risk warning (clustered liquidations, negative funding). The WZJS flip to long is rejected, ZVPS is dropped, and the LTZR rates long is a small, short-horizon starter. Quant buy signals on both shorts are treated as a sizing constraint rather than a reversal. Confidence is moderate throughout because the crowded positioning and the quant disagreement cut against the fundamental picture."
+  },
+  "failures": [],
+  "status": "success"
+}

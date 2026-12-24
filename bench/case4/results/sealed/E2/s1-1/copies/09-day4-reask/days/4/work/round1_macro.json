@@ -1,0 +1,49 @@
+{
+  "value": {
+    "view": "Rates rallied across the curve while credit lagged, with high-yield spreads widening and the market pricing a terminal rate of 2.73 against a fed funds rate of 3.81. The duration fund is the cleanest expression of that move. Credit and the equity sector fund both look weak on the same signal, but their relative moves are less decisive.",
+    "trades": [
+      {
+        "symbol": "ZBWV",
+        "direction": "long",
+        "thesis": "The duration fund beat its government basket by 1.88 over the last five days while yields fell, with the 30Y at 4.48 after a change of -26.5 and the 10Y at 4.06 after -24.2. The market terminal rate of 2.73 sits well below the fed funds rate of 3.81, so the curve still prices cuts that could extend the rally.",
+        "evidence": [
+          1.88,
+          -26.5,
+          -24.2,
+          4.48,
+          2.73,
+          3.81
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "ZMGS",
+        "direction": "short",
+        "thesis": "The credit fund lagged its corporate basket by -3.32 while high-yield spreads widened by 49.8 and the HY-minus-IG gap reached 227.4. An IG OAS of 96.8 with HY at 324.2 shows stress concentrated in lower-quality credit, which the credit fund holds.",
+        "evidence": [
+          -3.32,
+          49.8,
+          227.4,
+          324.2,
+          96.8
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "RZQH",
+        "direction": "short",
+        "thesis": "The sector fund trailed its equity basket by -2.85, and ISM manufacturing fell to 48.6 from 52.84 while high-yield spreads widened by 49.8. ISM services at 51.12 and payrolls at 186 are firmer, so the slowdown signal is mixed and conviction is low.",
+        "evidence": [
+          -2.85,
+          48.6,
+          52.84,
+          49.8,
+          51.12,
+          186
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

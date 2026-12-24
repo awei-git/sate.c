@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "Macro's case for GTHQ and WXTH is reasonable, but the desk-level data is thin for both. Core PCE at 3.12 and a 30Y at 4.34 are not tied to GTHQ's holdings in any way I can see, and WXTH's fragility rests on risk-off signals (HY OAS +51.4 bp, VIX 24.2) that I cannot connect to a basket's constituents. Macro's own record is 3 of 7, with the last two scored calls both misses, and both of its low-conviction shorts are flagged as mixed. I do not oppose either name, so I have no direct counter, but I would not add size on these macro reads alone.",
+   "crowd": "Crowd is right that FXNM and LZJV are crowded long, and that TQQD's shorts are crowded (long_short_ratio 0.396, funding -0.175, short-side cluster 42.59). On TQQD, my fundamental case is weakened by my own record: my last TQQD short missed, and the micro TQQD long also missed, so my evidence has not been reliable on this name. Crowd's squeeze case is specific and measurable, so I give way on TQQD. On LZJV, I hold. Crowd's own long calls on LZJV scored two hits, and its current short is explicitly low conviction. My evidence is an 18.08 EPS beat against a prior 5.32, insider buying and upward revisions, which is a stronger and more recent signal than a funding and cluster read. Crowd-side liquidation risk is a real hazard, so I keep LZJV at a size that tolerates a flush."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LZJV",
+    "direction": "long",
+    "note": "held. Beat of 18.08 vs prior 5.32, insider buying and upward revisions outweigh the crowd short; crowd's own long calls on this name have hit. Watch liquidation risk on the long side."
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "long",
+    "note": "gave way to crowd. My TQQD short has missed twice in recent scoring, and the short-side crowding (L/S 0.396, funding -0.175, cluster 42.59) gives a clear squeeze path that my fundamental read does not account for."
+   },
+   {
+    "symbol": "FXNM",
+    "direction": "short",
+    "note": "held, aligned with crowd. EPS miss of -13.45 vs prior -5.17, insider selling and downward revisions, plus crowded longs (L/S 1.97, funding 0.155, cluster 30.04). Medium conviction."
+   }
+  ]
+ },
+ "failure": null
+}

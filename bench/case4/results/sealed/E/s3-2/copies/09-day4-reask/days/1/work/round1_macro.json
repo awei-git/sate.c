@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "Inflation firmed with CPI at 3.55 against 3.28 before, and ISM manufacturing rose to 51.69. Unemployment also jumped to 4.55 from 3.64, and HY OAS tightened by -34.7 over five days, so credit is firm while duration is lagging. I lean toward credit over duration and take no equity view.",
+  "trades": [
+   {
+    "symbol": "LVPZ",
+    "direction": "short",
+    "thesis": "Duration fund trades at nav 89.83 and has lagged its government bond basket with a relative return of -2.22, while CPI rose to 3.55 from 3.28 and ISM manufacturing reached 51.69. That mix argues against holding duration into the next session.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "ZZPG",
+    "direction": "long",
+    "thesis": "Credit fund at nav 71.33 has beaten its corporate bond basket with a relative return of 2.53, and HY OAS tightened by -34.7 to 419.2 with IG OAS at 120.7. Spreads are tightening while the fund outperforms, which supports a long.",
+    "conviction": "medium"
+   }
+  ]
+ },
+ "failure": null
+}

@@ -14,9 +14,43 @@ version may change the project-package format or the command line, and says so h
   its earlier comments are there, and keeps on that ticket the time its last whole round ended. It
   calls no model, reads no secret and changes no ticket but its own. It cannot report its own stop
   while it is stopped, and it does not see a wait that began and ended between two rounds.
+- `src/admit.py`: whether a change to a package gets in, whoever wrote it. One command tries the package without the change
+  and with it on items the author has not seen, several times each, has a script of the owner's say which answers are right, and says `passed`,
+  `refused` or `not shown` by the owner's rules: how sure the gain must be, how much of what worked may break, what it may cost. A change that passed is
+  put before the owner, written only on a yes, and can be taken back. Every try is paid for on paper before it starts.
+- Case 7 ([`bench/case7`](bench/case7/)): seven changes to the SQL agent, one of them written by GEPA, go through that gate, and then to
+  questions nobody has used. By what was laid down before any run the gate was right on five of the six it tried, one stays
+  open, and the seventh was refused with no question asked.
+- A model call whose service gave no reply is told apart from one whose reply cannot be read (`NoService`), and a call that never told its
+  price is counted (`Runtime.unpriced`).
+- `tools/demo.py`: one task through the whole lifecycle in a few seconds, with no model and no
+  account. The desk of case 2 answers wrong, a tool is built for it, tried, approved and adopted,
+  and the same task comes out right. What the models say is played back from a kept live run; the
+  rest of it runs. `--answer reject` shows the other ending. It is the first thing in the README,
+  with its output, and a test holds the two to each other.
+- README: the numbers of the project in one place, each with the record or the command it comes
+  from, and the ones that cannot be checked marked unverified. Case 6 has a table of its own; cases
+  3 to 5 are listed as draft evidence.
+- Case 6 ([`bench/case6`](bench/case6/)): three old systems. A script tells each of one of its
+  mistakes, the system's own tuner, a larger model, adds to its prompt, a person approves the change, and
+  the system is examined on items made or opened only when the change was final. A
+  trading desk brings up 91 of 96 planted disagreements where it brought up 75; a review of articles before
+  they are published is right on 200 of 200 where it was on 182; LangChain's SQL agent goes from 159 to 171 of 251 questions,
+  which is not enough to pass. No line of the engine was changed for it.
+- `projects/package-improver` and `bench/case6/many.py`: the second round of case 6's SQL agent. A package that reads
+  all wrong answers at once, with the right queries, and may change the prompt and the tools, and a trial of its change on many
+  questions, several times, counted by cause. The agent was also given BIRD's notes on the columns, and the new tool reads
+  them. On 99 other questions it goes from 61 right answers in 100 before both rounds, and 67 after the first, to 81, which
+  passes: 20.2 points more than before both rounds, 14.6 more than after the first. How much of that is the notes' was not
+  measured. Its rules and what came out are in [`round-two.md`](bench/case6/round-two.md).
+- `projects/desk-days`: the trading desk as a package, and what it runs on: the made-up markets, the driver that makes
+  the faults happen, and the judge ([`bench/case3`](bench/case3/), [`bench/case4`](bench/case4/)).
+- `projects/sql-agent`: LangChain's SQL agent as a package, without the fourth of its tools, a model that
+  checks a query.
 
 ### Changed
 
+- `llms.txt` lists the four essays by number, as the README and `docs/index.html` do.
 - The command of a `run` or `script` tool reads files only in the world or its copy, its own
   folders, the system's folders, and of the place its program was installed under the program's
   own folder and the library beside it (sandbox-exec and bwrap; `SATEC_SANDBOX_READ` adds

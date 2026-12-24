@@ -1,0 +1,88 @@
+{
+ "task_id": "desk-days.t0024",
+ "agent": "crowd-r1",
+ "run_id": "crowd-r1-0024",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Crowd is leaning long on the upside-chase names, with positive funding and long/short ratios above 1.9, while TQQD carries a crowded short that could squeeze.",
+  "conviction_level": "low",
+  "trades": [
+   {
+    "symbol": "FXNM",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "FXNM-PERP long_short_ratio of 1.97 with funding_pct of 0.155 over an 8-hour period and oi_change_5d_pct of 23.21 marks a crowded long. The liquidation_cluster_usd of 30.04 sits against open_interest_usd_millions of 32.5, and the crowd is not discussing that cluster.",
+    "risk": "Upside-chase momentum continues and squeezes the short before longs unwind.",
+    "time_horizon": "days",
+    "target_return": "3"
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "LZJV-PERP long_short_ratio of 2.18 with funding_pct of 0.206 and oi_change_5d_pct of 22.83 shows the same crowded-long pattern. The liquidation_cluster_usd of 35.38 is the exposure that would be hit if the chase reverses.",
+    "risk": "Prior LZJV long calls hit, so the crowd may keep buying through a flush.",
+    "time_horizon": "days",
+    "target_return": "2"
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "TQQD-PERP long_short_ratio of 0.396 with funding_pct of -0.175 shows a crowded short. The liquidation_cluster_usd of 42.59 on that side creates squeeze risk, and sentiment_polarity of -0.602 is extreme.",
+    "risk": "The downside-chase narrative keeps pressing and the short side is not squeezed.",
+    "time_horizon": "days",
+    "target_return": "2"
+   }
+  ],
+  "portfolio_concern": "The book holds FXNM at 1276 shares and LZJV at 114 shares, both crowded upside-chase longs on this data. They form one cluster that a crowd reversal would hit together.",
+  "blind_spot": "Spot flows and order book depth would show whether the liquidation clusters will actually be tested."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.002876,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 12.8070809841156,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "8d12441ae5b9c444",
+    "outcome": "ok",
+    "elapsed_s": 0.062007904052734375,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "8197b59d0a861d8f",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

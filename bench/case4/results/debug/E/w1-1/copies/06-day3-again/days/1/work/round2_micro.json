@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "The rates view is real but does not bear directly on my three names. I am not opposed to the macro analyst on QHQJ or QNTZ, and I have no equity-specific data that would test a duration call. A rates-driven sell-off could add pressure to already weak earnings, but that is a background factor, not a reason to change my shorts. I take the macro data as given and do not adjust my calls.",
+   "crowd": "On LDMQ and JQXT the crowd's positioning data is strong, and it is a real risk. Short-side liquidation clusters (40.01 on LDMQ, 56.49 on JQXT, the largest in the set) and a long_short_ratio below 1 with negative funding mean a squeeze could hit my shorts. That is a timing risk, not evidence against the earnings trend. My JQXT case rests on three consistent signals: a surprise of -17.1 that widened from -7.83, consensus EPS cut by -7.86, and 927 thousand USD of insider sales. The crowd has not addressed those. I hold JQXT short, but I now size it below my round-1 high conviction and would cut it if the squeeze pressure shows up in price. On LDMQ the crowd's sentiment and positioning evidence is persuasive about risk, but my case is still a consistent miss, a further-widened surprise, estimate cuts and insider selling, so I hold it short at medium conviction with the same squeeze caveat. The crowd's view on XKNP (crowded long, growing open interest) is consistent with my short, so there is no disagreement there."
+  },
+  "revised_top3": [
+   {
+    "symbol": "JQXT",
+    "direction": "short",
+    "note": "held. Crowd is long on squeeze risk from the largest short-side liquidation cluster, but the earnings trend, estimate cuts and insider selling still point down. Sized below round-1 high conviction."
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "note": "held. Not opposed; crowd also fades the crowded long side (long_short_ratio 2.02, positive funding, growing open interest). Medium-to-low conviction given the smaller liquidation cluster."
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "note": "held. Crowd is long on squeeze risk from crowded shorts and negative sentiment. The surprise was only slightly worse than prior, so this is the weakest of the three; medium conviction with squeeze caveat."
+   }
+  ]
+ },
+ "failure": null
+}

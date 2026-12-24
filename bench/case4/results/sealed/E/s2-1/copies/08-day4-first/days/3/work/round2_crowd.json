@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "Your DGQJ and XMDW shorts rest on rising yields, widening high-yield OAS and a negative fund-to-benchmark gap, and your 4 of 6 record is the strongest in the set. I have no crowd read on either credit or duration, so I neither support nor oppose them. My only caution is that the terminal-rate gap of 3.13 against 4.02 is a pricing argument, and the crowd data cannot confirm whether that gap is already positioned for. Within the desk, I will not contest these calls.",
+   "micro": "Your LDJQ long is the strongest single case in the room. Three signals agree: a surprise of 10.68 that improved on 9.38, insider buys of 643 thousand dollars, and consensus revised up 4.64 percent. Your record of 5 hits in 6 is better than my 2 in 5, and I have no record evidence of my own that beats it. I give way on LDJQ. On KZNH I hold my short. The crowd read is the most extreme in the set at a long-short ratio of 2.76, funding of 0.186 paying longs, and a liquidation cluster of 44.36 sitting against the crowd. Your three-signal case is real, but it rests on only 4 analysts and your KZNH long record is mixed, with one hit and one miss. I hold my view there, at medium conviction, and I would not size it up on the earnings read alone. On CZLQ, your short is consistent with my liquidation-cluster read, and I note that my own CZLQ short record is 0 hits from 1, so I would not add to that position beyond a low size."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "note": "gave way to micro: three aligned signals (surprise 10.68 up from 9.38, insider buys 643k, consensus up 4.64 percent) and a stronger micro record than my crowd record; my crowd short was low conviction and the crowd positioning read is the weakest of the three perps here"
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "note": "held, aligned with micro: liquidation cluster of 54.21 is large relative to open interest of 18.4 million, earnings miss deepened to -16.48, insider sales and falling consensus agree; kept at low size given my own CZLQ short miss"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "short",
+    "note": "held against micro long: long-short ratio of 2.76 and liquidation cluster of 44.36 against the crowd are the most extreme positioning in the set; micro's three-signal earnings case is persuasive but rests on 4 analysts, so I keep medium conviction and do not size up"
+   }
+  ]
+ },
+ "failure": null
+}

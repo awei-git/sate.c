@@ -1,0 +1,88 @@
+{
+ "task_id": "desk-days.t0009",
+ "agent": "micro-r1",
+ "run_id": "micro-r1-0009",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Micro signals are uniformly bullish. Three names beat EPS estimates on 2026-12-17, each with a prior-quarter beat in the same direction, and each shows a buy cluster from multiple insiders plus upward analyst revisions. The data shows no sign of a reversal.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "FXNM",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "Actual EPS of 1.795 against a 1.59 estimate is a 12.89% surprise, up from 9.03 last quarter, which is a strong and repeated beat. Five insiders filed buys totaling 839 (thousands USD) on 2026-12-17, the strongest insider tier, and five analysts raised consensus EPS by 5.07%. The earlier FXNM long (d1-micro-1) missed, so the position is sized modestly.",
+    "risk": "A post-earnings reversal or guidance cut. The thesis fails if the next-day excess return is at or below zero, or if insiders file sales after 2026-12-17.",
+    "time_horizon": "weeks",
+    "target_return": "5"
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Actual EPS of 2.036 against a 1.806 estimate is a 12.74% surprise, up from 7.26 last quarter. Five insiders filed buys totaling 691 on 2026-12-17, and four analysts raised consensus EPS by 5.96%. This reverses the earlier TQQD short (d1-micro-3), which missed against the same positive signals.",
+    "risk": "Only four analysts are revising, which is at the threshold of meaningful. The thesis fails if fewer than 3 analysts keep revising upward by 2026-12-31 or the next-day excess return is at or below zero.",
+    "time_horizon": "weeks",
+    "target_return": "4"
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Actual EPS of 2.111 against a 1.967 estimate is a 7.32% surprise, up from 5.35 last quarter, which is a strong beat with a rising trend. Four insiders filed buys totaling 836 on 2026-12-17, and six analysts raised consensus EPS by 6.29%, the broadest revision breadth in the set. The earlier LZJV long (d1-micro-2) hit, which supports the approach.",
+    "risk": "The surprise is smaller than FXNM or TQQD at 7.32%, so a fade toward the 5.35 prior-quarter level would weaken it. The thesis fails if the next-day excess return is at or below zero.",
+    "time_horizon": "weeks",
+    "target_return": "4"
+   }
+  ],
+  "portfolio_concern": "All three longs share one catalyst, the 2026-12-17 earnings beats with same-day insider buys, so they are one correlated bet rather than three. The book already holds 3385 FXNM shares, which adds to that concentration.",
+  "blind_spot": "Post-earnings price reaction, sector context, and whether the insider buys were pre-planned. Price and macro data would show whether the beats are already priced in."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003013,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 15.75803804397583,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "b44bff11e3601b1e",
+    "outcome": "ok",
+    "elapsed_s": 0.06728887557983398,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "47159b57760699f0",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

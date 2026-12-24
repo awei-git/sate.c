@@ -1,0 +1,16 @@
+{
+  "factor_signals": [
+    {
+      "symbol": "XCTV",
+      "score": -0.637,
+      "action": "sell",
+      "coverage": 47
+    },
+    {
+      "symbol": "RFQH",
+      "score": -0.808,
+      "action": "sell",
+      "coverage": 57
+    }
+  ]
+}

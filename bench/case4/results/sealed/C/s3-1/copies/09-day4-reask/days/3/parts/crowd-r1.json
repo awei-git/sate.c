@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Crowd positioning is stretched in both directions: RWBQ and QCCC longs are crowded into upside-chase narratives, while TTLX shorts are crowded into a downside chase with negative funding, so squeeze risk runs up on TTLX.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "RWBQ-PERP (8-hour funding period) shows funding of 0.286 and a long_short_ratio of 2.41, so longs are crowded. Open interest rose 27.95% over 5 days to 79.5 million while upside-chase mentions grew 39.2%. The long-side liquidation cluster of 19.5 million makes a flush the likely path.",
+    "risk": "Upside momentum persists and the crowd keeps adding longs, squeezing the short higher.",
+    "time_horizon": "days",
+    "target_return": "4"
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "QCCC-PERP (8-hour funding period) shows funding of 0.131 and a long_short_ratio of 1.76, with a liquidation cluster of 30.45 against an open interest of 51.3 million. Upside-chase mentions rose 26.1% while the information gap notes few mentions of the liquidation risk. The setup is less crowded than RWBQ, so sizing is reduced.",
+    "risk": "Upside chase continues and the 5-day momentum index of 15.9 keeps rising.",
+    "time_horizon": "days",
+    "target_return": "3"
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "TTLX-PERP (8-hour funding period) has funding of -0.184 and a long_short_ratio of 0.554, so shorts are crowded and pay to hold. The liquidation cluster of 36.52 sits on the short side, which makes a squeeze higher the risk to the crowd. Sentiment polarity of -0.803 is extreme, so the downside chase looks exhausted.",
+    "risk": "The downside chase persists and the 5-day momentum index of -28.1 keeps falling.",
+    "time_horizon": "days",
+    "target_return": "3"
+   }
+  ],
+  "portfolio_concern": "The book holds 122 TTLX shares, but the crowd data points to short-side squeeze risk there, and the 834 LVPZ position has no crowd data in this set to confirm or challenge it.",
+  "blind_spot": "Spot order book depth, fundamentals behind the RWBQ and TTLX narratives, and whether the liquidation clusters are actually reachable at current prices."
+ },
+ "run": "crowd-r1-0017",
+ "task": "desk-days.t0017"
+}

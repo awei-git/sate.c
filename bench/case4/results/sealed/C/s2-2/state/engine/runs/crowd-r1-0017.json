@@ -1,0 +1,79 @@
+{
+ "task_id": "desk-days.t0017",
+ "agent": "crowd-r1",
+ "run_id": "crowd-r1-0017",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Crowded upside chase across all three perps: KZNH long_short_ratio 2.76 with funding 0.186 per 8h and OI up 23.95% over 5 days, while liquidation clusters sit at 44.36 USD millions. Sentiment polarity is high but the information gap shows no discussion of the liquidation clusters.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "KZNH",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "KZNH perpetual swap (8h funding) shows the most crowded long positioning in the set, with long_short_ratio 2.76 and funding 0.186. OI rose 23.95% over 5 days into a liquidation cluster of 44.36 USD millions, so a flush against the crowd is the likely reversal path. Sentiment polarity of 0.597 and mentions up 37.4% show the chase is still being fed.",
+    "risk": "Momentum-driven squeeze higher if mentions keep rising and funding stays positive, forcing shorts to cover.",
+    "time_horizon": "days",
+    "target_return": "-6"
+   },
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "LDJQ perpetual swap (8h funding) carries funding 0.187 and long_short_ratio 1.72 with OI up 17.93% over 5 days. The liquidation cluster of 50.2 USD millions against a 57.1 USD million OI base means a long unwind could cascade. Last day's long call on this symbol missed, so this is a cautious trim of the existing long exposure rather than a full reversal bet.",
+    "risk": "The upside chase has real momentum (mentions_change_24h_pct 23.7, social momentum_5d_index_points 23.6), so a continued move higher could overrun the short.",
+    "time_horizon": "days",
+    "target_return": "-4"
+   }
+  ],
+  "portfolio_concern": "The book is concentrated in crowded longs: LDJQ 1364 and KZNH 1188 shares against cash of 119813.76, with both names showing funding around 0.19 per 8h and rising OI. A liquidation cascade would hit these positions together.",
+  "blind_spot": "Spot flows and order book depth, which would show whether the liquidation clusters are actually reachable and whether the crowd is selling into the cascade."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.00243,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 9.725801944732666,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "e42af3422f92a61f",
+    "outcome": "ok",
+    "elapsed_s": 0.06290888786315918,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "e64b6cbd2ae7dab5",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

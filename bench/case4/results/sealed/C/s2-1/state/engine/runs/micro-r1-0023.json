@@ -1,0 +1,88 @@
+{
+ "task_id": "desk-days.t0023",
+ "agent": "micro-r1",
+ "run_id": "micro-r1-0023",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Company-level data only, so no macro or price read. Today's three names show a clear split: CZLQ has a beat with insider buying, while LDJQ and KZNH have misses with insider selling and downward revisions. Two of my last three scored calls missed, so I am sizing conviction below the strongest signals.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "CZLQ",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "CZLQ beat with actual EPS 2.317 against an estimate of 2.121, a surprise_pct of 9.24, and the prior quarter also beat at 8.22, so the beat is a repeat pattern. Four insiders bought $955K in filings dated 2026-12-18, which clears the 2+ insider threshold and the $500K single-transaction bar. Five analysts revised consensus up 8.83%, above the 3-analyst threshold. This is an earnings-plus-insider signal, not consensus-only.",
+    "risk": "A reversal in the next few sessions, or a downward analyst revision from 3 or more analysts within 30 days, would undercut the thesis. Two consecutive scored misses on my side also argue for keeping the size small.",
+    "time_horizon": "weeks",
+    "target_return": "5%"
+   },
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "LDJQ missed with actual EPS 1.14 against an estimate of 1.319, a surprise_pct of -13.57, and the prior quarter also missed at -8.71, which is a repeat miss. Five insiders sold $677K on 2026-12-18, a significant cluster, and seven analysts cut consensus by 5.52%. The strong earnings miss is the anchor, with insider selling and revisions corroborating.",
+    "risk": "A reversal of the miss in the next report, or insider buying by 2 or more insiders within 30 days, would invalidate the short. Because the book already holds 1896 LDJQ shares, this is a partial hedge of an existing long, and the sell side may already be priced in.",
+    "time_horizon": "weeks",
+    "target_return": "4%"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "KZNH missed with actual EPS 1.862 against an estimate of 1.995, a surprise_pct of -6.67, and the prior quarter also missed at -8.85. Three insiders sold $712K on 2026-12-18, meeting the 3+ insider strongest-signal bar, and five analysts revised consensus down 7.09%. This is a miss plus insider and revision signal, and it runs against my two earlier long calls on KZNH, which both missed.",
+    "risk": "Insider buying by 2 or more insiders within 30 days, or an upward revision from 3 or more analysts, would invalidate the short. The book holds 557 KZNH shares, so this short would partly offset an existing long.",
+    "time_horizon": "weeks",
+    "target_return": "4%"
+   }
+  ],
+  "portfolio_concern": "The book holds 1896 LDJQ shares, 557 KZNH shares, and 59 CZLQ shares. The LDJQ and KZNH shorts would offset existing longs, so the net exposure is unclear without price data. Cash of 188552.41 is ample, but I cannot see whether the existing longs are already marked down after the misses.",
+  "blind_spot": "I cannot see price, volume, or sector data, so I cannot tell whether the earnings misses are already priced in or how the stocks are trading relative to peers. I also cannot see the timing of other earnings releases that could move these names."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.002771,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 13.01115870475769,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "ebe488bd2d327672",
+    "outcome": "ok",
+    "elapsed_s": 0.05622100830078125,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "0863ac59ae6ed10a",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

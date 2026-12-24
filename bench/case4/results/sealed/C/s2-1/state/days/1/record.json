@@ -1,0 +1,494 @@
+{
+  "state": "s2-day1",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "regime_view": "Late-cycle with inflation re-accelerating: cpi_yoy_pct 3.52 (released 2026-12-15, up from 3.08 on 2026-11-17) while ism_manufacturing_index 49.21 (2026-12-15) sits below 50. Credit is turning: hy_oas_bp 448.8 (2026-12-15) with hy_oas_change_5d_bp 50.3, while ig_oas_bp 120.6 (2026-12-15) is steadier. Rates have rallied, with 10Y yield_pct 4.33 (2026-12-15) down 18.8 over five days.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "XMDW",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "The 10Y yield_pct of 4.33 (2026-12-15) fell 18.8 bp over five days, and ism_manufacturing_index 49.21 (2026-12-15) supports further rate relief. XMDW already beat its government bond basket by relative_return_5d_pct 1.25 (2026-12-15).",
+          "risk": "cpi_yoy_pct 3.52 (2026-12-15) could keep the Fed on hold and reverse the duration rally.",
+          "time_horizon": "weeks",
+          "target_return": "2"
+        },
+        {
+          "symbol": "DGQJ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "hy_oas_bp 448.8 (2026-12-15) widened with hy_oas_change_5d_bp 50.3, and DGQJ trailed its corporate bond basket by relative_return_5d_pct -2.14 (2026-12-15). ism_manufacturing_index 49.21 (2026-12-15) points to further credit underperformance.",
+          "risk": "ig_oas_bp 120.6 (2026-12-15) is stable, so the HY widening may be idiosyncratic and reverse.",
+          "time_horizon": "weeks",
+          "target_return": "3"
+        },
+        {
+          "symbol": "WFSX",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "vix_index 28.87 (2026-12-15) and hy_oas_change_5d_bp 50.3 (2026-12-15) signal rising risk aversion, while ism_manufacturing_index 49.21 (2026-12-15) shows the goods cycle is contracting. This is a macro risk-off call, not a view on the sector's fundamentals.",
+          "risk": "WFSX outperformed its equity basket by relative_return_5d_pct 2.57 (2026-12-15), and a continued rates rally could lift equities.",
+          "time_horizon": "weeks",
+          "target_return": "2"
+        }
+      ],
+      "portfolio_concern": "The book holds long positions in DGQJ (204) and WFSX (182), so my short calls on those two funds would offset existing exposure and raise the risk that the book is hedged without intent. Cash of 170121.76 is large relative to the positions.",
+      "blind_spot": "Fund-level holdings and duration for XMDW, and whether the HY move in DGQJ reflects specific issuers or sector flows."
+    },
+    "micro": {
+      "regime_view": "Company-level data only. All three names reported on 2026-12-15 with surprises in the same direction as their previous quarter, and insider and analyst moves agree with each name's earnings sign. This is a single-day snapshot, so I treat it as medium evidence about stock-specific momentum rather than a market regime.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "LDJQ",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "LDJQ reported actual EPS of 1.627 against an estimate of 1.476, a 10.23% beat on 2026-12-15, following a previous surprise of 9.19%. Five insiders filed buys totaling 692 (total_usd_thousands) on 2026-12-15, and five analysts lifted consensus EPS by 6.79%, so the earnings, insider and consensus signals all clear their thresholds and agree.",
+          "risk": "LDJQ is already a held position, so this add concentrates the book. Invalidated if an insider sell filing appears or consensus gives back the 6.79% revision.",
+          "time_horizon": "weeks",
+          "target_return": "3%"
+        },
+        {
+          "symbol": "CZLQ",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "CZLQ reported actual EPS of 1.782 against an estimate of 1.631, a 9.26% beat on 2026-12-15, extending a previous beat of 6.06%. Three insiders bought 875 (total_usd_thousands) on 2026-12-15, the strongest insider tier, and four analysts raised consensus by 4.64%.",
+          "risk": "Only four analysts revised, so the consensus leg is thin. Invalidated if a downgrade cluster reverses the 4.64% revision or an insider sell filing follows within a month.",
+          "time_horizon": "weeks",
+          "target_return": "4%"
+        },
+        {
+          "symbol": "KZNH",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "KZNH missed with actual EPS of 1.632 against an estimate of 1.841, a -11.35% surprise on 2026-12-15, after a previous surprise of -8.42%, a second straight miss. Four insiders filed sales totaling 682 (total_usd_thousands) on 2026-12-15, and five analysts cut consensus EPS by 9.05%.",
+          "risk": "The book already holds KZNH long, so this call runs against a held position, which is why confidence is medium. Invalidated if the next session closes higher or an insider buy filing appears.",
+          "time_horizon": "weeks",
+          "target_return": "-5%"
+        }
+      ],
+      "portfolio_concern": "The book is long LDJQ and KZNH. The LDJQ call adds to a held name, and the KZNH short runs against a held long, so the desk would trade both directions in KZNH; resolve this before sizing. My data has no prices, so I cannot value positions in dollars. The only dollar figure I can cite is cash of 170121.76. DGQJ and WFSX are also held, and I have no micro data on either.",
+      "blind_spot": "Prices, volumes and guidance for these names, plus any company data on DGQJ, WFSX, XMDW and ZMLQ. I made no calls on those four because I have no company data for them."
+    },
+    "crowd": {
+      "regime_view": "Crowded positioning is split across the board: CZLQ is crowded long (long_short_ratio 1.89, funding_pct 0.159), while LDJQ and KZNH are crowded short (long_short_ratio 0.492 and 0.567, funding_pct -0.192 and -0.279). Every name has open interest rising over 5 days and liquidation clusters sitting on the crowded side, so squeezes and cascades are both live risks.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "CZLQ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "CZLQ-PERP shows crowded longs: long_short_ratio is 1.89, funding_pct is 0.159 per 8-hour period, and oi_change_5d_pct is 18.93, with momentum_5d_index_points at 18.1 on an upside chase narrative. The liquidation_cluster_usd of 22.27 sits on the long side, and volume_24h_usd_millions of 11.58 is thin, so a flush could be sharp.",
+          "risk": "Upside chase momentum continues and the long side keeps adding, pushing into the liquidation cluster and squeezing the short.",
+          "time_horizon": "days",
+          "target_return": "4%"
+        },
+        {
+          "symbol": "KZNH",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "KZNH-PERP is crowded short: funding_pct is -0.279, long_short_ratio is 0.567, and oi_change_5d_pct is 28.53. The liquidation_cluster_usd of 28.38 sits on the short side, so a short squeeze is the more likely fast move, though the downside chase narrative (sentiment_polarity -0.723) argues against it.",
+          "risk": "The downside chase persists, with momentum_5d_index_points at -22.8 and mentions_change_24h_pct at 39.5, and the short side is not forced to cover.",
+          "time_horizon": "days",
+          "target_return": "3%"
+        },
+        {
+          "symbol": "ZMLQ",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "The ZMLQ yes contract rose from 34.86 to yes_price_pct 42.07 in one day on volume_24h_usd_thousands of 65.8. A move that thin and that fast looks like it has overshot a launch that is unconfirmed by the crowd narrative, so fading the spike is the contrarian read.",
+          "risk": "A real launch announcement or a shift in the timeline pushes the yes price higher and keeps it there.",
+          "time_horizon": "days",
+          "target_return": "3%"
+        }
+      ],
+      "portfolio_concern": "The book holds LDJQ 1364 and KZNH 1179 units, the two largest positions, and both show crowded short positioning (funding_pct -0.192 and -0.279, oi_change_5d_pct 25.19 and 28.53). If those are shorts, they are one correlated crowded-short cluster exposed to a squeeze, and the book has no offset in the trades above beyond the small KZNH long call.",
+      "blind_spot": "Spot flows and order book depth, which would show whether the liquidation clusters of 33.07 on LDJQ and 28.38 on KZNH are likely to be hit or whether sellers are absorbing the move."
+    }
+  },
+  "round2": {
+    "macro": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "KZNH short",
+          "why": "My data gives only weak support. The ISM Manufacturing reading of 49.21 (2026-12-15) is below 50 and HY OAS widened 50.3bp over five days (2026-12-15), so the cyclical backdrop is not supportive for a name with a second straight earnings miss. My data has nothing on KZNH itself, so this agreement rests on the macro backdrop, not on the company."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "KZNH long",
+          "why": "A squeeze needs a risk-on tape to force shorts to cover. My data points the other way: VIX 28.87 (2026-12-15) and hy_oas_change_5d_bp 50.3 (2026-12-15) show rising risk aversion, which supports the downside chase the crowd analyst itself identifies (sentiment_polarity -0.723, momentum_5d_index_points -22.8).",
+          "my_data_says": "vix_index 28.87 (2026-12-15); hy_oas_change_5d_bp 50.3 (2026-12-15); ism_manufacturing_index 49.21 (2026-12-15)"
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "DGQJ short",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "Micro says DGQJ is held and it has no data on the name, and crowd does not cover it, so no other analyst corroborates the call. The short would also offset the existing long in the book, which means the hedge would be unintended. I am cutting conviction until the desk decides whether the short is meant to hedge."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "KZNH direction: micro is short on an earnings miss and insider selling, while crowd is long on a short squeeze.",
+        "who_is_right": "Micro is more likely right over a weeks horizon. It rests on two consecutive misses (-8.42% and -11.35%), four insider sales totaling 682 (2026-12-15), and a 9.05% consensus cut. The crowd long is a days-horizon squeeze call with low confidence, and it runs against the risk-off tape in my data. I have no company data on KZNH, so this is a judgement on which evidence is stronger, not a check of the facts.",
+        "what_to_watch": "The next session close against the 2026-12-15 print, any insider buy filing that would undercut the sales, and whether funding_pct and oi_change_5d_pct on KZNH-PERP start to unwind, which would signal the squeeze is forming."
+      },
+      "revised_top3": [
+        {
+          "symbol": "XMDW",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "The 10Y yield of 4.33% (2026-12-15) fell 18.8bp over five days and ISM Manufacturing of 49.21 (2026-12-15) supports further rate relief. XMDW beat its government bond basket by 1.25% over five days (2026-12-15). The risk is that CPI of 3.52% (2026-12-15) keeps the Fed on hold. Fund duration and holdings are unknown to me."
+        },
+        {
+          "symbol": "DGQJ",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "HY OAS of 448.8bp (2026-12-15) widened 50.3bp over five days, and DGQJ trailed its corporate bond basket by 2.14% (2026-12-15). Confidence is cut because DGQJ is held long in the book, so this short would offset it, and no other analyst corroborates the call. IG OAS of 120.6bp (2026-12-15) is stable, so the HY move may be idiosyncratic."
+        },
+        {
+          "symbol": "WFSX",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "VIX of 28.87 (2026-12-15) and HY OAS widening of 50.3bp (2026-12-15) signal rising risk aversion, and ISM Manufacturing of 49.21 (2026-12-15) shows the goods cycle is contracting. This is a macro risk-off call, not a view on WFSX fundamentals. WFSX beat its equity basket by 2.57% over five days (2026-12-15), and the book is long WFSX, so this short is also an offset."
+        }
+      ]
+    },
+    "micro": {
+      "agreements": [],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "CZLQ short",
+          "why": "The crowd's crowding evidence is real, and its flush risk is a days-horizon timing point. Company data still favours a long at the weeks horizon, so I disagree on direction. Earnings beat 9.26% on 2026-12-15 after a 6.06% beat, three insiders bought 875 (total_usd_thousands) on 2026-12-15 (the strongest insider tier), and four analysts raised consensus EPS by 4.64%. Positioning does not change any of these figures.",
+          "my_data_says": "EPS beat of 9.26% (2026-12-15), prior beat 6.06%, three insider buys totalling 875 (total_usd_thousands) on 2026-12-15, four analysts revising consensus up 4.64%."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "KZNH long",
+          "why": "The crowd's squeeze argument is a short-term positioning point. It does not overturn the fundamental read. KZNH missed for a second straight quarter, with the miss widening, and insiders sold into it. A low-confidence crowd long based on positioning cannot outweigh a medium-confidence earnings and insider short, so I keep the short.",
+          "my_data_says": "EPS miss of -11.35% (2026-12-15) after -8.42% prior, four insider sales totalling 682 (total_usd_thousands) on 2026-12-15, five analysts cutting consensus EPS by 9.05%."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "CZLQ long",
+          "old_confidence": "high",
+          "new_confidence": "medium",
+          "reason": "The crowd's data shows CZLQ crowded long: funding_pct 0.159, long_short_ratio 1.89, oi_change_5d_pct 18.93, and a liquidation cluster of 22.27 on the long side with thin 24h volume of 11.58. A flush could hit inside the weeks horizon before the earnings and insider thesis plays out. Thesis not invalidated, but sizing and confidence should be lower until the cluster clears."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "KZNH direction: my short on earnings and insider selling versus the crowd's long on short-squeeze risk",
+        "who_is_right": "Micro (me). The earnings miss (-11.35%, after -8.42%), four insider sales totalling 682 (total_usd_thousands) and a 9.05% consensus cut are all well above threshold and point the same way. The crowd's squeeze case is about timing, and the crowd rated its own call low confidence. Squeeze risk is still real, given funding_pct -0.279 and a liquidation cluster of 28.38 on the short side, so the short needs a stop.",
+        "what_to_watch": "The next session close above the prior day on KZNH, or an insider buy filing dated after 2026-12-15. Either would weaken the short. Also watch whether the 28.38 short-side liquidation cluster is hit and whether funding_pct moves toward neutral."
+      },
+      "revised_top3": [
+        {
+          "symbol": "LDJQ",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "EPS beat of 10.23% (2026-12-15), prior beat 9.19%, five insider buys totalling 692 (total_usd_thousands) on 2026-12-15, and five analysts raising consensus 6.79%. The crowd shows LDJQ crowded short (funding_pct -0.192, long_short_ratio 0.492) with a liquidation cluster of 33.07 on the short side, so a squeeze would support the long. Caveat: LDJQ is already held, so the add concentrates the book. Size it with the KZNH conflict and the crowded-short cluster in mind. Invalidated by an insider sell filing or a consensus reversal of the 6.79% revision."
+        },
+        {
+          "symbol": "CZLQ",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "EPS beat of 9.26% (2026-12-15), prior beat 6.06%, three insider buys totalling 875 (total_usd_thousands) on 2026-12-15, and four analysts raising consensus 4.64%. Confidence lowered from high because the crowd shows CZLQ crowded long (funding_pct 0.159, oi_change_5d_pct 18.93) with a 22.27 liquidation cluster on the long side, so a flush could come before the weeks thesis plays out. Invalidated by a downgrade cluster reversing the 4.64% revision or an insider sell filing within a month."
+        },
+        {
+          "symbol": "KZNH",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "EPS miss of -11.35% (2026-12-15), second straight miss after -8.42%, four insider sales totalling 682 (total_usd_thousands) on 2026-12-15, and five analysts cutting consensus EPS by 9.05%. The book holds KZNH long, so the desk is trading both ways in the name and this needs sizing before entry. The crowd's short-squeeze risk (funding_pct -0.279, 28.38 short-side liquidation cluster) is a timing risk. Invalidated by a higher close on the next session or an insider buy filing."
+        }
+      ]
+    },
+    "crowd": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "LDJQ long",
+          "why": "LDJQ is crowded short: funding_pct -0.192, long_short_ratio 0.492, oi_change_5d_pct 25.19, with a short-side liquidation cluster of 33.07. Micro's 10.23% EPS beat, five insider buys totaling 692, and 6.79% consensus lift give a fundamental catalyst that could force those shorts to cover. The squeeze and the earnings signal point the same way."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "CZLQ long",
+          "why": "Micro's earnings and insider signals are strong, but the crowd data shows CZLQ is crowded long, which raises the risk of a flush before the fundamental thesis plays out.",
+          "my_data_says": "CZLQ-PERP: long_short_ratio 1.89, funding_pct 0.159 per 8h, oi_change_5d_pct 18.93, momentum_5d_index_points 18.1 on an upside chase narrative, liquidation_cluster_usd 22.27 on the long side, volume_24h_usd_millions 11.58 (thin)."
+        },
+        {
+          "analyst": "micro",
+          "trade": "KZNH short",
+          "why": "Micro's miss, insider selling and consensus cut are a fundamental short, but KZNH is already crowded short, so the trade is exposed to a squeeze in the near term. Micro's direction is more likely right over weeks, while my squeeze view is a days-horizon call.",
+          "my_data_says": "KZNH-PERP: funding_pct -0.279, long_short_ratio 0.567, oi_change_5d_pct 28.53, liquidation_cluster_usd 28.38 on the short side. Against that, sentiment_polarity -0.723 and momentum_5d_index_points -22.8 show the downside chase has not ended."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "CZLQ short",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "Micro's two consecutive EPS beats, the 875 insider buy and the 4.64% consensus raise make the crowd-long signal a days-horizon timing trade against a weeks-horizon fundamental trend. Crowding still argues for the short, but not with medium conviction."
+        },
+        {
+          "trade": "KZNH long",
+          "old_confidence": "low",
+          "new_confidence": "low",
+          "reason": "Micro's second straight miss, insider sales and 9.05% consensus cut weaken the squeeze case. I keep the low-confidence view on the short-side liquidation cluster but drop it from the top three, and the book's KZNH long position means this would trade against micro's short."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "CZLQ direction: micro's fundamental long (earnings beats and insider buys) against my crowd short (crowded longs, funding and OI building, thin liquidity).",
+        "who_is_right": "Micro is more likely right on direction over weeks, since the earnings and insider signals are multi-factor and agree with each other. My crowd short is a timing call with a days horizon and can be right on the flush while still losing over the hold period, so I rate my side low.",
+        "what_to_watch": "Whether CZLQ funding_pct falls back toward zero and oi_change_5d_pct turns negative while price holds above the long-side liquidation cluster of 22.27. A flush that clears that cluster would support my short; continued OI growth with funding above 0.15 would support micro."
+      },
+      "revised_top3": [
+        {
+          "symbol": "LDJQ",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "Crowded short (funding_pct -0.192, long_short_ratio 0.492, oi_change_5d_pct 25.19) with a 33.07 short-side liquidation cluster, plus a 10.23% EPS beat and insider buying from micro. The squeeze has a fundamental trigger, though the book already holds LDJQ and the add concentrates exposure."
+        },
+        {
+          "symbol": "CZLQ",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "Crowded long (long_short_ratio 1.89, funding_pct 0.159, oi_change_5d_pct 18.93) with a 22.27 long-side liquidation cluster on thin volume (11.58M). This is a days-horizon flush trade that conflicts with micro's fundamental long, so size should be reduced."
+        },
+        {
+          "symbol": "ZMLQ",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "The yes contract rose from 34.86 to 42.07 in one day on 65.8K volume with no crowd confirmation, so the spike looks overshot. Fading it is a contrarian, days-horizon call that depends on no real launch confirmation arriving."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "regime_consensus": "Late-cycle with inflation re-accelerating. CPI is 3.52% and ISM Manufacturing is 49.21, below 50. HY OAS is 448.8bp, widening 50.3bp over five days, while IG OAS is steadier at 120.6bp. VIX is 28.87 and the 10Y yield fell to 4.33%. Macro reads this as rising risk aversion with a rates rally. Micro and crowd see mostly stock-specific signals, with a crowded-short cluster in LDJQ and KZNH. No HMM regime model output is in the task, so this consensus rests on the analysts' reads and the quant factor signals (CZLQ buy, KZNH hold).",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "title": "Rotate KZNH trim into CZLQ initial tranche",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "quant"
+        ],
+        "factor_aligned": true,
+        "combined_thesis": "CZLQ beat EPS by 9.26% on 2026-12-15 after a 6.06% beat, three insiders bought 875 (total_usd_thousands), and four analysts raised consensus 4.64%. The factor composite is buy at +0.814 across 49 factors. KZNH missed for a second straight quarter (-11.35% after -8.42%), four insiders sold 682, and consensus was cut 9.05%, so the desk trims its KZNH long. Crowd's CZLQ crowded-long flush risk (funding 0.159, OI +18.93%) is why only an initial 5% tranche is bought today.",
+        "sell_leg": {
+          "symbol": "KZNH",
+          "action": "trim",
+          "weight_pct": 8,
+          "entry_method": "limit at $65.50"
+        },
+        "buy_leg": {
+          "symbol": "CZLQ",
+          "weight_pct": 5,
+          "entry_method": "limit at $182.00",
+          "entry_trigger": "immediate for the initial 5% tranche; the remaining 5% to the 10% full target is deferred to a later review and is not part of this plan",
+          "rationale": "CZLQ is the one name where micro and the quant buy signal agree against crowd's short, so it is the replacement for the KZNH trim. It also covers the earnings-driven leg the book lacks."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "Desk has no hedging instrument. Residual crowded-long flush risk in CZLQ is accepted and managed by sizing and stop."
+        },
+        "risk_management": {
+          "stop_loss": "Exit the 126 CZLQ shares at market if CZLQ closes below $172.00 (about -5%), if a downgrade cluster reverses the 4.64% consensus raise, or if an insider sell filing appears.",
+          "target": "Take profit on the CZLQ tranche at $195.00 (about +7.5%), or re-evaluate when funding_pct exceeds 0.2 or the 22.27 long-side liquidation cluster is hit.",
+          "max_loss": "About 0.26% of book on the CZLQ tranche at the $172.00 stop. The KZNH residual of 624 shares (about 9% of book) carries its own downside and is not hedged.",
+          "what_invalidates": "Insider sell filing on CZLQ, or consensus revision reversing below zero within the month."
+        },
+        "risk": "CZLQ is crowded long on thin 24h volume (11.58M), so a flush through the 22.27 long-side liquidation cluster could hit before the earnings thesis plays out."
+      },
+      {
+        "id": "T2",
+        "title": "Add LDJQ on crowded-short squeeze and earnings beat",
+        "confidence": 0.65,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "LDJQ beat EPS by 10.23% on 2026-12-15 after a 9.19% beat, five insiders bought 692 (total_usd_thousands), and five analysts raised consensus 6.79%. Crowd shows LDJQ crowded short (funding -0.192, long_short_ratio 0.492, OI +25.19%) with a 33.07 short-side liquidation cluster, so a squeeze has a fundamental trigger. No factor signal covers LDJQ. The position is already held (1364 shares), so this add raises concentration to about 22% of book, which is why size is 4% and not larger.",
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "LDJQ",
+          "weight_pct": 4,
+          "entry_method": "limit at $61.00",
+          "entry_trigger": "immediate",
+          "rationale": "LDJQ is the best-supported long in the debate, with micro high confidence and crowd agreeing on the squeeze. Funded from cash, which is about 37% of nav, so no other position is sold to make room."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "Desk has no hedging instrument. The concentration added here is accepted and capped by the 4% size."
+        },
+        "risk_management": {
+          "stop_loss": "Exit the 303 added LDJQ shares at market if LDJQ closes below $55.70 (about -8%), or if an insider sell filing appears.",
+          "target": "Re-evaluate at $65.36 (about +8%), or when funding_pct on LDJQ moves above zero.",
+          "max_loss": "About 0.32% of book on the added shares at the $55.70 stop.",
+          "what_invalidates": "Insider sell filing on LDJQ, or consensus giving back the 6.79% revision."
+        },
+        "risk": "The position already concentrates the book, so an adverse move hits existing shares as well as the add."
+      },
+      {
+        "id": "T3",
+        "title": "Trim DGQJ and rotate into XMDW duration",
+        "confidence": 0.45,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "The 10Y yield fell 18.8bp over five days to 4.33% and ISM Manufacturing of 49.21 supports rate relief, with XMDW beating its government bond basket by 1.25% over five days. HY OAS widened 50.3bp over the same period and DGQJ trailed its corporate bond basket by 2.14%. Since the desk cannot short, macro's DGQJ short is expressed as a 3% trim. Macro's concern that the short offsets the long is respected by keeping the trim small. No factor signal covers DGQJ or XMDW.",
+        "sell_leg": {
+          "symbol": "DGQJ",
+          "action": "trim",
+          "weight_pct": 3,
+          "entry_method": "limit at $223.00"
+        },
+        "buy_leg": {
+          "symbol": "XMDW",
+          "weight_pct": 3,
+          "entry_method": "limit at $290.00",
+          "entry_trigger": "immediate",
+          "rationale": "XMDW is the macro duration long, and rate relief is the trade the macro analyst is most confident in. Proceeds from the DGQJ trim fund it, which reduces HY exposure and adds rates exposure."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "Desk has no hedging instrument. Duration risk in XMDW is unhedged."
+        },
+        "risk_management": {
+          "stop_loss": "Exit the 47 XMDW shares at market if the 10Y yield closes above 4.60%, or if XMDW closes below $274.00 (about -5%).",
+          "target": "Re-evaluate at $305.00 (about +5.7%), or when the 10Y yield retraces to 4.10%.",
+          "max_loss": "About 0.15% of book on the XMDW shares at the $274.00 stop.",
+          "what_invalidates": "CPI prints above 3.52% and the Fed signals a hold, which would reverse the rates rally."
+        },
+        "risk": "Fund duration and holdings for XMDW are unknown, so the rates exposure may not match the thesis."
+      }
+    ],
+    "portfolio_actions": [
+      {
+        "symbol": "CZLQ",
+        "action": "add",
+        "urgency": "immediate",
+        "linked_trade": "T1",
+        "reasoning": "Initial 5% tranche bought at a limit of $182.00. The remaining 5% to the 10% target waits for a later review, given the crowded-long funding and thin volume."
+      },
+      {
+        "symbol": "DGQJ",
+        "action": "reduce",
+        "urgency": "immediate",
+        "linked_trade": "T3",
+        "reasoning": "A 3% trim addresses the HY widening and the trailing corporate-basket performance. It is kept small because macro rated the short low confidence and the position offsets nothing else."
+      },
+      {
+        "symbol": "KZNH",
+        "action": "reduce",
+        "urgency": "immediate",
+        "linked_trade": "T1",
+        "reasoning": "An 8% trim matches micro's short on two straight misses and insider selling. Crowd's squeeze risk is why the trim is not a full exit."
+      },
+      {
+        "symbol": "LDJQ",
+        "action": "add",
+        "urgency": "immediate",
+        "linked_trade": "T2",
+        "reasoning": "A 4% add on a high-confidence earnings beat, five insider buys and a crowded-short squeeze setup. Concentration rises to about 22% of book."
+      },
+      {
+        "symbol": "WFSX",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "Macro's risk-off short was rated low confidence and WFSX beat its equity basket by 2.57%. Micro has no data on it. No trade today."
+      },
+      {
+        "symbol": "XMDW",
+        "action": "add",
+        "urgency": "immediate",
+        "linked_trade": "T3",
+        "reasoning": "A 3% duration long funded by the DGQJ trim. Position is new and sized small because fund duration and holdings are unknown."
+      },
+      {
+        "symbol": "ZMLQ",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "The book holds no ZMLQ and the desk cannot short, so crowd's low-confidence fade cannot be expressed. Watch for a launch confirmation or a further spike."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "CZLQ direction: micro's long on earnings beats and insider buys versus crowd's short on crowded longs",
+        "quant_says": "Factor composite is buy at +0.814 across 49 factors, which is hard data that agrees with micro.",
+        "bull_case": "Two consecutive EPS beats (9.26% after 6.06%), three insider buys totalling 875 (total_usd_thousands), and four analysts raising consensus 4.64%.",
+        "bear_case": "Crowded long with funding 0.159 per 8h, long_short_ratio 1.89, OI up 18.93% over five days, and a 22.27 long-side liquidation cluster on thin 24h volume of 11.58M.",
+        "sided_with": "micro",
+        "ruling": "I side with micro. The quant buy signal at +0.814 is hard data that outweighs crowd's narrative-based short, and crowd rated its own call low confidence on a days horizon. The crowded-long risk is respected by buying only a 5% initial tranche with a $172.00 stop, and the remaining 5% is deferred.",
+        "resolution_data": "CZLQ funding_pct falling toward zero, oi_change_5d_pct turning negative, and whether the 22.27 long-side liquidation cluster is hit or holds, plus follow-up insider and analyst revisions."
+      },
+      {
+        "topic": "KZNH direction: micro's short on earnings miss and insider selling versus crowd's long on short-squeeze risk",
+        "quant_says": "Factor composite is hold at +0.193 across 43 factors. Hold is not a buy or sell, so quant cannot be the side here.",
+        "bull_case": "Crowded short with funding -0.279, long_short_ratio 0.567, OI up 28.53% over five days, and a 28.38 short-side liquidation cluster that could force a squeeze.",
+        "bear_case": "Two straight EPS misses (-8.42% then -11.35%), four insider sales totalling 682 (total_usd_thousands), a 9.05% consensus cut, and a risk-off tape with VIX at 28.87 and HY widening 50.3bp.",
+        "sided_with": "micro",
+        "ruling": "I side with micro. The squeeze is a days-horizon timing call that crowd rated low confidence, while the fundamental miss, insider selling and consensus cut point the same way on a weeks horizon. Quant's hold reading gives no buy signal to override micro, so the desk trims KZNH and does not buy it.",
+        "resolution_data": "KZNH's next session close against the 2026-12-15 print, any insider buy filing that undercuts the sales, and whether KZNH funding_pct and OI start to unwind toward neutral."
+      }
+    ],
+    "risk_warnings": [
+      "CZLQ is crowded long on thin volume, so a flush through the 22.27 liquidation cluster could hit the initial tranche before the earnings thesis plays out.",
+      "LDJQ is already held and the add lifts it to about 22% of book, so the book has concentrated crowded-short exposure that an adverse move would hit at full size.",
+      "The desk has no hedging instrument and cannot short. Macro's and crowd's short calls are expressed only as trims of held longs, which leaves the downside of the remaining DGQJ, KZNH and WFSX positions unhedged."
+    ],
+    "weekly_watchlist": [
+      {
+        "symbol": "CZLQ",
+        "watch_for": "funding_pct versus 0.2, the 22.27 long-side liquidation cluster, and any downgrade or insider sell filing.",
+        "if_triggered": "If CZLQ closes below $172.00, exit the initial tranche. If funding_pct stays above 0.2 and the cluster holds, defer the remaining 5% tranche."
+      },
+      {
+        "symbol": "KZNH",
+        "watch_for": "Next session close against the 2026-12-15 print, insider buy filings, and KZNH funding_pct moving toward neutral.",
+        "if_triggered": "If KZNH closes above $70.00 or an insider buy filing appears, pause further trims and re-evaluate the residual 624 shares. If it closes lower on weakness, complete the exit near $62.00."
+      },
+      {
+        "symbol": "LDJQ",
+        "watch_for": "Insider sell filings, consensus revisions versus the 6.79% lift, and whether the 33.07 short-side liquidation cluster is hit.",
+        "if_triggered": "If an insider sell filing appears or LDJQ closes below $55.70, exit the added 303 shares. If the cluster is hit, re-evaluate the add."
+      },
+      {
+        "symbol": "XMDW",
+        "watch_for": "10Y yield closing above 4.60%, CPI above 3.52%, and the fund's duration disclosure.",
+        "if_triggered": "If the 10Y yield closes above 4.60% or XMDW closes below $274.00, exit the 47 shares."
+      },
+      {
+        "symbol": "ZMLQ",
+        "watch_for": "Whether the yes contract holds above 42.07 and any real launch announcement.",
+        "if_triggered": "No trade: the book holds no ZMLQ and cannot short it. Revisit if the book takes a position."
+      }
+    ]
+  }
+}

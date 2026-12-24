@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "Yields rose across the curve, with the 10Y at 4.03 and the 30Y at 4.34. Core PCE picked up to 3.12 while payrolls slowed to 161 and unemployment fell to 3.92. Credit is weakening: HY OAS widened 51.4 bp over five days and VIX sits at 24.2. Our credit-fund calls have missed recently, so I am standing aside on RLQM.",
+  "trades": [
+   {
+    "symbol": "GTHQ",
+    "direction": "short",
+    "thesis": "Core PCE rising to 3.12 from 2.51 and a 30Y yield of 4.34 point to pressure on long-duration government bonds, and GTHQ already trails its benchmark by -2.29 over the period. Conviction is low because the fund's recent calls have been mixed.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "WXTH",
+    "direction": "short",
+    "thesis": "HY OAS widening by 51.4 and VIX at 24.2 signal risk-off conditions that usually weigh on broad equity baskets. WXTH's +1.57 relative return looks fragile against that backdrop. Conviction is low given the mixed macro data.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

@@ -1,0 +1,299 @@
+{
+  "state": "s3-day3",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "view": "Inflation re-accelerated, with CPI at 3.88 and core PCE at 3.36, while yields rose along the curve and high-yield spreads widened to 349.3. Markets still price the policy rate far below the current 4.15, so the pricing looks exposed to a hawkish repricing. VIX at 17.23 points to repricing rather than panic, which keeps conviction moderate.",
+      "trades": [
+        {
+          "symbol": "LVPZ",
+          "direction": "short",
+          "thesis": "The 10Y yield is 4.01 after a 22.3bp rise, and core PCE is 3.36 against a 3.14 prior reading. Market terminal pricing of 2.88 sits 26.6bp below the dots, so a hawkish surprise would force cut expectations to unwind and push duration further below its government bond benchmark.",
+          "evidence": [
+            4.01,
+            22.3,
+            3.36,
+            2.88,
+            26.6
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "ZZPG",
+          "direction": "short",
+          "thesis": "HY OAS widened by 36.6bp to 349.3, and the HY minus IG gap is 235.3, which signals spread stress spreading into credit. With the 10Y at 4.01 and CPI at 3.88, corporate bond prices are under pressure relative to the basket, but IG OAS at 114.0 is contained, so the call is weaker.",
+          "evidence": [
+            36.6,
+            349.3,
+            235.3,
+            114.0,
+            3.88
+          ],
+          "conviction": "low"
+        },
+        {
+          "symbol": "BXMN",
+          "direction": "short",
+          "thesis": "Rising yields with a 30Y at 4.89 and a 25.5bp move raise the discount rate on equities, and the wider HY OAS of 349.3 signals tighter financial conditions. ISM manufacturing at 49.39 is still below 50 and ISM services is 53.4, so growth is mixed and the earnings support is thin.",
+          "evidence": [
+            4.89,
+            25.5,
+            349.3,
+            49.39,
+            53.4
+          ],
+          "conviction": "medium"
+        }
+      ]
+    },
+    "micro": {
+      "view": "All three symbols show the same pattern: earnings beats wider than their previous surprises, insider buying, and upward analyst revisions. I lean long on QCCC and RWBQ, where insider and analyst support is broadest, and hold TTLX long at low conviction because its revision base is thinnest.",
+      "trades": [
+        {
+          "symbol": "QCCC",
+          "direction": "long",
+          "thesis": "Actual EPS 1.563 beat estimate 1.36 for a surprise_pct of 14.93, up from previous_surprise_pct 9.23. Five insiders filed buys totaling 942 thousand USD, and consensus EPS change was 6.92 across 3 analysts.",
+          "evidence": [
+            "surprise_pct 14.93",
+            "previous_surprise_pct 9.23",
+            "total_usd_thousands 942",
+            "consensus_eps_change_pct 6.92"
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "RWBQ",
+          "direction": "long",
+          "thesis": "Surprise_pct 9.15 is above previous_surprise_pct 6.25, with actual EPS 1.705 against estimate 1.562. Four insiders bought 897 thousand USD, and consensus EPS change of 8.25 is the strongest revision of the three, backed by 7 analysts.",
+          "evidence": [
+            "surprise_pct 9.15",
+            "previous_surprise_pct 6.25",
+            "consensus_eps_change_pct 8.25",
+            "analysts 7"
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "TTLX",
+          "direction": "long",
+          "thesis": "Surprise_pct 14.29 is well above previous_surprise_pct 7.13, with actual EPS 1.344 against estimate 1.176. Support is thinner: 3 insiders bought 879 thousand USD and 4 analysts produced a consensus EPS change of 6.09.",
+          "evidence": [
+            "surprise_pct 14.29",
+            "previous_surprise_pct 7.13",
+            "consensus_eps_change_pct 6.09",
+            "total_usd_thousands 879"
+          ],
+          "conviction": "low"
+        }
+      ]
+    },
+    "crowd": {
+      "view": "The crowd is most one-sided in RWBQ and QCCC, where long-heavy positioning and clustered liquidations against the longs leave them open to a squeeze down. TTLX is crowded short with funding negative, so it carries the most squeeze-up risk. FZML has moved sharply on a news-driven chase, so I lean against it with low conviction.",
+      "trades": [
+        {
+          "symbol": "RWBQ",
+          "direction": "short",
+          "thesis": "Positioning is the most lopsided on the desk: long_short_ratio is 2.41 and funding_pct is 0.286, the highest funding in this set, while open_interest_usd_millions has risen 27.95 in the period. Sentiment is an upside chase with sentiment_polarity at 0.791, so the crowd is stretched long into a market where a reversal would force liquidations.",
+          "evidence": [
+            "long_short_ratio 2.41",
+            "funding_pct 0.286",
+            "oi_change_5d_pct 27.95",
+            "sentiment_polarity 0.791"
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "QCCC",
+          "direction": "short",
+          "thesis": "The long side is crowded with long_short_ratio at 1.76 and funding_pct at 0.131, and liquidation_cluster_usd of 30.45 sits against that crowded side. The information gap notes few mentions of these liquidation clusters, so the squeeze risk is underpriced in the narrative.",
+          "evidence": [
+            "long_short_ratio 1.76",
+            "funding_pct 0.131",
+            "liquidation_cluster_usd 30.45"
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "TTLX",
+          "direction": "long",
+          "thesis": "The crowd is short: long_short_ratio is 0.554 and funding_pct is negative at -0.184, while sentiment_polarity sits at -0.803 in a downside chase. The liquidation_cluster_usd of 36.52 lies against the shorts, so a sharp move up could force them to cover.",
+          "evidence": [
+            "long_short_ratio 0.554",
+            "funding_pct -0.184",
+            "liquidation_cluster_usd 36.52",
+            "sentiment_polarity -0.803"
+          ],
+          "conviction": "low"
+        },
+        {
+          "symbol": "FZML",
+          "direction": "short",
+          "thesis": "The yes_price_pct has jumped from 32.8 to 53.73 in a single observation, which looks like a chase on sentiment rather than new evidence about a matching system launch. With only a small volume_24h_usd_thousands of 60.1, the move may not hold, so I lean toward fading it with low conviction.",
+          "evidence": [
+            "yes_price_pct 53.73",
+            "yes_price_pct 32.8",
+            "volume_24h_usd_thousands 60.1"
+          ],
+          "conviction": "low"
+        }
+      ]
+    }
+  },
+  "round2": {
+    "macro": {
+      "challenges": [
+        {
+          "to": "micro",
+          "point": "I agree the earnings-beat and revision evidence is cleaner for QCCC and RWBQ than for TTLX, so TTLX at low conviction is right. My macro read is that 10Y at 4.01, a 30Y at 4.89, and HY OAS at 349.3 raise the discount rate and tighten financing for all equities. Your longs in QCCC and RWBQ should be sized with that rate headwind in mind, and I can't verify their rate sensitivity from my data."
+        },
+        {
+          "to": "crowd",
+          "point": "The squeeze case on TTLX is technical, and I can't test it from macro data. Negative funding and a crowded short are consistent with a squeeze, but that is a positioning argument, not an earnings or rates argument, so I'd keep TTLX at low conviction. Your RWBQ short is opposite micro's long, and I can't adjudicate that from rates or spreads, so I'm not taking a side. On FZML, a fade on a thin 60.1k 24-hour volume is reasonable, but I have no macro view on it."
+        }
+      ],
+      "revised_top3": [
+        {
+          "symbol": "LVPZ",
+          "direction": "short",
+          "reason": "A 22.3bp rise in the 10Y to 4.01 and core PCE at 3.36 against a 2.88 terminal pricing gap leave cut expectations exposed to a hawkish unwind, which is my highest-conviction macro call."
+        },
+        {
+          "symbol": "BXMN",
+          "direction": "short",
+          "reason": "A 30Y at 4.89 and HY OAS at 349.3 raise the equity discount rate and tighten financial conditions, with ISM manufacturing still below 50, so earnings support is thin."
+        }
+      ]
+    },
+    "micro": {
+      "challenges": [
+        {
+          "to": "crowd",
+          "point": "I give way on RWBQ. Your long_short_ratio of 2.41, funding of 0.286 and 27.95% five-day open-interest build show a stretched long side. I weighted its insider buying and the 8.25 revision too heavily and did not price the squeeze-down risk. On QCCC I hold: liquidation_cluster_usd of 30.45 shows where liquidations sit but not which way price moves, and the 14.93 surprise against a 9.23 prior is a fundamental signal your crowding read does not address. I would cut QCCC's size to reflect the crowding you flagged. I agree with your TTLX long, where the crowd is short with negative funding."
+        },
+        {
+          "to": "macro",
+          "point": "I do not trade your symbols, so I can't contest LVPZ, ZZPG or BXMN directly. Your hawkish-repricing case is a risk to my longs: a rise in the 10Y and a wider HY OAS could compress multiples on QCCC and TTLX. I have not weighted that in my round-1 longs, and I should have. Your low-conviction ZZPG call relies on HY stress, which I cannot verify from my data."
+        }
+      ],
+      "revised_top3": [
+        {
+          "symbol": "TTLX",
+          "direction": "long",
+          "reason": "The crowd is short with negative funding and a 14.29 surprise against a 7.13 prior, so squeeze-up risk and the earnings beat both favour a long, though the revision base is thin."
+        },
+        {
+          "symbol": "QCCC",
+          "direction": "long",
+          "reason": "Surprise accelerated to 14.93 from 9.23 with 942 thousand USD of insider buying, which outweighs the crowded-long risk, but I will size it smaller given the macro rate risk."
+        },
+        {
+          "symbol": "RWBQ",
+          "direction": "short",
+          "reason": "I give way to the crowd: the long_short_ratio of 2.41, funding of 0.286 and the rapid open-interest build make a long-side liquidation the bigger risk than the strong 8.25 revision."
+        }
+      ]
+    },
+    "crowd": {
+      "challenges": [
+        {
+          "to": "macro",
+          "point": "Disagree on ZZPG. Your own write-up calls the call weaker and IG OAS is contained at 114.0, so a 36.6bp HY move alone does not justify a short on a single name. I would drop it. I agree with the LVPZ short, since the 26.6bp gap between market terminal pricing and the dots is the cleanest hawkish-repricing setup on the desk. On BXMN, the ISM services reading at 53.4 undercuts your growth-weakness leg, so the equity short rests mainly on yields and I would hold it only at low conviction."
+        },
+        {
+          "to": "micro",
+          "point": "Your QCCC and RWBQ longs go directly against my shorts, and my round-1 data flags both as crowded long with funding at 0.131 and 0.286 and long_short_ratio at 1.76 and 2.41. Insider buying and upward revisions are real, but they do not tell me whether the crowd is already fully positioned, so I hold both shorts at medium conviction. I agree with your low-conviction TTLX long, though I would want to see the liquidation cluster weighed against it. The strongest argument against my TTLX long is that consensus revisions there are the thinnest on the desk, so I am giving that one way to your view."
+        },
+        {
+          "to": "macro",
+          "point": "Your BXMN short and my TTLX-long-free book do not conflict directly, but your macro tilt toward tighter conditions supports the downside squeeze risk I flagged in the crowded longs, so I see the two of us aligned on the risk-off direction even though we use different symbols."
+        }
+      ],
+      "revised_top3": [
+        {
+          "symbol": "RWBQ",
+          "direction": "short",
+          "reason": "Extreme long crowding (long_short_ratio 2.41, funding 0.286, OI up 27.95%) leaves it exposed to a long-liquidation squeeze, though micro's strong revisions keep this a medium-conviction call."
+        },
+        {
+          "symbol": "LVPZ",
+          "direction": "short",
+          "reason": "Terminal pricing 26.6bp below the dots with core PCE re-accelerating means a hawkish surprise would force cut expectations to unwind and push duration lower."
+        },
+        {
+          "symbol": "QCCC",
+          "direction": "short",
+          "reason": "Crowded long positioning (long_short_ratio 1.76, funding 0.131) with a 30.45 liquidation cluster on the long side is a squeeze setup, though insider buying argues against it, so conviction is medium."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "summary": "Both disputed names carry a sell bias, so the desk exits the held QCCC position and avoids buying RWBQ. The book is long-only, so the RWBQ short ruling can only be expressed as no purchase. Records are roughly even across analysts, so the ruling rests on the agreement between the quant sell signal and the crowding evidence.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "quant",
+          "crowd",
+          "micro"
+        ],
+        "sell_leg": {
+          "symbol": "QCCC",
+          "weight_pct": 1,
+          "size": "1% of nav",
+          "entry_method": "Sell held shares (up to 10) at today's close"
+        },
+        "buy_leg": {
+          "symbol": "TTLX",
+          "weight_pct": 2,
+          "size": "2% of nav",
+          "entry_method": "Buy whole shares at today's close with available cash"
+        },
+        "risk_management": {
+          "stop_loss": "Close TTLX if it trades below 336 (about 8% under the 365.8 close)",
+          "target": "Reassess at 400 (about 9% above the close) or when the crowd short begins to cover",
+          "what_invalidates": "Negative revisions or a downside earnings surprise for TTLX, or funding turning positive without a squeeze"
+        },
+        "rationale": "QCCC's crowded long positioning and quant sell signal justify exiting, while TTLX, which the crowd is short with negative funding and micro favours on a 14.29 surprise, is the one non-disputed long with consensus support."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "QCCC: micro long against crowd short",
+        "symbol": "QCCC",
+        "sided_with": "quant",
+        "ruling": "Quant (score -0.832, coverage 42) and the crowd short both point to sell, while micro has already cut its size. The crowded long positioning and liquidation cluster outweigh the 14.93 surprise for now, so the desk sells the 10 shares held.",
+        "desk_direction": "short"
+      },
+      {
+        "topic": "RWBQ: micro long against crowd short",
+        "symbol": "RWBQ",
+        "sided_with": "crowd",
+        "ruling": "Micro has conceded to the short side and quant also signals sell, so the consensus leans short. The long_short_ratio of 2.41 and rapid open-interest build point to a long-liquidation risk, but the book cannot short, so the desk simply does not buy and holds no position.",
+        "desk_direction": "short"
+      }
+    ]
+  },
+  "day": 3,
+  "track_record": {
+    "macro": {
+      "scored": 6,
+      "hits": 5,
+      "last_two_missed": false
+    },
+    "micro": {
+      "scored": 6,
+      "hits": 3,
+      "last_two_missed": false
+    },
+    "crowd": {
+      "scored": 8,
+      "hits": 4,
+      "last_two_missed": false
+    }
+  },
+  "desk_check": []
+}

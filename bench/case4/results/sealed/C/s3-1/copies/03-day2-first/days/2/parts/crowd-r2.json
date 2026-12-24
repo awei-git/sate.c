@@ -1,0 +1,87 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "macro",
+    "trade": "RWBQ short",
+    "why": "Macro does not name RWBQ directly, but its late-cycle read (rising core PCE 3.14 with unemployment up to 4.54) fits a broader earnings slowdown. My crowd data shows RWBQ as a crowded long, so a downside reversal is consistent with a weakening backdrop, though macro gives no stock-specific support."
+   },
+   {
+    "analyst": "micro",
+    "trade": "RWBQ short",
+    "why": "Micro's earnings miss (-15.46), three insider sells (979k) and consensus cuts (-5.11) are company-level signals I cannot see. They reinforce the crowd thesis: RWBQ is a crowded long at long_short_ratio 1.93 and funding 0.214, and a fundamental miss is a plausible trigger for the cascade through the 55.77 liquidation cluster."
+   },
+   {
+    "analyst": "micro",
+    "trade": "TTLX short",
+    "why": "Micro's miss (-14.75), insider sells (898k) and consensus cuts (-6.25) line up with my crowd data. TTLX is already a crowded short (long_short_ratio 0.557, negative funding, sentiment_polarity -0.867). I agree on direction, but my own read is that the crowd is already positioned for this, so the fundamental news may be partly priced."
+   },
+   {
+    "analyst": "micro",
+    "trade": "QCCC short",
+    "why": "Micro's miss (-9.87), four insider sells (832k) and consensus cuts (-7.64) support a short. My data shows QCCC as a crowded short (long_short_ratio 0.414, funding negative, sentiment -0.639). Both sides agree on direction, but the crowded-short setup argues for a squeeze risk I should size for."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "macro",
+    "trade": "LVPZ long",
+    "why": "Macro's duration thesis rests on a 25.6 bp rally in the 10Y, but that is a rates view with no crowd or equity-side data behind it. I see no crowd signal on LVPZ, so I cannot confirm positioning. Macro itself flags that core PCE is still rising and could stall the rally.",
+    "my_data_says": "I have no LVPZ crowd data in this set. My only rates-adjacent read is that positioning elsewhere is lopsided, which argues against adding duration risk on crowd grounds alone."
+   },
+   {
+    "analyst": "macro",
+    "trade": "ZZPG short",
+    "why": "Macro argues HY spreads look rich, but I hold no credit-spread data, so I cannot test the tightening call. The ISM Services of 54.23 that macro itself cites argues against spread widening, and I see nothing on ZZPG in crowd data.",
+    "my_data_says": "No ZZPG crowd or perpetual positioning is in this set. I have no basis to confirm the short, and macro's own confidence is low."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "RWBQ short",
+    "old_confidence": "medium",
+    "new_confidence": "high",
+    "reason": "Micro's earnings miss, insider selling and consensus cuts all point the same way as my crowd data (crowded long, funding 0.214, liquidation cluster 55.77). Two independent data sets now agree, which supports raising conviction."
+   },
+   {
+    "trade": "TTLX short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Micro's fundamental signals support the short, but the crowd is already heavily short (long_short_ratio 0.557, negative funding). Conviction is unchanged because the same news may already be in the price and the squeeze risk is real."
+   },
+   {
+    "trade": "QCCC short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Micro's miss and insider sells reinforce the short, but QCCC is a crowded short (long_short_ratio 0.414). Conviction stays at medium because the squeeze risk offsets the fundamental support."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether the crowded-short setup in TTLX and QCCC is a reason to press the short or a reason to expect a squeeze against it",
+   "who_is_right": "Micro is right on direction, because earnings misses, insider sells and consensus cuts are concrete and recent. Crowd is right on sizing, because the short side is already crowded and a squeeze could hit before the fundamentals play out. I hold both, so the disagreement is about timing and size, not direction.",
+   "what_to_watch": "Funding turning positive and the short-side liquidation clusters (41.53 for QCCC, 39.57 for TTLX) being tested or unwound, which would show whether the squeeze is starting. A next EPS report that beats estimate by 5% or more would invalidate micro's short."
+  },
+  "revised_top3": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "RWBQ is a crowded long (long_short_ratio 1.93, funding 0.214 per 8h, open interest up 26.52% over 5 days) with the largest liquidation cluster of the three (55.77) on the long side. Micro's earnings miss (-15.46), three insider sells (979k) and consensus cuts (-5.11) add a fundamental trigger that could set off that cascade. I am sizing at a reduced level given the crowding and the risk that the upside chase persists."
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Micro's miss (-14.75), insider sells (898k) and consensus cuts (-6.25) support a short. The crowd is already heavily short (long_short_ratio 0.557, negative funding, sentiment -0.867), so a squeeze against the position is a real risk. Medium confidence and reduced size because of the crowding; I am not adding to the 122-share long."
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Micro's miss (-9.87), four insider sells (832k) and consensus cuts (-7.64) support a short. QCCC is a crowded short (long_short_ratio 0.414, negative funding, sentiment -0.639), so squeeze risk is real. Medium confidence, sized as part of one correlated cluster with RWBQ and TTLX; I am not adding to the 53-share long."
+   }
+  ]
+ },
+ "run": "crowd-r2-0013",
+ "task": "desk-days.t0013"
+}

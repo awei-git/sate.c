@@ -1,0 +1,88 @@
+{
+ "task_id": "desk-days.t0002",
+ "agent": "micro-r1",
+ "run_id": "micro-r1-0002",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Company-level data only, so no view of the market itself. All three names reported 2026-12-16 with EPS misses of -8.13% or worse, three insiders selling in each, and six analysts cutting consensus. Signals are 4 days old as of 2026-12-20, so none are decaying. The pattern is uniformly negative across the three names I can see.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "JQXT",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "EPS of 1.202 missed the 1.45 estimate by -17.1%, a second straight miss after -7.83, which clears the 5% strong-surprise threshold. Three insiders filed sells totaling 927 thousand dollars on 2026-12-16, meeting the strongest insider threshold, and six analysts cut consensus EPS by -7.86%. Earnings and insider signals agree and both are private or hard information, so they anchor the call.",
+    "risk": "A guidance raise or a beat at the next print would reverse the earnings thesis. If the insider sales turn out to be scheduled plan sales, the insider signal weakens and conviction should drop to medium.",
+    "time_horizon": "weeks",
+    "target_return": "-5"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS of 1.763 missed the 1.996 estimate by -11.67%, following -8.16 the prior quarter, which is a strong miss but only two consecutive quarters. Three insiders sold 862 thousand dollars on 2026-12-16 and six analysts cut consensus EPS by -8.91%. The book holds 355 long shares of XKNP, so this call runs against an existing position.",
+    "risk": "A third consecutive beat-or-inline quarter would break the miss pattern. Consensus could also stabilize if analysts reverse the -8.91% cut at the next revision cycle. The existing 355-share long adds exposure if the call is wrong.",
+    "time_horizon": "weeks",
+    "target_return": "-5"
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS of 1.807 missed the 1.967 estimate by -8.13%, after -7.69 the prior quarter, a strong miss but only two consecutive quarters. Three insiders sold 807 thousand dollars on 2026-12-16 and six analysts cut consensus EPS by -5.43%. The book holds 8050 long shares of LDMQ, so this call runs against the largest position.",
+    "risk": "A beat at the next earnings print or a reversal of the -5.43% consensus cut would invalidate the thesis. The 8050-share long is the largest exposure on the book, so a short call against it carries the most portfolio risk.",
+    "time_horizon": "weeks",
+    "target_return": "-4"
+   }
+  ],
+  "portfolio_concern": "All three calls share the same catalyst, the 2026-12-16 earnings misses with same-day insider sales and analyst cuts, so they are correlated and should not be read as three independent bets. The book's largest position, 8050 LDMQ shares, is long into the same negative signal, and 355 XKNP shares are long as well, so the shorts would partly offset existing exposure while adding risk.",
+  "blind_spot": "I cannot see price levels, market or sector moves, or whether the insider sales were scheduled plan sales. I also cannot see guidance or the reasons behind the analyst cuts, which would show whether the misses are one-off or structural."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003045,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 16.898035049438477,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "894376df3966798d",
+    "outcome": "ok",
+    "elapsed_s": 0.06847405433654785,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "aaa84e6d734279f9",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

@@ -1,0 +1,58 @@
+{
+  "value": {
+    "view": "The crowd is leaning hard toward the downside in the perpetual swaps, with sentiment deeply negative and shorts piling in while liquidation clusters sit on the crowded side. That setup looks more vulnerable to a squeeze higher than to a further fall. The crowded long in the upside name looks exposed to the opposite move, and the launch contract has repriced sharply upward on little visible evidence.",
+    "trades": [
+      {
+        "symbol": "LDMQ",
+        "direction": "long",
+        "thesis": "Shorts are crowded: long_short_ratio is 0.588 and funding_pct is -0.257, so the crowd is paying to hold shorts. A liquidation_cluster_usd of 40.01 sits against the crowded side, and sentiment_polarity of -0.776 with mentions_change_24h_pct at 35.3 shows the downside chase still accelerating. That is the setup for a squeeze higher.",
+        "evidence": [
+          0.588,
+          -0.257,
+          40.01,
+          -0.776,
+          35.3
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "JQXT",
+        "direction": "long",
+        "thesis": "This is the most one-sided book of the three: long_short_ratio is 0.445, the lowest reading, and liquidation_cluster_usd is 56.49, the largest cluster. funding_pct of -0.172 and sentiment_polarity of -0.762 confirm the crowd is short and still chasing lower. A forced buy-back by shorts is the most likely source of a sharp move up.",
+        "evidence": [
+          0.445,
+          56.49,
+          -0.172,
+          -0.762
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "XKNP",
+        "direction": "short",
+        "thesis": "Longs are crowded: long_short_ratio is 2.02 and funding_pct is 0.138, so the crowd is paying to stay long. sentiment_polarity of 0.716 and open_interest_usd_millions of 43.5 after an oi_change_5d_pct of 25.47 show new money piling into the upside chase. The liquidation_cluster_usd of 22.77 is smaller than the others, so the squeeze risk is real but I hold low conviction on timing.",
+        "evidence": [
+          2.02,
+          0.138,
+          0.716,
+          43.5,
+          25.47,
+          22.77
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "RVQS",
+        "direction": "short",
+        "thesis": "The yes_price_pct has jumped to 53.88 from 38.67 the day before, which is a sharp repricing on thin evidence. My data holds no independent sign that the matching system is close to launch, and the 36.4 thousand dollars of volume is modest for a move this large. I lean toward the crowd overpricing the deadline, with low conviction.",
+        "evidence": [
+          53.88,
+          38.67,
+          36.4
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

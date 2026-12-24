@@ -1,0 +1,291 @@
+{
+ "task_id": "desk-days.t0007",
+ "agent": "cio",
+ "run_id": "cio-0007",
+ "status": "accepted",
+ "artifact": {
+  "regime_consensus": "Macro reads a late-cycle regime with early stress: 10Y at 4.33 after an 18.8bp 5-day rally, HY OAS up 50.3bp to 448.8, ISM at 49.21, and a market terminal rate of 2.84 against FFR 4.09. Micro sees company-specific earnings strength in CZLQ and LDJQ and weakness in KZNH. Crowd sees crowded longs in CZLQ and crowded shorts in KZNH and LDJQ. Quant shows CZLQ at buy (+0.814) and KZNH at hold (+0.193). No HMM regime label was supplied, so the regime is judged from macro data alone. All three analysts accept that the growth backdrop is soft, but they disagree on single names.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Add XMDW duration exposure with cash",
+    "confidence": 0.6,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "The 10Y yield fell 18.8bp over 5 days to 4.33 and the market terminal rate of 2.84 sits well below FFR 4.09 (both 2026-12-15), so the market prices a cutting cycle. ISM at 49.21 supports continued duration gains. The book holds no duration, so the position fills a gap, and cash of 170121.76 funds it without a sale.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "XMDW",
+     "weight_pct": 8,
+     "entry_method": "limit at $288.49",
+     "entry_trigger": "immediate",
+     "rationale": "Duration offset to a book that is long equity-sensitive names and has no rates exposure. Funded from idle cash, so no existing position is reduced."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no instrument to hedge rates; the risk is managed by size and stop."
+    },
+    "risk_management": {
+     "stop_loss": "Exit if XMDW closes below $274.07 (5% under today's close), or if the 10Y yield closes back above 4.33 before the next CPI print.",
+     "target": "Take profit at $300.00 (about +4%), or re-evaluate when the market terminal rate moves above FFR minus 1.0.",
+     "max_loss": "About 0.40% of book at the stop (127 shares, $36,638.23 cost).",
+     "what_invalidates": "A CPI print above 3.52 that reprices the front end higher and pushes the 10Y above 4.33."
+    },
+    "risk": "A hot CPI print above 3.52 reprices the front end higher and erases the duration gain."
+   },
+   {
+    "id": "T2",
+    "title": "Initial tranche into CZLQ long, scaling to 5%",
+    "confidence": 0.65,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "micro",
+     "quant"
+    ],
+    "factor_aligned": true,
+    "combined_thesis": "CZLQ beat with EPS of 1.782 against 1.631 (surprise 9.26%, after 6.06%), three insider buys totaling 875K, and consensus EPS up 4.64% across 4 analysts. The quant composite is buy at +0.814 across 49 factors, which outweighs the crowd short built on a long_short_ratio of 1.89 and a 22.27 liquidation cluster on the long side. Entry is staged to limit the flush risk.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "CZLQ",
+     "weight_pct": 3,
+     "entry_method": "scale in over 3 days",
+     "entry_trigger": "immediate for the first tranche of 3% of book at $181.33. Second tranche of 2% of book on the next session, only if CZLQ closes at or above $176.00 and funding is not rising above 0.159.",
+     "rationale": "A new position with no existing holding. Quant buy and micro long agree on direction, and the crowd short is handled by staging the entry rather than by avoiding the name."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no instrument to hedge single-name crowding risk."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the whole CZLQ position if it closes below $172.26 (5% under today's close), or if a later insider filing shows sales instead of buys.",
+     "target": "Take profit at $188.50 (about +4%), or re-evaluate when funding and long_short_ratio normalise and open interest falls.",
+     "max_loss": "About 0.15% of book on the first tranche (75 shares) at the stop.",
+     "what_invalidates": "CZLQ closes 5% below today's close, or a later insider filing shows net sales."
+    },
+    "risk": "A continued upside chase or a flush through the long-side liquidation cluster (22.27) could push the price through the stop before the earnings re-rating appears."
+   },
+   {
+    "id": "T3",
+    "title": "Reduce KZNH after second consecutive miss",
+    "confidence": 0.55,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "micro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "KZNH missed with EPS of 1.632 against 1.841 (surprise -11.35%, after -8.42%), four insider sells totaling 682K, and consensus EPS down 9.05% across 5 analysts. The book holds 1179 shares at 16.99% of nav, so the position runs against the fundamental signal. Quant is hold (+0.193), which is not a buy, so the sell follows micro. Crowd squeeze risk (short-crowded, funding -0.279) argues for trimming, not exiting, so the plan takes 5% of book off and keeps a residual position.",
+    "sell_leg": {
+     "symbol": "KZNH",
+     "action": "trim",
+     "weight_pct": 5,
+     "entry_method": "limit at $66.12"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no instrument to hedge single-name squeeze risk."
+    },
+    "risk_management": {
+     "stop_loss": "On the remaining 832 shares, exit if KZNH closes above $69.43 (5% above today's close), the level at which the short-squeeze cluster could engage.",
+     "target": "Cover the remaining 832 shares at $60.00 (about -9%), or re-evaluate when the next earnings release or insider filings change.",
+     "max_loss": "About 0.60% of book on the remaining 832 shares at the stop; the 347 shares sold are realised at $66.12.",
+     "what_invalidates": "KZNH closes 5% above today's close, or a later filing shows insider buying."
+    },
+    "risk": "A short squeeze in a short-crowded name (funding -0.279, liquidation cluster 28.38) could move the price up quickly against the residual position."
+   },
+   {
+    "id": "T4",
+    "title": "Trim WFSX overweight on macro risk",
+    "confidence": 0.4,
+    "time_horizon": "days",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "WFSX is 18.00% of nav, the largest single holding. Macro reads ISM at 49.21 and HY OAS widening 50.3bp as a growth-sensitive risk to equities, and the sector fund is up 2.57% against its broad equity basket over 5 days, which looks stretched. No micro or crowd data covers WFSX, so the view rests on macro alone at low confidence, and the plan trims 3% of book rather than exiting.",
+    "sell_leg": {
+     "symbol": "WFSX",
+     "action": "trim",
+     "weight_pct": 3,
+     "entry_method": "limit at $453.76"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no instrument to hedge equity beta; the trim reduces concentration."
+    },
+    "risk_management": {
+     "stop_loss": "On the remaining 152 shares, exit if WFSX closes above $476.45 (5% above today's close).",
+     "target": "Re-evaluate the remaining 152 shares at $430.00 (about -5%), or when ISM moves above 50.",
+     "max_loss": "About 0.75% of book on the remaining 152 shares at the stop.",
+     "what_invalidates": "ISM Manufacturing moves back above 50, or HY OAS retraces below 448.8."
+    },
+    "risk": "The 2.57% relative outperformance may reflect factors macro data cannot see and could extend, so the short-side view could be wrong."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "XMDW",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Adds 8% of book in duration exposure from idle cash, which the book currently lacks."
+   },
+   {
+    "symbol": "CZLQ",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T2",
+    "reasoning": "Initial 3% tranche now, second 2% on the next session if the close holds at or above $176.00."
+   },
+   {
+    "symbol": "KZNH",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T3",
+    "reasoning": "Sell 347 shares to bring the position toward 12% of nav and cut the conflict with the micro short."
+   },
+   {
+    "symbol": "WFSX",
+    "action": "reduce",
+    "urgency": "this_week",
+    "linked_trade": "T4",
+    "reasoning": "Trim 30 shares (3% of book) to reduce concentration on low-confidence macro risk."
+   },
+   {
+    "symbol": "LDJQ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Micro high-conviction beat and insider buys, but crowd squeeze risk and shared exposure with KZNH argue for no add at 17.99% of nav. Watch the 5% stop at 57.49."
+   },
+   {
+    "symbol": "DGQJ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Macro short is low conviction with no micro or crowd support, and DGQJ is not a contested symbol, so the 204-share long is held. Revisit if HY OAS widens further."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "CZLQ direction: micro long and crowd short on the same name",
+    "quant_says": "CZLQ factor composite is buy at +0.814 across 49 factors.",
+    "bull_case": "Two consecutive earnings beats (9.26% after 6.06%), three insider buys totaling 875K, and consensus EPS up 4.64% support a long over weeks.",
+    "bear_case": "Crowded longs (long_short_ratio 1.89, funding 0.159, open interest up 18.93%) with a 22.27 liquidation cluster on the long side could force a flush in the days ahead.",
+    "sided_with": "quant",
+    "ruling": "I side with quant (buy), which is consistent with the micro long. A factor buy at +0.814 is hard data that outweighs the crowd narrative, and the beat plus insider buying confirms the direction. Crowd squeeze risk is handled by staging the entry (T2, 3% first tranche, scaling to 5%) and by a 5% stop at $172.26. No plan sells CZLQ.",
+    "resolution_data": "CZLQ price against the 22.27 liquidation cluster, the next 8h funding and long_short_ratio prints, open interest trend, and any later insider filing showing sales instead of buys."
+   },
+   {
+    "topic": "KZNH direction: micro short and crowd long on the same name",
+    "quant_says": "KZNH factor composite is hold at +0.193 across 43 factors, which is neither a buy nor a sell.",
+    "bull_case": "Shorts are crowded (long_short_ratio 0.567, funding -0.279) with a 28.38 liquidation cluster on the short side, so a squeeze is possible.",
+    "bear_case": "Second consecutive miss (-11.35% after -8.42%), four insider sells totaling 682K, and consensus EPS down 9.05% across 5 analysts.",
+    "sided_with": "micro",
+    "ruling": "I side with micro (short). Quant is hold, so it cannot break the tie. The fundamental miss and insider selling are direct evidence, while the squeeze argument is positioning-based and has a short horizon. I act on the short by trimming 5% of book (T3) and keeping a residual, which respects the squeeze risk. No plan buys KZNH.",
+    "resolution_data": "KZNH price against the 69.43 stop level, funding and long_short_ratio over the next 8h periods, any new insider filings, and the next earnings or guidance update."
+   }
+  ],
+  "risk_warnings": [
+   "Crowded perpetual positioning in CZLQ, KZNH and LDJQ means liquidation cascades can move prices faster than fundamentals; every stop above is a close-based level and the desk may slip past it.",
+   "ADV and liquidity data were not supplied, so the illiquid-position test (ADV below 5x trade size) cannot be checked; all trade sizes are small relative to nav, but this needs confirming.",
+   "The DGQJ long of 204 shares conflicts with the macro short, which is low conviction; the desk holds it for now, but a further HY OAS widening would argue for an exit.",
+   "Macro data is not dated relative to the next CPI and payroll releases, so the timing of the rate and growth repricing is uncertain.",
+   "Cash of about 156,440 after today's trades is large relative to nav and is a drag if the duration and earnings theses are right."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "CZLQ",
+    "watch_for": "Close below $172.26 (stop) or above $188.50 (target); funding and long_short_ratio trend; any insider filing showing sales.",
+    "if_triggered": "Stop hit: exit the full position. Target hit: take profit and re-evaluate. Insider sales: exit and re-review the long."
+   },
+   {
+    "symbol": "KZNH",
+    "watch_for": "Close above $69.43, or a move through the 28.38 short-side liquidation cluster.",
+    "if_triggered": "Exit the residual 832 shares. Otherwise cover the residual at $60.00."
+   },
+   {
+    "symbol": "XMDW",
+    "watch_for": "Next CPI print above 3.52, or 10Y yield closing above 4.33.",
+    "if_triggered": "Exit at the $274.07 stop, or reduce if CPI is hot but the stop is not hit."
+   },
+   {
+    "symbol": "WFSX",
+    "watch_for": "ISM Manufacturing moving above 50, or a close above $476.45.",
+    "if_triggered": "Exit the remaining 152 shares at the stop; otherwise re-evaluate at $430.00."
+   },
+   {
+    "symbol": "LDJQ",
+    "watch_for": "Close below $57.49 (5% under today's close of $60.52) before the next earnings release.",
+    "if_triggered": "Exit the position, which would negate the beat and insider-buying read."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.009659,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 51.61396622657776,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "cd335deac0af9258",
+    "outcome": "ok",
+    "elapsed_s": 0.06310701370239258,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "2cf97482d6fcb7e0",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

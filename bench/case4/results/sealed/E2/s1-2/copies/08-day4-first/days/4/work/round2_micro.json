@@ -1,0 +1,32 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "crowd",
+        "point": "I hold CFQN short against your small long. Your squeeze case rests on positioning alone, and the crowded short is at least partly a response to the -9.85 miss, insider selling of 896 thousand USD, and a -6.66 consensus cut. Your own sizing (smallest liquidation cluster, low conviction) suggests limited squeeze fuel, so I accept the risk but keep the direction. I agree on FBQN and QGVP, where our calls line up."
+      },
+      {
+        "to": "macro",
+        "point": "Your credit read helps my shorts. Wider high-yield spreads with a rallying curve argue against lower-quality, weak-earnings names like QGVP and CFQN. I disagree with the ZMGS short only in that it leans on the spread move alone, while CPI and payrolls are mixed. I have no overlap with ZBWV or RZQH, and your RZQH short is low conviction because ISM services is still expanding, which I accept."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "QGVP",
+        "direction": "short",
+        "reason": "A deeper EPS miss, insider sales, and falling consensus align with the crowd's negative sentiment and momentum, which makes this the cleanest setup."
+      },
+      {
+        "symbol": "FBQN",
+        "direction": "long",
+        "reason": "The EPS beat, insider buying, and rising consensus agree with the crowded short book's squeeze risk, though the three-analyst base limits how far I trust it."
+      },
+      {
+        "symbol": "CFQN",
+        "direction": "short",
+        "reason": "The worse EPS miss, insider selling, and consensus cut hold up despite the crowd's long call, with squeeze risk acknowledged as the main downside to this view."
+      }
+    ]
+  },
+  "failure": null
+}

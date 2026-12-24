@@ -1,0 +1,28 @@
+{
+ "original": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797807434.4180858,
+    "by": "package",
+    "kind": "seed",
+    "reference": "memory.yaml",
+    "replaces": null,
+    "text": "The old program's text in a prompt stays as it is (oracles/original.py)."
+   }
+  }
+ },
+ "rules": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797807434.418087,
+    "by": "package",
+    "kind": "seed",
+    "reference": "memory.yaml",
+    "replaces": null,
+    "text": "Rules 1 to 4 of bench/case4 as far as one part of a day's debate shows them (oracles/rules.py)."
+   }
+  }
+ }
+}

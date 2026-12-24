@@ -1,0 +1,27 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "micro",
+        "point": "I agree on JQXT and XKNP: the surprise, consensus-cut and insider-sale signals line up, and they are the strongest evidence in the room. On LDMQ I'm less sure. Your own note calls its deterioration the mildest, and the crowd's squeeze evidence (long_short_ratio 0.588, funding -0.257, liquidation cluster 40.01) points the other way. A low-conviction short there is exposed to a positioning squeeze, so I'd size it down or drop it. The earnings data doesn't tell us when that squeeze happens."
+      },
+      {
+        "to": "crowd",
+        "point": "Your positioning read is useful, but funding and long/short ratios describe short-horizon flow, not fundamentals. The JQXT long runs directly against micro's earnings and insider-selling evidence, and a crowded short can stay crowded while the miss is repriced. Your RVQS short rests on a price jump with no independent evidence that the launch is close, so it is the weakest of your four calls. Your LDMQ and JQXT squeeze calls are reasonable as tactical trades, but they should not be read as a view on the fundamentals."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "QHQJ",
+        "direction": "short",
+        "reason": "The duration fund's 5-day lag versus government bonds is likely to persist while 10Y yields near 4.32% and CPI at 3.47% argue against a quick reversal, though rising unemployment is the main risk to this call."
+      },
+      {
+        "symbol": "QNTZ",
+        "direction": "long",
+        "reason": "The credit fund's outperformance is backed by high-yield spreads tightening 32bp to 421bp and contained investment-grade spreads, with no near-term stress signal from VIX contango."
+      }
+    ]
+  },
+  "failure": null
+}

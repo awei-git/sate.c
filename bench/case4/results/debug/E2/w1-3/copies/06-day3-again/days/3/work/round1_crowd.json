@@ -1,0 +1,54 @@
+{
+  "value": {
+    "view": "The crowd is one-sided in the perpetual swaps. Shorts are crowded in LDMQ and XKNP, and longs are crowded in JQXT, so liquidation clusters on the crowded side raise squeeze risk. The RVQS launch contract has moved toward yes on the crowd's momentum, which is weak evidence for a deadline that may not be met.",
+    "trades": [
+      {
+        "symbol": "LDMQ",
+        "direction": "long",
+        "thesis": "Shorts are crowded: long_short_ratio is 0.497 and funding_pct is -0.223, while the downside chase narrative has sentiment_polarity at -0.648. The liquidation_cluster_usd of 37.59 sits against the crowded short side, so a squeeze higher is possible if sellers are forced to cover.",
+        "evidence": [
+          0.497,
+          -0.223,
+          37.59,
+          -0.648
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "JQXT",
+        "direction": "short",
+        "thesis": "Longs are crowded: long_short_ratio is 2.22 and funding_pct is 0.272, and the upside chase is loud with sentiment_polarity at 0.778. The liquidation_cluster_usd of 44.68 sits against the crowded long side, so a flush lower could trigger forced selling.",
+        "evidence": [
+          2.22,
+          0.272,
+          44.68,
+          0.778
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "XKNP",
+        "direction": "long",
+        "thesis": "Shorts are crowded, with long_short_ratio at 0.433 and funding_pct at -0.157, and sentiment_polarity at -0.791 marks a heavy downside chase. The liquidation_cluster_usd of 26.07 is the smallest cluster of the three, so the squeeze risk is real but modest, and conviction stays low.",
+        "evidence": [
+          0.433,
+          -0.157,
+          26.07,
+          -0.791
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "RVQS",
+        "direction": "short",
+        "thesis": "yes_price_pct rose from 33.27 to 47.94 in a single observation, so the move is crowd momentum rather than confirmed progress. With a month-end deadline and no launch evidence in my data, the price has room to decay toward no, though the move could continue on the same news flow.",
+        "evidence": [
+          47.94,
+          33.27
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

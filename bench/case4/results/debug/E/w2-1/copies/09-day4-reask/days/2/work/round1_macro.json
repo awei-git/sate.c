@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "Yields fell across the curve over five days (10Y at 4.14, down 15.5bp), and core PCE eased to 2.52 from 2.62, but headline CPI rose to 3.79 from 3.25 and unemployment ticked up to 3.97. Credit is tightening, with HY OAS at 428.1 and down 21.3bp, while the equity sector fund lags its basket. My recent shorts have mostly missed, so I am keeping conviction low and leaning only where the data is clearest.",
+  "trades": [
+   {
+    "symbol": "GTHQ",
+    "direction": "long",
+    "thesis": "The duration fund has beaten its government bond basket by 1.48 percent over five days while the 10Y fell 15.5bp to 4.14. Core PCE easing to 2.52 from 2.62 supports the rally, and the policy rate of 4.27 sits well above the market terminal of 3.45. Headline CPI at 3.79 is a risk, so this is a low-conviction call.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "RLQM",
+    "direction": "short",
+    "thesis": "Credit has rallied hard, with HY OAS at 428.1 and HY minus IG at 335.7, which leaves less room for further tightening. Unemployment rising to 3.97 from 3.88 points to softening labor conditions that could reverse spreads. This is a low-conviction fade of a stretched move.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "WXTH",
+    "direction": "short",
+    "thesis": "The sector fund trails its broad equity basket by 1.45 percent over five days while VIX sits at 26.48. ISM services slipped to 54.61 from 54.76 and ISM manufacturing is still below 50 at 49.89, so growth momentum is not supporting equities. This is a low-conviction call on relative weakness.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

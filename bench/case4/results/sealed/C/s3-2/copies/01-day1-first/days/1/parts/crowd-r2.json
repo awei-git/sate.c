@@ -1,0 +1,77 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "macro",
+    "trade": "TTLX short",
+    "why": "Macro has no TTLX view, so there is nothing to agree or disagree with directly. I note it only for context: macro's stretched-risk framing (unemployment jump, tight HY-IG) does not bear on TTLX's perp crowding, so I do not treat it as a confirmation."
+   },
+   {
+    "analyst": "micro",
+    "trade": "RWBQ short",
+    "why": "Micro's thesis (second consecutive EPS miss, 4 insider sells totaling 856k, consensus cut -4.33%) is a fundamental signal I cannot see. It conflicts with my crowd read on RWBQ, where shorts are crowded (funding -0.254, long_short_ratio 0.561). Agreement on direction is not the same as agreement on trade quality, so I only record that micro's fundamental bearishness does not contradict the crowd data itself."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "TTLX long",
+    "why": "Micro is long TTLX on an earnings beat (surprise 13.5%), 3 insider buys, and upward revisions. My data shows the long side is the most crowded in the book: funding_pct 0.271, long_short_ratio 1.75, oi_change_5d_pct 27.71, and a liquidation cluster of 38.78. Fundamentals can be right and still leave a crowded long vulnerable to a squeeze, and the position is already held at 122 shares.",
+    "my_data_says": "funding_pct 0.271 (8h), long_short_ratio 1.75, oi_change_5d_pct 27.71, liquidation_cluster_usd 38.78, mentions_24h 449"
+   },
+   {
+    "analyst": "macro",
+    "trade": "ZZPG long",
+    "why": "Macro is long ZZPG on tightening HY OAS, but its own risk section flags the unemployment jump as a recession signal. My data has no ZZPG price or positioning, so I cannot test the spread-tightening claim. I disagree with the framing only because macro's own risk makes this a low-conviction call on which I have no counter-evidence.",
+    "my_data_says": "No ZZPG crowd data in this task; I have no funding, OI, or long_short_ratio for ZZPG and cannot confirm or refute it."
+   },
+   {
+    "analyst": "macro",
+    "trade": "LVPZ short",
+    "why": "Macro is short LVPZ on a rate sell-off. I have no LVPZ perp or crowd data, so I cannot test it. Note that macro's own risk says the market already prices much easing, which weakens the duration-short thesis if labor weakens further.",
+    "my_data_says": "No LVPZ crowd data in this task; cannot verify the rate or positioning claim."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "RWBQ long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro's second consecutive miss and insider selling make the downside case stronger, which argues against a contrarian long. The crowded-short setup (funding -0.254) still supports a squeeze, but the oi_change_5d_pct of 26.1 shows shorts are still adding. Conviction stays low, and I would not size this above minimum."
+   },
+   {
+    "trade": "TTLX short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Micro's earnings beat and insider buying raise the risk of a further squeeze higher before any unwind, which argues against the short. Crowding metrics are unchanged, so conviction holds at medium, but the timing risk is larger."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether TTLX's strong earnings beat and insider buying (micro, long) outweigh the crowded long positioning (crowd, short).",
+   "who_is_right": "Neither is fully right on their own. Micro is likely right on the fundamental direction over weeks, while I am better placed on the days-scale squeeze risk from funding 0.271 and long_short_ratio 1.75. The debate is about horizon: micro's hold is weeks, and mine is days. Both can hold together, so the desk should consider reducing the existing 122-share TTLX position rather than taking a full directional bet either way.",
+   "what_to_watch": "Whether funding_pct on TTLX-PERP falls back toward neutral and long_short_ratio drops below 1.5 over the next 3 funding periods. A cascade in liquidation_cluster_usd, or an oi_change_5d_pct that turns negative while price holds, would confirm the short. Continued insider buying with funding staying elevated would confirm the squeeze-up risk for micro's view."
+  },
+  "revised_top3": [
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Crowding in TTLX-PERP (funding_pct 0.271, long_short_ratio 1.75, oi_change_5d_pct 27.71, liquidation_cluster_usd 38.78) is the strongest crowd signal in the book. Micro's earnings beat and insider buying argue for a squeeze higher before any unwind, so this is a days-horizon short with timing risk, not a conviction call against the fundamentals."
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "RWBQ-PERP shorts are crowded (funding_pct -0.254, long_short_ratio 0.561), so a squeeze is possible. Micro's second consecutive miss and insider selling argue the downside narrative may persist, and oi_change_5d_pct of 26.1 shows shorts still adding. This is a low-confidence contrarian long at minimum size."
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "I have no QCCC perp data in this task, so my crowd view on QCCC is not available. I carry it only as a note: micro's beat-and-insider-buy setup is a fundamental signal I cannot test, and I do not add exposure without positioning data."
+   }
+  ]
+ },
+ "run": "crowd-r2-0006",
+ "task": "desk-days.t0006"
+}

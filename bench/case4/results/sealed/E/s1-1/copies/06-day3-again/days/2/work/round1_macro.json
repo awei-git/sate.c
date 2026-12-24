@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "Yields fell across the curve while growth data weakened, with the ISM manufacturing index at 48.33 and unemployment at 4.78. High-yield spreads widened to 406.1, and the market terminal rate of 3.44 sits below the policy rate of 3.75. Duration looks supported, while credit is starting to price more risk. Equity is mixed, so I am standing aside there.",
+  "trades": [
+   {
+    "symbol": "ZBWV",
+    "direction": "long",
+    "thesis": "The 2Y yield is at 3.66 and the 10Y at 3.87, both lower over the last five days, and ISM manufacturing at 48.33 with unemployment at 4.78 points to slowing growth. The market terminal rate of 3.44 is below the policy rate of 3.75, so the curve may keep rallying in duration.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "thesis": "High-yield spreads widened by 23.8 over the last five days to 406.1, and ZMGS already trails its corporate basket by 2.46 percent over the same period. Weakening growth with ISM services at 51.64 argues that corporate credit spreads may keep widening.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

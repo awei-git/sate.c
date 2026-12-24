@@ -1,0 +1,88 @@
+{
+ "task_id": "desk-days.t0002",
+ "agent": "micro-r1",
+ "run_id": "micro-r1-0002",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Company-level data only. All three names missed EPS on 2026-12-15 with surprises at or beyond the 5% strong threshold, and each prior quarter also missed (-9.21%, -8.88%, -8.94%), so the miss pattern is two consecutive quarters, short of the 3-quarter rule. Each name also shows 4 or more insiders filing sells the same day (3+ is the strongest insider signal) and consensus EPS cut by 6 to 8% from 3 to 6 analysts (3+ is meaningful). Earnings and insider signals are fresh (under 1 day old), so none are decaying. The three names share one catalyst, which I am treating as a single theme.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "FBQN",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "EPS came in at 1.057 against an estimate of 1.303, a surprise of -18.88% (strong, >=5%), with the prior quarter also a miss at -8.94%. Four insiders filed sells totaling $837K on 2026-12-15 (3+ insiders is the strongest insider signal), and six analysts cut consensus EPS by -8.03%. Earnings and insider signals are the anchors; the consensus cut corroborates.",
+    "risk": "Invalidation: an insider buy filing or a consensus upward revision by 3+ analysts before 2027-01-15, which would undercut the sell-cluster thesis.",
+    "time_horizon": "weeks",
+    "target_return": "-5"
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS came in at 1.494 against an estimate of 1.69, a surprise of -11.6% (strong), following -8.88% last quarter. Four insiders sold $869K on 2026-12-15, and five analysts cut consensus EPS by -7.97%. Earnings and insider signals are both above threshold and point the same way.",
+    "risk": "Invalidation: an insider buy filing or a consensus revision reversed to up by 3+ analysts before 2027-01-15. Confidence is capped at medium because the insider dollar amount ($869K) is below the $1M two-insider sum I'd want for a high rating.",
+    "time_horizon": "weeks",
+    "target_return": "-4"
+   },
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS came in at 1.137 against an estimate of 1.279, a surprise of -11.1% (strong), following -9.21% last quarter. Five insiders sold $932K on 2026-12-15, the largest insider sell cluster of the three, and three analysts cut consensus EPS by -6.34%. The 3-analyst count is at the meaningful threshold and the earnings and insider signals are strong.",
+    "risk": "Conflict: the book holds 261 long shares of QGVP, so this short contradicts the existing position and would require closing that long first. Invalidation: an insider buy filing or a consensus upward revision by 3+ analysts before 2027-01-15.",
+    "time_horizon": "weeks",
+    "target_return": "-4"
+   }
+  ],
+  "portfolio_concern": "The book is long 261 QGVP shares, and my data flags QGVP as the weakest of the three misses. All three calls share one catalyst (the 2026-12-15 earnings miss plus same-day insider selling), so they are correlated and should be sized as one bet rather than three. Cash of 271735.19 is large relative to the 3 open positions.",
+  "blind_spot": "I cannot see price, sector flows, or macro conditions, so I cannot tell whether the miss is already priced in or whether the sector is moving with it. I also cannot tell whether the insider sells are scheduled or discretionary, which decides whether they are a real signal."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.00248,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 11.83047604560852,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "2e4877b180f15290",
+    "outcome": "ok",
+    "elapsed_s": 0.06879401206970215,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "f95365d3f1402afe",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

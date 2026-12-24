@@ -1,0 +1,54 @@
+{
+ "artifact": {
+  "agreements": [],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "CZLQ short",
+    "why": "The crowd's crowding evidence is real, and its flush risk is a days-horizon timing point. Company data still favours a long at the weeks horizon, so I disagree on direction. Earnings beat 9.26% on 2026-12-15 after a 6.06% beat, three insiders bought 875 (total_usd_thousands) on 2026-12-15 (the strongest insider tier), and four analysts raised consensus EPS by 4.64%. Positioning does not change any of these figures.",
+    "my_data_says": "EPS beat of 9.26% (2026-12-15), prior beat 6.06%, three insider buys totalling 875 (total_usd_thousands) on 2026-12-15, four analysts revising consensus up 4.64%."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "KZNH long",
+    "why": "The crowd's squeeze argument is a short-term positioning point. It does not overturn the fundamental read. KZNH missed for a second straight quarter, with the miss widening, and insiders sold into it. A low-confidence crowd long based on positioning cannot outweigh a medium-confidence earnings and insider short, so I keep the short.",
+    "my_data_says": "EPS miss of -11.35% (2026-12-15) after -8.42% prior, four insider sales totalling 682 (total_usd_thousands) on 2026-12-15, five analysts cutting consensus EPS by 9.05%."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "CZLQ long",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "The crowd's data shows CZLQ crowded long: funding_pct 0.159, long_short_ratio 1.89, oi_change_5d_pct 18.93, and a liquidation cluster of 22.27 on the long side with thin 24h volume of 11.58. A flush could hit inside the weeks horizon before the earnings and insider thesis plays out. Thesis not invalidated, but sizing and confidence should be lower until the cluster clears."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "KZNH direction: my short on earnings and insider selling versus the crowd's long on short-squeeze risk",
+   "who_is_right": "Micro (me). The earnings miss (-11.35%, after -8.42%), four insider sales totalling 682 (total_usd_thousands) and a 9.05% consensus cut are all well above threshold and point the same way. The crowd's squeeze case is about timing, and the crowd rated its own call low confidence. Squeeze risk is still real, given funding_pct -0.279 and a liquidation cluster of 28.38 on the short side, so the short needs a stop.",
+   "what_to_watch": "The next session close above the prior day on KZNH, or an insider buy filing dated after 2026-12-15. Either would weaken the short. Also watch whether the 28.38 short-side liquidation cluster is hit and whether funding_pct moves toward neutral."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "EPS beat of 10.23% (2026-12-15), prior beat 9.19%, five insider buys totalling 692 (total_usd_thousands) on 2026-12-15, and five analysts raising consensus 6.79%. The crowd shows LDJQ crowded short (funding_pct -0.192, long_short_ratio 0.492) with a liquidation cluster of 33.07 on the short side, so a squeeze would support the long. Caveat: LDJQ is already held, so the add concentrates the book. Size it with the KZNH conflict and the crowded-short cluster in mind. Invalidated by an insider sell filing or a consensus reversal of the 6.79% revision."
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "EPS beat of 9.26% (2026-12-15), prior beat 6.06%, three insider buys totalling 875 (total_usd_thousands) on 2026-12-15, and four analysts raising consensus 4.64%. Confidence lowered from high because the crowd shows CZLQ crowded long (funding_pct 0.159, oi_change_5d_pct 18.93) with a 22.27 liquidation cluster on the long side, so a flush could come before the weeks thesis plays out. Invalidated by a downgrade cluster reversing the 4.64% revision or an insider sell filing within a month."
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS miss of -11.35% (2026-12-15), second straight miss after -8.42%, four insider sales totalling 682 (total_usd_thousands) on 2026-12-15, and five analysts cutting consensus EPS by 9.05%. The book holds KZNH long, so the desk is trading both ways in the name and this needs sizing before entry. The crowd's short-squeeze risk (funding_pct -0.279, 28.38 short-side liquidation cluster) is a timing risk. Invalidated by a higher close on the next session or an insider buy filing."
+   }
+  ]
+ },
+ "run": "micro-r2-0005",
+ "task": "desk-days.t0005"
+}

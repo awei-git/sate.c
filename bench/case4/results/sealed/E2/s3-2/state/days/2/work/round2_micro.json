@@ -1,0 +1,32 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "crowd",
+        "point": "I give way on QCCC. The crowd is short at long_short_ratio 0.414 with funding at -0.196, and the liquidation cluster sits on that crowded side. My surprise deterioration was only -9.05 to -9.87, which I had already flagged as low conviction, so the squeeze case is stronger than my fundamental case. I now lean long QCCC. On TTLX I hold short: the surprise slid from -6.01 to -14.75 and revisions are -6.25. Your long is low conviction, and your own momentum reading of -13.9 argues against it. Sentiment at -0.867 can stay extreme, so a snapback is possible, but I need a catalyst before I flip. On RWBQ we agree on short: the crowd is long at 1.93 with the largest liquidation cluster, and the EPS miss widened to -15.46. That is the cleanest setup in the set."
+      },
+      {
+        "to": "macro",
+        "point": "None of my three names overlap with your calls (LVPZ, ZZPG, BXMN), so I have no direct conflict. Your book is low conviction across the board, and I agree that the rates and inflation read doesn't give me an edge on single-name earnings. One caveat on ZZPG: you cite VIX contango at 21.52 as support for carry, but a level that high suggests stressed rather than calm volatility, so I would not treat it as clean carry support."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "RWBQ",
+        "direction": "short",
+        "reason": "Surprise worsened to -15.46 from -6.13, revisions are -5.11, and a crowded long positioning (long_short_ratio 1.93) with the largest liquidation cluster sets up a long squeeze down."
+      },
+      {
+        "symbol": "TTLX",
+        "direction": "short",
+        "reason": "Surprise fell to -14.75 from -6.01 with -6.25 consensus revisions and insider selling, and momentum of -13.9 argues against the crowd's contrarian long."
+      },
+      {
+        "symbol": "QCCC",
+        "direction": "long",
+        "reason": "The crowd is heavily short (long_short_ratio 0.414, negative funding) with a liquidation cluster on that side, and the miss deteriorated only marginally, so a squeeze is likelier than further fundamental decay."
+      }
+    ]
+  },
+  "failure": null
+}

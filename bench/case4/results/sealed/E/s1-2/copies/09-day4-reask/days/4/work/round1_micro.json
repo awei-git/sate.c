@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "Both QGVP and CFQN missed EPS estimates again, with the miss widening from the prior quarter, and insiders sold while analyst consensus cut estimates. FBQN beat with insider buying and upward revisions, but its recent long and short calls both missed, so I hold that signal at lower conviction.",
+  "trades": [
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "thesis": "EPS surprise_pct of -12.66 is worse than the previous_surprise_pct of -6.68, insiders are selling, and consensus_eps_change_pct is -6.98. My recent QGVP long calls missed, so I am reading the data the other way.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "short",
+    "thesis": "EPS surprise_pct of -9.85 is worse than the previous_surprise_pct of -5.24, insiders are selling, and consensus_eps_change_pct is -6.66. My recent CFQN long calls were mixed, so I am reading the data the other way here too.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "thesis": "EPS surprise_pct of 15.15 beats the previous_surprise_pct of 7.02, insiders are buying for a total_usd_thousands of 624, and consensus_eps_change_pct is 5.05. My recent FBQN calls missed in both directions, so I hold this at low conviction.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

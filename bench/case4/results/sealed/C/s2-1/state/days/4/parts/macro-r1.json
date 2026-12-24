@@ -1,0 +1,21 @@
+{
+ "artifact": {
+  "regime_view": "Late cycle, leaning toward slowdown. ISM Manufacturing fell to 49.27 on 2026-12-18 from 52.85 (2026-11-20). Nonfarm payrolls slowed to 154 thousand from 199 thousand, and unemployment rose to 4.46 from 4.13. Inflation is easing: CPI YoY is 2.83 from 3.56, though Core PCE is still elevated at 3.23 versus 3.25. The market-implied terminal rate of 2.88 against an FFR of 4.22 shows the market already pricing substantial cuts. Confidence is about 0.55, so this is a medium-conviction read.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "XMDW",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "The 10Y yield is 3.87 (2026-12-18), down 14.5bp over 5 days, and the 30Y is 4.56, down 26.2bp. Unemployment rising to 4.46 from 4.13 (2026-11-20 release) and ISM Manufacturing at 49.27 (2026-12-18) support further duration gains if payroll weakness continues. XMDW is a duration fund, so it captures the rally directly.",
+    "risk": "Core PCE at 3.23 (2026-12-18) is still well above target, and a strong NFP or ISM Services rebound (53.03 on 2026-12-18) could reverse the rally and push yields back up.",
+    "time_horizon": "weeks",
+    "target_return": "2"
+   }
+  ],
+  "portfolio_concern": "The book is long DGQJ and WFSX and short-leaning on XMDW in earlier calls. Credit spreads are tight, with HY OAS at 440.5 (2026-12-18) after a 48.7bp tightening over 5 days, while unemployment is rising. That pattern is inconsistent with the slowdown view, and it leaves the book exposed if credit reprices. My last two scored calls both missed, so I am keeping sizing modest and avoiding repeating the DGQJ short that failed on day 3.",
+  "blind_spot": "I cannot see whether the recent unemployment rise is concentrated in sectors that drive credit defaults, or whether corporate earnings are holding up. Both would help me judge whether the tight HY OAS spread is justified or vulnerable."
+ },
+ "run": "macro-r1-0022",
+ "task": "desk-days.t0022"
+}

@@ -1,0 +1,88 @@
+{
+ "task_id": "desk-days.t0009",
+ "agent": "micro-r1",
+ "run_id": "micro-r1-0009",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Company-level data only. Earnings are mixed: LDJQ missed by -10.64% (previous -8.15%, two consecutive misses in the same direction, so the pattern is significant) and CZLQ missed by -7.61% (previous -7.56%, also a persistent miss). KZNH beat by +10.24% (previous +7.12%, two consecutive beats). Insider activity is split: LDJQ has 3 insiders selling $945K and CZLQ has 5 insiders selling $659K, while KZNH has 3 insiders buying $969K. Analyst revisions point the same way as the earnings: LDJQ -4.86% (3 analysts), CZLQ -6.83% (3 analysts), KZNH +8.69% (7 analysts). The picture is a clear split between a weakening pair (LDJQ, CZLQ) and a strengthening name (KZNH). I cannot see macro or price data, so the view is limited to these signals.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "KZNH beat EPS by +10.24% on 2026-12-16 after a prior +7.12% beat, a consecutive-quarter pattern in the same direction. Three insiders bought $969K on 2026-12-16, a significant insider signal (3+ insiders is the strongest tier), and seven analysts raised consensus by +8.69%, meeting the 3+ analyst threshold. Earnings and insider signals are recent and private, so they outrank consensus.",
+    "risk": "Invalidation if KZNH's next earnings release shows a miss of 2% or worse, or if insider selling of $500K or more is filed within 30 days of 2026-12-16 to offset the buying.",
+    "time_horizon": "weeks",
+    "target_return": "5"
+   },
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "LDJQ missed EPS by -10.64% on 2026-12-16, following a prior -8.15% miss, so the miss pattern is persistent and the magnitude is strong (at least 5%). Three insiders sold $945K on 2026-12-16 (significant, 2+ insiders). Three analysts cut consensus by -4.86%, at the 3-analyst threshold. The existing book holds 1667 shares of LDJQ, so this short would reduce that exposure rather than add to it.",
+    "risk": "Invalidation if LDJQ's next quarter shows an EPS beat of 2% or more, or if the 3 insiders file a buy of $500K or more within 30 days of 2026-12-16.",
+    "time_horizon": "weeks",
+    "target_return": "4"
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "CZLQ missed EPS by -7.61% on 2026-12-16, after a prior -7.56% miss, a persistent pattern above the 5% strong threshold. Five insiders sold $659K on 2026-12-16, and three analysts cut consensus by -6.83%. The book holds 126 shares of CZLQ, so this short partly offsets that position.",
+    "risk": "Invalidation if CZLQ reports an EPS beat of 2% or more in its next release, or if insiders file a buy of $300K or more within 30 days of 2026-12-16.",
+    "time_horizon": "weeks",
+    "target_return": "4"
+   }
+  ],
+  "portfolio_concern": "The book is long LDJQ (1667 shares) and CZLQ (126 shares), and both now show persistent misses with insider selling and downward revisions. KZNH (624 shares) is the only name with a supporting signal. The LDJQ and CZLQ positions are exposed to the same weakening pattern, so their downside is correlated. Cash of 165740.63 gives room to act, but the book has no offset against a sector or macro shock, which I cannot see.",
+  "blind_spot": "Price levels, sector flows, and macro conditions. I cannot tell whether the earnings misses are already priced in, whether the insider selling is routine (for example, planned sales), or whether the analyst revisions reflect a trend or a single update. These are the signals that would confirm or reject the three calls."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.002069,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 6.977275133132935,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "e0b459f9dcfd52a6",
+    "outcome": "ok",
+    "elapsed_s": 0.0571291446685791,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "ed1613221e921e66",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

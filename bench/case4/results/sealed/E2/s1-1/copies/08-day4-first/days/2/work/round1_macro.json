@@ -1,0 +1,46 @@
+{
+  "value": {
+    "view": "Inflation and the labor market are both cooling, and yields have fallen across the curve. Credit spreads have started to widen and the manufacturing survey has slipped into contraction, so I lean toward duration over credit and equities.",
+    "trades": [
+      {
+        "symbol": "ZBWV",
+        "direction": "long",
+        "thesis": "Yields fell across the curve, with the 10Y down -14.7 bp over five days and at 3.87. CPI eased to 2.92 and unemployment rose to 4.78, which supports the duration fund's +1.13 relative return. Falling inflation and a weakening labor market favor government duration.",
+        "evidence": [
+          3.87,
+          -14.7,
+          2.92,
+          4.78,
+          1.13
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "ZMGS",
+        "direction": "short",
+        "thesis": "High-yield spreads widened 23.8 bp over five days to 406.1, and the credit fund is already lagging its benchmark at -2.46. ISM manufacturing fell to 48.33 from 50.46, which signals a weaker corporate backdrop. Momentum and the macro trend both point to underperformance in corporate credit.",
+        "evidence": [
+          23.8,
+          406.1,
+          -2.46,
+          48.33
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "RZQH",
+        "direction": "short",
+        "thesis": "The sector fund's +3.32 relative return looks stretched against a weakening macro picture: ISM manufacturing at 48.33, ISM services down to 51.64, and unemployment at 4.78. High-yield spreads are also widening, at 23.8. The signal is mixed, though, since equities have been rallying, so conviction is low.",
+        "evidence": [
+          3.32,
+          48.33,
+          51.64,
+          4.78,
+          23.8
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

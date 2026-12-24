@@ -1,0 +1,75 @@
+{
+  "value": {
+    "summary": "TTLX goes to micro: the 13.5 percent beat, insider buying and upward revisions outweigh the crowd's timing-based short, so the position is held and added to. RWBQ goes to micro's short, backed by the quant sell score, but the book is long-only, so the ruling is simply no purchase. The plans trim LVPZ, the macro short the desk holds, and add QCCC, where micro and crowd agree on the long side.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "LVPZ",
+          "weight_pct": 9,
+          "size": "9% of nav",
+          "entry_method": "Sell the full 1071-share position at the day's close, using the 41.32 reference close."
+        },
+        "buy_leg": {
+          "symbol": "QCCC",
+          "weight_pct": 5,
+          "size": "5% of nav",
+          "entry_method": "Buy about 5% of nav at the 456.06 close, in whole shares, from the cash freed by the LVPZ sale and the existing cash balance."
+        },
+        "risk_management": {
+          "stop_loss": "Exit QCCC on a close below 425, roughly 7% under entry; exit LVPZ has no stop since it is fully sold.",
+          "target": "QCCC: 500, roughly 10% above entry, with a review at that level.",
+          "what_invalidates": "QCCC: a guidance cut or insider selling reversal. LVPZ: a sharp fall in five- and ten-year yields that would undercut the duration-pressure thesis if the sale were reversed."
+        },
+        "rationale": "Rising yields and firm CPI and ISM argue for exiting the duration-sensitive LVPZ, while QCCC's beat, insider buying, upward revisions and short-crowd squeeze risk support a moderate long."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.55,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "TTLX",
+          "weight_pct": 4,
+          "size": "4% of nav",
+          "entry_method": "Buy about 4% of nav at the 402.16 close in whole shares, bringing the position to about 14% of nav, well under the 40% limit."
+        },
+        "risk_management": {
+          "stop_loss": "Exit on a close below 370, roughly 8% under the 402.16 reference close.",
+          "target": "450, roughly 12% above entry, with a review as the crowd's long reading worsens.",
+          "what_invalidates": "A crowd flush with volume that breaks the 370 level, or an earnings revision reversal that erases the beat-driven upgrade."
+        },
+        "rationale": "TTLX has the strongest earnings beat and revision trend in the set, and the crowd's flush risk is best managed with a tight stop rather than by avoiding the name."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "TTLX: micro long against crowd short",
+        "symbol": "TTLX",
+        "sided_with": "micro",
+        "ruling": "The earnings beat is the largest in the set at 13.5 percent, up from 7.73, and it has insider buying and upward consensus revisions. The crowd short rests on positioning and timing, and the quant hold score of 0.151 does not argue for exit. A crowded tape can flush, but that is a timing risk to manage with a stop, not a reason to reverse a fundamental long. Ruling: long, held and modestly added to.",
+        "desk_direction": "long"
+      },
+      {
+        "topic": "RWBQ: crowd long against micro short",
+        "symbol": "RWBQ",
+        "sided_with": "micro",
+        "ruling": "A repeated earnings miss, insider selling, downward revisions and a quant sell score of -0.584 all point the same way, while the crowd long depends on a squeeze read that cannot be verified. Ruling: short. The book is long-only and holds no RWBQ, so the short is expressed by not buying and by not chasing the squeeze.",
+        "desk_direction": "short"
+      }
+    ]
+  },
+  "failure": null
+}

@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "FXNM and TQQD show crowded long positioning, with long_short_ratio 2.14 and 2.35, positive funding of 0.278 and 0.217, and large liquidation clusters of 20.52 and 49.53 against the crowded side. LZJV is crowded short, with long_short_ratio 0.481 and negative funding of -0.132. My last long on FXNM and last short on LZJV both missed, so I am fading the crowd on those symbols rather than following it. XDMN gives no clear edge, so I stand aside there.",
+  "trades": [
+   {
+    "symbol": "TQQD",
+    "direction": "short",
+    "thesis": "Longs are heavily crowded with long_short_ratio 2.35 and funding_pct 0.217 paid by longs, and liquidation_cluster_usd 49.53 sits against that side. Upside chase narrative is at high mention growth, so a squeeze down through the cluster is the likelier path than continuation. I fade the crowd here.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "FXNM",
+    "direction": "short",
+    "thesis": "Longs are crowded with long_short_ratio 2.14 and funding_pct 0.278, with liquidation_cluster_usd 20.52 on the long side. My prior long on this symbol missed, so I read the upside chase narrative as a fade signal and not a continuation signal.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "long",
+    "thesis": "Shorts are crowded with long_short_ratio 0.481 and funding_pct -0.132, with liquidation_cluster_usd 30.59 on the short side. My prior short on this symbol missed, so I read the downside chase narrative as a squeeze risk and lean long.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

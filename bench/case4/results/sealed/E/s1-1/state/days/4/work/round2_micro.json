@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "Your growth-worry read, with falling yields, wider high-yield spreads and a weak manufacturing ISM, does not conflict with my micro calls. Credit weakness on ZMGS fits the earnings deterioration I see at QGVP and CFQN. I am not opposed to your ZMGS short. On RZQH, your ISM and sector-fund evidence is real, but your last RZQH short missed and your conviction is low, so I take no position on it. I have no evidence that changes my view, so I am holding my own calls.",
+   "crowd": "Your squeeze argument on QGVP is the strongest case against my short. Negative funding at -0.199, a long-short ratio of 0.537 and liquidation clusters on the short side are real squeeze risk. But that is positioning data, and my short rests on hard fundamentals: an EPS surprise of -12.66 against -6.68 previously, 613 thousand in insider sells, and a -6.98 consensus revision. Your recent scored record is 3 hits from 7, and the QGVP short you scored hit on the same benchmark move that hurt my QGVP longs. Crowding raises the cost of being wrong, so I would size QGVP smaller, but I am holding the short. I agree with you on FBQN, where we are both long, and I stand aside on CFQN because I do not oppose you there."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "note": "held. Opposed by crowd, which is long on squeeze risk from negative funding and short crowding. The earnings miss, insider selling and consensus cut outweigh that positioning risk, though the squeeze risk argues for smaller size."
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "short",
+    "note": "not opposed. EPS surprise of -9.85 against -5.24 previously, 896 thousand in insider sells and a -6.66 consensus revision. Crowd stands aside here."
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "note": "not opposed, same direction as crowd. EPS surprise of 15.15 against 7.02 previously, 624 thousand in insider buys and a +5.05 consensus revision. Low conviction because my recent FBQN calls missed."
+   }
+  ]
+ },
+ "failure": null
+}

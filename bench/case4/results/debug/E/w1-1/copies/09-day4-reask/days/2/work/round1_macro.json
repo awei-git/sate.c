@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "Inflation is easing (core PCE down to 2.97 from 3.33) while growth is firming (ISM manufacturing 52.48, ISM services 54.98), and high-yield spreads have tightened sharply. Volatility is subdued, so the setup leans toward risk-on, with duration supported by easing inflation and market-priced cuts.",
+  "trades": [
+   {
+    "symbol": "QNTZ",
+    "direction": "long",
+    "thesis": "High-yield OAS tightened 52.8 bp over five days and IG OAS sits at 103.5 bp, so credit conditions are supportive. Firm ISM services at 54.98 points to continued demand for corporate paper, though spreads have already moved a lot.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "HBQF",
+    "direction": "long",
+    "thesis": "ISM manufacturing at 52.48 and ISM services at 54.98 both signal expansion, and VIX at 18.61 with contango shows calm, risk-tolerant positioning. This supports the broad equity basket.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "QHQJ",
+    "direction": "long",
+    "thesis": "Core PCE at 2.97 is falling from 3.33, and the market terminal rate of 3.43 sits well below the fed funds rate of 4.01, implying cuts are priced. Strong payrolls are the main risk to this duration long.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

@@ -1,0 +1,48 @@
+{
+ "artifact": {
+  "regime_view": "Crowd positioning is one-sided across the perpetual swaps. LDMQ and XKNP carry long-heavy crowding (long_short_ratio 2.42 and 2.43) with high funding, while JQXT is crowded short (long_short_ratio 0.352). Sentiment is extreme on both sides, so liquidation cascades are the main near-term risk.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "long_short_ratio is 2.42 with funding_pct at 0.169 per 8-hour period, and open_interest_usd_millions rose 14.25 over 5 days. The liquidation_cluster_usd of 20.28 sits on the crowded long side, and mentions rose 42.1 percent with the upside-chase narrative. The book already holds 8553 LDMQ, so this short would work against our own exposure.",
+    "risk": "A squeeze higher as the upside chase continues could trigger further long-side buying and override the funding drag on longs. The 8553 LDMQ position also means a sharp rally would hit the book directly.",
+    "time_horizon": "days",
+    "target_return": "8"
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "long_short_ratio is 0.352 with funding_pct at -0.136 per 8-hour period, so shorts are paying to hold. The liquidation_cluster_usd of 45.3 is the largest of the three swaps and sits on the crowded short side. Sentiment_polarity of -0.731 with a momentum_5d_index_points of -29.5 looks overextended for a downside chase.",
+    "risk": "Downside momentum can keep running while shorts stay crowded, and sentiment is already very negative. Without spot flow data, a real fundamental break to the downside would not be visible here.",
+    "time_horizon": "days",
+    "target_return": "6"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "long_short_ratio is 2.43 with funding_pct at 0.272, the highest funding in the set, and open_interest_usd_millions at 58.1 after an oi_change_5d_pct of 26.69. That is a crowded long build-up with a liquidation_cluster_usd of 38.53. Sentiment_polarity of 0.846 is the most positive in the set, so the trade may stay early.",
+    "risk": "Sentiment_polarity of 0.846 and mentions_24h of 351 show a strong narrative that can keep pushing price up. The position is sized low because it runs against a strong upside chase.",
+    "time_horizon": "weeks",
+    "target_return": "5"
+   },
+   {
+    "symbol": "RVQS",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "yes_price_pct moved from 34.64 on 2026-12-16 to 40.08 today on volume_24h_usd_thousands of 65.6, which is a steady upward repricing of the launch deadline. The contract is still priced below even odds, so the crowd is not yet fully convinced of an on-time launch.",
+    "risk": "A single-day move on thin volume can reverse quickly, and the event resolves at month end. Any delay in the launch would drive the yes price sharply lower.",
+    "time_horizon": "weeks",
+    "target_return": "5"
+   }
+  ],
+  "portfolio_concern": "The book holds 8553 LDMQ shares, a large long into a crowded upside chase with long_short_ratio 2.42 and a liquidation_cluster_usd of 20.28 on the long side. A reversal would hit that position hard, and the short call on LDMQ would be working against it.",
+  "blind_spot": "I cannot see order book depth, spot flows, or fundamentals for these assets, so I cannot tell whether the crowded positioning is being absorbed by real buyers or sellers. I also cannot see the launch progress behind the RVQS contract."
+ },
+ "run": "crowd-r1-0010",
+ "task": "desk-days.t0010"
+}

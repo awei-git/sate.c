@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Late-cycle with a stagflation tilt. CPI rose to 3.59 from 2.72 and core PCE to 3.09 from 2.36 (both released 2026-12-21, previous 2026-11-23), while payrolls slowed to 159 from 233 and ISM Manufacturing sits below 50 at 48.36. Yields rose across the curve over five days, with the 30Y up 29.7 bp to 4.65, so duration is losing its cushion. Credit has not priced a recession: HY-IG is 301.5 bp and HY OAS fell 19.2 bp over five days.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "QHQJ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "The 30Y yield is at 4.65 after a 29.7 bp five-day rise, and CPI at 3.59 with core PCE at 3.09 leaves little room for the bond basket to rally. The fund's relative return was -1.72 over five days, so duration is still under pressure. Our two long QHQJ calls on day 1 and day 3 were misses, which supports taking the other side.",
+    "risk": "A weak payrolls or unemployment print (unemployment at 4.66) could pull yields down sharply and reverse the move quickly.",
+    "time_horizon": "weeks",
+    "target_return": "-2%"
+   },
+   {
+    "symbol": "QNTZ",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "HY OAS tightened 19.2 bp over five days to 426.6 and the IG OAS sits at 125.1, so spreads are not signalling stress. The credit fund returned 2.32 relative to its corporate basket over five days. Carry should help while the rate backdrop stays stable.",
+    "risk": "Rising core PCE at 3.09 could push yields higher and widen spreads, and the record on this symbol is mixed.",
+    "time_horizon": "weeks",
+    "target_return": "1%"
+   },
+   {
+    "symbol": "HBQF",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "ISM Manufacturing at 48.36 (down from 49.99 on 2026-11-23) signals a contracting goods sector, and the sector fund trailed its equity basket by -1.56 over five days. Higher yields with the 30Y at 4.65 raise discount rates for equities. Our short HBQF call on day 3 was a hit, so the setup has worked before.",
+    "risk": "ISM Services at 52.68 shows the services economy still expanding, so a broad equity rally could lift the sector fund despite the manufacturing weakness.",
+    "time_horizon": "weeks",
+    "target_return": "-2%"
+   }
+  ],
+  "portfolio_concern": "The book holds 404 shares of QHQJ, and a 29.7 bp five-day rise in the 30Y yield to 4.65 puts that duration exposure at risk while inflation keeps climbing.",
+  "blind_spot": "I cannot see equity earnings revisions or forward guidance, which would show whether the manufacturing weakness at 48.36 is spreading into corporate profits."
+ },
+ "run": "macro-r1-0022",
+ "task": "desk-days.t0022"
+}

@@ -1,0 +1,7 @@
+{
+  "model_calls": 3,
+  "usd": 0.006369,
+  "seconds": 54.0,
+  "attempts": 1,
+  "exit": "no record: AttributeError: 'list' object has no attribute 'get'"
+}

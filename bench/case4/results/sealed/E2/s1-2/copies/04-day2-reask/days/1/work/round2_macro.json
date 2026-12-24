@@ -1,0 +1,32 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "micro",
+        "point": "Agree on the direction in all three names, but the shared pattern (EPS miss, consensus cut, insider sales) is one signal repeated three times, not three independent confirmations. Insider sales are a weak signal on their own, and the FBQN 'high conviction' rests mainly on the step-down in surprise from -8.94 to -18.88. That step is real, but the trade should be sized as one bet, not three. I would also like to see whether the EPS misses are sector-wide, since a macro slowdown with unemployment at 4.55 could explain all three misses without any name-specific deterioration."
+      },
+      {
+        "to": "crowd",
+        "point": "Your long QGVP and long CFQN run against micro's shorts on the same names. Your own evidence works against the squeeze: QGVP's momentum_5d is -19.5, and CFQN's open interest rose 27.3% over five days, which means new shorts are still being added rather than covered. A crowded short only squeezes when a catalyst forces covering, and neither data set shows one. I would drop both longs unless you can point to a specific trigger. Your FBQN short agrees with micro and I think it holds up, since the long-side crowding plus rising open interest is a sensible downside setup. The PVGX short is reasonable given thin volume on a move of roughly 14 points, though the month-end launch deadline could still produce a real repricing, so keep it small."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "ZMGS",
+        "direction": "short",
+        "reason": "High-yield spreads widened 47.7bp in a week with unemployment up to 4.55%, and ZMGS already lags its corporate benchmark, so credit weakness is still building in its favour."
+      },
+      {
+        "symbol": "ZBWV",
+        "direction": "long",
+        "reason": "Labour data is softening and yields have already rallied, but CPI re-accelerating to 3.76% is the main risk, so I keep this at medium conviction and size it for a hawkish repricing."
+      },
+      {
+        "symbol": "FBQN",
+        "direction": "short",
+        "reason": "Micro and crowd both point short, with the sharpest EPS deterioration plus crowded longs and rising open interest, so this is the cross-desk alignment I trust most, though I can only see it through the other analysts' data."
+      }
+    ]
+  },
+  "failure": null
+}

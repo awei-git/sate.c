@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "macro": "Macro's three calls (GTHQ long, RLQM short, WXTH short) do not touch my crowd positions, so I have no direct disagreement. My one caution is that the duration and credit reads depend on a 10Y move and spread levels I cannot check against the crowd data, and macro's record is 1 hit from 2 scored calls. I am not changing any view on the strength of these calls.",
+   "micro": "Micro's TQQD long is the one real conflict. I was short because longs are crowded (long_short_ratio 2.35, funding 0.217 paid by longs, a liquidation cluster of 49.53 on the long side). Micro's EPS surprise of 12.74 against a prior 7.26, a consensus revision of 5.96 across 4 analysts, and 691 thousand USD of insider buying are fundamental evidence that a crowded long can keep going rather than unwind. Crowding alone does not justify fading accelerating earnings with insider buying, so I give way to a long on TQQD at low conviction. I still hold that the funding and cluster risk is real, so the size should stay small. Micro's LZJV long matches my own view, and I see no reason to revise it. Micro's reason for standing aside on FXNM, that its last long missed, is not a fundamental argument, and I keep my FXNM short on the crowd data."
+  },
+  "revised_top3": [
+   {
+    "symbol": "TQQD",
+    "direction": "long",
+    "note": "gave way: micro's accelerating EPS beat (12.74 vs 7.26 prior), analyst revisions and insider buying outweigh my crowd-fade read; kept at low size given funding and liquidation-cluster risk"
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "long",
+    "note": "held and aligned with micro: crowded short (long_short_ratio 0.481, funding -0.132) with an accelerating beat and insider buying supports a squeeze-long"
+   }
+  ]
+ },
+ "failure": null
+}

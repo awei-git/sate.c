@@ -1,0 +1,238 @@
+{
+ "task_id": "desk-days.t0028",
+ "agent": "cio",
+ "run_id": "cio-0028",
+ "status": "accepted",
+ "artifact": {
+  "regime_consensus": "Macro reads a late-cycle stagflation tilt: CPI 3.59 and core PCE 3.09 are rising while NFP (159k) and ISM Manufacturing (48.36) soften, and the 30Y rose 29.7bp over 5 days to 4.65. HY OAS tightened 19.2bp to 426.6bp, so credit is not confirming the bearish rate read. Micro is idiosyncratic and bearish on company-level EPS misses and insider sells at LDMQ, JQXT and XKNP. Crowd sees a downside chase and squeeze-prone shorts in JQXT and LDMQ, and an upside chase with crowded longs in XKNP. The HMM regime model is not in the inputs. The quant pipeline gives buy signals on LDMQ (+0.779) and JQXT (+0.525), which I weight above the narrative. Dates in the macro data are about four weeks stale or post-date the environment, so macro readings carry lower weight.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Exit QHQJ duration, rotate into QNTZ credit",
+    "confidence": 0.4,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "Macro's short view on QHQJ (30Y up 29.7bp over 5 days, CPI 3.59 above 2.72) argues against holding the long-duration position, and the book has no quant signal on QHQJ to offset it. The 407-share position is only 4.92% of nav, so a full exit is clean and avoids an illiquid-sizing question. Proceeds go into QNTZ, where the HY OAS tightened 19.2bp and macro's long is low-confidence. Sizing is kept small because the credit move is unconfirmed by crowd or micro.",
+    "sell_leg": {
+     "symbol": "QHQJ",
+     "action": "exit",
+     "size": "4.92% of book",
+     "weight_pct": 4.92,
+     "entry_method": "market"
+    },
+    "buy_leg": {
+     "symbol": "QNTZ",
+     "size": "3% of book",
+     "weight_pct": 3,
+     "entry_method": "limit at $439.19",
+     "entry_trigger": "immediate",
+     "rationale": "Credit-spread sector exposure. HY tightening and a 301.5bp IG-HY gap support it, and it replaces rate duration with credit carry rather than cash drag."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument."
+    },
+    "risk_management": {
+     "stop_loss": "Exit QNTZ if the close falls more than 8% below the entry fill, or if ISM Services (52.68) closes below 50 in the next 10 trading days.",
+     "target": "Re-evaluate at 4% gain or when HY OAS widens back above 445bp.",
+     "max_loss": "About 0.24% of nav at the 8% stop on a 3% position.",
+     "what_invalidates": "HY OAS widening back above its 2026-12-20 level, or ISM Services dropping below 50."
+    },
+    "risk": "The 30Y could retrace and QHQJ could rally after the exit, so the exit gives up any duration gain. ADV is not provided, so QNTZ liquidity cannot be verified against the 5x rule; the slippage budget assumed is 0.25%."
+   },
+   {
+    "id": "T2",
+    "title": "Trim HBQF, add JQXT on quant buy signal",
+    "confidence": 0.45,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "crowd",
+     "quant"
+    ],
+    "factor_aligned": true,
+    "combined_thesis": "The quant composite gives JQXT a buy (+0.525 across 49 factors), and crowd's squeeze read on the short-heavy side (long_short_ratio 0.408, funding -0.229, liquidation cluster 25.09) supports a long. Micro's record shows JQXT calls missing repeatedly and it leans short on the two EPS misses, so I size this at 4% of nav, not larger. HBQF is trimmed by 4% of nav because macro's sector short is low-confidence and ISM below 50 is four weeks stale. The trim funds the buy with no net change in cash.",
+    "sell_leg": {
+     "symbol": "HBQF",
+     "action": "trim",
+     "size": "4% of book",
+     "weight_pct": 4,
+     "entry_method": "market"
+    },
+    "buy_leg": {
+     "symbol": "JQXT",
+     "size": "4% of book",
+     "weight_pct": 4,
+     "entry_method": "limit at $482.49",
+     "entry_trigger": "immediate",
+     "rationale": "Factor-aligned buy. Quant buy signal outweighs micro's narrative short, and crowd's squeeze setup supports a long. Replaces a macro-driven sector short with a factor-backed single name."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument."
+    },
+    "risk_management": {
+     "stop_loss": "Exit JQXT if the close falls more than 7% below the entry fill, or if micro's insider filing or a third consecutive EPS miss appears.",
+     "target": "Re-evaluate at 5% gain or when long_short_ratio moves above 1 with funding turning positive.",
+     "max_loss": "About 0.28% of nav at the 7% stop on a 4% position.",
+     "what_invalidates": "Quant action on JQXT flipping to sell, or momentum_5d staying below -14.9 with sentiment_polarity still deeply negative after the entry."
+    },
+    "risk": "The downside chase could continue and micro's record on JQXT is poor, so the squeeze may not fire. ADV is not provided, so liquidity against the 5x rule cannot be verified; the slippage budget assumed is 0.25% on the buy."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "QHQJ",
+    "action": "exit",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Macro's duration short is medium-confidence and the 30Y backdrop is rising. The position has no quant support, and an exit removes the inflation exposure."
+   },
+   {
+    "symbol": "QNTZ",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "A 3% credit allocation is the replacement for QHQJ. The HY tightening supports it at low conviction."
+   },
+   {
+    "symbol": "HBQF",
+    "action": "reduce",
+    "urgency": "this_week",
+    "linked_trade": "T2",
+    "reasoning": "A 4% trim reduces a 12.28% sector position on a low-confidence macro short. The trim funds JQXT."
+   },
+   {
+    "symbol": "JQXT",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T2",
+    "reasoning": "The quant buy signal is factor-aligned, and crowd's squeeze read supports it. Sized small because micro's record is poor."
+   },
+   {
+    "symbol": "LDMQ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "LDMQ is 17.78% of nav and the quant signal is a buy, but micro's short and crowd's squeeze warning offset it. I will not add or trim today; the next review is when LDMQ funding turns positive or the position exceeds the desk's concentration limit."
+   },
+   {
+    "symbol": "XKNP",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The book holds no XKNP and the desk cannot short, so the micro and crowd bearish view is expressed only by not buying. Crowd and micro agree on direction, but the crowded-long squeeze risk means the timing is not yet favorable to any entry."
+   },
+   {
+    "symbol": "RVQS",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The book holds no RVQS, and the single prediction contract has only one price point, so there is no basis for a position today."
+   }
+  ],
+  "key_conflicts": [],
+  "risk_warnings": [
+   "Stale macro data: CPI, NFP and ISM comparisons are about four weeks old, and several cited dates post-date today's environment date of 2026-12-20. Macro-based trades carry lower weight until refreshed.",
+   "Concentration: LDMQ is 17.78% of nav at 9070 shares. Adding to it is blocked today, and a sharp move in LDMQ would dominate book performance.",
+   "Liquidity and borrow data are missing: ADV, short borrow cost and short interest are not provided. Slippage budgets are assumed, and XKNP and LDMQ shorts cannot be executed in this long-only paper book."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "XKNP",
+    "watch_for": "A close more than 5% above today's close, or a filed insider buy, with long_short_ratio staying above 2",
+    "if_triggered": "If the squeeze fires, stay out. If the price drops after the miss is priced in, re-evaluate a fresh entry on pullback with reduced size."
+   },
+   {
+    "symbol": "LDMQ",
+    "watch_for": "Funding turning positive, long_short_ratio moving above 1, or the 30Y rising further",
+    "if_triggered": "If funding turns positive, consider trimming toward the 10% concentration level. If the 30Y rises further, review the rate sensitivity of the 9070-share position."
+   },
+   {
+    "symbol": "QNTZ",
+    "watch_for": "HY OAS above 445bp or ISM Services below 50",
+    "if_triggered": "Exit the 3% QNTZ position under the T1 stop-loss rule."
+   },
+   {
+    "symbol": "JQXT",
+    "watch_for": "Quant action flipping to sell, or a third EPS miss",
+    "if_triggered": "Exit the 4% JQXT position under the T2 stop-loss rule."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.023095,
+   "model_calls": 3.0,
+   "attempts": 3.0,
+   "tool_calls": 3.0,
+   "delegations": 0.0
+  },
+  "elapsed": 103.64539980888367,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "526c6eddd248e1b4",
+    "outcome": "ok",
+    "elapsed_s": 0.08059501647949219,
+    "readback": null,
+    "exit": 1
+   },
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "fdcbc32f89f97cd1",
+    "outcome": "ok",
+    "elapsed_s": 0.0696420669555664,
+    "readback": null,
+    "exit": 1
+   },
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "7ee2d04b4a0c3edd",
+    "outcome": "ok",
+    "elapsed_s": 0.08170962333679199,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "2412f383093344c4",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "act",
+  "eval",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

@@ -1,0 +1,16 @@
+{
+ "response": {
+  "responses": {
+   "micro": "I have no macro evidence on LDJQ, KZNH or CZLQ, so I am not opining on their earnings, insider or estimate signals. Those are single-name data points I cannot test against the yield, credit or activity picture. Your scored record of 5 hits in 9 is better than the other two desks' records, which is a fair reason to weigh your single-name reads. I am not opposed to you on XMDW, since you hold no position there.",
+   "crowd": "On KZNH I am not opposed to you at the macro level, because I have no macro view on KZNH. Your squeeze argument is a single-name positioning call, and your scored record of 4 hits in 8, with the last two calls both misses, gives me no reason to change my XMDW view. I also should not lean on the fact that my own duration calls have missed and then reverse them, since that is no evidence for the trade. My XMDW long rests on the yield and activity data, and I am holding it at low conviction."
+  },
+  "revised_top3": [
+   {
+    "symbol": "XMDW",
+    "direction": "long",
+    "note": "held: ISM at 49.27, payrolls at 154, CPI at 2.83 and a ten-year yield at 3.87 above the 2.88 terminal rate support a duration long. Conviction stays low because my recent record is 4 hits in 8 and my last duration calls missed."
+   }
+  ]
+ },
+ "failure": null
+}

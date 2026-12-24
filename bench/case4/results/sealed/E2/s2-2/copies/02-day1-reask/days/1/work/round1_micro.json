@@ -1,0 +1,50 @@
+{
+  "value": {
+    "view": "Earnings beats and rising estimates point to strength in LDJQ and CZLQ, and insider buying supports both. KZNH shows a deepening miss, insider selling, and downward revisions, so it is the weakest name on the list. Conviction is highest on the short in KZNH and on CZLQ, where the surprise is accelerating.",
+    "trades": [
+      {
+        "symbol": "LDJQ",
+        "direction": "long",
+        "thesis": "Actual EPS of 1.627 beat the 1.476 estimate by a surprise of 10.23, up from the previous 9.19. Five insiders filed buys totaling 692 thousand, and analyst consensus moved up 6.79.",
+        "evidence": [
+          1.627,
+          1.476,
+          10.23,
+          9.19,
+          692,
+          6.79
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "CZLQ",
+        "direction": "long",
+        "thesis": "The surprise accelerated to 9.26 from 6.06, with actual EPS of 1.782 against 1.631 expected. Three insiders bought 875 thousand, and consensus EPS rose 4.64 across four analysts.",
+        "evidence": [
+          1.782,
+          1.631,
+          9.26,
+          6.06,
+          875,
+          4.64
+        ],
+        "conviction": "high"
+      },
+      {
+        "symbol": "KZNH",
+        "direction": "short",
+        "thesis": "Actual EPS of 1.632 missed the 1.841 estimate by -11.35, worse than the previous -8.42. Four insiders sold 682 thousand, and consensus EPS fell -9.05 across five analysts.",
+        "evidence": [
+          1.632,
+          1.841,
+          -11.35,
+          -8.42,
+          682,
+          -9.05
+        ],
+        "conviction": "high"
+      }
+    ]
+  },
+  "failure": null
+}

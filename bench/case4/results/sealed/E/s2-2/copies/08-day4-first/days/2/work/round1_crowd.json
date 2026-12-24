@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "All three perpetual swaps are short-heavy, with negative funding and long-short ratios below 1, and their liquidation clusters sit against the crowded shorts, so a squeeze is the main risk. I'm fading the downside chase on LDJQ and KZNH, where the crowding is strongest, with low conviction because my recent calls have been mixed. CZLQ is the least crowded, so I'm standing aside there, and ZMLQ has no clear crowd signal in the data.",
+  "trades": [
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "thesis": "Shorts are crowded: funding_pct -0.172 and long_short_ratio 0.419, with liquidation_cluster_usd 33.68 against the crowded short side. Negative sentiment is chasing the move down, so a short squeeze is the risk I'm fading.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "thesis": "The most crowded short in the set: long_short_ratio 0.355 with funding_pct -0.199, and the largest liquidation_cluster_usd at 50.08 sits against the shorts. Fading the downside chase, but my last long here missed, so I keep conviction low.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

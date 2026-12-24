@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "micro": "I have no macro read on single-name earnings, so I take no position on JQXT, XKNP or LDMQ. The micro case rests on EPS surprises that worsen each period, estimate cuts and insider sales. That is fundamental evidence the macro data cannot confirm or refute, so I do not oppose it. My only constraint is that the macro backdrop is one of rising yields and firmer inflation, which can pressure weaker-earnings names, but that is a weak link and I will not lean on it.",
+   "crowd": "The crowd case is about positioning: negative funding and long_short_ratio below 1 on LDMQ and JQXT, with liquidation clusters on the short side. That is a real squeeze risk, but it is a timing and flow argument, not a view on whether earnings will recover, and the crowd analyst rates the LDMQ and JQXT longs low to medium. I do not oppose the fade on those names, and I have no macro basis to support it. On XKNP I agree with the crowd short. The RVQS long rests on a thin-volume price move that I cannot assess from macro data, so I defer on it."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QHQJ",
+    "direction": "short",
+    "note": "held. The 10Y at 4.32 after a 13.2 bp rise and CPI at 3.47 still firming keep rates pressure on duration. Nothing from the other two analysts changes this view."
+   },
+   {
+    "symbol": "QNTZ",
+    "direction": "long",
+    "note": "held. High-yield OAS tightened 32.2 bp to 421.0 while rates sold off, so credit is outperforming duration. Neither analyst's data bears on this spread relationship."
+   }
+  ]
+ },
+ "failure": null
+}

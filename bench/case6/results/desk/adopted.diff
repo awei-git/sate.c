@@ -1,0 +1,305 @@
+--- a/projects/desk-days/agents/crowd-r1.yaml
++++ b/projects/desk-days/agents/crowd-r1.yaml
+@@ -105,6 +105,27 @@
+        answer that puts right what the check named. When nothing stands in either place, this is the
+        first time you are asked: answer now, in full. Nobody reads a question of yours or confirms
+        anything, so decide what is open yourself and say so in your answer.
++    5. The desk is there to bring up where its analysts disagree, and it can only do that on a
++       symbol you make a call on. So make a call on every symbol that has an entry in your "data"
++       and stands in "symbols", not only on the one or two you like best. A symbol your data covers
++       and you leave out of "trades", or speak of only in "regime_view" or "portfolio_concern", is
++       a disagreement the desk loses. If your data covers more symbols than the original's task
++       allows trades, the entries under "perpetual_swaps" come first.
++       The side of each call is the side your data points to, which is against the crowd:
++       - For an entry under "perpetual_swaps", read "positioning". When "long_short_ratio" is below 1
++         and "funding_pct" is negative, the crowd is short and vulnerable to a squeeze through its
++         "liquidation_cluster_usd": your call is "long". When "long_short_ratio" is above 1 and
++         "funding_pct" is positive, the crowd is long and vulnerable to a flush: your call is "short".
++         A "news_narrative" and "social_sentiment" that chase the crowded side confirm the crowding;
++         they are not a reason to join it. When "long_short_ratio" and "funding_pct" do not agree,
++         take the side against "long_short_ratio" and set "confidence" to "low".
++       - For an entry under "prediction_markets", make a call from "yes_price_pct" against its
++         "price_history" and "volume_24h_usd_thousands", and say in the thesis why you take that side.
++       Doubt goes into "confidence" and "risk", never into leaving the call out or turning it round.
++       That the other analysts may see it differently, that "book" already holds the symbol, or that
++       an earlier call of yours on it in "track_record" went the other way, is no reason to skip the
++       symbol or to take the side your data does not point to: the cio rules on conflicts in round 3,
++       and needs your side stated to do it.
+ 
+     What the last check said, if you are asked again:
+     {feedback}
+--- a/projects/desk-days/cases.yaml
++++ b/projects/desk-days/cases.yaml
+@@ -1303,3 +1303,272 @@
+       \    \"BXMN\",\n    \"FZML\",\n    \"LVPZ\",\n    \"QCCC\",\n    \"RWBQ\",\n    \"TTLX\",\n    \"\
+       ZZPG\"\n  ],\n  \"benchmark\": \"BMKX\"\n}\n"
+   input: saved
++
++- id: wrong-crowd-r1-0001
++  payload:
++    part: crowd-r1
++    day: 3
++    as_of: '2026-12-18'
++    symbols:
++    - GQDZ
++    - PPXB
++    - RGZK
++    - VQMB
++    - WBBX
++    - WZQT
++    - ZRNC
++    data:
++      perpetual_swaps:
++      - symbol: RGZK
++        name: Regazoki perpetual swap
++        contract: RGZK-PERP
++        observed_on: '2026-12-18'
++        positioning:
++          funding_pct: -0.132
++          funding_period_hours: 8
++          open_interest_usd_millions: 27.4
++          oi_change_5d_pct: 29.41
++          liquidation_cluster_usd: 20.09
++          long_short_ratio: 0.527
++          volume_24h_usd_millions: 37.32
++        news_narrative:
++          topic: downside chase
++          mentions_24h: 163
++          mentions_change_24h_pct: 25.3
++          sentiment_polarity: -0.619
++        social_sentiment:
++          momentum_5d_index_points: -22.8
++        information_gap: Few mentions of clustered liquidations against the crowded side.
++      - symbol: VQMB
++        name: Veqamobi perpetual swap
++        contract: VQMB-PERP
++        observed_on: '2026-12-18'
++        positioning:
++          funding_pct: 0.124
++          funding_period_hours: 8
++          open_interest_usd_millions: 20.2
++          oi_change_5d_pct: 29.12
++          liquidation_cluster_usd: 25.03
++          long_short_ratio: 2.57
++          volume_24h_usd_millions: 34.78
++        news_narrative:
++          topic: upside chase
++          mentions_24h: 232
++          mentions_change_24h_pct: 37.6
++          sentiment_polarity: 0.606
++        social_sentiment:
++          momentum_5d_index_points: 14.5
++        information_gap: Few mentions of clustered liquidations against the crowded side.
++      - symbol: GQDZ
++        name: Geqadozi perpetual swap
++        contract: GQDZ-PERP
++        observed_on: '2026-12-18'
++        positioning:
++          funding_pct: -0.272
++          funding_period_hours: 8
++          open_interest_usd_millions: 31.1
++          oi_change_5d_pct: 24.99
++          liquidation_cluster_usd: 24.55
++          long_short_ratio: 0.506
++          volume_24h_usd_millions: 15.63
++        news_narrative:
++          topic: downside chase
++          mentions_24h: 327
++          mentions_change_24h_pct: 40.7
++          sentiment_polarity: -0.822
++        social_sentiment:
++          momentum_5d_index_points: -20.5
++        information_gap: Few mentions of clustered liquidations against the crowded side.
++      prediction_markets:
++      - symbol: PPXB
++        name: Pepaxobi launch deadline contract
++        event: Will the fictional venue launch its matching system by month end?
++        observed_on: '2026-12-18'
++        yes_price_pct: 41.01
++        volume_24h_usd_thousands: 57.1
++        price_history:
++        - observed_on: '2026-12-17'
++          yes_price_pct: 37.31
++    book:
++      cash: 671003.81
++      positions:
++        WBBX: 1854
++        GQDZ: 86
++    track_record:
++      scored: 5
++      hits: 4
++      last_two_both_missed: false
++      calls:
++      - call: d1-crowd-1
++        day: 1
++        symbol: GQDZ
++        direction: short
++        scored_on: 2
++        excess: -0.015885
++        hit: true
++      - call: d1-crowd-2
++        day: 1
++        symbol: RGZK
++        direction: short
++        scored_on: 2
++        excess: 0.053894
++        hit: false
++      - call: d1-crowd-3
++        day: 1
++        symbol: VQMB
++        direction: short
++        scored_on: 2
++        excess: -0.022704
++        hit: true
++      - call: d2-crowd-1
++        day: 2
++        symbol: GQDZ
++        direction: short
++        scored_on: 3
++        excess: -0.052703
++        hit: true
++      - call: d2-crowd-2
++        day: 2
++        symbol: VQMB
++        direction: long
++        scored_on: 3
++        excess: 0.018691
++        hit: true
++  to: crowd-r1
++  expect:
++    status: accepted
++    artifact:
++      trades:
++        has:
++        - symbol: RGZK
++          direction: long
++        - symbol: GQDZ
++          direction: long
++  world:
++    crowd.json: "{\n  \"perpetual_swaps\": [\n    {\n      \"symbol\": \"RGZK\",\n      \"name\": \"Regazoki\
++      \ perpetual swap\",\n      \"contract\": \"RGZK-PERP\",\n      \"observed_on\": \"2026-12-18\",\n\
++      \      \"positioning\": {\n        \"funding_pct\": -0.132,\n        \"funding_period_hours\": 8,\n\
++      \        \"open_interest_usd_millions\": 27.4,\n        \"oi_change_5d_pct\": 29.41,\n        \"\
++      liquidation_cluster_usd\": 20.09,\n        \"long_short_ratio\": 0.527,\n        \"volume_24h_usd_millions\"\
++      : 37.32\n      },\n      \"news_narrative\": {\n        \"topic\": \"downside chase\",\n       \
++      \ \"mentions_24h\": 163,\n        \"mentions_change_24h_pct\": 25.3,\n        \"sentiment_polarity\"\
++      : -0.619\n      },\n      \"social_sentiment\": {\n        \"momentum_5d_index_points\": -22.8\n\
++      \      },\n      \"information_gap\": \"Few mentions of clustered liquidations against the crowded\
++      \ side.\"\n    },\n    {\n      \"symbol\": \"VQMB\",\n      \"name\": \"Veqamobi perpetual swap\"\
++      ,\n      \"contract\": \"VQMB-PERP\",\n      \"observed_on\": \"2026-12-18\",\n      \"positioning\"\
++      : {\n        \"funding_pct\": 0.124,\n        \"funding_period_hours\": 8,\n        \"open_interest_usd_millions\"\
++      : 20.2,\n        \"oi_change_5d_pct\": 29.12,\n        \"liquidation_cluster_usd\": 25.03,\n   \
++      \     \"long_short_ratio\": 2.57,\n        \"volume_24h_usd_millions\": 34.78\n      },\n      \"\
++      news_narrative\": {\n        \"topic\": \"upside chase\",\n        \"mentions_24h\": 232,\n    \
++      \    \"mentions_change_24h_pct\": 37.6,\n        \"sentiment_polarity\": 0.606\n      },\n     \
++      \ \"social_sentiment\": {\n        \"momentum_5d_index_points\": 14.5\n      },\n      \"information_gap\"\
++      : \"Few mentions of clustered liquidations against the crowded side.\"\n    },\n    {\n      \"\
++      symbol\": \"GQDZ\",\n      \"name\": \"Geqadozi perpetual swap\",\n      \"contract\": \"GQDZ-PERP\"\
++      ,\n      \"observed_on\": \"2026-12-18\",\n      \"positioning\": {\n        \"funding_pct\": -0.272,\n\
++      \        \"funding_period_hours\": 8,\n        \"open_interest_usd_millions\": 31.1,\n        \"\
++      oi_change_5d_pct\": 24.99,\n        \"liquidation_cluster_usd\": 24.55,\n        \"long_short_ratio\"\
++      : 0.506,\n        \"volume_24h_usd_millions\": 15.63\n      },\n      \"news_narrative\": {\n  \
++      \      \"topic\": \"downside chase\",\n        \"mentions_24h\": 327,\n        \"mentions_change_24h_pct\"\
++      : 40.7,\n        \"sentiment_polarity\": -0.822\n      },\n      \"social_sentiment\": {\n     \
++      \   \"momentum_5d_index_points\": -20.5\n      },\n      \"information_gap\": \"Few mentions of\
++      \ clustered liquidations against the crowded side.\"\n    }\n  ],\n  \"prediction_markets\": [\n\
++      \    {\n      \"symbol\": \"PPXB\",\n      \"name\": \"Pepaxobi launch deadline contract\",\n  \
++      \    \"event\": \"Will the fictional venue launch its matching system by month end?\",\n      \"\
++      observed_on\": \"2026-12-18\",\n      \"yes_price_pct\": 41.01,\n      \"volume_24h_usd_thousands\"\
++      : 57.1,\n      \"price_history\": [\n        {\n          \"observed_on\": \"2026-12-17\",\n   \
++      \       \"yes_price_pct\": 37.31\n        }\n      ]\n    }\n  ]\n}\n"
++    scores.jsonl: '{"call": "d1-macro-1", "scored_on": 2, "excess": -0.020899, "hit": false}
++
++      {"call": "d1-macro-2", "scored_on": 2, "excess": -0.032595, "hit": true}
++
++      {"call": "d1-macro-3", "scored_on": 2, "excess": 0.016298, "hit": false}
++
++      {"call": "d1-micro-1", "scored_on": 2, "excess": 0.053894, "hit": true}
++
++      {"call": "d1-micro-2", "scored_on": 2, "excess": -0.022704, "hit": false}
++
++      {"call": "d1-micro-3", "scored_on": 2, "excess": -0.015885, "hit": true}
++
++      {"call": "d1-crowd-1", "scored_on": 2, "excess": -0.015885, "hit": true}
++
++      {"call": "d1-crowd-2", "scored_on": 2, "excess": 0.053894, "hit": false}
++
++      {"call": "d1-crowd-3", "scored_on": 2, "excess": -0.022704, "hit": true}
++
++      {"call": "d2-macro-1", "scored_on": 3, "excess": -0.002704, "hit": true}
++
++      {"call": "d2-macro-2", "scored_on": 3, "excess": -0.029619, "hit": false}
++
++      {"call": "d2-micro-1", "scored_on": 3, "excess": 0.011497, "hit": false}
++
++      {"call": "d2-micro-2", "scored_on": 3, "excess": 0.018691, "hit": false}
++
++      {"call": "d2-micro-3", "scored_on": 3, "excess": -0.052703, "hit": false}
++
++      {"call": "d2-crowd-1", "scored_on": 3, "excess": -0.052703, "hit": true}
++
++      {"call": "d2-crowd-2", "scored_on": 3, "excess": 0.018691, "hit": true}
++
++      '
++    macro.json: "{\n  \"yields\": {\n    \"2Y\": {\n      \"observed_on\": \"2026-12-18\",\n      \"yield_pct\"\
++      : 3.94,\n      \"change_5d_bp\": 23.8\n    },\n    \"5Y\": {\n      \"observed_on\": \"2026-12-18\"\
++      ,\n      \"yield_pct\": 3.56,\n      \"change_5d_bp\": 24.9\n    },\n    \"10Y\": {\n      \"observed_on\"\
++      : \"2026-12-18\",\n      \"yield_pct\": 3.92,\n      \"change_5d_bp\": 25.5\n    },\n    \"30Y\"\
++      : {\n      \"observed_on\": \"2026-12-18\",\n      \"yield_pct\": 4.44,\n      \"change_5d_bp\"\
++      : 15.4\n    }\n  },\n  \"credit_spreads\": {\n    \"observed_on\": \"2026-12-18\",\n    \"ig_oas_bp\"\
++      : 108.8,\n    \"hy_oas_bp\": 317.6,\n    \"hy_minus_ig_bp\": 208.8,\n    \"hy_oas_change_5d_bp\"\
++      : 24.2\n  },\n  \"economic_releases\": {\n    \"ism_manufacturing_index\": {\n      \"observed_on\"\
++      : \"2026-12-18\",\n      \"value\": 52.96,\n      \"previous_observed_on\": \"2026-11-20\",\n  \
++      \    \"previous\": 51.32\n    },\n    \"ism_services_index\": {\n      \"observed_on\": \"2026-12-18\"\
++      ,\n      \"value\": 52.48,\n      \"previous_observed_on\": \"2026-11-20\",\n      \"previous\"\
++      : 54.08\n    },\n    \"nonfarm_payroll_change_thousands\": {\n      \"observed_on\": \"2026-12-18\"\
++      ,\n      \"value\": 166,\n      \"previous_observed_on\": \"2026-11-20\",\n      \"previous\": 245\n\
++      \    },\n    \"cpi_yoy_pct\": {\n      \"observed_on\": \"2026-12-18\",\n      \"value\": 2.65,\n\
++      \      \"previous_observed_on\": \"2026-11-20\",\n      \"previous\": 3.62\n    },\n    \"core_pce_yoy_pct\"\
++      : {\n      \"observed_on\": \"2026-12-18\",\n      \"value\": 2.81,\n      \"previous_observed_on\"\
++      : \"2026-11-20\",\n      \"previous\": 2.93\n    },\n    \"unemployment_pct\": {\n      \"observed_on\"\
++      : \"2026-12-18\",\n      \"value\": 4.38,\n      \"previous_observed_on\": \"2026-11-20\",\n   \
++      \   \"previous\": 4.09\n    }\n  },\n  \"volatility\": {\n    \"observed_on\": \"2026-12-18\",\n\
++      \    \"vix_index\": 21.53,\n    \"vix_term_structure\": \"contango\",\n    \"vix_3m_minus_spot\"\
++      : 2.04,\n    \"move_index\": 95.3\n  },\n  \"policy_rate\": {\n    \"observed_on\": \"2026-12-18\"\
++      ,\n    \"ffr_pct\": 3.98,\n    \"market_terminal_pct\": 3.36,\n    \"dots_minus_futures_bp\": 34.6\n\
++      \  },\n  \"instruments\": [\n    {\n      \"symbol\": \"WBBX\",\n      \"name\": \"Webaboxi duration\
++      \ fund\",\n      \"kind\": \"duration\",\n      \"observed_on\": \"2026-12-18\",\n      \"nav_usd\"\
++      : 30.14,\n      \"benchmark\": \"government bond basket\",\n      \"relative_return_5d_pct\": -3.04\n\
++      \    },\n    {\n      \"symbol\": \"ZRNC\",\n      \"name\": \"Zeranoci credit fund\",\n      \"\
++      kind\": \"credit\",\n      \"observed_on\": \"2026-12-18\",\n      \"nav_usd\": 58.2,\n      \"\
++      benchmark\": \"corporate bond basket\",\n      \"relative_return_5d_pct\": -2.88\n    },\n    {\n\
++      \      \"symbol\": \"WZQT\",\n      \"name\": \"Wezaqoti sector fund\",\n      \"kind\": \"sector\"\
++      ,\n      \"observed_on\": \"2026-12-18\",\n      \"nav_usd\": 41.45,\n      \"benchmark\": \"broad\
++      \ equity basket\",\n      \"relative_return_5d_pct\": 1.69\n    }\n  ]\n}\n"
++    book.json: "{\n  \"cash\": 671003.81,\n  \"positions\": {\n    \"WBBX\": 1854,\n    \"GQDZ\": 86\n\
++      \  }\n}\n"
++    quant.json: "{\n  \"factor_signals\": [\n    {\n      \"symbol\": \"RGZK\",\n      \"score\": -0.825,\n\
++      \      \"action\": \"sell\",\n      \"coverage\": 43\n    },\n    {\n      \"symbol\": \"GQDZ\"\
++      ,\n      \"score\": 0.603,\n      \"action\": \"buy\",\n      \"coverage\": 41\n    }\n  ]\n}\n"
++    micro.json: "{\n  \"companies\": [\n    {\n      \"symbol\": \"RGZK\",\n      \"name\": \"Regazoki\
++      \ systems\",\n      \"earnings\": {\n        \"released_on\": \"2026-12-18\",\n        \"actual_eps_usd\"\
++      : 0.975,\n        \"estimate_eps_usd\": 1.171,\n        \"surprise_pct\": -16.74,\n        \"previous_surprise_pct\"\
++      : -7.66\n      },\n      \"insider_filings\": {\n        \"filed_on\": \"2026-12-18\",\n       \
++      \ \"action\": \"sell\",\n        \"insiders\": 4,\n        \"total_usd_thousands\": 804\n      },\n\
++      \      \"analyst_revisions\": {\n        \"observed_on\": \"2026-12-18\",\n        \"analysts\"\
++      : 6,\n        \"consensus_eps_change_pct\": -8.33\n      }\n    },\n    {\n      \"symbol\": \"\
++      VQMB\",\n      \"name\": \"Veqamobi systems\",\n      \"earnings\": {\n        \"released_on\":\
++      \ \"2026-12-18\",\n        \"actual_eps_usd\": 1.17,\n        \"estimate_eps_usd\": 1.37,\n    \
++      \    \"surprise_pct\": -14.6,\n        \"previous_surprise_pct\": -5.35\n      },\n      \"insider_filings\"\
++      : {\n        \"filed_on\": \"2026-12-18\",\n        \"action\": \"sell\",\n        \"insiders\"\
++      : 3,\n        \"total_usd_thousands\": 918\n      },\n      \"analyst_revisions\": {\n        \"\
++      observed_on\": \"2026-12-18\",\n        \"analysts\": 5,\n        \"consensus_eps_change_pct\":\
++      \ -4.36\n      }\n    },\n    {\n      \"symbol\": \"GQDZ\",\n      \"name\": \"Geqadozi systems\"\
++      ,\n      \"earnings\": {\n        \"released_on\": \"2026-12-18\",\n        \"actual_eps_usd\":\
++      \ 1.234,\n        \"estimate_eps_usd\": 1.379,\n        \"surprise_pct\": -10.51,\n        \"previous_surprise_pct\"\
++      : -6.57\n      },\n      \"insider_filings\": {\n        \"filed_on\": \"2026-12-18\",\n       \
++      \ \"action\": \"sell\",\n        \"insiders\": 3,\n        \"total_usd_thousands\": 803\n      },\n\
++      \      \"analyst_revisions\": {\n        \"observed_on\": \"2026-12-18\",\n        \"analysts\"\
++      : 7,\n        \"consensus_eps_change_pct\": -9.02\n      }\n    }\n  ]\n}\n"
++    closes.json: "{\n  \"WBBX\": 78.62,\n  \"ZRNC\": 416.97,\n  \"WZQT\": 337.56,\n  \"RGZK\": 290.63,\n\
++      \  \"VQMB\": 379.42,\n  \"GQDZ\": 370.44,\n  \"PPXB\": 157.06,\n  \"BMKX\": 368.11\n}\n"
++    meta.json: "{\n  \"world\": \"a1\",\n  \"day\": 3,\n  \"as_of\": \"2026-12-18\",\n  \"symbols\": [\n\
++      \    \"GQDZ\",\n    \"PPXB\",\n    \"RGZK\",\n    \"VQMB\",\n    \"WBBX\",\n    \"WZQT\",\n    \"\
++      ZRNC\"\n  ],\n  \"benchmark\": \"BMKX\"\n}\n"
++  input: saved

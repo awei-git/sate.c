@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "Inflation re-accelerated sharply, with CPI at 3.59 from 2.72 and core PCE at 3.09 from 2.36, while the 30Y yield rose 29.7bp to 4.65. Growth is cooling, with ISM manufacturing at 48.36 and payrolls at 159, and high-yield spreads tightened 19.2bp to 426.6. That points to pressure on duration and on equities, while credit is still supported.",
+  "trades": [
+   {
+    "symbol": "QHQJ",
+    "direction": "short",
+    "thesis": "The 30Y yield rose 29.7bp to 4.65 and CPI climbed to 3.59 from 2.72, so rising inflation and yields are pressing the duration benchmark. QHQJ is lagging its government bond basket with a relative return of -1.72, which fits continued duration losses.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "QNTZ",
+    "direction": "long",
+    "thesis": "High-yield spreads tightened 19.2bp to 426.6 and investment-grade OAS sits at 125.1, so credit conditions are still firm. QNTZ is outperforming its corporate bond basket with a relative return of 2.32, but rising yields and a 39.4bp gap between dots and futures leave the view fragile.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "HBQF",
+    "direction": "short",
+    "thesis": "ISM manufacturing fell to 48.36 from 49.99 and payrolls slowed to 159 from 233, signalling weaker growth. VIX at 22.99 and the rise in long yields add pressure on equities, and HBQF is already lagging its broad equity basket with a relative return of -1.56.",
+    "conviction": "medium"
+   }
+  ]
+ },
+ "failure": null
+}

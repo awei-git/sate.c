@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "Both LDJQ and CZLQ are crowded long, with long/short ratios well above one, positive funding and liquidation clusters sitting on the long side, so a reversal would force liquidations. KZNH is crowded short, but its downside chase and liquidation cluster carry squeeze risk, and my recent long calls have missed, so I stand aside there. I fade the crowd on LDJQ and CZLQ, with more conviction on LDJQ.",
+  "trades": [
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "thesis": "Crowded long side: long_short_ratio 2.71 and funding_pct 0.229 with liquidation_cluster_usd 56.27 against the longs, so the upside chase is vulnerable to a flush. I fade the crowd here.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "thesis": "Longs are crowded: long_short_ratio 2.27 and funding_pct 0.249 with liquidation_cluster_usd 32.59 on the long side. The upside chase looks stretched, so I fade it with lower conviction because the liquidation cluster is smaller.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

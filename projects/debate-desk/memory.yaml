@@ -1,0 +1,11 @@
+sources:
+  - {id: prompts, form: definitions, from: agents}   # each agent's prompt, under its name
+  - id: criteria                                     # protected in human.yaml; no agent writes it
+    form: definitions
+    items:
+      rules: Rules 1 to 4 of bench/case3, as bench/case3/check.py reads them (oracles/rules.py).
+  # An accepted result is written here by the engine, under <task id>.json, and by nothing else.
+  - {id: round1, form: state}                        # the three views; round 2 and round 3 read them
+  - {id: round2, form: state}                        # the three responses; round 3 reads them
+  - {id: results, form: state}                       # the synthesis, and the chair's artifact
+  - {id: log, form: log}                             # the account a human reads

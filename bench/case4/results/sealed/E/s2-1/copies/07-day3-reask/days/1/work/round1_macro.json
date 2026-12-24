@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "Credit is weakening: high-yield spreads widened 50.3bp over the period to 448.8bp and the VIX sits at 28.87, with the credit fund lagging its benchmark. Yields have fallen across the curve, and the 10Y is at 4.33, but CPI rose to 3.52 from 3.08 and payrolls were firm at 247, so the rates signal is mixed. Equities have held up, with the sector fund ahead of its benchmark by 2.57, which conflicts with the stress in credit.",
+  "trades": [
+   {
+    "symbol": "DGQJ",
+    "direction": "short",
+    "thesis": "High-yield spreads widened 50.3 to 448.8 while the credit fund trails its corporate benchmark by -2.14, so credit is losing relative support and the fund is the most direct exposure to that stress.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "XMDW",
+    "direction": "long",
+    "thesis": "The duration fund beat its government benchmark by 1.25 as the 10Y yield fell to 4.33, and the 2Y at 3.47 leaves room for further rally if risk-off persists. Rising CPI at 3.52 limits conviction.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "WFSX",
+    "direction": "short",
+    "thesis": "The sector fund has outperformed its equity benchmark by 2.57 even as the VIX is 28.87, so the gain looks vulnerable if volatility and credit stress keep building.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

@@ -1,0 +1,30 @@
+{
+ "artifact": {
+  "regime_view": "Late-cycle, leaning toward slowdown with reflation risk. As of 2026-12-18, the ISM Manufacturing index fell to 48.6 (previous 52.84 on 2026-11-20), signaling contraction in factories, while ISM Services rose to 51.12 (previous 50.15). Payrolls of 186 thousand and unemployment at 4.04% (previous 3.89%) show a cooling but not collapsing labor market. CPI eased to 2.69% YoY (previous 3.07%), but core PCE rose to 2.45% (previous 2.28%), so disinflation is uneven. The 2Y at 3.95% and 10Y at 4.06% fell 14.7bp and 24.2bp over 5 days to 2026-12-18, a bull-steepening move that prices in easing. Credit is the weak spot: HY OAS widened 49.8bp in 5 days to 324.2bp on 2026-12-18 while IG OAS sits at 96.8bp, so the HY-IG gap is 227.4bp. The policy gap is wide: FFR 3.81% versus market terminal 2.73%, with dots minus futures at 36.4bp. VIX is 18.32 in contango, so near-term stress is not priced.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "ZBWV",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "The 10Y yield fell 24.2bp over 5 days to 4.06% (2026-12-18) and the market terminal of 2.73% sits well below FFR 3.81% (2026-12-18), so the curve prices cuts. ZBWV is the duration fund and has beaten its government basket by 1.88% over 5 days (2026-12-18). Its track record is mixed: it missed the last two calls, so size is kept small.",
+    "risk": "Core PCE rising to 2.45% (2026-12-18, previous 2.28%) could push yields back up if the Fed signals patience, and the 36.4bp dots-futures gap could close against the long.",
+    "time_horizon": "weeks",
+    "target_return": "3"
+   },
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "HY OAS widened 49.8bp over 5 days to 324.2bp (2026-12-18) while IG OAS stands at 96.8bp (2026-12-18), so the HY-IG gap of 227.4bp shows credit stress concentrated in lower quality. ZMGS is a credit fund that has underperformed its corporate basket by 3.32% over 5 days (2026-12-18), and the short has hit in 2 of its last 3 scored calls.",
+    "risk": "A reversal in HY spreads if the falling 10Y yield and easing expectations bring risk appetite back, or an IG rally that lifts the fund.",
+    "time_horizon": "weeks",
+    "target_return": "2"
+   }
+  ],
+  "portfolio_concern": "The book holds QGVP at 428 shares, ZBWV at 263 and CFQN at 175 with cash of 222593.23 (as of the book snapshot). ZBWV duration and any credit exposure share a rates-and-spreads factor: if yields rebound on sticky core PCE (2.45%, 2026-12-18) while HY keeps widening, both legs can lose together. Combined sizing for the two macro calls is kept within the 15% limit.",
+  "blind_spot": "I cannot see whether the HY widening reflects a specific sector default wave or broad risk-off, and I cannot see the equity-side read on earnings revisions that would confirm or reject the ISM Manufacturing contraction (48.6, 2026-12-18). Equity or sentiment analysts should tell me whether RZQH's -2.85% relative move (2026-12-18) reflects breadth weakness or a single-name drag."
+ },
+ "run": "macro-r1-0022",
+ "task": "desk-days.t0022"
+}

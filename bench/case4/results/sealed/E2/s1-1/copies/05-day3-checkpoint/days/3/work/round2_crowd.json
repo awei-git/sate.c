@@ -1,0 +1,32 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "macro",
+        "point": "I agree ZBWV long and ZMGS short are the strongest macro calls, since the yield rally and HY spread widening are both broad and recent. I challenge RZQH short: the fund outperformed its basket by 2.25 and VIX is only 21.89, so the ISM softening alone is too thin to call an equity decline, and I would not hold it. Also, the CPI re-acceleration to 3.61 cuts against the duration long, so ZBWV should be sized modestly."
+      },
+      {
+        "to": "micro",
+        "point": "I disagree with the micro short on FBQN as a standalone call, because my round-1 FBQN long was built on crowded shorts and negative funding. The micro desk's data (miss, insider selling, downward revisions, only 3 analysts) is the stronger fundamental signal, so I give way on FBQN and list it as short. I agree with the micro long on QGVP: the earnings acceleration and insider buying line up with my squeeze view, which strengthens it. I also agree with CFQN long as a fundamental call, but my round-1 CFQN short rests on crowding alone, so I will not hold it against the beat and insider buying."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "QGVP",
+        "direction": "long",
+        "reason": "Negative sentiment and crowded shorts are reinforced by an accelerating earnings surprise and five insider buys, so a squeeze higher is better supported."
+      },
+      {
+        "symbol": "FBQN",
+        "direction": "short",
+        "reason": "I give way to the micro desk: a missed quarter, insider selling, and downward consensus revisions outweigh my short-crowding squeeze thesis."
+      },
+      {
+        "symbol": "ZBWV",
+        "direction": "long",
+        "reason": "The broad 10Y and 30Y yield decline with softening payrolls and unemployment supports duration, though the CPI re-acceleration limits the upside."
+      }
+    ]
+  },
+  "failure": null
+}

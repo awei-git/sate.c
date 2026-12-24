@@ -1,0 +1,72 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "crowd",
+    "trade": "FXNM short",
+    "why": "My data supports a short. FXNM missed by -13.45%, the largest miss in the set, three insiders sold 898 thousand USD, and three analysts cut consensus by -6.54%. The crowd's data adds a crowded long: funding 0.155 per 8h, long_short_ratio 1.97, and oi_change_5d_pct 23.21. That makes the downside more likely to be realized through a liquidation, not just a fundamental repricing."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "LZJV short",
+    "why": "Crowding is a real risk, but it does not overturn the fundamental signals. LZJV beat by 18.08% on a prior beat of 5.32%, three insiders bought 807 thousand USD (my strongest signal), and five analysts raised consensus by 5.61%. The crowd's read is price- and positioning-based, which I cannot see, and it is a contrarian timing call rather than a view on the earnings or insider evidence.",
+    "my_data_says": "Earnings beat +18.08% (prior +5.32%); insider buying of 807 thousand USD by three insiders; five analysts raised consensus +5.61%. All three signals point long."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "TQQD long",
+    "why": "The crowd argues that a crowded short side creates squeeze risk. That is a valid timing concern, but it does not address the fundamental signals, which all point down. A squeeze could cause a short-term reversal, but it does not make the earnings miss or insider selling disappear.",
+    "my_data_says": "TQQD missed by -9.77% (prior miss -7.52%); three insiders sold 857 thousand USD; five analysts cut consensus by -8.24%. All three signals point short."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "LZJV long",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "The crowd's long_short_ratio of 2.18, funding of 0.206 per 8h, and liquidation cluster of 35.38 against open interest of 34.3 million show a crowded long that could unwind before the fundamental thesis plays out. I cannot see price or perp data to size that timing risk, so I lower confidence from high to medium. The fundamental signals are unchanged."
+   },
+   {
+    "trade": "FXNM short",
+    "old_confidence": "low",
+    "new_confidence": "medium",
+    "reason": "The crowd independently finds a crowded long with funding of 0.155 per 8h and long_short_ratio of 1.97, which corroborates my earnings-and-insider short. The conflict with the 906-share FXNM long in the book remains, so I hold medium, not high."
+   },
+   {
+    "trade": "TQQD short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "The crowd's squeeze risk is a legitimate concern for timing, but it does not change the fundamental read. Confidence stays at medium. The crowd's long call is not strong enough to move me."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Direction of LZJV over the next several days: my fundamental long versus the crowd's crowded-long short.",
+   "who_is_right": "Micro is more likely right on direction over days to weeks, because the earnings beat (+18.08%), insider buying (807 thousand USD from three insiders), and analyst upgrades (+5.61%) are all private or corroborating signals that the crowd's positioning data does not contradict. The crowd may be right about near-term reversal risk, since a 2.18 long_short_ratio and 0.206 funding can unwind quickly, so the timing of entry is the weak point.",
+   "what_to_watch": "LZJV's next-session close versus the day 4 close, the long_short_ratio and funding trend in the perp data, and any new insider sell filing on LZJV. A sustained rise in funding without price follow-through would favor the crowd; new insider filings or price holding above the day 4 close would favor micro."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LZJV",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Earnings beat of +18.08% on a prior beat of +5.32%, three insiders bought 807 thousand USD, and five analysts raised consensus +5.61%. The crowd's crowded long (long_short_ratio 2.18, funding 0.206 per 8h) creates reversal risk on timing, so confidence falls from high to medium."
+   },
+   {
+    "symbol": "FXNM",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Largest miss in the set at -13.45% (prior data), three insiders sold 898 thousand USD, and three analysts cut consensus -6.54%. The crowd's crowded long (funding 0.155 per 8h, long_short_ratio 1.97) corroborates the short. Conflict with the 906-share FXNM long in the book is unresolved."
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Miss of -9.77% after a prior miss of -7.52%, three insiders sold 857 thousand USD, and five analysts cut consensus -8.24%. The crowd's squeeze risk from a crowded short side (long_short_ratio 0.396, funding -0.175) is a timing concern, not a fundamental reversal, so confidence holds at medium."
+   }
+  ]
+ },
+ "run": "micro-r2-0026",
+ "task": "desk-days.t0026"
+}

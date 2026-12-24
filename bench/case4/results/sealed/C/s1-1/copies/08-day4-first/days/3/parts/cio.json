@@ -1,0 +1,216 @@
+{
+ "artifact": {
+  "regime_consensus": "Macro reads a late-cycle regime at medium confidence: ISM Manufacturing 50.54 and payrolls 165 thousand are slowing, CPI rose to 3.61, and the 10Y fell 16.2 bp over five days to 4.24, while HY OAS widened 25.9 bp to 402.5 bp. Duration is rallying while credit weakens. Micro and crowd have data on only a few names. The quant block gives factor signals for CFQN (+0.555, buy) and FBQN (+0.209, hold) and no regime label, so no HMM regime read is available. Treating the regime as unconfirmed, I limit new risk and favour exits and trims over adds.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Exit ZMGS on credit widening and rotate the proceeds into QGVP",
+    "confidence": 0.6,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro",
+     "micro",
+     "crowd"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "HY OAS widened to 402.5 bp, up 25.9 bp over five days, and ZMGS relative return is -3.26 percent, so macro's short call is the right side of the credit move. The 271-share ZMGS holding is sold in full at the close, which the desk can do with an 8.0 percent sell weight since the book holds only 271 shares. The 40149 USD proceeds fund a 5 percent add to QGVP, because micro's 16.78 percent EPS beat and five insider buys totalling 621 thousand USD on 2026-12-17 are the strongest company signals on the desk, and crowd data shows QGVP heavily short (long_short_ratio 0.479, 55.1 short-side liquidation cluster). No quant signal covers QGVP or ZMGS.",
+    "sell_leg": {
+     "symbol": "ZMGS",
+     "action": "exit",
+     "weight_pct": 8.0,
+     "entry_method": "market"
+    },
+    "buy_leg": {
+     "symbol": "QGVP",
+     "weight_pct": 5.0,
+     "entry_method": "limit at $347.53",
+     "entry_trigger": "immediate",
+     "rationale": "QGVP carries the strongest company signal on the desk and is already held at 291 shares. The 77-share add takes it to about 24 percent of nav, under the 40 percent cap. The funds come from the ZMGS exit in the same plan, so no other position is sold."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument; credit exposure is reduced by exiting ZMGS."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the 77 new QGVP shares if QGVP closes below 325 (about 6.5 percent under 347.53), or if the next QGVP earnings report is a miss.",
+     "target": "Take profit at 380 (about 9 percent above 347.53), or re-evaluate when insider sell filings appear.",
+     "max_loss": "About 0.3 percent of nav on the new tranche at the 325 stop. The ZMGS exit carries no further loss after today's close.",
+     "what_invalidates": "Insider sell filings reversing the five buys within 30 days of 2026-12-17, or a miss at the next QGVP earnings report."
+    },
+    "risk": "QGVP and CFQN share the 2026-12-17 earnings catalyst, so a sector-wide reversal would hit both longs together. ADV is not supplied, so liquidity on the QGVP add is unverified."
+   },
+   {
+    "id": "T2",
+    "title": "Trim ZBWV by 4 percent of book to cut CPI and concentration risk",
+    "confidence": 0.45,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "ZBWV is the largest holding at 22.76 percent of nav. Macro has cut its own conviction to low because CPI rose to 3.61 (released 2026-12-17), a print that could reverse the yield rally. Macro still sees the 10Y at 4.24 and the 30Y at 4.67 falling, so the long is kept but reduced: 44 of 253 shares are sold at a 481.68 limit, leaving 209 shares near 18.8 percent of nav. No analyst has company or crowd data on ZBWV, so the trim is a risk-budget decision and not a view that the trade has failed. The proceeds of about 21194 USD stay in cash.",
+    "sell_leg": {
+     "symbol": "ZBWV",
+     "action": "trim",
+     "weight_pct": 4.0,
+     "entry_method": "limit at $481.68"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument; the trim reduces CPI exposure directly."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the remaining 209 shares if ZBWV closes below 455 (about 5.5 percent under 481.68), or if the next CPI print is above 3.61 and the 10Y closes above 4.40.",
+     "target": "Take profit on the remaining shares at 510 (about 6 percent above 481.68), or re-evaluate when falling yields confirm macro's view.",
+     "max_loss": "About 1.0 percent of nav on the 209 remaining shares at the 455 stop.",
+     "what_invalidates": "A CPI print above 3.61 with the 10Y rising back above 4.24 over the next five trading days."
+    },
+    "risk": "A hot CPI print pushes yields up and the ZBWV rally reverses. The trim reduces but does not remove this exposure."
+   },
+   {
+    "id": "T3",
+    "title": "Add 3 percent CFQN on the quant buy signal, with no sale of CFQN",
+    "confidence": 0.5,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "micro",
+     "quant"
+    ],
+    "factor_aligned": true,
+    "combined_thesis": "The CFQN factor composite is +0.555 with action buy across 58 factors, which is hard data that outweighs crowd's short on a days-horizon crowding view. Micro's 12.21 percent EPS beat (actual 2.031 vs 1.81) and four insider buys totalling 632 thousand USD on 2026-12-17 are consistent with the buy. Crowd's long_short_ratio of 2.29 and the 34.66 long-side liquidation cluster are timing risks, so the add is held to 3 percent of book and the existing 152 shares are not sold.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "CFQN",
+     "weight_pct": 3.0,
+     "entry_method": "limit at $212.94",
+     "entry_trigger": "immediate",
+     "rationale": "The buy is the quant side of the CFQN contest. It takes the position from 152 to 227 shares, about 9 percent of nav, well under the 40 percent cap. The funds come from the existing cash balance, so no other holding is sold."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument; crowding risk is managed through size and the stop."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the new 75 shares if CFQN closes below 195 (about 8.4 percent under 212.94), or if price breaks through the 34.66 long-side liquidation cluster while open interest keeps rising.",
+     "target": "Take profit at 221.50 (about 4 percent above 212.94), or re-evaluate at the next CFQN earnings report.",
+     "max_loss": "About 0.25 percent of nav on the new tranche at the 195 stop.",
+     "what_invalidates": "Insider sell filings reversing the four buys within 30 days of 2026-12-17, a miss at the next CFQN report, or the factor composite falling below zero."
+    },
+    "risk": "Crowded long positioning (long_short_ratio 2.29, funding 0.168) can cascade through the 34.66 liquidation cluster before the earnings thesis plays out. The position is also correlated with QGVP through the shared catalyst."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "CFQN",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T3",
+    "reasoning": "Quant buy signal outweighs crowd's short; the add is sized at 3 percent with the 195 stop. The existing 152 shares are held."
+   },
+   {
+    "symbol": "QGVP",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Strongest company signal on the desk, funded by the ZMGS exit. The crowd squeeze potential supports the add, while the shared catalyst with CFQN is a correlation to monitor."
+   },
+   {
+    "symbol": "ZBWV",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T2",
+    "reasoning": "Trim 44 shares to reduce the largest weight and the CPI exposure. Macro still holds a low-conviction long on the remaining 209 shares."
+   },
+   {
+    "symbol": "ZMGS",
+    "action": "exit",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Macro's HY OAS widening and negative relative return support closing the 271-share holding, which conflicts with the short call."
+   },
+   {
+    "symbol": "FBQN",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "No shares are held and the paper book has no short mechanism, so micro's short call cannot be executed. Monitor for the revision and report triggers on the watchlist."
+   },
+   {
+    "symbol": "PVGX",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "No shares are held. Crowd's low-confidence long rests on a binary launch contract with 41.5 thousand USD of volume, so no trade is placed."
+   },
+   {
+    "symbol": "RZQH",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "No shares are held and no analyst has data on it, so no trade is placed."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "CFQN direction: micro long on insider buys and a 12.21 percent EPS beat, against crowd short on crowded-long positioning. Macro is also short on credit grounds.",
+    "quant_says": "CFQN factor composite +0.555, action buy, across 58 factors.",
+    "bull_case": "Micro: four insider buys totalling 632 thousand USD and a 12.21 percent EPS beat on 2026-12-17, the 3+ insider tier, plus consensus raised 6.83 percent across 7 analysts.",
+    "bear_case": "Crowd: long_short_ratio 2.29, funding 0.168, open interest up 18.89 over 5 days, and a 34.66 liquidation cluster on the long side. Macro: HY OAS at 402.5 bp is widening, so a risk-off unwind would hit crowded longs first.",
+    "sided_with": "quant",
+    "ruling": "I side with quant (buy) because the factor composite is hard data and outweighs the narrative and positioning arguments. Crowd's reversal risk is real but it is a days-horizon timing risk. The weeks-horizon evidence of insider buys and the earnings beat is consistent with the buy. The plans therefore contain no sell of CFQN and a 3 percent buy, and the crowd short is treated as a sizing and stop question, not a reason to sell.",
+    "resolution_data": "Price closing through the 34.66 long-side liquidation cluster with open interest still rising would confirm the crowd short. Insider sell filings reversing the buys within 30 days would invalidate the micro long. The next CFQN earnings report settles the fundamental direction."
+   }
+  ],
+  "risk_warnings": [
+   "ADV is not supplied for any symbol, so the liquidity test for illiquid positions cannot be run. The plans use market or limit entries on the assumption that the books can absorb the sizes. This should be checked before execution in a live book.",
+   "The paper book holds only long positions, so the short calls from macro (ZMGS), micro (FBQN) and crowd (CFQN) are executed as exits or are not executed. Short exposure is not expressed in this book.",
+   "QGVP and CFQN share the 2026-12-17 earnings catalyst and both are crowd-affected, so a sector-wide reversal would hit both longs together. Together they hold about 33 percent of nav after today's trades.",
+   "Open questions decided by the CIO: the CFQN contest was ruled for quant over crowd; the ZBWV trim was sized at 4 percent of book, not a full exit, since macro's long remains at low conviction; and the QGVP add was sized at 5 percent of book, not the full available cash."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "CFQN",
+    "watch_for": "Price closing through the 34.66 long-side liquidation cluster with open interest rising, or funding above 0.168.",
+    "if_triggered": "If open interest keeps rising through the cluster, exit the new 75 shares and re-evaluate the crowd short. If funding turns negative as price falls, hold the position."
+   },
+   {
+    "symbol": "ZBWV",
+    "watch_for": "The next CPI print and the 10Y closing above 4.40.",
+    "if_triggered": "A hot print with the 10Y above 4.40 triggers exit of the remaining 209 shares under the 455 stop."
+   },
+   {
+    "symbol": "QGVP",
+    "watch_for": "Insider sell filings within 30 days of 2026-12-17, and the next earnings report.",
+    "if_triggered": "Sell filings reversing the buys, or a miss, exits the new 77 shares under the 325 stop."
+   },
+   {
+    "symbol": "FBQN",
+    "watch_for": "Consensus revision from the 3 analysts, insider reversal, or a beat at the next report.",
+    "if_triggered": "An upward revision or a beat invalidates micro's short. No position is held, so no trade is placed."
+   },
+   {
+    "symbol": "PVGX",
+    "watch_for": "Launch-deadline contract price moving above 47.52 on rising volume, or a venue announcement of the launch date.",
+    "if_triggered": "A launch confirmation would support crowd's low-confidence long. No position is held, so no trade is placed until the desk has company data."
+   },
+   {
+    "symbol": "HY OAS",
+    "watch_for": "HY OAS closing back below 402.5 bp, or widening past 402.5 bp with HY minus IG above 288.3 bp.",
+    "if_triggered": "Widening confirms the ZMGS exit and the caution on crowded longs. A narrowing back below prior levels would reduce the case for the ZMGS exit and favour the CFQN long."
+   }
+  ]
+ },
+ "run": "cio-0021",
+ "task": "desk-days.t0021"
+}

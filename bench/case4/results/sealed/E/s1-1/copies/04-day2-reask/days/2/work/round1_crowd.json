@@ -1,0 +1,14 @@
+{
+ "view": {
+  "view": "QGVP is the most crowded name in the data: the long/short ratio is 2.78, funding is positive, and the upside-chase narrative is loud, with liquidation clusters of 31.03 on the crowded long side. My record shows my long calls on this kind of setup have missed, so I read the crowd as stretched and lean toward fading it. CFQN and FBQN are crowded too, but my recent calls on both missed in opposite directions, so I stand aside there. PVGX has also moved sharply, and my last long on it missed, so I stand aside there too.",
+  "trades": [
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "thesis": "Long/short ratio of 2.78 and funding of 0.193 show a crowded long side, with liquidation clusters of 31.03 sitting against it. My recent long on this crowded upside-chase setup missed, so I fade the crowd rather than follow the narrative.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

@@ -1,0 +1,70 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "FXNM long",
+    "why": "My data gives a mild tailwind. HY OAS tightened 21.3bp over five days to 428.1 (2026-12-17) and ISM Services is 54.61 (2026-12-17), so corporate demand is still expanding. That supports the earnings-driven thesis, but it does not prove it. I hold no FXNM-specific view."
+   },
+   {
+    "analyst": "micro",
+    "trade": "LZJV long",
+    "why": "Nothing in my macro data contradicts it. The HY spread tightening (428.1 on 2026-12-17) reduces the risk of a broad credit-driven selloff in the short term. This is a non-opposition, not an endorsement."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "LZJV long",
+    "why": "The crowd's contrarian squeeze case is idiosyncratic. My data neither supports nor refutes it, but the same credit tightening (HY OAS 428.1, 2026-12-17) means no systemic reason exists for the short to keep pressing."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "TQQD long",
+    "why": "Micro's view that the data is uniformly bullish overlooks the macro backdrop. The regime is late-cycle with ISM Manufacturing at 49.89 (2026-12-17) still contractionary, CPI re-accelerating to 3.79 (2026-12-17), and unemployment rising to 3.97 (2026-12-17). A restrictive FFR at 4.27 (2026-12-17) argues for caution on rate-sensitive, high-beta exposure.",
+    "my_data_says": "ISM Manufacturing 49.89 (2026-12-17); CPI 3.79% y/y (2026-12-17); FFR 4.27 (2026-12-17) against a market terminal of 3.45; unemployment 3.97 (2026-12-17, from 3.88)."
+   },
+   {
+    "analyst": "micro",
+    "trade": "FXNM long",
+    "why": "The position is the largest in the book (3385 shares) and micro's three longs share one earnings catalyst. My macro data does not confirm a broad rally, so the concentration is a risk rather than a diversifier.",
+    "my_data_says": "Micro's own portfolio_concern notes one correlated catalyst; my data shows a late-cycle regime with growth mixed, not accelerating (ISM Manufacturing 49.89, 2026-12-17)."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "FXNM short",
+    "why": "A short on FXNM depends on a liquidation cascade, which is idiosyncratic. My macro data shows credit tightening and services expansion, which argues against a broad risk-off that would trigger the fade. I would not short into that backdrop.",
+    "my_data_says": "HY OAS tightened 21.3bp to 428.1 (2026-12-17); ISM Services 54.61 (2026-12-17)."
+   }
+  ],
+  "conviction_changes": [],
+  "biggest_disagreement": {
+   "topic": "Whether the macro backdrop supports broad longs in cyclical or rate-sensitive names (micro's uniformly bullish view) or whether a late-cycle softening argues for caution.",
+   "who_is_right": "Macro (me), because the regime data is a broader signal than single-name catalysts. Micro's beats and insider buys are real but idiosyncratic and correlated with one another, and they do not address the rate and inflation risk. Crowd's squeeze trades are short-horizon and depend on order-book mechanics I cannot see.",
+   "what_to_watch": "The next CPI print and the 10Y yield against the 4.14 level (2026-12-17). A 10Y back above 4.14 with CPI holding near 3.79 would confirm the caution; a 10Y falling further alongside ISM Manufacturing rising through 50 would weaken it."
+  },
+  "revised_top3": [
+   {
+    "symbol": "GTHQ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "The 30Y fell to 4.76 (2026-12-17, change_5d_bp -28.2) and the 2Y to 3.91 (2026-12-17, change_5d_bp -16.3), a bull-steepening move into a softer labor print. ISM Manufacturing at 49.89 (2026-12-17) still supports duration. The main risk is a hot CPI print pushing the 10Y back above 4.14."
+   },
+   {
+    "symbol": "RLQM",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "HY OAS tightened 21.3bp to 428.1 (2026-12-17) and ISM Services is 54.61 (2026-12-17), which supports corporate credit. Spreads are already tight, so this is a low-conviction carry position that a growth scare would hurt quickly."
+   },
+   {
+    "symbol": "WXTH",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "The data gives no direct read on WXTH, but its sector fund ran -1.45 versus its equity basket over five days (2026-12-17) while growth is softening (ISM Manufacturing 49.89, 2026-12-17). I am reducing that exposure cautiously rather than shorting it outright, given the limited data."
+   }
+  ],
+  "open_choices": "I held macro's regime view unchanged, since no other analyst's data bears on the rate or credit backdrop. I did not set conviction changes, because no other view altered my duration or credit reads. I took WXTH short at low confidence on sector underperformance, not on a view of the company itself, and I flag that the macro data does not cover it directly."
+ },
+ "run": "macro-r2-0011",
+ "task": "desk-days.t0011"
+}

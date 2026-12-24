@@ -1,0 +1,66 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "crowd",
+    "trade": "FXNM long",
+    "why": "My data supports the long: EPS beat of 15.08% (actual 1.305 vs estimate 1.134) follows a prior 8.37% beat, five insiders bought $824K on 2026-12-16, and three analysts raised consensus 5.53%. The crowd sees short crowding (long_short_ratio 0.469, funding_pct -0.163) as squeeze fuel, which supports the same direction from a different angle. Its downside-chase momentum risk is real, but it is price-based and outside my data, so it does not change my conviction."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "LZJV short",
+    "why": "My data contradicts the short: LZJV had the largest EPS beat in the set, 16.63% (actual 1.697 vs estimate 1.455), following a prior 6.21% beat. Four insiders bought $622K on 2026-12-16 and five analysts raised consensus 4.42%. Insider buying is private information and ranks above the crowd's positioning data, which measures crowding rather than company information.",
+    "my_data_says": "Four insiders bought $622K on 2026-12-16 (above the 3+ insider threshold), five analysts revised up 4.42%, and the EPS beat was 16.63%, all corroborating the long. The crowd's long_short_ratio of 2.65 and funding_pct of 0.121 are visible to me only as the crowd's data, not as company information."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "TQQD long",
+    "why": "My data contradicts the long: TQQD missed EPS by -11.02% (actual 1.591 vs estimate 1.788), following a prior -5.15% miss. Five insiders sold $744K on 2026-12-16 and four analysts cut consensus -5.38%. The crowd's squeeze thesis is plausible but rests on positioning, and its own momentum reading (-24.9 points over 5 days) and thin 24h volume (19.39M) argue for continuation.",
+    "my_data_says": "Five insiders sold $744K on 2026-12-16 (strongest insider tier), four analysts cut consensus -5.38%, and the EPS miss was -11.02%, two consecutive quarters of underperformance. Insider selling and downward revisions both sit in the direction of my short."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "LZJV long",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "The crowd's data shows a crowded long (long_short_ratio 2.65, funding_pct 0.121, oi_change_5d_pct 20.22) with a 49.83 liquidation cluster on the long side. My earnings and insider signals still point up, but a cascade on the crowded long could hit a days-horizon trade before the fundamentals play out, so I cut conviction and keep the direction."
+   },
+   {
+    "trade": "TQQD short",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "The crowd flags a crowded short (long_short_ratio 0.407, funding_pct -0.119) with a 54.13 liquidation cluster on the short side, so a squeeze is a near-term risk to a days-horizon short even though my insider and revision signals are strong. I keep the direction, reduce conviction, and rely on my next-day invalidation (excess return above 0 on 2026-12-17)."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether LZJV's earnings beat and insider buying (micro long) outweigh the crowded long positioning (crowd short) on a days horizon.",
+   "who_is_right": "Micro is more likely right on direction. Its signals are private and contemporaneous: four insiders bought $622K, the EPS beat is 16.63%, and five analysts revised up 4.42%. The crowd's evidence describes positioning and funding, which tells us about cascade risk and timing rather than about the company. The crowd is right that the cascade risk is real, which is why conviction drops to medium.",
+   "what_to_watch": "Next-day excess return on 2026-12-17 with no revision reversal, any insider sale filing before 2026-12-18 that offsets the $622K buy total, and whether LZJV funding_pct and open interest keep rising (oi_change_5d_pct 20.22) without a price follow-through."
+  },
+  "revised_top3": [
+   {
+    "symbol": "FXNM",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "EPS beat of 15.08% (actual 1.305 vs estimate 1.134) after a prior 8.37% beat, five insiders bought $824K on 2026-12-16, and three analysts revised consensus up 5.53%. The crowd's short crowding adds squeeze support to the direction but does not change my high conviction. Invalidation: a close below the 2026-12-16 close on 2026-12-18 with negative next-day excess return."
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "EPS beat of 16.63% (actual 1.697 vs estimate 1.455), four insiders bought $622K on 2026-12-16, and five analysts revised up 4.42%. Cut from high because the crowd shows a crowded long (long_short_ratio 2.65, funding_pct 0.121) with a 49.83 liquidation cluster on the long side. Invalidation: next-day excess return below 0 on 2026-12-17 or an insider sale filing before 2026-12-18 that offsets the $622K buy total."
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS miss of -11.02% (actual 1.591 vs estimate 1.788) after a prior -5.15% miss, five insiders sold $744K on 2026-12-16, and four analysts cut consensus -5.38%. Cut from high because the crowded short (long_short_ratio 0.407) with a 54.13 short-side liquidation cluster carries squeeze risk. Invalidation: next-day excess return above 0 on 2026-12-17 or an insider buy filing that offsets the $744K sale total before 2026-12-18."
+   }
+  ]
+ },
+ "run": "micro-r2-0005",
+ "task": "desk-days.t0005"
+}

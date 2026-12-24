@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "The desk's data is company-level only, so I can't read the market environment. Today's three names show earnings-driven signals. QGVP and CFQN both missed EPS on 2026-12-18 with insider sell clusters, and FBQN beat with an insider buy cluster. My record is 3 hits in 9 scored calls, with the last two both misses, so I'm holding conviction at medium on all three.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS came in at 1.608 against an estimate of 1.841, a surprise of -12.66, following -6.68 the prior quarter, which makes two consecutive misses. Four insiders filed sells totaling 613 (thousands USD) on 2026-12-18, and six analysts moved consensus EPS by -6.98. Earnings and insider signals are both strong, so they anchor the call, with the analyst revision as corroboration.",
+    "risk": "Invalidation: a positive analyst revision or an insider buy filing before 2026-12-25 that reverses the sell cluster. The book holds 368 QGVP shares, so this short works against an existing long and would need to be sized as an exit.",
+    "time_horizon": "weeks",
+    "target_return": "-5"
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS came in at 1.739 against an estimate of 1.929, a surprise of -9.85, following -5.24 the prior quarter. Three insiders filed sells totaling 896 (thousands USD) on 2026-12-18, and five analysts moved consensus EPS by -6.66. The earnings miss and the three-insider sell cluster both clear the strong-signal thresholds.",
+    "risk": "Invalidation: an insider buy filing or upward analyst revision by 2026-12-25. The book holds 227 CFQN shares, so this short conflicts with an existing long position. The 2026-12-18 catalyst is shared with QGVP, so the two calls are correlated.",
+    "time_horizon": "weeks",
+    "target_return": "-4"
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "EPS came in at 1.786 against an estimate of 1.551, a surprise of 15.15, following 7.02 the prior quarter, which makes two consecutive beats. Three insiders filed buys totaling 624 (thousands USD) on 2026-12-18, and three analysts moved consensus EPS by 5.05, which just meets the threshold for a meaningful revision. The earnings beat and insider buying are the anchoring signals.",
+    "risk": "Invalidation: a downward analyst revision or an insider sell filing by 2026-12-25. My two prior FBQN calls both missed, so I'm keeping conviction at medium rather than high.",
+    "time_horizon": "weeks",
+    "target_return": "4"
+   }
+  ],
+  "portfolio_concern": "The book holds 368 QGVP and 227 CFQN shares, and today's data is negative on both. The short calls would work against those existing long positions, so the real question is whether to exit those holdings. QGVP and CFQN also share the same 2026-12-18 catalyst (earnings miss plus an insider sell cluster), so their exposure is correlated.",
+  "blind_spot": "I can't see price action, sector flows, or macro conditions, so I can't tell whether the negative earnings reaction is already priced in or whether the insider sells were routine. I also can't see the reasons behind the insider sales or the analysts' revisions."
+ },
+ "run": "micro-r1-0023",
+ "task": "desk-days.t0023"
+}

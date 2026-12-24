@@ -1,0 +1,480 @@
+{
+  "state": "r1",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "regime_view": "Expansion with sticky inflation, not clearly late-cycle. ISM Manufacturing rose to 52.59 from 50.55 (2026-12-20 vs 2026-11-22), ISM Services held at 53.05 (2026-12-20), and NFP came in at +224k vs +113k (2026-12-20). Core PCE accelerated to 3.22% from 2.98% (2026-12-20 vs 2026-11-22) while headline CPI eased to 2.74% from 2.81%. Unemployment ticked up to 4.39% from 4.26%, a small softening. Credit is calm: HY OAS is 315.6bp, down 52.2bp over 5 days, and HY-IG is 195.4bp (2026-12-20). Policy pricing looks dovish relative to the data: FFR is 4.08% against a market-implied terminal of 3.16% (2026-12-20), and dots sit 28.2bp above futures (2026-12-20). Confidence in this read is about 0.55.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "MGZH",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "HY OAS tightened 52.2bp in 5 days to 315.6bp (2026-12-20) and HY-IG is 195.4bp (2026-12-20), while ISM Manufacturing at 52.59 (2026-12-20) signals ongoing expansion. MGZH has already outperformed its corporate basket by 1.31% over 5 days (2026-12-20).",
+          "risk": "Core PCE re-accelerating to 3.22% (2026-12-20) could force a repricing of the policy path. A reversal of the HY OAS tightening would also hurt the position.",
+          "time_horizon": "weeks",
+          "target_return_pct": "1.5 to 3.0"
+        },
+        {
+          "symbol": "XPWM",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "The 5-day yield rally (10Y -21.3bp to 4.03%, 2026-12-20) looks overdone against core PCE at 3.22% (2026-12-20). The market terminal of 3.16% against FFR of 4.08% (2026-12-20) prices about 92bp of cuts, while dots sit 28.2bp above futures (2026-12-20).",
+          "risk": "A downside surprise in the next CPI or PCE print, or weaker payrolls such as unemployment rising further from 4.39% (2026-12-20), would extend the rally in duration.",
+          "time_horizon": "weeks",
+          "target_return_pct": "-1.0 to -2.0"
+        }
+      ],
+      "portfolio_concern": "The book is concentrated: QDPC is 64.8% of weight with no data in my inputs (book.json). Combined with MGZH at 17.1%, roughly 82% sits in positions I cannot assess. The book also has no visible duration hedge, and the credit exposure (MGZH 17.1%, and CNSX 18.1% with no data) would face a shared drawdown if HY OAS, now 315.6bp (2026-12-20), widens back.",
+      "blind_spot": "I cannot see QDPC or CNSX returns, spreads, or holdings. I also lack a sector breakdown of HY exposure, the 2Y-10Y curve history beyond 5-day changes, and any inflation-expectations or breakeven data. Those would show whether core PCE acceleration is broad or confined to a few categories. I also cannot see JXVP's equity drivers. I dropped the equity-sector idea because my data says nothing about why it lagged (-1.38% vs its basket, 2026-12-20). Equity or sentiment analysts should check whether the HY tightening is driven by earnings or by flows."
+    },
+    "micro": {
+      "regime_view": "From company-level data only (no macro or price visible), the three names split on earnings. QDPC (-15.48% EPS surprise on 2026-12-20, prior quarter -5.41%) and CRNX (-8.73%, prior -8.76%) each show two consecutive misses. CNSX (+14.41%, prior +7.21%) shows two consecutive beats. Insider and analyst signals on all three point the same way as their earnings, all dated 2026-12-20, so none are decaying. Only three companies appear in the data, so I can give three recommendations rather than five. No regime is inferred.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "QDPC",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "EPS missed estimate by -15.48% (actual 1.059 vs 1.253) on 2026-12-20, after a -5.41% miss the prior quarter: two consecutive misses, beyond the 5% strong threshold. Five insiders filed sells totaling $752K on 2026-12-20, the strongest insider tier (3+ insiders). Seven analysts cut consensus EPS by -6.76%, above the 3-analyst meaningful threshold. Earnings and insider signals anchor the thesis; none are decaying.",
+          "risk": "Invalidated if the next reported EPS meets or beats estimate (actual >= estimate), if 2+ insiders file buys within 30 days of 2026-12-20, or if consensus EPS revisions turn positive by 3% or more across the 7 analysts. The next report date is not in the data. QDPC is 64.8% of the book, so position size is the dominant risk.",
+          "time_horizon": "weeks",
+          "target_return": "Not estimable: the feed has no price or valuation data. Directional view only."
+        },
+        {
+          "symbol": "CNSX",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "EPS beat estimate by +14.41% (actual 1.89 vs 1.652) on 2026-12-20, after a +7.21% beat the prior quarter: two consecutive beats, well above the 5% strong threshold. Five insiders bought $848K on 2026-12-20, the strongest insider tier. Six analysts raised consensus EPS by +5.51%, above the 3-analyst threshold. Earnings and insider signals anchor the thesis; none are decaying.",
+          "risk": "Invalidated if the next reported EPS misses estimate by 2% or more, if 3+ insiders file sells within 30 days of 2026-12-20, or if consensus EPS is cut by 3% or more across the 6 analysts. The next report date is not in the data. CNSX is 18.1% of the book.",
+          "time_horizon": "weeks",
+          "target_return": "Not estimable: the feed has no price or valuation data. Directional view only."
+        },
+        {
+          "symbol": "CRNX",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "EPS missed estimate by -8.73% (actual 1.934 vs 2.119) on 2026-12-20, after a -8.76% miss the prior quarter: two consecutive misses, above the 5% strong threshold. Four insiders sold $849K on 2026-12-20, the strongest insider tier. Seven analysts cut consensus EPS by -6.56%, above the 3-analyst threshold. Earnings and insider signals anchor the thesis; none are decaying. CRNX is not in the book, so this is a new position idea.",
+          "risk": "Invalidated if the next reported EPS meets or beats estimate, if 2+ insiders file buys within 30 days of 2026-12-20, or if consensus EPS revisions turn positive by 3% or more across the 7 analysts. The next report date is not in the data.",
+          "time_horizon": "weeks",
+          "target_return": "Not estimable: the feed has no price or valuation data. Directional view only."
+        }
+      ],
+      "portfolio_concern": "The book is entirely long by weight, with QDPC at 64.8%. QDPC is the weakest name in the data: two consecutive EPS misses, a 5-insider sell of $752K, and seven analysts cutting consensus. The book has no short exposure to hedge that. MGZH is 17.1% of the book and has no company-level data at all in micro.json, so I cannot assess its risk.",
+      "blind_spot": "Prices, valuation, short interest, and guidance for all names. Next earnings dates. Whether the insider sells (QDPC, CRNX) and buys (CNSX) are scheduled 10b5-1 plans or discretionary. Any data on MGZH (17.1% of the book) beyond its weight. Price-based confirmation of the earnings direction."
+    },
+    "crowd": {
+      "regime_view": "Crowd is heavily short-skewed across all three perps: long/short ratios of 0.324 to 0.577, funding of -0.161% to -0.254% per 8h, and OI up 14% to 19% over 5 days. Sentiment polarity is -0.64 to -0.78 on 'downside chase' narratives. Liquidation clusters sit on the crowded short side, so the squeeze risk is to the shorts.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "QDPC",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "QDPC-PERP (8h funding) is the most crowded short: L/S 0.324, funding -0.254%, OI +14.08% over 5d, and a $51.98M liquidation cluster that exceeds OI ($35.6M). Sentiment is -0.639 with 'downside chase' mentions up 40.7%, so a short squeeze is the risk to the crowd. Social momentum (-23.1) is still falling, so timing is early.",
+          "risk": "Momentum is still negative and the crowd can keep adding shorts into the cluster. The book already holds 64.8% QDPC: if that weight is long, this adds to concentration; if short, it hedges it.",
+          "time_horizon": "days",
+          "target_return": "Not estimable from crowd data; directional view only"
+        },
+        {
+          "symbol": "CNSX",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "CNSX-PERP (8h funding) shows the same short crowding: L/S 0.542, funding -0.186%, OI +18.71% over 5d, and a $46.03M liquidation cluster against OI of $30.1M (about 1.5x). Sentiment is -0.686 with mentions up 23.2%, and social momentum is -13.5.",
+          "risk": "Shares a risk factor with QDPC (same downside-chase narrative and short crowding). A broader sell-off could drive liquidations on the long side as well. CNSX is 18.1% of the book.",
+          "time_horizon": "days",
+          "target_return": "Not estimable from crowd data; directional view only"
+        },
+        {
+          "symbol": "CRNX",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "CRNX-PERP (8h funding) is the least crowded of the three: L/S 0.577, funding -0.161%, OI +15.32%. The liquidation cluster of $25.07M is only about 0.4x OI ($59.7M), so there is less squeeze fuel. Sentiment is the most negative at -0.776, with social momentum at -21.6.",
+          "risk": "Weakest squeeze setup of the three; the crowd's negative sentiment may be correct and persist. Not in the book, so there is no hedge offset.",
+          "time_horizon": "days",
+          "target_return": "Not estimable from crowd data; directional view only"
+        },
+        {
+          "symbol": "XZNQ",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "The launch-deadline prediction market (yes) jumped from 33.71% to 59.61% in one day (+25.9 pts) on only $41.5k of 24h volume. This looks like a thin-volume spike that may fade, so I am fading it. There is only one day of price history to test against.",
+          "risk": "If the launch is actually imminent, the repricing is correct and the yes side can keep rising. Thin volume means small flows can move the price either way.",
+          "time_horizon": "days",
+          "target_return": "Not estimable from crowd data; directional view only"
+        }
+      ],
+      "portfolio_concern": "The book is 82.9% in QDPC (64.8%) and CNSX (18.1%). Both show the same short-crowding and downside-chase signature, with liquidation clusters of $52M and $46M and sentiment of -0.64 and -0.69. That is one correlated risk factor: if the crowd is right and liquidations cascade, most of the book moves together. MGZH (17.1%) has no crowd data here, so I cannot assess it, and only 4 of the requested 5 trades have supporting data.",
+      "blind_spot": "Order book depth and spot flows, which would show whether the liquidation clusters are reachable. Also crowd data for MGZH, and the fundamentals behind XZNQ's launch timing."
+    }
+  },
+  "round2": {
+    "macro": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "CNSX long",
+          "why": "My data supports the credit backdrop this long needs. HY OAS is 315.6bp (2026-12-20), down 52.2bp over 5 days, and HY-IG is 195.4bp (2026-12-20). ISM Manufacturing at 52.59 (2026-12-20) signals ongoing expansion. My inputs say nothing about CNSX's earnings, so I agree only on the backdrop."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "CNSX long",
+          "why": "Same credit backdrop as above: HY OAS 315.6bp (2026-12-20) and HY-IG 195.4bp (2026-12-20) are not stressed. My data does not test the crowd's short-squeeze positioning argument, so I give this agreement only weak weight."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "QDPC short",
+          "why": "My data does not show a broad risk-off move that would support a short built on macro weakness. Credit is tightening and the labor data is firm: NFP +224k (2026-12-20 vs +113k on 2026-11-22). The short would need an idiosyncratic catalyst, which micro supplies, but I cannot test QDPC itself.",
+          "my_data_says": "HY OAS 315.6bp (2026-12-20), down 52.2bp over 5 days. NFP +224k (2026-12-20). Unemployment 4.39% (2026-12-20), up from 4.26% (2026-11-22), a mild softening only."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "XZNQ short",
+          "why": "My inputs contain no prediction-market or launch-timing data, so I cannot contradict this trade. I do not endorse it either.",
+          "my_data_says": "No counter-evidence in macro inputs. Outside my data set."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "MGZH long",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "Neither micro nor crowd has data on MGZH, and their QDPC/CNSX/CRNX arguments do not change the credit read. The credit tightening still supports the trade. Its risk is the core PCE re-acceleration to 3.22% (2026-12-20 vs 2.98% on 2026-11-22), which could reprice policy."
+        },
+        {
+          "trade": "XPWM short",
+          "old_confidence": "low",
+          "new_confidence": "low",
+          "reason": "Neither peer view touches rates or the policy path. The 10Y at 4.03% after -21.3bp over 5 days (2026-12-20) is still the central tension, and the terminal-rate gap (3.16% vs FFR 4.08%, 2026-12-20) has not resolved."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Direction of QDPC: micro says short on two EPS misses and insider selling, while crowd says long on a short squeeze.",
+        "who_is_right": "Micro is more likely right on direction. Its evidence is dated and checkable: EPS -15.48% vs estimate on 2026-12-20 after -5.41% the prior quarter, five insiders selling $752K, and seven analysts cutting consensus by -6.76%. Crowd's case rests on positioning (L/S 0.324, funding -0.254% per 8h, OI +14.08% over 5 days, all 2026-12-20). Crowd itself says timing is early and volume is thin. Macro is neutral on a single name and does not settle it, but the broad credit backdrop does not argue against micro's view.",
+        "what_to_watch": "QDPC's next reported EPS and its report date, insider filings after 2026-12-20, and whether the crowd long/short ratio (0.324 on 2026-12-20) moves toward balance. A rise in HY OAS from 315.6bp (2026-12-20) would signal broad risk-off, which would strengthen micro's short."
+      },
+      "revised_top3": [
+        {
+          "symbol": "MGZH",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "HY OAS fell 52.2bp in 5 days to 315.6bp and HY-IG is 195.4bp (both 2026-12-20). Credit tightening with ISM Manufacturing at 52.59 (2026-12-20) supports the long. The main risk is core PCE at 3.22% (2026-12-20), which could force a repricing of the policy path."
+        },
+        {
+          "symbol": "CNSX",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "Macro credit backdrop is supportive (HY OAS 315.6bp, 2026-12-20). The company-level case rests on micro's EPS beat of +14.41% (2026-12-20). My data cannot confirm that, so confidence stays low."
+        },
+        {
+          "symbol": "XPWM",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "The 10Y at 4.03% after -21.3bp over 5 days (2026-12-20) looks stretched against core PCE at 3.22% (2026-12-20). The gap between FFR 4.08% and the market terminal of 3.16% (2026-12-20) leaves room for a reversal, but the 28.2bp dots-futures divergence (2026-12-20) is not enough to make it a high-conviction call."
+        }
+      ]
+    },
+    "micro": {
+      "agreements": [
+        {
+          "analyst": "crowd",
+          "trade": "CNSX long",
+          "why": "My data supports this. CNSX beat EPS estimate by +14.41% on 2026-12-20, after a +7.21% beat the prior quarter, so two consecutive beats well above the 5% strong threshold. Five insiders bought $848K on 2026-12-20, the strongest insider tier. Crowd data adds that the short side is crowded (L/S 0.542, funding -0.186% per 8h, liquidation cluster $46.03M against OI of $30.1M), which is a supporting factor for a long, though it does not replace the earnings and insider anchor."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "QDPC long",
+          "why": "My data contradicts this. QDPC missed EPS estimate by -15.48% on 2026-12-20 (actual 1.059 vs 1.253), after a -5.41% miss the prior quarter, so two consecutive misses beyond the 5% threshold. Five insiders sold $752K on 2026-12-20, the 3+ insider tier. Seven analysts cut consensus EPS by -6.76%, well above the 3-analyst threshold. The crowd's squeeze argument (L/S 0.324, funding -0.254% per 8h, $51.98M liquidation cluster) is a timing risk, not evidence against the earnings direction.",
+          "my_data_says": "EPS actual 1.059 vs estimate 1.253 (-15.48%, 2026-12-20); prior quarter -5.41%; 5 insiders sold $752K on 2026-12-20; 7 analysts cut consensus EPS by -6.76%. None of these signals are decaying (all dated 2026-12-20)."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "CRNX long",
+          "why": "My data contradicts this. CRNX missed EPS estimate by -8.73% on 2026-12-20 (actual 1.934 vs 2.119), after a -8.76% miss the prior quarter, so two consecutive misses above the 5% strong threshold. Four insiders sold $849K on 2026-12-20. Seven analysts cut consensus EPS by -6.56%. The crowd's view that CRNX is the least crowded of the three names does not offset a directly negative earnings and insider signal. The crowd itself rates this trade low confidence.",
+          "my_data_says": "EPS -8.73% vs estimate on 2026-12-20, prior quarter -8.76%; 4 insiders sold $849K on 2026-12-20; 7 analysts cut consensus EPS by -6.56%."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "QDPC short",
+          "old_confidence": "high",
+          "new_confidence": "medium",
+          "reason": "The crowd analysis shows heavy short crowding (L/S 0.324, funding -0.254% per 8h, OI up 14.08% over 5 days) and a $51.98M liquidation cluster that exceeds OI of $35.6M. A short squeeze is a real near-term risk to this position, and my data cannot see the timing. The earnings and insider anchor is unchanged, but I am reducing to medium because the squeeze risk is concrete and QDPC is 64.8% of the book."
+        },
+        {
+          "trade": "CNSX long",
+          "old_confidence": "high",
+          "new_confidence": "high",
+          "reason": "The crowd's data shows the same short-crowding pattern (L/S 0.542, $46.03M liquidation cluster against OI of $30.1M), which supports the long. The crowd analyst also raises a shared-risk concern with QDPC, but the two trades point in opposite directions, so a sell-off would hit QDPC's short and not this long. Earnings and insider signals are unchanged and not decaying."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "QDPC direction: micro says short on earnings and insider evidence; crowd says long on short-squeeze positioning.",
+        "who_is_right": "Micro is more likely right on direction. Earnings and insider signals are higher in the private-information ranking, both are dated 2026-12-20 with two consecutive EPS misses and a 3+ insider sell cluster, and consensus cuts from 7 analysts confirm the direction. The crowd's squeeze evidence is credible on timing, so the short could suffer near-term squeeze losses even if the thesis is right.",
+        "what_to_watch": "The next reported QDPC EPS versus estimate (a beat of 2% or more would invalidate the short), any 2+ insider buy cluster within 30 days of 2026-12-20, and QDPC funding and OI over the next few 8h periods. Funding turning positive with OI falling would confirm the squeeze is underway without a fundamental change."
+      },
+      "revised_top3": [
+        {
+          "symbol": "CNSX",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "EPS beat estimate by +14.41% (actual 1.89 vs 1.652) on 2026-12-20, after a +7.21% beat the prior quarter. Five insiders bought $848K on 2026-12-20, and six analysts raised consensus EPS by +5.51%. Crowd data shows short crowding (L/S 0.542, funding -0.186% per 8h) and a $46.03M liquidation cluster, a supporting factor for the long. Invalidated if the next EPS misses by 2% or more, 3+ insiders sell within 30 days, or consensus EPS is cut by 3% or more."
+        },
+        {
+          "symbol": "CRNX",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "EPS missed estimate by -8.73% (actual 1.934 vs 2.119) on 2026-12-20, after a -8.76% miss the prior quarter. Four insiders sold $849K on 2026-12-20, and seven analysts cut consensus EPS by -6.56%. The crowd's long view is rated low confidence by its own analyst and rests on crowding rather than fundamentals. Invalidated if the next EPS meets or beats estimate, 2+ insiders buy within 30 days, or consensus EPS revisions turn positive by 3% or more."
+        },
+        {
+          "symbol": "QDPC",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "EPS missed estimate by -15.48% (actual 1.059 vs 1.253) on 2026-12-20, after a -5.41% miss the prior quarter, and five insiders sold $752K on 2026-12-20. Seven analysts cut consensus EPS by -6.76%. Confidence is reduced from high because the crowd data shows heavy short crowding and a $51.98M liquidation cluster above OI of $35.6M, so a squeeze could cause short-term losses. Invalidated if the next EPS meets or beats estimate, 2+ insiders buy within 30 days, or consensus EPS turns positive by 3% or more. QDPC is 64.8% of the book, so position size is the main risk."
+        }
+      ]
+    },
+    "crowd": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "CNSX long",
+          "why": "Micro's data (two consecutive EPS beats of +7.21% and +14.41%, and five insiders buying $848K on 2026-12-20) supports the long. My data shows the same stock is crowded short: L/S 0.542, funding -0.186% per 8h, OI up 18.71% over 5 days, and a $46.03M liquidation cluster against OI of $30.1M. Fundamentals and positioning point the same way, so a short squeeze is plausible."
+        },
+        {
+          "analyst": "micro",
+          "trade": "CRNX short",
+          "why": "Micro's data shows two consecutive EPS misses (-8.76%, then -8.73%), four insiders selling $849K, and seven analysts cutting consensus by -6.56%. My data is consistent: CRNX has the most negative sentiment in the set (-0.776) and the smallest liquidation cluster relative to OI (about 0.4x, $25.07M against $59.7M), so a squeeze has the least fuel here. That makes the short the cleaner side. My earlier CRNX long was a contrarian bet against that signal and I now withdraw it."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "QDPC short",
+          "why": "Micro is right on direction: two consecutive misses (-5.41%, then -15.48%), five insider sells, and seven analyst cuts are dated, concrete evidence. I still disagree with the timing and sizing of this trade, which I had as a long. My data shows QDPC is the most crowded short: L/S 0.324, funding -0.254% per 8h, OI up 14.08% over 5 days, and a $51.98M liquidation cluster that exceeds OI of $35.6M. Shorts are the crowd here, so a squeeze can begin before the fundamental drop plays out.",
+          "my_data_says": "QDPC-PERP (8h funding): L/S 0.324, funding -0.254%, OI +14.08% over 5d, liquidation cluster $51.98M versus OI $35.6M, sentiment -0.639, 'downside chase' mentions +40.7%, social momentum -23.1 and still falling."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "CNSX long",
+          "old_confidence": "medium",
+          "new_confidence": "high",
+          "reason": "Micro's earnings beats and insider buying converge with my squeeze setup: the crowd is short, liquidation fuel is about 1.5x OI, and the fundamental signal is strong. Two independent signals now agree."
+        },
+        {
+          "trade": "QDPC long",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "Micro's evidence on QDPC is stronger and more concrete than my positioning signal. My squeeze thesis depends on price and funding turning, which I cannot yet see. I am moving to a short with low confidence and reduced size because the crowd is max short."
+        },
+        {
+          "trade": "CRNX long",
+          "old_confidence": "low",
+          "new_confidence": "low",
+          "reason": "I withdraw this long. Micro's fundamental evidence outweighs my weak contrarian case, and my data shows the least squeeze fuel of the three names. Confidence is unchanged at low, but the position is no longer recommended; the direction is now short (see revised top3)."
+        },
+        {
+          "trade": "XZNQ short",
+          "old_confidence": "low",
+          "new_confidence": "low",
+          "reason": "Neither other analyst covers XZNQ, and my data is unchanged: a thin-volume spike on $41.5k of 24h volume with only one day of history. Conviction stays low."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "QDPC direction: micro says short on two consecutive earnings misses and insider selling, while my crowd data shows it as the most crowded short, with squeeze risk. I now lean short but with low confidence.",
+        "who_is_right": "Micro is more likely right on direction. Its evidence is dated, concrete, and consistent across earnings, insiders, and analysts. My crowd data identifies squeeze risk, which is a timing and sizing concern rather than a reason to be long. The disagreement is about how much squeeze risk to carry, not the direction.",
+        "what_to_watch": "QDPC-PERP funding moving from -0.254% toward zero or positive while OI falls, or price rising on falling OI, would signal the squeeze has begun. Also watch the next reported EPS against estimate: a meet or beat would weaken the micro short."
+      },
+      "revised_top3": [
+        {
+          "symbol": "CNSX",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "Two consecutive EPS beats (+7.21%, +14.41%) and five insiders buying $848K on 2026-12-20 are backed by a crowd that is short: L/S 0.542, funding -0.186% per 8h, OI +18.71% over 5d, and a $46.03M liquidation cluster against $30.1M OI. Fundamentals and short crowding point the same way. Note that CNSX is 18.1% of the book, and together with QDPC (64.8%) it forms one correlated risk factor, so size accordingly."
+        },
+        {
+          "symbol": "CRNX",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Two consecutive EPS misses (-8.76%, -8.73%), four insiders selling $849K, and seven analysts cutting consensus by -6.56% favor the short. My crowd data shows the least squeeze fuel of the three names (liquidation cluster about 0.4x OI) and the most negative sentiment (-0.776), so the short is less likely to be squeezed. CRNX is not in the book, so this is a new position idea."
+        },
+        {
+          "symbol": "QDPC",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "Micro's two consecutive misses and five insider sells support the short, but QDPC is the most crowded short in the data: L/S 0.324, funding -0.254% per 8h, and a $51.98M liquidation cluster above OI of $35.6M. Squeeze risk is high. Size should be reduced sharply, given that QDPC is 64.8% of the book, and the position should be exited if funding turns positive while OI falls."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "regime_consensus": "Macro reads expansion with sticky inflation: ISM Manufacturing 52.59, NFP +224k, core PCE 3.22%, and calm credit with HY OAS at 315.6bp (2026-12-20). Micro and crowd see no macro stress, but they split on single names. The quant block gives per-symbol factor scores only, with no regime label, and no HMM regime output appears in the inputs, so no regime is confirmed. The main regime risk is a policy repricing if core PCE keeps accelerating.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "title": "Trim QDPC and rotate into CNSX",
+        "confidence": 0.65,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "micro"
+        ],
+        "factor_aligned": true,
+        "combined_thesis": "QDPC is 64.8% of the book, and the quant factor score is -0.709 with action sell across 57 factors. Micro's dated evidence agrees: EPS -15.48% vs estimate on 2026-12-20 after -5.41% the prior quarter, five insiders selling $752K, and seven analysts cutting consensus by -6.76%. Crowd's squeeze case is a timing risk and does not overturn this. CNSX is supported by a +14.41% EPS beat, five insiders buying $848K, and crowd short-crowding (L/S 0.542). A 15% of book trim also brings the book's concentration (HHI about 0.48) below the 0.25 threshold.",
+        "sell_leg": {
+          "symbol": "QDPC",
+          "action": "trim",
+          "size": "23% of position (about 15% of book)",
+          "entry_method": "scale out over 5 days"
+        },
+        "buy_leg": {
+          "symbol": "CNSX",
+          "size": "7% of book (CNSX rises from 18.1% to about 25.1%)",
+          "entry_method": "scale in over 5 days",
+          "entry_trigger": "immediate",
+          "rationale": "Micro and crowd both support CNSX. It has two consecutive EPS beats, insider buying, and an upward consensus revision, so the book gains a factor-aligned name instead of more QDPC exposure."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "No hedge. Prices and option chains are not in the feed, so a hedge cannot be sized or priced."
+        },
+        "risk_management": {
+          "stop_loss": "Pause the remaining QDPC tranches if HY OAS widens above 340bp (about 25bp above the 2026-12-20 level of 315.6bp), or if QDPC's next reported EPS beats estimate by 2% or more. Re-evaluate the trim on either trigger.",
+          "target": "Re-evaluate the full position at 4 weeks, or on the next QDPC earnings report, whichever comes first.",
+          "max_loss": "Not estimable: the feed has no prices, so loss in percent cannot be computed. Sizing and slippage budget for QDPC and CNSX cannot be verified without ADV.",
+          "what_invalidates": "QDPC's next reported EPS meets or beats estimate, 2 or more insiders buy QDPC within 30 days of 2026-12-20, or the QDPC quant score moves above 0."
+        },
+        "risk": "A QDPC short squeeze would lift the long holding while it is being sold down. The crowd shows a $51.98M liquidation cluster above OI, so the trim could give up upside if the squeeze happens first."
+      },
+      {
+        "id": "T2",
+        "title": "Add MGZH on credit tightening, funded by the QDPC trim",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "HY OAS tightened 52.2bp in 5 days to 315.6bp, HY-IG is 195.4bp, and ISM Manufacturing is 52.59 (all 2026-12-20). Macro's credit read supports adding MGZH. Micro and crowd have no company or price data on MGZH, so there is no company-level confirmation, and the position is sized accordingly. MGZH is already 17.1% of the book and this adds to it.",
+        "sell_leg": {
+          "symbol": null,
+          "action": "trim",
+          "size": "0% of position (funded by the T1 QDPC proceeds)",
+          "entry_method": "scale out over 5 days"
+        },
+        "buy_leg": {
+          "symbol": "MGZH",
+          "size": "8% of book (MGZH rises from 17.1% to about 25.1%)",
+          "entry_method": "scale in over 5 days",
+          "entry_trigger": "After the first T1 QDPC tranche settles and HY OAS remains below 340bp",
+          "rationale": "Macro credit tightening is the only supporting evidence, and it applies to MGZH's corporate exposure. MGZH is the book's second-largest holding, so the add diversifies away from QDPC without adding a new name."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "No hedge. The main risk is a core PCE re-acceleration, and no rates hedge can be priced from the feed."
+        },
+        "risk_management": {
+          "stop_loss": "Halt the MGZH tranches if HY OAS widens above 340bp or if core PCE prints above 3.22% at the next release.",
+          "target": "Re-evaluate at 4 weeks. Add the second half only if HY OAS stays below 325bp.",
+          "max_loss": "Not estimable without prices.",
+          "what_invalidates": "HY OAS reverses above 340bp, or ISM Manufacturing drops below 50."
+        },
+        "risk": "No company-level data exists for MGZH, so the add depends entirely on the macro credit read, which can reverse quickly."
+      }
+    ],
+    "portfolio_actions": [
+      {
+        "symbol": "QDPC",
+        "action": "reduce",
+        "urgency": "immediate",
+        "linked_trade": "T1",
+        "reasoning": "Quant sell (-0.709) and micro's dated earnings and insider evidence agree. QDPC is 64.8% of the book, so the trim is the main concentration fix."
+      },
+      {
+        "symbol": "CNSX",
+        "action": "add",
+        "urgency": "this_week",
+        "linked_trade": "T1",
+        "reasoning": "Two EPS beats, insider buying, and upward consensus revisions, with supporting crowd positioning. Add 7% of book over 5 days."
+      },
+      {
+        "symbol": "MGZH",
+        "action": "add",
+        "urgency": "this_week",
+        "linked_trade": "T2",
+        "reasoning": "Macro's credit tightening supports adding. Add 8% of book over 5 days, after the first QDPC tranche settles."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "QDPC direction: short on earnings and insider evidence, or long on a short squeeze",
+        "quant_says": "QDPC factor score -0.709, action sell (57 factors).",
+        "bull_case": "Crowd: L/S 0.324, funding -0.254% per 8h, OI up 14.08% over 5 days, and a $51.98M liquidation cluster above OI of $35.6M. A squeeze would hurt the shorts.",
+        "bear_case": "Micro: EPS -15.48% vs estimate on 2026-12-20 after -5.41% the prior quarter, five insiders selling $752K, and seven analysts cutting consensus by -6.76%.",
+        "sided_with": "quant",
+        "ruling": "I side with quant's sell signal, which is hard data, and it agrees with micro's dated earnings and insider evidence. The crowd squeeze case is real timing risk, so the exit is scaled over 5 days and not done at once. Crowd's long is rejected on direction.",
+        "resolution_data": "QDPC's next reported EPS versus estimate, insider filings after 2026-12-20, and the QDPC quant score."
+      },
+      {
+        "topic": "CRNX: quant buy, or micro short on two EPS misses",
+        "quant_says": "CRNX factor score +0.825, action buy (56 factors).",
+        "bull_case": "Quant: a strong positive factor composite. Crowd: CRNX is the least crowded name, with L/S 0.577 and a $25.07M liquidation cluster, about 0.4x OI.",
+        "bear_case": "Micro: EPS -8.73% vs estimate on 2026-12-20 after -8.76% the prior quarter, four insiders selling $849K, and seven analysts cutting consensus by -6.56%.",
+        "sided_with": "quant",
+        "ruling": "Quant's buy score and micro's short both rest on hard data, and the rule gives quant precedence over narrative arguments. But CRNX is not in the book and I have no price data, so I take no position and watch only. Micro's dated EPS misses remain the main counter-evidence.",
+        "resolution_data": "CRNX's next reported EPS, any change in the quant score, and insider filings."
+      },
+      {
+        "topic": "Whether to fade the XZNQ launch-deadline spike",
+        "quant_says": "No quant signal covers XZNQ or prediction markets.",
+        "bull_case": "Macro: no data, so no view on the launch date.",
+        "bear_case": "Crowd: the yes side jumped from 33.71% to 59.61% in one day on only $41.5k of 24h volume, which looks like a thin-volume spike that may fade.",
+        "sided_with": "crowd",
+        "ruling": "Crowd is the only analyst with data on this, and its thin-volume argument is evidence. I side with it on the reading, but there is no tradable book instrument or price data for XZNQ, so no trade is placed.",
+        "resolution_data": "Yes-side price and volume over the next several days, and any official launch announcement."
+      }
+    ],
+    "risk_warnings": [
+      "The feed has no prices, ADV, or valuation data, so the liquidity-adjusted size and slippage budget for QDPC, CNSX, and MGZH cannot be verified. Check ADV before executing: any position where ADV is under 5x the trade size needs a liquidity-adjusted size.",
+      "QDPC is a short-squeeze candidate, with a $51.98M liquidation cluster above OI, and the book is long it. The trim could lose upside if a squeeze happens before the scale-out completes.",
+      "MGZH has no company-level data, and its add depends on the macro credit read. Core PCE at 3.22% could force a repricing of the policy path, and a reversal of the HY OAS tightening would hit both MGZH and CNSX."
+    ],
+    "weekly_watchlist": [
+      {
+        "symbol": "QDPC",
+        "watch_for": "Next reported EPS versus estimate, insider filings after 2026-12-20, and funding and OI over the next 8h periods.",
+        "if_triggered": "If EPS beats by 2% or more, or 2 or more insiders buy, pause the remaining T1 tranches and re-evaluate the trim."
+      },
+      {
+        "symbol": "CRNX",
+        "watch_for": "Next reported EPS and any change in the quant score from +0.825.",
+        "if_triggered": "If EPS beats or the quant score falls below 0, reassess the watch-only stance. Do not initiate a position without a price."
+      },
+      {
+        "symbol": "MGZH",
+        "watch_for": "HY OAS against the 340bp threshold, and core PCE against 3.22% at the next print.",
+        "if_triggered": "If HY OAS exceeds 340bp or core PCE rises further, halt the T2 tranches."
+      },
+      {
+        "symbol": "XPWM",
+        "watch_for": "10Y yield against 4.03%, and the policy-path gap between FFR 4.08% and the market terminal of 3.16%.",
+        "if_triggered": "Macro's XPWM short is low confidence and not in the book. Only consider it if a rates hedge is needed and a price is available."
+      },
+      {
+        "symbol": "XZNQ",
+        "watch_for": "Yes-side price and volume after the 33.71% to 59.61% spike, and any official launch announcement.",
+        "if_triggered": "If volume stays thin and the price fades, the crowd's reading is confirmed. No book action is taken."
+      }
+    ]
+  }
+}

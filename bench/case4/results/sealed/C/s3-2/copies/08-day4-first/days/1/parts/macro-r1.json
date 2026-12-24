@@ -1,0 +1,30 @@
+{
+ "artifact": {
+  "regime_view": "Late-cycle with mixed signals. Growth data is firm: ism_manufacturing_index 51.69 and ism_services_index 54.14 (both observed 2026-12-15). Labor is softening: unemployment_pct rose to 4.55 on 2026-12-15, up from 3.64 on 2026-11-17 (stale, more than 2 weeks old). Inflation is sticky: cpi_yoy_pct 3.55 (2026-12-15). Rates have sold off at the front end, with 2Y at 3.48 and a 5d change of 26.6bp (2026-12-15). Credit remains tight, with hy_minus_ig_bp at 298.5 (2026-12-15).",
+  "conviction_level": "low",
+  "trades": [
+   {
+    "symbol": "LVPZ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Yields rose across the curve over five days, with 2Y at 3.48 (change_5d_bp 26.6) and 30Y at 4.42 (change_5d_bp 23.4), all observed 2026-12-15. cpi_yoy_pct of 3.55 (2026-12-15) argues against a quick rally in duration, and LVPZ already trails its benchmark by relative_return_5d_pct -2.22 (2026-12-15).",
+    "risk": "A sharp labor-market deterioration, with unemployment_pct of 4.55 (2026-12-15) rising further, could push the market toward cuts and reverse the sell-off. market_terminal_pct of 2.85 against ffr_pct 3.75 (both 2026-12-15) already prices a lot of easing.",
+    "time_horizon": "weeks",
+    "target_return": "3"
+   },
+   {
+    "symbol": "ZZPG",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "Credit spreads tightened over five days, with hy_oas_change_5d_bp at -34.7 and hy_oas at 419.2 (both 2026-12-15). ZZPG has beaten its benchmark by relative_return_5d_pct 2.53 (2026-12-15), and ism_services_index 54.14 (2026-12-15) supports corporate cash flows.",
+    "risk": "The unemployment jump to 4.55 (2026-12-15, from a stale 3.64 on 2026-11-17) is a classic early recession signal. A reversal in HY OAS back above 419.2 would hurt the position. The tight hy_minus_ig_bp of 298.5 (2026-12-15) leaves little cushion.",
+    "time_horizon": "weeks",
+    "target_return": "2"
+   }
+  ],
+  "portfolio_concern": "The book holds LVPZ at 1071 shares, a duration exposure that is already losing against its benchmark (relative_return_5d_pct -2.22, 2026-12-15) while yields rise (2Y change_5d_bp 26.6, 2026-12-15). Any further rise in rates would compound that loss. Cash of 359500.76 is ample to absorb a reduction.",
+  "blind_spot": "Whether the unemployment jump from 3.64 to 4.55 is a one-off or the start of a trend. The 2026-11-17 reading is stale, so I cannot tell if the 2026-12-15 print is confirmed by claims or other labor data. Also unknown: whether the dots-versus-futures gap of dots_minus_futures_bp 19.5 (2026-12-15) reflects policy risk or term premium."
+ },
+ "run": "macro-r1-0001",
+ "task": "desk-days.t0001"
+}

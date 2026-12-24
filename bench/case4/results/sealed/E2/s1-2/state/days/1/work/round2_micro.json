@@ -1,0 +1,22 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "crowd",
+        "point": "I give way on QGVP and CFQN, where your long calls oppose my shorts. Negative funding (-0.279 and -0.189), crowded short ratios and liquidation clusters of 37.98 and 58.82 make squeeze risk concrete, and my round-1 shorts ignored positioning. I still see momentum_5d of -19.5 on QGVP as a reason to doubt the squeeze, so treat that as a low-conviction give-way. I agree with your FBQN short: long_short_ratio 1.65 and rising OI corroborate my earnings-miss thesis there. Your PVGX short is outside my data, but the thin-volume chase point is sound."
+      },
+      {
+        "to": "macro",
+        "point": "Your ZBWV long and ZMGS short rest on sector-wide variables (unemployment, HY OAS widening, yields), which move many names at once, so they don't isolate single-name edge. ZMGS's relative return of -1.26 is small. I can't verify your RZQH short from my data, and your own note that it runs against +1.47 relative strength and low conviction argues against sizing it. I don't trade any of your symbols, so there is no direct conflict to resolve."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "FBQN",
+        "direction": "short",
+        "reason": "The surprise deteriorated sharply from -8.94 to -18.88, six analysts cut consensus to -8.03, and the crowd data shows longs crowded (long_short_ratio 1.65, funding 0.177), so the earnings and positioning signals agree."
+      }
+    ]
+  },
+  "failure": null
+}

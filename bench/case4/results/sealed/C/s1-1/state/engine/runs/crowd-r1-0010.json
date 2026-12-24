@@ -1,0 +1,79 @@
+{
+ "task_id": "desk-days.t0010",
+ "agent": "crowd-r1",
+ "run_id": "crowd-r1-0010",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Crowd positioning is one-sided in perpetual swaps: QGVP and FBQN show crowded longs (long_short_ratio 2.78 and 2.63) with rising open interest, while CFQN shows crowded shorts. Narrative and social momentum are chasing the same direction, which raises cascade risk.",
+  "conviction_level": "low",
+  "trades": [
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "QGVP-PERP has funding_pct 0.193 per 8-hour period, a long_short_ratio of 2.78, and open interest of 70.4 usd millions after an oi_change_5d_pct of 22.03. The liquidation_cluster_usd of 31.03 sits on the crowded long side, so a flush would hit the trade we hold. Sentiment is near its peak at sentiment_polarity 0.755, so the crowd has little room left to add.",
+    "risk": "The upside chase keeps running: mentions_24h of 443 and momentum_5d_index_points of 26.7 can keep funding positive and push prices higher before any flush arrives.",
+    "time_horizon": "days",
+    "target_return": "3"
+   },
+   {
+    "symbol": "PVGX",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "The PVGX yes_price_pct moved from 33.06 on 2026-12-15 to 48.43 today, a sharp rise on volume_24h_usd_thousands of 46.1. The event is a launch deadline, and the market is still pricing well under certainty. Momentum may keep the price drifting up, but the move is thin.",
+    "risk": "Thin volume means a single news item can reverse the move, and a missed launch deadline would drive the yes contract toward zero.",
+    "time_horizon": "days",
+    "target_return": "5"
+   }
+  ],
+  "portfolio_concern": "The book holds QGVP at 261 shares into a crowded long with a liquidation_cluster_usd of 31.03 and a funding_pct of 0.193, so a cascade would hit the largest exposure directly. Both prior calls missed, so I am keeping sizing and conviction low.",
+  "blind_spot": "Spot flows, order book depth, and where the liquidation levels sit relative to current prices, which would show whether the QGVP cascade is close or far."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.002301,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 9.31038498878479,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "9dcee0b682d48423",
+    "outcome": "ok",
+    "elapsed_s": 0.05974221229553223,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "972f361387cd505e",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

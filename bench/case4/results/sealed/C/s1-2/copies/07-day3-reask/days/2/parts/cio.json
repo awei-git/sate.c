@@ -1,0 +1,175 @@
+{
+ "artifact": {
+  "regime_consensus": "Analysts agree the regime is late-cycle and slowing. Unemployment rose to 4.78 and ISM Manufacturing is 48.33, while core PCE eased to 2.23 and the 10Y fell 14.7bp over 5 days to 3.87. HY OAS widened 23.8bp to 406.1, but ISM Services at 51.64 still shows expansion, so the signal is mixed. The HMM regime model output is not in this task, so no regime-model reading is included. Quant factor signals are QGVP buy (+0.861) and FBQN sell (-0.651). Macro and crowd are both defensive on credit and positioning, but crowd's record is 0 of 2.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Trim ZMGS and rotate proceeds into QGVP",
+    "confidence": 0.7,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro",
+     "micro",
+     "crowd",
+     "quant"
+    ],
+    "factor_aligned": true,
+    "combined_thesis": "Macro's revised view is to trim the ZMGS long rather than add a short, since HY OAS at 406.1 (up 23.8bp over 5 days) and ISM Manufacturing at 48.33 point to credit stress while IG OAS of 84.3 and ISM Services of 51.64 argue against a sharp break. QGVP has a quant buy signal (+0.861), an EPS beat of 11.45% (2.142 vs 1.922), four insider buys totaling $792K, and consensus revised up 8.28%. Macro's record is 2 of 2 hits, so its trim call carries weight.",
+    "sell_leg": {
+     "symbol": "ZMGS",
+     "action": "trim",
+     "weight_pct": 3.9,
+     "entry_method": "limit at $150.18"
+    },
+    "buy_leg": {
+     "symbol": "QGVP",
+     "weight_pct": 8,
+     "entry_method": "limit at $355.03",
+     "entry_trigger": "immediate, once the ZMGS sell has filled",
+     "rationale": "Rotates credit-sensitive exposure into the name with the strongest quant and company-level signals. The buy is funded by the ZMGS proceeds, so cash is not drawn down. QGVP ends at about 25.2% of nav, under the 40% cap."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "Desk has no hedge instrument; the ZMGS trim itself reduces the credit exposure."
+    },
+    "risk_management": {
+     "stop_loss": "Stop order: exit QGVP if it closes below $330.00 (about -7%). Review on 2027-01-15.",
+     "target": "Take profit at $372.78 (+5%) or re-evaluate on 2027-01-15.",
+     "max_loss": "About 0.6% of the book on the 121 new shares if stopped at $330.00; about 1.8% of the book if all 382 QGVP shares reach $330.00.",
+     "what_invalidates": "Consensus EPS change turns negative within 30 days, any of the four buying insiders files a sale, or the quant factor action on QGVP flips to sell."
+    },
+    "risk": "QGVP's crowd is long at a 2.78 long/short ratio with a 31.03M long-side liquidation cluster, so a squeeze through that cluster could force a sharp drop before the fundamental case plays out."
+   },
+   {
+    "id": "T2",
+    "title": "Add small CFQN position from cash",
+    "confidence": 0.4,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "micro",
+     "crowd"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "CFQN beat EPS by 10.75% (1.885 vs 1.702), four insiders bought $634K, and three analysts raised consensus by 6.76%, which meets the minimum. Crowd sees CFQN as downside-crowded, which supports a squeeze setup, but crowd's own record is 0 of 2 and it gave no CFQN trade, so this add is sized small. There is no quant signal on CFQN.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "CFQN",
+     "weight_pct": 2,
+     "entry_method": "limit at $208.40",
+     "entry_trigger": "immediate",
+     "rationale": "Adds to the existing 74-share position, lifting it to about 4.8% of nav. Funded from remaining cash, so no sale is needed. Micro's record of 2 of 3 hits and its company-level signal justify the add."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "Desk has no hedge instrument."
+    },
+    "risk_management": {
+     "stop_loss": "Stop order: exit all CFQN (125 shares after the add) if it closes below $185.00 (about -11%). Review on 2027-01-15.",
+     "target": "Take profit at $216.74 (+4%) or re-evaluate on 2027-01-15.",
+     "max_loss": "About 0.5% of the book if all 125 CFQN shares are stopped at $185.00.",
+     "what_invalidates": "A third analyst revision in the opposite direction within 30 days, or any insider sale filing by the four buyers."
+    },
+    "risk": "The thesis rests on a short-squeeze setup that may not come, and the position has no quant support."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "ZMGS",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Trim 139 of 276 shares to cut credit-sensitive exposure, following macro's revised view. Keep the remaining 137 shares as a partial hedge against a soft-landing rally."
+   },
+   {
+    "symbol": "QGVP",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Buy 121 shares at $355.03 with ZMGS proceeds, taking the position to 382 shares. The quant buy signal and company-level data outweigh macro's short."
+   },
+   {
+    "symbol": "CFQN",
+    "action": "add",
+    "urgency": "this_week",
+    "linked_trade": "T2",
+    "reasoning": "Add 51 shares at a $208.40 limit to move the position to 125 shares, sized small given crowd's record and the lack of quant support."
+   },
+   {
+    "symbol": "ZBWV",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Macro's duration call stays intact with core PCE at 2.23 and the 10Y at 3.87, but the position is already 20.65% of nav and a hot CPI print of 2.92 is the main risk, so no add today."
+   },
+   {
+    "symbol": "FBQN",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The book holds no FBQN. The quant sell signal of -0.651 blocks any buy, so the position stays at zero."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "FBQN direction: micro long on earnings and insider buying versus crowd short on crowded perp positioning",
+    "quant_says": "Sell, factor score -0.651 (45 factors).",
+    "bull_case": "Micro cites an EPS beat of 10.41% (2.026 vs 1.835), four insiders buying $943K (the largest insider total of the three names), and consensus revised up 5.17%.",
+    "bear_case": "Crowd cites a long/short ratio of 2.63, funding of 0.206, a 39.8M long-side liquidation cluster, and sentiment polarity of 0.757 with 421 mentions. Crowd's own day-1 FBQN short missed.",
+    "sided_with": "quant",
+    "ruling": "I side with quant. The factor sell signal is hard data and outweighs micro's narrative-free fundamental case, which has a 2 of 3 record that is not strong enough to override it. Crowd's short agrees with the quant direction, but its own record is 0 of 2, so I do not rely on it. No plan buys FBQN, and because the book holds no FBQN, nothing is sold either.",
+    "resolution_data": "A factor action flip from sell to buy, or a confirmed reversal in FBQN consensus revisions and insider sale filings."
+   },
+   {
+    "topic": "QGVP direction: micro and crowd long versus macro short",
+    "quant_says": "Buy, factor score +0.861 (53 factors).",
+    "bull_case": "Micro cites an EPS beat of 11.45% (2.142 vs 1.922), four insiders buying $792K, and consensus revised up 8.28%. Crowd now sides long, with a long/short ratio of 2.78 and funding of 0.193.",
+    "bear_case": "Macro sees a defensive backdrop with ISM Manufacturing at 48.33 and HY OAS at 406.1, and says QGVP's beta is unknown. Crowd's liquidation cluster of 31.03M could force a squeeze down.",
+    "sided_with": "quant",
+    "ruling": "I side with quant. The buy signal is hard data and is corroborated by micro's company-level evidence. Macro's short is low-conviction, and macro itself admits it cannot see QGVP's beta. I size the buy at 8% of the book, not larger, to reflect the crowding risk. No plan sells QGVP.",
+    "resolution_data": "QGVP beta relative to the market, the movement of the 31.03M liquidation cluster over the next 5 trading days, and whether the quant action stays at buy."
+   }
+  ],
+  "risk_warnings": [
+   "Crowded positioning in QGVP (long/short ratio 2.78, 31.03M long-side liquidation cluster) could cause a sharp squeeze that hits the new 121 shares and the existing 261 shares at once.",
+   "HY OAS at 406.1 and widening, with ISM Manufacturing below 50, is a credit-stress signal that could extend losses across the book if it keeps widening.",
+   "A hot CPI print of 2.92 or term-premium pressure at the 30Y (4.66) could hit ZBWV, which is already 20.65% of nav and is the largest position.",
+   "Crowd's record is 0 of 2 and micro's FBQN short missed, so sizing across the desk should stay small until the track record improves.",
+   "The desk has no data on PVGX or RZQH, so no view is taken on either, and the PVGX prediction market move from 33.06 to 48.43 is not explained."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "QGVP",
+    "watch_for": "Close below $330.00, or any of the four buying insiders filing a sale, or consensus EPS change turning negative.",
+    "if_triggered": "Exit the new QGVP shares at the stop, and review the full 382-share position."
+   },
+   {
+    "symbol": "CFQN",
+    "watch_for": "Close below $185.00, or a third analyst revision in the opposite direction.",
+    "if_triggered": "Exit all 125 CFQN shares at the stop."
+   },
+   {
+    "symbol": "ZBWV",
+    "watch_for": "CPI print above 2.92 or 10Y yield above 4.00, or 30Y above 4.66.",
+    "if_triggered": "Re-evaluate the duration call and consider trimming toward 15% of nav."
+   },
+   {
+    "symbol": "ZMGS",
+    "watch_for": "HY OAS above 420, or ISM Services falling below 50.",
+    "if_triggered": "Trim the remaining 137 ZMGS shares, which is the next step of the credit view."
+   },
+   {
+    "symbol": "FBQN",
+    "watch_for": "Factor action flipping from sell to buy, or fewer than 3 analysts still revising consensus upward.",
+    "if_triggered": "Re-run the contest; no buy is allowed until the quant action changes."
+   }
+  ]
+ },
+ "run": "cio-0014",
+ "task": "desk-days.t0014"
+}

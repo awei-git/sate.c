@@ -1,0 +1,58 @@
+{
+  "value": {
+    "view": "Positioning is lopsided in opposite directions across the perpetual swaps. LDMQ and JQXT sit on crowded short sides with heavy liquidation clusters, so squeeze risk favors longs there. XKNP is crowded long with the largest liquidation cluster in the set, so I lean short. RVQS yes has rallied sharply on thin volume, and I lean against the chase with low conviction.",
+    "trades": [
+      {
+        "symbol": "LDMQ",
+        "direction": "long",
+        "thesis": "Funding is deeply negative at -0.282 and the long/short ratio is 0.413, so shorts are crowded. Sentiment polarity of -0.865 with mentions up 38.4 suggests the downside chase is stretched, and a liquidation cluster of 20.23 sits against the crowded short side.",
+        "evidence": [
+          -0.282,
+          0.413,
+          -0.865,
+          38.4,
+          20.23
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "JQXT",
+        "direction": "long",
+        "thesis": "Funding is negative at -0.229 and the long/short ratio is 0.408, showing a crowded short side. The liquidation cluster of 25.09 is the largest among the downside-chase names, and 415 mentions in 24 hours signal the chase is broad. The squeeze case is real but the sentiment reading is less extreme than LDMQ.",
+        "evidence": [
+          -0.229,
+          0.408,
+          25.09,
+          415,
+          -0.819
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "XKNP",
+        "direction": "short",
+        "thesis": "The long/short ratio of 2.34 and funding of 0.197 show longs are crowded. The liquidation cluster of 36.87 is the largest in the set, and open interest has grown 24.33 over five days, so a long squeeze could feed on itself. Sentiment polarity of 0.638 with mentions up 41.6 marks the upside chase as stretched.",
+        "evidence": [
+          2.34,
+          0.197,
+          36.87,
+          24.33,
+          41.6
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "RVQS",
+        "direction": "short",
+        "thesis": "The yes price moved from 32.28 to 43.78 in a single observation step, a sharp chase on a launch-deadline contract. Volume of 46.4 thousand is modest for a move this size, so the rally may not hold through month end and I lean toward fading it with low conviction.",
+        "evidence": [
+          32.28,
+          43.78,
+          46.4
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

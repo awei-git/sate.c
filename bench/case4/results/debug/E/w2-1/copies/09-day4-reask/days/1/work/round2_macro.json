@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "micro": "I agree with your FXNM long. On LZJV and TQQD I am not persuaded by your fundamental case alone. An earnings beat with insider buying (LZJV) or a deeper miss with insider selling (TQQD) is real evidence, but it does not tell us how the name behaves in the current backdrop. Our macro backdrop is defensive: high-yield spreads widened 34.4 bp to 448.7, and nonfarm payrolls slowed to 117. In that setting, a name that has already rallied on a beat is more exposed to a de-risking unwind, so I give way on LZJV to the crowd's short. On TQQD, your short fits the defensive tape, so I keep it.",
+   "crowd": "I agree with your FXNM long, since a crowded-short book with negative funding and one-sided negative sentiment fits the squeeze case. On LZJV, your crowding evidence (long_short_ratio 2.65, positive funding, sentiment 0.576) is specific and fits a defensive tape where crowded longs are vulnerable, so I give way and support the short. On TQQD, I am not persuaded by your long. Your conviction is low, the crowding is smaller than in FXNM, and a widening high-yield spread argues against adding risk to a name with a deeper miss and insider selling. I hold my short."
+  },
+  "revised_top3": [
+   {
+    "symbol": "RLQM",
+    "direction": "short",
+    "note": "held; high-yield spreads widened 34.4 bp to 448.7 and the high-yield-minus-investment-grade gap is 354.2, which is growing credit stress in the defensive backdrop"
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "short",
+    "note": "gave way to crowd; a crowded long (long_short_ratio 2.65, positive funding) is vulnerable to unwind when credit spreads are widening, which outweighs the micro beat and insider buy"
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "short",
+    "note": "held against crowd's long; the deeper miss, insider selling and falling consensus EPS fit a defensive tape, and the crowd's low-conviction squeeze case is weaker than the macro risk"
+   }
+  ]
+ },
+ "failure": null
+}

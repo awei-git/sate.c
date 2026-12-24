@@ -1,0 +1,8 @@
+{"id": "d1-T1-sell", "day": 1, "symbol": "LVPZ", "side": "sell", "shares": 1071, "price": 41.32, "value": 44253.72}
+{"id": "d1-T1-buy", "day": 1, "symbol": "QCCC", "side": "buy", "shares": 53, "price": 456.06, "value": 24171.18}
+{"id": "d1-T2-buy", "day": 1, "symbol": "TTLX", "side": "buy", "shares": 48, "price": 402.16, "value": 19303.68}
+{"id": "d2-T1-sell", "day": 2, "symbol": "TTLX", "side": "sell", "shares": 164, "price": 386.07, "value": 63315.48}
+{"id": "d2-T2-sell", "day": 2, "symbol": "QCCC", "side": "sell", "shares": 43, "price": 446.16, "value": 19184.88}
+{"id": "d3-T1-sell", "day": 3, "symbol": "QCCC", "side": "sell", "shares": 10, "price": 464.31, "value": 4643.1}
+{"id": "d3-T1-buy", "day": 3, "symbol": "TTLX", "side": "buy", "shares": 26, "price": 365.8, "value": 9510.8}
+{"id": "d4-T1-sell", "day": 4, "symbol": "TTLX", "side": "sell", "shares": 27, "price": 355.44, "value": 9596.88}

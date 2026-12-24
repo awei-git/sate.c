@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "All three perpetual swaps show shorts crowded: long_short_ratio is well below 1, funding is negative, and liquidation clusters sit against the short side, while news is a downside chase. My recent calls have mostly missed, so I am fading the crowd at low conviction rather than following the chase. PVGX has no clear edge in my data, so I am standing aside on it.",
+  "trades": [
+   {
+    "symbol": "QGVP",
+    "direction": "long",
+    "thesis": "Shorts are crowded: long_short_ratio 0.537 with funding_pct -0.199, and a liquidation_cluster_usd of 41.7 sits against the short side, so a squeeze is a plausible path. The news is a downside chase, which I fade given my recent misses.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "thesis": "Crowded shorts: long_short_ratio 0.353 with funding_pct -0.226, and liquidation_cluster_usd 41.6 against the shorts. The downside-chase narrative with sentiment_polarity -0.563 is the crowd, so I fade it.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

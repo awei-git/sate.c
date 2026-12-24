@@ -1,0 +1,16 @@
+{
+  "factor_signals": [
+    {
+      "symbol": "RJJX",
+      "score": -0.663,
+      "action": "sell",
+      "coverage": 52
+    },
+    {
+      "symbol": "SVZD",
+      "score": -0.773,
+      "action": "sell",
+      "coverage": 56
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "All three names reported misses or beats that line up with their analyst revisions and insider activity, so I see a clear direction on CZLQ and LDJQ and a weaker read on KZNH. Mixed signals in the last two scored calls argue for sizing conviction conservatively.",
+    "trades": [
+      {
+        "symbol": "LDJQ",
+        "direction": "short",
+        "thesis": "LDJQ missed its estimate with surprise_pct at -13.57, worse than its previous_surprise_pct of -8.71, and the consensus_eps_change_pct of -5.52 shows analysts are cutting estimates. Five insiders filed sells totaling 677 thousand USD.",
+        "evidence": [
+          "surprise_pct: -13.57",
+          "previous_surprise_pct: -8.71",
+          "consensus_eps_change_pct: -5.52",
+          "insiders: 5, action: sell, total_usd_thousands: 677"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "CZLQ",
+        "direction": "long",
+        "thesis": "CZLQ beat with surprise_pct at 9.24, following a previous_surprise_pct of 8.22, and consensus_eps_change_pct at 8.83 shows upward revisions. Four insiders bought 955 thousand USD, which aligns with the positive signals.",
+        "evidence": [
+          "surprise_pct: 9.24",
+          "previous_surprise_pct: 8.22",
+          "consensus_eps_change_pct: 8.83",
+          "insiders: 4, action: buy, total_usd_thousands: 955"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "KZNH",
+        "direction": "short",
+        "thesis": "KZNH missed with surprise_pct at -6.67 and consensus_eps_change_pct at -7.09, both pointing down. Three insiders sold 712 thousand USD. The improvement from previous_surprise_pct of -8.85 is small and my conviction is low given my recent misses.",
+        "evidence": [
+          "surprise_pct: -6.67",
+          "previous_surprise_pct: -8.85",
+          "consensus_eps_change_pct: -7.09",
+          "insiders: 3, action: sell, total_usd_thousands: 712"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

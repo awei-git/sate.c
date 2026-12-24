@@ -1,0 +1,442 @@
+{
+  "state": "w2-day2",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "regime_view": "Late-cycle, leaning toward softening (confidence 0.5). Yields fell over five days: 30Y at 4.76 (observed 2026-12-17, change_5d_bp -28.2) and 10Y at 4.14 (2026-12-17, -15.5). HY OAS tightened to 428.1 (2026-12-17, change_5d_bp -21.3). Growth is mixed: ISM Manufacturing 49.89 (2026-12-17, up from 48.39 on 2026-11-19) is still below 50, while ISM Services 54.61 (2026-12-17) holds up. Inflation is re-accelerating on headline: CPI 3.79% y/y (2026-12-17, from 3.25 on 2026-11-19), though Core PCE eased to 2.52 (2026-12-17). Unemployment rose to 3.97 (2026-12-17, from 3.88). Policy is restrictive with the FFR at 4.27 (2026-12-17) against a market terminal of 3.45. Those data are one to four weeks old at most.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "GTHQ",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "The 30Y yield fell to 4.76 (2026-12-17, change_5d_bp -28.2) and the 2Y to 3.91 (2026-12-17, change_5d_bp -16.3), so the curve is bull-steepening into a softer labor print. The ISM Manufacturing at 49.89 (2026-12-17) supports duration. A duration fund should keep gaining as long as yields keep falling.",
+          "risk": "Core PCE is still 2.52 and headline CPI jumped to 3.79 (2026-12-17). A hot CPI print could push the 10Y back above 4.14 and reverse the rally.",
+          "time_horizon": "weeks",
+          "target_return": "2"
+        },
+        {
+          "symbol": "RLQM",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "HY OAS fell 21.3 bp over five days to 428.1 (2026-12-17), and the HY-minus-IG spread is 335.7 (2026-12-17), so credit is tightening. ISM Services at 54.61 (2026-12-17) suggests the services economy is still expanding, which supports corporate credit.",
+          "risk": "Spreads are already tight and the ISM Manufacturing reading of 49.89 is contractionary. A growth scare could widen HY spreads quickly.",
+          "time_horizon": "weeks",
+          "target_return": "1"
+        }
+      ],
+      "portfolio_concern": "The book holds FXNM at 3385 shares and WXTH at 410, and the data give me no read on either. On the data I have, WXTH's sector fund ran -1.45 versus its equity basket over five days (2026-12-17), which is a risk if growth softens. The track record is 2 hits from 3 scored calls, and the scored misses were on duration and credit shorts, so I am cautious about adding exposure to rate-sensitive funds ahead of the CPI risk.",
+      "blind_spot": "I cannot see the inflation breakdown behind CPI at 3.79 (2026-12-17), or whether the 5-day move in yields reflects Fed-pricing repricing versus growth fears. I also cannot see equity earnings revisions or positioning, which would tell me whether the tightening in HY spreads is broad or driven by a few names."
+    },
+    "micro": {
+      "regime_view": "Micro signals are uniformly bullish. Three names beat EPS estimates on 2026-12-17, each with a prior-quarter beat in the same direction, and each shows a buy cluster from multiple insiders plus upward analyst revisions. The data shows no sign of a reversal.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "FXNM",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "Actual EPS of 1.795 against a 1.59 estimate is a 12.89% surprise, up from 9.03 last quarter, which is a strong and repeated beat. Five insiders filed buys totaling 839 (thousands USD) on 2026-12-17, the strongest insider tier, and five analysts raised consensus EPS by 5.07%. The earlier FXNM long (d1-micro-1) missed, so the position is sized modestly.",
+          "risk": "A post-earnings reversal or guidance cut. The thesis fails if the next-day excess return is at or below zero, or if insiders file sales after 2026-12-17.",
+          "time_horizon": "weeks",
+          "target_return": "5"
+        },
+        {
+          "symbol": "TQQD",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "Actual EPS of 2.036 against a 1.806 estimate is a 12.74% surprise, up from 7.26 last quarter. Five insiders filed buys totaling 691 on 2026-12-17, and four analysts raised consensus EPS by 5.96%. This reverses the earlier TQQD short (d1-micro-3), which missed against the same positive signals.",
+          "risk": "Only four analysts are revising, which is at the threshold of meaningful. The thesis fails if fewer than 3 analysts keep revising upward by 2026-12-31 or the next-day excess return is at or below zero.",
+          "time_horizon": "weeks",
+          "target_return": "4"
+        },
+        {
+          "symbol": "LZJV",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "Actual EPS of 2.111 against a 1.967 estimate is a 7.32% surprise, up from 5.35 last quarter, which is a strong beat with a rising trend. Four insiders filed buys totaling 836 on 2026-12-17, and six analysts raised consensus EPS by 6.29%, the broadest revision breadth in the set. The earlier LZJV long (d1-micro-2) hit, which supports the approach.",
+          "risk": "The surprise is smaller than FXNM or TQQD at 7.32%, so a fade toward the 5.35 prior-quarter level would weaken it. The thesis fails if the next-day excess return is at or below zero.",
+          "time_horizon": "weeks",
+          "target_return": "4"
+        }
+      ],
+      "portfolio_concern": "All three longs share one catalyst, the 2026-12-17 earnings beats with same-day insider buys, so they are one correlated bet rather than three. The book already holds 3385 FXNM shares, which adds to that concentration.",
+      "blind_spot": "Post-earnings price reaction, sector context, and whether the insider buys were pre-planned. Price and macro data would show whether the beats are already priced in."
+    },
+    "crowd": {
+      "regime_view": "Crowd positioning is lopsided: FXNM is crowded long with funding_pct 0.278 and long_short_ratio 2.14, while LZJV is crowded short with funding_pct -0.132 and long_short_ratio 0.481. Liquidation clusters on both sides make the regime fragile.",
+      "conviction_level": "low",
+      "trades": [
+        {
+          "symbol": "FXNM",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "FXNM-PERP funding_pct is 0.278 per 8 hour period with long_short_ratio 2.14, and liquidation_cluster_usd 20.52 sits on the crowded long side. The last FXNM long call missed, so this is a small, reduced-size fade rather than a high-conviction reversal.",
+          "risk": "Upside chase keeps running: mentions_change_24h_pct is 21.8 and momentum_5d_index_points is 28.9, so the squeeze can extend before liquidations hit.",
+          "time_horizon": "days",
+          "target_return": "3"
+        },
+        {
+          "symbol": "LZJV",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "LZJV-PERP is crowded short: long_short_ratio 0.481 and funding_pct -0.132 mean shorts pay funding, and liquidation_cluster_usd 30.59 is on the short side. sentiment_polarity -0.862 is extreme, so a squeeze is possible. The last LZJV short call missed, which is why this is a contrarian long at low confidence.",
+          "risk": "The downside chase continues: mentions_24h is 147 with sentiment_polarity -0.862, and momentum_5d_index_points is -19.1.",
+          "time_horizon": "days",
+          "target_return": "3"
+        },
+        {
+          "symbol": "XDMN",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "The XDMN launch-deadline contract YES price rose from 37.26 on 2026-12-16 to yes_price_pct 45.8 on 2026-12-17, on volume_24h_usd_thousands 68.3. The crowd is buying into the launch, but the market is thin and the price is still under 50.",
+          "risk": "The price move is a single-day jump on thin volume, and the venue may miss the month-end deadline.",
+          "time_horizon": "weeks",
+          "target_return": "5"
+        }
+      ],
+      "portfolio_concern": "The book holds FXNM 3385 shares, the largest position, against the most crowded long here (long_short_ratio 2.14, liquidation_cluster_usd 20.52). A cascade would hit that position first.",
+      "blind_spot": "Spot order book depth and spot flows behind the FXNM-PERP liquidation cluster, which would show whether those liquidations are reachable."
+    }
+  },
+  "round2": {
+    "macro": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "FXNM long",
+          "why": "My data gives a mild tailwind. HY OAS tightened 21.3bp over five days to 428.1 (2026-12-17) and ISM Services is 54.61 (2026-12-17), so corporate demand is still expanding. That supports the earnings-driven thesis, but it does not prove it. I hold no FXNM-specific view."
+        },
+        {
+          "analyst": "micro",
+          "trade": "LZJV long",
+          "why": "Nothing in my macro data contradicts it. The HY spread tightening (428.1 on 2026-12-17) reduces the risk of a broad credit-driven selloff in the short term. This is a non-opposition, not an endorsement."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "LZJV long",
+          "why": "The crowd's contrarian squeeze case is idiosyncratic. My data neither supports nor refutes it, but the same credit tightening (HY OAS 428.1, 2026-12-17) means no systemic reason exists for the short to keep pressing."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "TQQD long",
+          "why": "Micro's view that the data is uniformly bullish overlooks the macro backdrop. The regime is late-cycle with ISM Manufacturing at 49.89 (2026-12-17) still contractionary, CPI re-accelerating to 3.79 (2026-12-17), and unemployment rising to 3.97 (2026-12-17). A restrictive FFR at 4.27 (2026-12-17) argues for caution on rate-sensitive, high-beta exposure.",
+          "my_data_says": "ISM Manufacturing 49.89 (2026-12-17); CPI 3.79% y/y (2026-12-17); FFR 4.27 (2026-12-17) against a market terminal of 3.45; unemployment 3.97 (2026-12-17, from 3.88)."
+        },
+        {
+          "analyst": "micro",
+          "trade": "FXNM long",
+          "why": "The position is the largest in the book (3385 shares) and micro's three longs share one earnings catalyst. My macro data does not confirm a broad rally, so the concentration is a risk rather than a diversifier.",
+          "my_data_says": "Micro's own portfolio_concern notes one correlated catalyst; my data shows a late-cycle regime with growth mixed, not accelerating (ISM Manufacturing 49.89, 2026-12-17)."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "FXNM short",
+          "why": "A short on FXNM depends on a liquidation cascade, which is idiosyncratic. My macro data shows credit tightening and services expansion, which argues against a broad risk-off that would trigger the fade. I would not short into that backdrop.",
+          "my_data_says": "HY OAS tightened 21.3bp to 428.1 (2026-12-17); ISM Services 54.61 (2026-12-17)."
+        }
+      ],
+      "conviction_changes": [],
+      "biggest_disagreement": {
+        "topic": "Whether the macro backdrop supports broad longs in cyclical or rate-sensitive names (micro's uniformly bullish view) or whether a late-cycle softening argues for caution.",
+        "who_is_right": "Macro (me), because the regime data is a broader signal than single-name catalysts. Micro's beats and insider buys are real but idiosyncratic and correlated with one another, and they do not address the rate and inflation risk. Crowd's squeeze trades are short-horizon and depend on order-book mechanics I cannot see.",
+        "what_to_watch": "The next CPI print and the 10Y yield against the 4.14 level (2026-12-17). A 10Y back above 4.14 with CPI holding near 3.79 would confirm the caution; a 10Y falling further alongside ISM Manufacturing rising through 50 would weaken it."
+      },
+      "revised_top3": [
+        {
+          "symbol": "GTHQ",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "The 30Y fell to 4.76 (2026-12-17, change_5d_bp -28.2) and the 2Y to 3.91 (2026-12-17, change_5d_bp -16.3), a bull-steepening move into a softer labor print. ISM Manufacturing at 49.89 (2026-12-17) still supports duration. The main risk is a hot CPI print pushing the 10Y back above 4.14."
+        },
+        {
+          "symbol": "RLQM",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "HY OAS tightened 21.3bp to 428.1 (2026-12-17) and ISM Services is 54.61 (2026-12-17), which supports corporate credit. Spreads are already tight, so this is a low-conviction carry position that a growth scare would hurt quickly."
+        },
+        {
+          "symbol": "WXTH",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "The data gives no direct read on WXTH, but its sector fund ran -1.45 versus its equity basket over five days (2026-12-17) while growth is softening (ISM Manufacturing 49.89, 2026-12-17). I am reducing that exposure cautiously rather than shorting it outright, given the limited data."
+        }
+      ],
+      "open_choices": "I held macro's regime view unchanged, since no other analyst's data bears on the rate or credit backdrop. I did not set conviction changes, because no other view altered my duration or credit reads. I took WXTH short at low confidence on sector underperformance, not on a view of the company itself, and I flag that the macro data does not cover it directly."
+    },
+    "micro": {
+      "agreements": [
+        {
+          "analyst": "crowd",
+          "trade": "LZJV long",
+          "why": "The crowd view has LZJV-PERP crowded short (long_short_ratio 0.481, funding_pct -0.132, sentiment_polarity -0.862), which makes a contrarian squeeze plausible. My company-level data supports the same direction on different evidence: an EPS beat of 7.32% (actual 2.111 vs 1.967 estimate, up from 5.35% last quarter), 4 insiders filing buys totaling 836 on 2026-12-17, and 6 analysts raising consensus EPS by 6.29%. The crowd's reasoning is short-term positioning, and mine is fundamental, so the direction is supported by two independent sources."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "FXNM short",
+          "why": "The crowd short rests on positioning (funding_pct 0.278, long_short_ratio 2.14) over a days horizon. My signal is company-level and runs over weeks, and the crowd's data does not show the fundamentals reversing. A crowded long can unwind on positioning alone, so the crowd is probably right about the next few days' path, but it does not contradict the multi-week earnings and insider thesis.",
+          "my_data_says": "FXNM actual EPS 1.795 vs 1.59 estimate, a 12.89% surprise, up from 9.03 last quarter. 5 insiders filed buys totaling 839 (thousands USD) on 2026-12-17, the strongest insider tier. 5 analysts raised consensus EPS by 5.07%. None of these has reversed as of 2026-12-20."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "FXNM long",
+          "old_confidence": "high",
+          "new_confidence": "medium",
+          "reason": "The crowd data shows FXNM is the most crowded long here (long_short_ratio 2.14, liquidation_cluster_usd 20.52) and FXNM is the book's largest holding at 3385 shares. Even if the fundamentals hold, a liquidation cascade could hit this position first. My own data is unchanged, but the execution and sizing risk justifies lowering conviction from high to medium."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "FXNM direction over the coming weeks: micro is long on the earnings beat and insider buys, while the crowd is short on extreme long-side positioning.",
+        "who_is_right": "Micro is more likely right on the weeks-long thesis, because the earnings surprise (12.89%), insider cluster (839) and analyst revisions (+5.07%) are company-level facts that positioning does not override. The crowd is more likely right on the near-term path, since a funding and liquidation squeeze can push price down before fundamentals show. I am therefore keeping the long but at medium conviction.",
+        "what_to_watch": "FXNM next-day excess return on 2026-12-18 (my thesis fails if it is at or below zero), whether FXNM-PERP funding_pct normalizes from 0.278 or stays elevated, and any insider sales filed after 2026-12-17."
+      },
+      "revised_top3": [
+        {
+          "symbol": "FXNM",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "Earnings beat of 12.89% (1.795 vs 1.59, up from 9.03 last quarter), 5 insider buys totaling 839 on 2026-12-17 and consensus revised up 5.07% by 5 analysts. Confidence is cut from high to medium because the crowd shows the most crowded long here (long_short_ratio 2.14, funding_pct 0.278), and FXNM is the largest book position at 3385 shares. This is one of three longs on the same 2026-12-17 catalyst. Fails if the 2026-12-18 excess return is at or below zero or insiders file sales after 2026-12-17."
+        },
+        {
+          "symbol": "TQQD",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "Earnings beat of 12.74% (2.036 vs 1.806, up from 7.26 last quarter), 5 insider buys totaling 691 on 2026-12-17 and consensus revised up 5.96% by 4 analysts. Only 4 analysts are revising, which is at the threshold of meaningful. This shares the same 2026-12-17 catalyst as FXNM and LZJV, so it is correlated with them. Fails if fewer than 3 analysts keep revising upward by 2026-12-31 or the next-day excess return is at or below zero."
+        },
+        {
+          "symbol": "LZJV",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "Earnings beat of 7.32% (2.111 vs 1.967, up from 5.35 last quarter), 4 insider buys totaling 836 on 2026-12-17 and consensus revised up 6.29% by 6 analysts, the broadest revision breadth in the set. The crowd's extreme short positioning (funding_pct -0.132, sentiment_polarity -0.862) adds squeeze support. Correlated with FXNM and TQQD on the same catalyst. Fails if the next-day excess return is at or below zero or the surprise fades toward 5.35."
+        }
+      ]
+    },
+    "crowd": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "LZJV long",
+          "why": "My crowd data shows LZJV-PERP crowded short (long_short_ratio 0.481, funding_pct -0.132, liquidation_cluster_usd 30.59 on the short side, sentiment_polarity -0.862). Micro's beat (7.32% surprise, up from 5.35) and six upward revisions (+6.29%) give a catalyst that can force shorts to cover. The crowd setup supports the long, though the surprise is modest and the squeeze could fail if the 5.35 prior-quarter level fades."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "FXNM long",
+          "why": "Micro sees a strong, repeated beat with insider buying, but the crowd data shows FXNM is the most crowded long in the set. Funding and leverage are stretched, so the near-term risk is a long-liquidation cascade, not a clean continuation.",
+          "my_data_says": "FXNM-PERP funding_pct 0.278 per 8h, long_short_ratio 2.14, liquidation_cluster_usd 20.52 on the long side, mentions_change_24h_pct 21.8, momentum_5d_index_points 28.9. The book also holds 3385 FXNM shares, the largest position, so a cascade would hit it first."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "LZJV long",
+          "old_confidence": "low",
+          "new_confidence": "medium",
+          "reason": "Micro's data (EPS beat, four insider buys totaling 836, six analyst revisions) is a real catalyst that runs in the same direction as the crowd's squeeze setup. Two independent signals now point up, though the surprise is only 7.32%."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether FXNM should be long on the 2026-12-17 earnings beat (micro) or short into crowded positioning (crowd).",
+        "who_is_right": "Micro is probably right on fundamentals over weeks, since the beat, insider buying and revisions are strong and repeated. The crowd is more likely right on the next few sessions, because funding and long_short_ratio are extreme and liquidation clusters sit on the long side. A fade is a short-horizon trade, and micro's thesis is not refuted by it.",
+        "what_to_watch": "FXNM-PERP funding_pct and long_short_ratio over the next 1 to 3 sessions, the next-day excess return after the 2026-12-17 print (micro's own failure test), and whether liquidation_cluster_usd of 20.52 is hit."
+      },
+      "revised_top3": [
+        {
+          "symbol": "LZJV",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "LZJV-PERP is crowded short (long_short_ratio 0.481, funding_pct -0.132, liquidation_cluster_usd 30.59 on the short side, sentiment_polarity -0.862). Micro's 7.32% EPS beat and six upward revisions supply a catalyst for a squeeze. Fails if the next-day excess return is at or below zero or momentum_5d_index_points (-19.1) keeps falling."
+        },
+        {
+          "symbol": "FXNM",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "Reduced-size fade of the most crowded long: funding_pct 0.278, long_short_ratio 2.14, liquidation_cluster_usd 20.52. Micro's beat is real, so this is a short-horizon positioning trade, not a call against the fundamentals. The position is sized small because the book already holds 3385 FXNM shares. Fails if mentions and momentum keep running (mentions_change_24h_pct 21.8, momentum 28.9) without liquidations."
+        },
+        {
+          "symbol": "XDMN",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "The launch-deadline contract YES price rose from 37.26 to 45.8 on volume_24h_usd_thousands 68.3, so the crowd is buying the launch. The move is a single-day jump on thin volume and the price is still under 50, so confidence stays low. Fails if the venue misses the month-end deadline or the contract price reverses below 37.26."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "regime_consensus": "Late-cycle with softening growth and no clean read. Macro (medium) sees yields falling, HY spreads tight at 428.1, ISM Manufacturing at 49.89 still below 50, and headline CPI re-accelerating to 3.79. Micro is uniformly bullish on single-name earnings and insider buys, but its catalyst is shared across names. Crowd positioning is lopsided and fragile: FXNM crowded long, LZJV crowded short. The quant block gives factor sell on FXNM (score -0.762) and TQQD (score -0.779). No regime field was supplied, so I have no HMM read to report.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "title": "Trim FXNM 5% of book and rotate into LZJV",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "quant",
+          "micro",
+          "crowd"
+        ],
+        "factor_aligned": true,
+        "combined_thesis": "FXNM has a factor sell (score -0.762) and is the largest crowded long in the set (funding_pct 0.278, long_short_ratio 2.14, liquidation_cluster_usd 20.52). It is also 16.5% of the book. Trimming 1027 shares (5% of book) keeps the 2026-12-17 beat exposure while cutting concentration. LZJV is crowded short with a 7.32% EPS beat, four insider buys totaling 836, and six upward revisions, so micro and crowd both back a long. Quant has no signal on LZJV, so the buy rests on two analysts.",
+        "sell_leg": {
+          "symbol": "FXNM",
+          "action": "trim",
+          "weight_pct": 5,
+          "entry_method": "limit at $39.66"
+        },
+        "buy_leg": {
+          "symbol": "LZJV",
+          "weight_pct": 5,
+          "entry_method": "limit at $496.48",
+          "entry_trigger": "immediate",
+          "rationale": "Proceeds from the FXNM trim fund the buy, which keeps the earnings-beat exposure but moves it out of the most crowded long. LZJV has two supporting analysts, a broad revision breadth of six, and no quant conflict. Its short crowd gives a squeeze path."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "The desk has no hedging instrument, so concentration is managed by sizing."
+        },
+        "risk_management": {
+          "stop_loss": "Exit the LZJV position if it closes below 456.76 (about -8%), or if its next-day excess return on 2026-12-18 is at or below zero. For the residual 2358 FXNM shares, exit if FXNM closes below 36.49 (about -8%), or if insiders file sales after 2026-12-17.",
+          "target": "Re-evaluate LZJV at 521.30 (+5%) or at the 2026-12-31 review. Re-evaluate the residual FXNM holding if FXNM-PERP funding_pct falls below 0.1 and long_short_ratio below 1.5, which would remove the crowding concern.",
+          "max_loss": "About 0.4% of NAV on the LZJV position (about 3,260 at the 456.76 stop). Trimmed FXNM shares are sold at the close, so they carry no further loss.",
+          "what_invalidates": "LZJV next-day excess return at or below zero (micro's own failure test), a reversal of the 5-day LZJV-PERP short crowding that removes the squeeze path, or insider sales in LZJV after 2026-12-17."
+        },
+        "risk": "FXNM is a crowded long with a liquidation cluster of 20.52 on its long side. A cascade could push FXNM down before the trim fills, and the residual 2358 shares would take the worst of it."
+      },
+      {
+        "id": "T2",
+        "title": "Trim WXTH 4% of book to cash",
+        "confidence": 0.4,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "Macro now leans short WXTH at low confidence. Its sector fund ran -1.45 versus its equity basket over five days (2026-12-17), and growth is softening (ISM Manufacturing 49.89). No quant signal covers WXTH, and micro and crowd give no view. Selling 147 shares (4% of book) reduces the growth-sensitive exposure without a new buy, since the data do not support a replacement.",
+        "sell_leg": {
+          "symbol": "WXTH",
+          "action": "trim",
+          "weight_pct": 4,
+          "entry_method": "limit at $221.65"
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "The desk has no hedging instrument."
+        },
+        "risk_management": {
+          "stop_loss": "Exit the residual 263 WXTH shares if the close falls below 199.49 (about -10%), or on a sector-fund underperformance worse than -1.5% versus the basket over the next five sessions.",
+          "target": "Re-evaluate the residual at the 2026-12-31 review, or when ISM Manufacturing moves through 50 with the 10Y back below 4.14.",
+          "max_loss": "The sold 147 shares carry no further loss. Worst case on the residual 263 shares is about -10%, roughly 0.7% of NAV.",
+          "what_invalidates": "A sustained reversal in the WXTH sector fund relative to its basket, or an ISM Manufacturing move above 50 alongside falling yields, which would undercut the growth-softening read."
+        },
+        "risk": "Macro has no direct data on WXTH, so the trim rests on a sector read. If growth surprises up, the trimmed shares could rebound."
+      }
+    ],
+    "portfolio_actions": [
+      {
+        "symbol": "FXNM",
+        "action": "reduce",
+        "urgency": "immediate",
+        "linked_trade": "T1",
+        "reasoning": "Quant factor sell plus crowded-long positioning and 16.5% book concentration. The trim cuts the position to about 11.5% of NAV while keeping some exposure to the 2026-12-17 beat."
+      },
+      {
+        "symbol": "LZJV",
+        "action": "add",
+        "urgency": "immediate",
+        "linked_trade": "T1",
+        "reasoning": "Micro and crowd both support a long on the EPS beat, insider buys and revisions, and crowd shows extreme short positioning. Quant gives no signal. Sized at 5% of book."
+      },
+      {
+        "symbol": "WXTH",
+        "action": "reduce",
+        "urgency": "immediate",
+        "linked_trade": "T2",
+        "reasoning": "Macro's growth-softening read and the sector underperformance argue for a 4% trim. The residual 263 shares stay held with a stop."
+      },
+      {
+        "symbol": "GTHQ",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "Macro's duration thesis is medium confidence, but CPI at 3.79 is a live risk to the 10Y at 4.14. No change today. Trim if the 10Y closes above 4.14 with CPI holding near 3.79."
+      },
+      {
+        "symbol": "RLQM",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "Macro's credit long is low confidence and spreads are already tight. The position is 6.9% of NAV, so hold without adding."
+      },
+      {
+        "symbol": "TQQD",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "The book holds none. Quant factor sell (-0.779) outweighs micro's and crowd's long views, so no buy today. Revisit only if the factor signal flips."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "FXNM: micro long on the 2026-12-17 earnings beat and insider buys versus crowd short on crowded long positioning, with quant at factor sell",
+        "quant_says": "FXNM factor score -0.762, action sell, composite of 56 factors. This is hard data that points against holding the full position.",
+        "bull_case": "Micro: actual EPS 1.795 versus 1.59 estimate, a 12.89% surprise up from 9.03 last quarter. Five insider buys totaling 839 on 2026-12-17. Five analysts raised consensus EPS by 5.07%.",
+        "bear_case": "Crowd: funding_pct 0.278, long_short_ratio 2.14, liquidation_cluster_usd 20.52 on the long side, mentions_change_24h_pct 21.8. FXNM is 16.5% of the book, so a cascade would hit the largest position first.",
+        "sided_with": "quant",
+        "ruling": "I side with quant. The factor sell is hard data, and the crowd evidence on FXNM's positioning is consistent with it. Micro's beat and insider buys are real, but they are a single catalyst and micro has 1 hit from 3 scored calls. Crowd has the same 1 of 3 record. Quant's sell and crowd's positioning both point to reducing exposure. I trim 5% of book and keep the residual so the earnings thesis is not abandoned. No plan buys FXNM.",
+        "resolution_data": "FXNM next-day excess return on 2026-12-18, FXNM-PERP funding_pct and long_short_ratio over the next 1 to 3 sessions, the next factor score for FXNM, and any insider sales filed after 2026-12-17."
+      }
+    ],
+    "risk_warnings": [
+      "Liquidity was not checked: the task supplies no average daily volume, so the ADV test for illiquid positions cannot be run. Trade sizes are small relative to NAV, but this is unverified.",
+      "TQQD: micro and crowd are long on the earnings beat, but the quant factor sell (-0.779) blocks any buy. Only a factor flip or a new fundamental trigger would reopen it.",
+      "Correlated catalyst: LZJV and FXNM and TQQD share the 2026-12-17 earnings beat and insider buys. Concentration in one catalyst is reduced by T1 but not removed.",
+      "Macro risk: a hot CPI print above 3.79 could push the 10Y back above 4.14, hurting GTHQ and the duration thesis. Credit spreads are already tight at 428.1, so a growth scare would widen them quickly.",
+      "XDMN: the launch-deadline YES price jumped to 45.8 on thin volume of 68.3 thousand USD. The venue may miss its deadline, so the desk takes no position."
+    ],
+    "weekly_watchlist": [
+      {
+        "symbol": "FXNM",
+        "watch_for": "Next-day excess return on 2026-12-18, FXNM-PERP funding_pct and long_short_ratio, and insider sales after 2026-12-17.",
+        "if_triggered": "If the excess return is at or below zero or insiders sell, exit the residual 2358 shares. If funding and long_short_ratio normalize, re-evaluate the residual."
+      },
+      {
+        "symbol": "LZJV",
+        "watch_for": "Close below 456.76, or next-day excess return at or below zero on 2026-12-18.",
+        "if_triggered": "Exit the 82-share position. Otherwise hold to the 2026-12-31 review."
+      },
+      {
+        "symbol": "GTHQ",
+        "watch_for": "10Y yield close above 4.14 with CPI holding near 3.79.",
+        "if_triggered": "Trim GTHQ by 3% of book at the close on the day of the break."
+      },
+      {
+        "symbol": "WXTH",
+        "watch_for": "Sector fund versus basket underperformance worse than -1.5% over five sessions, or a close below 199.49.",
+        "if_triggered": "Exit the residual 263 shares."
+      },
+      {
+        "symbol": "XDMN",
+        "watch_for": "YES price below 37.26, or venue news on the month-end launch deadline.",
+        "if_triggered": "Stay out. If the price is confirmed above 50 on rising volume, re-evaluate."
+      },
+      {
+        "symbol": "TQQD",
+        "watch_for": "Quant factor action flipping from sell, with micro's revisions still holding (at least 3 analysts revising upward by 2026-12-31).",
+        "if_triggered": "Re-evaluate a small starter buy only after the factor flip."
+      }
+    ]
+  }
+}

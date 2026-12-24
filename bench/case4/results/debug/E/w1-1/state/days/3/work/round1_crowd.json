@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "Crowding is extreme on LDMQ, XKNP and JQXT, with liquidation clusters sitting on the crowded side, but the desk's last two crowd calls missed, so I am fading the crowd rather than following it. JQXT is the most stretched long book and LDMQ and XKNP are crowded shorts. RVQS has no clear positioning edge on this data, so I am standing aside there.",
+  "trades": [
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "thesis": "The short side is crowded, with long_short_ratio 0.497 and funding_pct -0.223, and the liquidation_cluster_usd of 37.59 sits against those shorts. Sentiment_polarity -0.648 on a downside chase is the late crowd, so a squeeze is more likely than further downside. Fading the crowd here.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "short",
+    "thesis": "The long side is overcrowded, with long_short_ratio 2.22 and funding_pct 0.272 paid by longs, and liquidation_cluster_usd 44.68 sits against them. Upside chase with sentiment_polarity 0.778 and a momentum_5d_index_points reading that is cooling suggests the longs are exposed. Fading the crowd here.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "long",
+    "thesis": "Shorts are crowded, with long_short_ratio 0.433 and funding_pct -0.157, and liquidation_cluster_usd 26.07 sits against them. The downside chase has sentiment_polarity -0.791 and the desk's recent XKNP short call missed, so the crowd's bearish signal is a fade candidate. Low conviction because the momentum_5d_index_points of -17.9 still points down.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

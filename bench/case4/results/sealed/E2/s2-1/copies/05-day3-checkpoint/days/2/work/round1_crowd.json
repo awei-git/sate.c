@@ -1,0 +1,57 @@
+{
+  "value": {
+    "view": "All three perpetual swaps show crowded downside positioning with negative funding and long-short ratios well below one, and their news narratives are uniformly bearish. Crowded shorts with clustered liquidations above them raise squeeze risk, but the momentum signals are still negative, so I lean against the crowd only where the setup is most stretched. ZMLQ jumped sharply on the latest observation and the prediction market has limited evidence beyond that move.",
+    "trades": [
+      {
+        "symbol": "KZNH",
+        "direction": "long",
+        "thesis": "The long_short_ratio of 0.355 and funding_pct of -0.199 show a heavily crowded short side, while the liquidation_cluster_usd of 50.08 sits large enough to fuel a squeeze upward. The open_interest_usd_millions of 87.7 with oi_change_5d_pct of 29.8 means fresh shorts were added into the downside chase, and the momentum_5d_index_points of -27.8 suggests the move may be overextended.",
+        "evidence": [
+          "long_short_ratio 0.355",
+          "funding_pct -0.199",
+          "liquidation_cluster_usd 50.08",
+          "oi_change_5d_pct 29.8",
+          "momentum_5d_index_points -27.8"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "LDJQ",
+        "direction": "long",
+        "thesis": "The long_short_ratio of 0.419 and funding_pct of -0.172 indicate crowded shorts, and the liquidation_cluster_usd of 33.68 is a squeeze trigger against that side. The oi_change_5d_pct of 24.52 shows positioning built up quickly, while the news_narrative sentiment_polarity of -0.736 is extreme enough to be a contrarian signal.",
+        "evidence": [
+          "long_short_ratio 0.419",
+          "funding_pct -0.172",
+          "liquidation_cluster_usd 33.68",
+          "oi_change_5d_pct 24.52",
+          "sentiment_polarity -0.736"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "CZLQ",
+        "direction": "short",
+        "thesis": "CZLQ is the least crowded of the three, with a long_short_ratio of 0.561 that is closer to balance, and its liquidation_cluster_usd of 26.44 is the smallest. The momentum_5d_index_points of -19.7 and mentions_change_24h_pct of 37.7 still point to continued selling pressure, so I expect it to keep lagging the benchmark.",
+        "evidence": [
+          "long_short_ratio 0.561",
+          "liquidation_cluster_usd 26.44",
+          "momentum_5d_index_points -19.7",
+          "mentions_change_24h_pct 37.7"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "ZMLQ",
+        "direction": "long",
+        "thesis": "The yes_price_pct rose from 36.36 to 57.01 in a single observation, showing strong buying interest in the launch deadline contract. The volume_24h_usd_thousands of 70.7 is modest, so the move may not be fully priced, and I lean toward continued upward repricing.",
+        "evidence": [
+          "yes_price_pct 57.01",
+          "yes_price_pct 36.36",
+          "volume_24h_usd_thousands 70.7"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

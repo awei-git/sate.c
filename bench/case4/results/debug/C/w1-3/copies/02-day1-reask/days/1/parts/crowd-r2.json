@@ -1,0 +1,23 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "JQXT short",
+    "why": "Micro's JQXT short rests on a second consecutive EPS miss (-17.1% after -7.83%), three same-day insider sells and a -7.86% consensus cut. My data shows JQXT-PERP crowded short with negative funding, so the crowd side is already stretched, but the fundamental signal is independent and strong. I agree on direction but size it smaller given my squeeze warning."
+   },
+   {
+    "analyst": "micro",
+    "trade": "XKNP short",
+    "why": "Micro's XKNP short is consistent with my XKNP-PERP read: longs are crowded (long_short_ratio 2.02, funding 0.138, OI up 25.47% over 5 days) with an upside-chase narrative. An earnings miss plus insider selling supports a flush. I agree, though the 355-share book long means a partial hedge rather than a full reversal, as I had proposed."
+   },
+   {
+    "analyst": "macro",
+    "trade": "QNTZ long",
+    "why": "Macro's QNTZ long is a credit-carry call on HY OAS compressing 32.2 bp over 5 days. Crowd data does not cover credit spreads, so I cannot confirm it, but nothing in my data contradicts it. I hold no view on it and note the rate-driven risk Macro flags."
+   }
+  ]
+ },
+ "run": "crowd-r2-0006",
+ "task": "desk-days.t0006"
+}

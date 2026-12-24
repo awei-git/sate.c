@@ -1,0 +1,55 @@
+{
+  "value": {
+    "view": "Three of the four names show a one-sided crowd that could be squeezed. LDMQ and JQXT are crowded short with negative funding, while XKNP is crowded long with positive funding. RVQS has rallied sharply on a month-end launch deadline that looks optimistic.",
+    "trades": [
+      {
+        "symbol": "LDMQ",
+        "direction": "long",
+        "thesis": "The crowd is short: long_short_ratio 0.413 and funding_pct -0.282, with downside chase sentiment_polarity -0.865 and a liquidation_cluster_usd of 20.23 on the crowded short side. A short squeeze is plausible if sellers are forced to cover.",
+        "evidence": [
+          "0.413",
+          "-0.282",
+          "-0.865",
+          "20.23"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "JQXT",
+        "direction": "long",
+        "thesis": "Shorts dominate with long_short_ratio 0.408 and funding_pct -0.229, and 415 mentions show heavy attention to the downside chase. The liquidation_cluster_usd of 25.09 on the crowded side makes a squeeze up a real risk.",
+        "evidence": [
+          "0.408",
+          "-0.229",
+          "415",
+          "25.09"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "XKNP",
+        "direction": "short",
+        "thesis": "Longs are crowded: long_short_ratio 2.34 and funding_pct 0.197, with upside chase sentiment_polarity 0.638. The liquidation_cluster_usd of 36.87 sits on the long side, so a long flush would be the likely squeeze.",
+        "evidence": [
+          "2.34",
+          "0.197",
+          "0.638",
+          "36.87"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "RVQS",
+        "direction": "short",
+        "thesis": "yes_price_pct rose to 43.78 from 32.28 in price_history on volume of 46.4 thousand. A launch matching system by month end looks too optimistic, so the rally may be overpriced, though my data is thin here.",
+        "evidence": [
+          "43.78",
+          "32.28",
+          "46.4"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

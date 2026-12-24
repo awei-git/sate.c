@@ -1,0 +1,77 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "crowd",
+    "trade": "JQXT long",
+    "why": "Macro backdrop supports a contrarian long. HY OAS fell -52.8bp over 5 days to 327.8 and the 10Y fell -19.6bp to 4.37 (both 2026-12-17), so risk appetite is improving while crowd sentiment_polarity of -0.731 and long_short_ratio of 0.352 show shorts crowded. My data supports the direction but not a large size."
+   },
+   {
+    "analyst": "micro",
+    "trade": "JQXT long",
+    "why": "My data cannot test the 19.54% EPS beat, but the risk-on credit tape (HY OAS 327.8, 2026-12-17) makes an earnings-led long more tenable. ISM Services at 54.98 (released 2026-12-17; prior 51.47 from 2026-11-19, which is stale) points to expanding demand. I accept the direction at medium confidence."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "LDMQ short",
+    "why": "Fading an upside chase runs against the easing financial conditions in my data. A short on a name the book already holds would only hedge the existing position, not add edge.",
+    "my_data_says": "HY OAS -52.8bp over 5 days to 327.8 and 10Y -19.6bp to 4.37 (both 2026-12-17) show easing conditions. Book holds 8553 LDMQ shares with cash of 263712.86 (as given in my task)."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "XKNP short",
+    "why": "Crowded longs in a strengthening demand regime tend to persist longer than a low-confidence short allows. The crowd's own sentiment_polarity of 0.846 and mentions_24h of 351 show the narrative is still building.",
+    "my_data_says": "ISM Services 54.98 from 51.47 (released 2026-12-17; prior 2026-11-19 is stale) indicates expanding services demand. ISM Manufacturing 52.48 from 50.51 (2026-12-17) confirms the breadth."
+   },
+   {
+    "analyst": "micro",
+    "trade": "LDMQ long",
+    "why": "My data does not contradict the direction, but high confidence is too high. The book already holds 8553 LDMQ shares, and unemployment rose to 4.62 from 4.46 (2026-12-17), which narrows growth upside. I cap this at medium.",
+    "my_data_says": "Unemployment 4.62 vs 4.46 (2026-12-17). The 8553-share LDMQ position is large relative to the book, and my data cannot measure its correlation with the duration and credit calls."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "QHQJ long",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Neither micro nor crowd touches the rate view. A strong ISM (Manufacturing 52.48, Services 54.98; 2026-12-17) remains the main risk to the yield-down call, so conviction is held, not raised."
+   },
+   {
+    "trade": "QNTZ long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Crowd's extreme long crowding in LDMQ and XKNP (funding 0.169 and 0.272) raises liquidation risk for risk assets. That reinforces keeping the credit long small."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "LDMQ direction: micro long (high) against crowd short (medium)",
+   "who_is_right": "Micro is more likely right on the weeks horizon. Five insiders bought 704 thousand and consensus EPS rose 9.09%, company-level signals the crowd data cannot see. Crowd is right only about near-term liquidation risk (long_short_ratio 2.42, funding 0.169). The horizons differ, so both can hold; I side with micro on direction and cap it at medium because of the concentration in my book.",
+   "what_to_watch": "Insider sale filings within 30 days, and whether long_short_ratio falls from 2.42 while open_interest_usd_millions gives back its 14.25 five-day rise."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QHQJ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "10Y at 4.37 (-19.6bp over 5 days) and 2Y at 3.42 (-28.5bp), both 2026-12-17. Market terminal at 3.43 is well below ffr at 4.01, so the market prices more cuts than the dots. Core PCE eased to 2.97 from 3.33 (2026-12-17). Entry about 85, stop about 82, target about 88. Main risk is the strong ISM prints (Manufacturing 52.48, Services 54.98; Services prior 2026-11-19 is stale)."
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Micro and crowd agree on direction. Macro backdrop supports it: HY OAS fell -52.8bp to 327.8 (2026-12-17). Crowded shorts (long_short_ratio 0.352, funding -0.136) can squeeze. Risk is that sentiment_polarity of -0.731 deepens before it turns, so size stays modest."
+   },
+   {
+    "symbol": "QNTZ",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "HY OAS at 327.8 and the HY-minus-IG differential at 224.3 bp (both 2026-12-17) show spreads tightening. Unemployment rising to 4.62 from 4.46 (2026-12-17) caps how far they can compress. Entry about 62, stop about 59, target about 65. Kept small because crowd long-side liquidation risk is elevated."
+   }
+  ]
+ },
+ "run": "macro-r2-0011",
+ "task": "desk-days.t0011"
+}

@@ -1,0 +1,70 @@
+{
+  "companies": [
+    {
+      "symbol": "ZQNX",
+      "name": "Zeqanoxi systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 1.415,
+        "estimate_eps_usd": 1.247,
+        "surprise_pct": 13.47,
+        "previous_surprise_pct": 6.18
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "buy",
+        "insiders": 4,
+        "total_usd_thousands": 627
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 6,
+        "consensus_eps_change_pct": 8.14
+      }
+    },
+    {
+      "symbol": "KMZH",
+      "name": "Kemazohi systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 2.287,
+        "estimate_eps_usd": 2.073,
+        "surprise_pct": 10.32,
+        "previous_surprise_pct": 9.01
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "buy",
+        "insiders": 5,
+        "total_usd_thousands": 628
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 6,
+        "consensus_eps_change_pct": 7.04
+      }
+    },
+    {
+      "symbol": "VRXS",
+      "name": "Veraxosi systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 1.644,
+        "estimate_eps_usd": 1.443,
+        "surprise_pct": 13.93,
+        "previous_surprise_pct": 8.71
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "buy",
+        "insiders": 3,
+        "total_usd_thousands": 788
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 6,
+        "consensus_eps_change_pct": 4.53
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+# The desk's seven agents run on the small model of the case, called as bench/case3/call_model.py
+# calls it. The tuner runs on the large one.
+models:
+  - {id: small, provider: claude-cli, model: claude-haiku-5-5, version: "5.5", family: claude,
+     effort: low, timeout_s: 300}
+  - {id: careful, provider: claude-cli, model: claude-fable-5-2, version: "5.2", family: claude,
+     effort: medium, timeout_s: 600}
+# The lines are for the largest task there is, a change: the tuner's own calls, and the runs the
+# engine tries its proposal with, which are charged to the same task. A change stays under 3 USD:
+# the call that crosses the money line is the last one, so the line leaves room for that call.
+# A part of a day is a task of its own and is given far less by the adapter
+# (bench/case4/run_package.py, PART): one model call when nothing is asked again, nine at most.
+budget:
+  - {dimension: money_usd, warning: 1.5, hard_cap: 2.5}
+  - {dimension: model_calls, warning: 60, hard_cap: 90}
+  - {dimension: attempts, warning: 30, hard_cap: 45}
+  - {dimension: tool_calls, warning: 60, hard_cap: 90}
+  - {dimension: delegations, warning: 3, hard_cap: 5}
+regression: {select: 10}
+claim_window_s: 600

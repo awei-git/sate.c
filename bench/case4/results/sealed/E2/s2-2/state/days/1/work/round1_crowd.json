@@ -1,0 +1,51 @@
+{
+  "value": {
+    "view": "The desk sees three perpetual swaps where the crowd is lopsided and liquidation clusters sit on the crowded side, so the likelier next move is a squeeze against that crowd. The launch contract is the only prediction-market read, and its rising yes price looks more like momentum than evidence that the deadline will hold.",
+    "trades": [
+      {
+        "symbol": "LDJQ",
+        "direction": "long",
+        "thesis": "The crowd is short: long_short_ratio is 0.492 and funding_pct is -0.192, so shorts are paying to hold. A liquidation_cluster_usd of 33.07 sits against that crowded short side, so a rally could force shorts to cover. The downside chase narrative with a polarity of -0.866 is the crowd talking itself further into the trade.",
+        "evidence": [
+          "0.492",
+          "-0.192",
+          "33.07"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "CZLQ",
+        "direction": "short",
+        "thesis": "The crowd is long: long_short_ratio is 1.89 and funding_pct is 0.159, so longs are paying to hold. A liquidation_cluster_usd of 22.27 sits on that crowded long side, so a dip could trigger forced selling. The upside chase narrative with a polarity of 0.549 suggests the crowd is still adding to the same trade.",
+        "evidence": [
+          "1.89",
+          "0.159",
+          "22.27"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "KZNH",
+        "direction": "long",
+        "thesis": "The crowd is short: long_short_ratio is 0.567 and funding_pct is -0.279, which is the most negative funding on the desk. A liquidation_cluster_usd of 28.38 sits against the crowded shorts, and open interest grew by oi_change_5d_pct of 28.53, so new shorts were added into the crowd. Conviction is lower because the sentiment_polarity of -0.723 is less extreme than LDJQ's.",
+        "evidence": [
+          "0.567",
+          "-0.279",
+          "28.38"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "ZMLQ",
+        "direction": "short",
+        "thesis": "The yes price moved from 34.86 to 42.07 in one day on a volume_24h_usd_thousands of 65.8, which looks like momentum rather than new information about a matching system going live. Launch deadlines on a venue like this usually slip, so I lean toward the contract lagging. The volume is thin, so conviction is low.",
+        "evidence": [
+          "42.07",
+          "34.86"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

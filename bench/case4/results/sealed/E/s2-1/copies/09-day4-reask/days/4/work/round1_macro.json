@@ -1,0 +1,14 @@
+{
+ "view": {
+  "view": "Growth is cooling: ISM manufacturing fell to 49.27 and payrolls slowed to 154, while CPI eased to 2.83 and yields dropped across the curve. Credit spreads have tightened and all three funds are ahead of their benchmarks over the past week, which leaves little room for a fresh equity or credit call. I am taking only the duration long, reading the other way from my recent duration shorts that missed.",
+  "trades": [
+   {
+    "symbol": "XMDW",
+    "direction": "long",
+    "thesis": "Manufacturing ISM fell to 49.27 and payrolls slowed to 154 while CPI eased to 2.83, and the ten-year yield at 3.87 still sits well above the market's terminal rate of 2.88. This is a reversal of my recent duration shorts, which missed, so conviction is kept low.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

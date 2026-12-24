@@ -1,0 +1,64 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "crowd",
+    "trade": "RWBQ short",
+    "why": "The crowd's short on the most crowded long fits the macro tape. HY OAS is 349.3 (2026-12-17), up 36.6bp over 5 days, and the 30Y is 4.89 (2026-12-17), up 25.5bp over 5 days, so adding long beta into a crowded name looks fragile. My data does not reach RWBQ itself, so I agree on the factor backdrop, not on the name."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "QCCC short",
+    "why": "The same factor logic applies. Widening HY and rising long yields make a crowded long more vulnerable. My data cannot test the liquidation cluster, so I accept only the risk-off overlay, not the crowd's positioning read."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "QCCC long",
+    "why": "Micro rates this high confidence on an EPS beat and insider buys. The macro tape is adverse to adding equity beat exposure in the same week that credit is repricing. IG OAS is 114.0 and HY minus IG is 235.3, both from 2026-12-17, which shows credit stress is building even as single-name data improves. Micro's name-level evidence is sound, but high confidence overstates how much it can offset a backdrop that is moving against risk.",
+    "my_data_says": "HY OAS 349.3, up 36.6bp over 5 days (2026-12-17). 30Y 4.89, up 25.5bp over 5 days (2026-12-17). VIX 17.23 in contango (2026-12-17), so equity-vol stress is not yet priced, which means the market has not yet moved to hedge this risk."
+   },
+   {
+    "analyst": "micro",
+    "trade": "TTLX long",
+    "why": "Micro is medium-confidence long on TTLX. I cannot test the single name, but my data argues against sizing up cyclical beta. ISM Manufacturing is 49.39 (2026-12-17), still in contraction, and CPI is 3.88 yoy (2026-12-17) against 2.98 on 2026-11-19, so rates are likely to stay restrictive. I disagree on sizing, not on the name's signals.",
+    "my_data_says": "ISM Manufacturing 49.39 (2026-12-17), still in contraction. CPI 3.88 yoy (2026-12-17) versus 2.98 (2026-11-19). 30Y 4.89 (2026-12-17)."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "TTLX long",
+    "why": "The crowd's low-confidence long on TTLX goes against its own downside-chase read, with polarity -0.803 and 399 mentions. My data cannot see the name, but a rising-rate regime with widening HY is not a clean backdrop for adding a long into a short-crowded book that is already held.",
+    "my_data_says": "30Y 4.89, up 25.5bp over 5 days (2026-12-17). HY OAS 349.3, up 36.6bp over 5 days (2026-12-17)."
+   }
+  ],
+  "conviction_changes": [],
+  "biggest_disagreement": {
+   "topic": "Whether single-name earnings beats and same-day insider buys (micro's QCCC, RWBQ and TTLX longs) can override a backdrop of rising long yields and widening credit spreads.",
+   "who_is_right": "Micro is more likely right on the idiosyncratic beats, since that is the only evidence that can speak to those names. Macro is more likely right on how much broad beta to add, because HY OAS and the 30Y are moving against risk. For QCCC specifically, micro's high confidence is too high for a backdrop this adverse, so I would size it lower than micro does.",
+   "what_to_watch": "The next HY OAS print against 349.3 (2026-12-17). If HY tightens back below that level while the 30Y stays below 4.89 (2026-12-17), micro's longs gain a supportive backdrop and my short BXMN view weakens. If HY widens further, the macro view is confirmed and micro's longs carry more risk."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LVPZ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "The 30Y at 4.89 (2026-12-17), up 25.5bp over 5 days, and CPI at 3.88 (2026-12-17) keep duration under pressure. The book is long LVPZ (297 shares), so this short is a hedge against the book's own rate exposure and should be sized that way, not as a standalone bet."
+   },
+   {
+    "symbol": "ZZPG",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "HY OAS widened 36.6bp to 349.3 (2026-12-17), with the same rate and growth pressure on the corporate bond basket. IG OAS at 114.0 (2026-12-17) is low, which limits downside, and I have no micro or crowd data on this name, so I hold it at low confidence."
+   },
+   {
+    "symbol": "BXMN",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "ISM Manufacturing at 49.39 (2026-12-17) is still in contraction, and HY widened to 349.3 (2026-12-17). VIX at 17.23 in contango (2026-12-17) shows equity-vol stress is not yet priced. The main offset is ISM Services at 53.4 (2026-12-17), which could keep broad equities supported."
+   }
+  ]
+ },
+ "run": "macro-r2-0018",
+ "task": "desk-days.t0018"
+}

@@ -1,0 +1,14 @@
+{
+ "view": {
+  "view": "Yields fell across the curve over the window, with the 10Y at 3.87 and the 30Y at 4.56, while the policy rate sits at 4.22 against a market terminal of 2.88. Labor is softening (unemployment 4.46 from 4.13, payrolls 154 from 199) and CPI eased to 2.83 from 3.56, which supports duration. Credit spreads have tightened and the sector backdrop is mixed, and my recent short calls have missed, so I am standing aside on DGQJ and WFSX.",
+  "trades": [
+   {
+    "symbol": "XMDW",
+    "direction": "long",
+    "thesis": "The 10Y yield is at 3.87 and was down 14.5bp over the window, and the 30Y is at 4.56, down 26.2bp, so the government bond basket has rallied and XMDW has outperformed it by 2.28 percent. Unemployment rising to 4.46 from 4.13 and payrolls slowing to 154 from 199 point to further easing pressure on yields. The market terminal of 2.88 sits well below the policy rate of 4.22, which leaves room for duration to keep gaining if the labor data continues to soften.",
+    "conviction": "medium"
+   }
+  ]
+ },
+ "failure": null
+}

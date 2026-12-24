@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "micro": "I disagree on TQQD and LZJV. Your TQQD short is the same crowded-short squeeze risk the crowd analyst flags: short_long ratio 0.396 with funding at -0.175, and a squeeze would hit a short that already missed. Your FXNM short and the crowd's FXNM short agree, so that one is settled. On LZJV I have no macro view, but your EPS beat with insider buying is a fundamental signal the crowd does not address. Your recent record is 2 of 6, with the last two calls both misses, which is weak support for conviction on any single name. Your LZJV long has hit twice, so I give that call some weight.",
+   "crowd": "Your fade logic is sound on the crowded side, and your scored record is the strongest on the desk at 6 of 9, which earns your sizing. I disagree on LZJV: a 2.18 long-short ratio and 0.206 funding do point to a flush risk, but your own LZJV long has hit recently, and the micro's beat-plus-insider-buying signal is a reason the crowd may keep buying. I give way on TQQD. Your squeeze argument on crowded shorts is persuasive, and the micro's TQQD short missed. I hold my GTHQ and WXTH shorts since neither of you covers them."
+  },
+  "revised_top3": [
+   {
+    "symbol": "GTHQ",
+    "direction": "short",
+    "note": "held. Core PCE at 3.12 and a 30Y at 4.34 still pressure long duration, though my scored macro record is only 3 of 7, so conviction stays low."
+   },
+   {
+    "symbol": "WXTH",
+    "direction": "short",
+    "note": "held. HY OAS widened 51.4 bp and VIX sits at 24.2, which argues for risk-off pressure on broad equity baskets; conviction low."
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "long",
+    "note": "gave way to crowd. Shorts are crowded (long_short_ratio 0.396, funding -0.175) with a 42.59 liquidation cluster on the short side, and the micro's recent TQQD short missed, so I now lean toward a squeeze over a further EPS-driven drop."
+   }
+  ]
+ },
+ "failure": null
+}

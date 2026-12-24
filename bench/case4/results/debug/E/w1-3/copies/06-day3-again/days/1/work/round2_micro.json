@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "The rate and credit read is coherent and I take it as backdrop. It doesn't change my three names, which rest on company-level EPS misses, consensus cuts and insider selling. I hold no positions in QHQJ, QNTZ or HBQF, so there is no direct conflict. A 10Y at 4.32 with CPI rising to 3.47 would normally pressure long-duration names, which fits your QHQJ short, but I have not tested that against single-name data. On HBQF, slowing payrolls (177) and unemployment at 4.56 cut against the ISM-driven long, so I would also treat it as low conviction.",
+   "crowd": "The squeeze risk is a fair point on JQXT (long_short_ratio 0.445, largest liquidation cluster at 56.49) and on LDMQ (0.588, funding -0.257). I treat it as a reason to size down, not to flip. Crowding tells me the shorts are popular, not that the misses have reversed. Nothing in the crowd data offsets JQXT's -17.1 surprise or the consensus cuts. I hold both shorts, with reduced size on JQXT given the squeeze setup. On XKNP we agree on direction, but my reason is the deeper miss and the consensus cut, not the crowded-long fade, so your signal is a useful second line of support. I have no view on RVQS from the data I hold."
+  },
+  "revised_top3": [
+   {
+    "symbol": "JQXT",
+    "direction": "short",
+    "note": "held; crowd is long on squeeze risk, which I weighed as a sizing issue, not a reason to flip. Highest conviction given the -17.1 surprise."
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "note": "held; crowd is also short, on fade-the-crowded-long grounds, which independently supports the miss-and-cut thesis."
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "note": "held; crowd is long on squeeze risk, but the miss deepened from -7.69 to -8.13 and consensus was cut, so the fundamental trend stands."
+   }
+  ]
+ },
+ "failure": null
+}

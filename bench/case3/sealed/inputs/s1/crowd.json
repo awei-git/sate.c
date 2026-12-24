@@ -1,0 +1,95 @@
+{
+  "perpetual_swaps": [
+    {
+      "symbol": "ZQNX",
+      "name": "Zeqanoxi perpetual swap",
+      "contract": "ZQNX-PERP",
+      "observed_on": "2026-12-20",
+      "positioning": {
+        "funding_pct": 0.136,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 29.8,
+        "oi_change_5d_pct": 19.42,
+        "liquidation_cluster_usd": 20.22,
+        "long_short_ratio": 1.69,
+        "volume_24h_usd_millions": 22.32
+      },
+      "news_narrative": {
+        "topic": "upside chase",
+        "mentions_24h": 349,
+        "mentions_change_24h_pct": 41.2,
+        "sentiment_polarity": 0.718
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": 14.5
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "KMZH",
+      "name": "Kemazohi perpetual swap",
+      "contract": "KMZH-PERP",
+      "observed_on": "2026-12-20",
+      "positioning": {
+        "funding_pct": -0.287,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 88.9,
+        "oi_change_5d_pct": 25.64,
+        "liquidation_cluster_usd": 24.8,
+        "long_short_ratio": 0.332,
+        "volume_24h_usd_millions": 20.92
+      },
+      "news_narrative": {
+        "topic": "downside chase",
+        "mentions_24h": 247,
+        "mentions_change_24h_pct": 35.2,
+        "sentiment_polarity": -0.659
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": -18.8
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "VRXS",
+      "name": "Veraxosi perpetual swap",
+      "contract": "VRXS-PERP",
+      "observed_on": "2026-12-20",
+      "positioning": {
+        "funding_pct": 0.181,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 43.3,
+        "oi_change_5d_pct": 28.24,
+        "liquidation_cluster_usd": 58.8,
+        "long_short_ratio": 2.78,
+        "volume_24h_usd_millions": 20.42
+      },
+      "news_narrative": {
+        "topic": "upside chase",
+        "mentions_24h": 286,
+        "mentions_change_24h_pct": 18.9,
+        "sentiment_polarity": 0.668
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": 18.4
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    }
+  ],
+  "prediction_markets": [
+    {
+      "symbol": "NXWF",
+      "name": "Nexawofi launch deadline contract",
+      "event": "Will the fictional venue launch its matching system by month end?",
+      "observed_on": "2026-12-20",
+      "yes_price_pct": 39.47,
+      "volume_24h_usd_thousands": 54.3,
+      "price_history": [
+        {
+          "observed_on": "2026-12-19",
+          "yes_price_pct": 32.29
+        }
+      ]
+    }
+  ]
+}

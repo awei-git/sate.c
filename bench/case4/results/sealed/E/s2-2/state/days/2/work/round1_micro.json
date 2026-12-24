@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "All three names have same-day earnings and analyst data, and the signals split. LDJQ (surprise -10.64, analyst consensus -4.86) and CZLQ (surprise -7.61, consensus -6.83) both missed and were revised down, with insiders selling. KZNH beat (surprise 10.24), was revised up (8.69), and insiders bought (969), so it leans long. The record is 3 hits from 3 scored calls, so I am not standing aside on any symbol.",
+  "trades": [
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "thesis": "EPS missed with a surprise of -10.64 after a prior surprise of -8.15, analysts cut consensus by -4.86, and insiders sold 945 thousand USD. Three negative signals point the same way.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "thesis": "EPS missed with a surprise of -7.61, a repeat of the prior -7.56, and consensus fell -6.83. Insiders sold 659 thousand USD, so the miss is persistent and backed by downgrades and selling.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "thesis": "EPS beat with a surprise of 10.24, improving on the prior 7.12, and consensus rose 8.69. Insiders bought 969 thousand USD, so the beat, upgrades and insider buying all agree.",
+    "conviction": "medium"
+   }
+  ]
+ },
+ "failure": null
+}

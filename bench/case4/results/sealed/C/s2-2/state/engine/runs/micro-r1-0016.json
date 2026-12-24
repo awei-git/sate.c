@@ -1,0 +1,88 @@
+{
+ "task_id": "desk-days.t0016",
+ "agent": "micro-r1",
+ "run_id": "micro-r1-0016",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Company-level data only, so no market regime call. Three names report on 2026-12-17 with strong earnings signals: LDJQ beat by 10.68% and KZNH beat by 12.89%, while CZLQ missed by -16.48%. Insider activity lines up with each earnings signal: five insiders bought LDJQ for 643 thousand USD and five bought KZNH for 712 thousand USD, while three insiders sold CZLQ for 868 thousand USD. All three signals are dated today, so none are decaying.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "LDJQ reported EPS of 1.99 against an estimate of 1.798, a 10.68% surprise that is well above the 5% strong threshold and extends a prior beat of 9.38%. Five insiders bought for a total of 643 thousand USD on 2026-12-17, the strongest insider tier, and seven analysts lifted consensus EPS by 4.64%. Insider and earnings signals are both current, so they can anchor the trade.",
+    "risk": "A reversal in the 4.64% consensus upgrade or insider selling filed after 2026-12-20 would weaken the thesis. Also, the 643 thousand USD total is spread across five insiders, so no single purchase is at or above the 500 thousand USD single-transaction threshold.",
+    "time_horizon": "weeks",
+    "target_return": "5"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "KZNH beat with actual EPS of 1.506 against an estimate of 1.334, a 12.89% surprise, following a prior beat of 7.93%. Five insiders bought for 712 thousand USD, and four analysts raised consensus by 6.41%, which is meaningful at 3 or more analysts. The book already holds 1188 shares, so this adds to an existing position.",
+    "risk": "The analyst count is only 4, close to the 3-analyst minimum, so a single downgrade before 2026-12-31 would make the consensus signal inconclusive. A close below the 2026-12-17 earnings-day price would also challenge the thesis.",
+    "time_horizon": "weeks",
+    "target_return": "5"
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "CZLQ missed with EPS of 1.201 against an estimate of 1.438, a -16.48% surprise, its second straight miss after -8.02%. Three insiders sold for 868 thousand USD, and seven analysts cut consensus by -5.67%. The earlier CZLQ short on day 2 missed, so confidence is capped at medium.",
+    "risk": "The book holds 75 CZLQ shares, so a short call that reverses could create a loss on that position. A new insider purchase or an upward analyst revision filed before 2026-12-31 would invalidate the short thesis.",
+    "time_horizon": "weeks",
+    "target_return": "3"
+   }
+  ],
+  "portfolio_concern": "The book is concentrated in long positions in LDJQ (1364 shares) and KZNH (1188 shares), which both rely on earnings and insider signals from the same day. Cash of 119813.76 is large relative to the position sizes, so the book is not fully deployed but is directionally one-sided on two names.",
+  "blind_spot": "I cannot see post-earnings price action, guidance language, or the size of the insider purchases relative to each insider's total holdings, so I cannot tell whether the 643 and 712 thousand USD buys are large or routine for those insiders."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.00269,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 12.326121807098389,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "ed0455dbb88b3fa7",
+    "outcome": "ok",
+    "elapsed_s": 0.0704340934753418,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "a3d5616aa8a1f5ca",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

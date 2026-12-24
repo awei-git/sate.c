@@ -1,0 +1,24 @@
+{
+ "question": "002-adopt_or_rollback",
+ "answer": "approve",
+ "by": "owner",
+ "error": "e0001",
+ "state": {
+  "settles": "002-adopt_or_rollback",
+  "adopted": true,
+  "closed": false,
+  "why": "approved by a person (bench/case4/change_package.py settle)",
+  "original_input": true,
+  "source": "prompts",
+  "name": "cio",
+  "version": "v2",
+  "readback": true,
+  "rollback_to": "v1"
+ },
+ "package_changed": [
+  "agents/cio.yaml",
+  "cases.yaml"
+ ],
+ "version": "v2",
+ "said": "adopted in this state and written into the package: agents/cio.yaml, cases.yaml. Every other state takes the new text the next time it is opened"
+}

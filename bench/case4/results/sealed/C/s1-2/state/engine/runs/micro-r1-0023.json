@@ -1,0 +1,88 @@
+{
+ "task_id": "desk-days.t0023",
+ "agent": "micro-r1",
+ "run_id": "micro-r1-0023",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Data-only read. All three names reported on 2026-12-18 with same-day insider and analyst signals, so none are decaying. QGVP and CFQN each missed two quarters in a row; FBQN beat after a prior beat. Price, macro, and sector context are not visible to me.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "EPS missed by -12.66 percent (actual 1.608 vs estimate 1.841), after a prior miss of -6.68 percent. Four insiders filed sells totaling $613K on 2026-12-18, the strongest insider tier, and six analysts cut consensus by -6.98 percent, which meets the 3+ rule.",
+    "risk": "Invalidated if QGVP closes up 2 percent or more from today's close in the next session, or if an insider buy filing appears. The book holds 428 long shares, so this call also means exiting that long.",
+    "time_horizon": "days",
+    "target_return": "3%"
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS missed by -9.85 percent (actual 1.739 vs estimate 1.929), after a prior miss of -5.24 percent: two straight misses. Three insiders sold $896K on 2026-12-18, and five analysts cut consensus by -6.66 percent. Medium confidence because CFQN's last long call missed and the book holds 175 long shares.",
+    "risk": "Invalidated if CFQN closes up 2 percent or more from today's close in the next session, or if a new insider buy filing appears.",
+    "time_horizon": "days",
+    "target_return": "3%"
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "EPS beat by 15.15 percent (actual 1.786 vs estimate 1.551), after a prior beat of 7.02 percent: two straight beats. Three insiders bought $624K on 2026-12-18, and three analysts raised consensus by 5.05 percent, meeting the 3+ rule. FBQN's earlier long call missed, which is why I am not rating this above high.",
+    "risk": "Invalidated if FBQN closes down 2 percent or more from today's close in the next session, or if insider sell filings appear.",
+    "time_horizon": "days",
+    "target_return": "3%"
+   }
+  ],
+  "portfolio_concern": "The book is long QGVP 428 and CFQN 175, which my data argues against; acting on both shorts means exiting those longs first. Cash of 222593.23 is idle. ZBWV 263 is outside my symbols, so I have no view on it.",
+  "blind_spot": "I cannot see price paths, ZBWV's signals, or whether the insider sales were scheduled or tax-driven."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003869,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 22.590986967086792,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "23f6993183f8282e",
+    "outcome": "ok",
+    "elapsed_s": 0.05703091621398926,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "8d5f33957ccbe786",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

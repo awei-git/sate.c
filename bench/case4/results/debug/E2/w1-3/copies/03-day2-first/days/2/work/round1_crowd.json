@@ -1,0 +1,55 @@
+{
+  "value": {
+    "view": "Three of the four names are crowded, and the crowd has piled into the same side of each one. LDMQ and XKNP are overloaded on the long side, while JQXT is overloaded on the short side, so the liquidation clusters sit where a reversal would hurt most. RVQS is only a small move on thin volume, so I hold a low-conviction view there.",
+    "trades": [
+      {
+        "symbol": "LDMQ",
+        "direction": "short",
+        "thesis": "The crowd is long and very one-sided: long_short_ratio is 2.42, funding_pct is 0.169, and sentiment_polarity is 0.709 on an upside-chase narrative. The liquidation_cluster_usd of 20.28 sits on that crowded long side, so a modest move down could trigger forced selling. My information gap is the same as the desk's: few mentions of that cluster.",
+        "evidence": [
+          2.42,
+          0.169,
+          0.709,
+          20.28
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "JQXT",
+        "direction": "long",
+        "thesis": "The crowd is short and extreme: long_short_ratio is 0.352, funding_pct is -0.136, and sentiment_polarity is -0.731 on a downside-chase narrative. The largest liquidation_cluster_usd on the desk, 45.3, sits on that short side, so a squeeze upward is the main risk for shorts. Momentum of -29.5 is already stretched, which argues against following the downside move.",
+        "evidence": [
+          0.352,
+          -0.136,
+          -0.731,
+          45.3
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "XKNP",
+        "direction": "short",
+        "thesis": "This is the most crowded long on the desk: funding_pct is 0.272, the highest of the three swaps, with long_short_ratio at 2.43 and open_interest_usd_millions at 58.1. The liquidation_cluster_usd of 38.53 sits on the long side, and oi_change_5d_pct of 26.69 shows leverage still being added into the rally. That leaves the position exposed to a flush.",
+        "evidence": [
+          0.272,
+          2.43,
+          58.1,
+          38.53
+        ],
+        "conviction": "high"
+      },
+      {
+        "symbol": "RVQS",
+        "direction": "short",
+        "thesis": "The yes_price_pct moved up from 34.64 to 40.08, but volume_24h_usd_thousands of 65.6 is thin for a deadline contract. Nothing in the data shows a crowded position that could squeeze in either direction. I lean against the move because a launch-by-month-end deadline is easy to miss and thin buying can fade quickly.",
+        "evidence": [
+          40.08,
+          34.64,
+          65.6
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

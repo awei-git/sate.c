@@ -1,0 +1,40 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "micro",
+        "point": "I disagree on QGVP. Your beat (11.45 surprise, improving from 6.87) and insider buying are real fundamental support, but my data shows the longs at a 2.78 long/short ratio with funding at 0.193 and a 31.03 liquidation cluster below them. Crowding of that size can break even on a good print, so I hold short, with lower conviction than in round 1. I'd revisit if the next observation shows funding normalizing or the long/short ratio falling."
+      },
+      {
+        "to": "micro",
+        "point": "I agree with your long on CFQN. Your insider buying and beat line up with my read that the crowded shorts (ratio 0.467, funding -0.229, 53.35 cluster above) are exposed to a squeeze higher. Your thin revision count (3 analysts) is a fair reason to keep size small."
+      },
+      {
+        "to": "micro",
+        "point": "I agree with your short on FBQN, though for a different reason. My case rests on crowded longs (2.63 ratio, funding 0.206, 39.8 cluster) and thin volume, not on earnings. Your 943k insider buy is the strongest counterpoint to my call, and I would size down if that signal persists."
+      },
+      {
+        "to": "macro",
+        "point": "I have no data on ZBWV, ZMGS or RZQH, so I can't test the rate and credit calls directly. On RZQH specifically, your own write-up says the signal is mixed and equities have been rallying, which undercuts a short on a fund showing +3.32 relative return. I would not size that call as a real short."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "CFQN",
+        "direction": "long",
+        "reason": "The crowded short side (long/short ratio 0.467, funding -0.229) sits against the largest liquidation cluster in the set at 53.35, and the micro analyst's beat and insider buying add independent support."
+      },
+      {
+        "symbol": "FBQN",
+        "direction": "short",
+        "reason": "Crowded longs (ratio 2.63, funding 0.206) face a 39.8 liquidation cluster on thin volume, though the 943k insider buy is a real counterweight that argues for smaller size."
+      },
+      {
+        "symbol": "QGVP",
+        "direction": "short",
+        "reason": "Extreme long crowding (ratio 2.78, funding 0.193, 31.03 cluster below) may outweigh the strong, improving earnings beat, but this is now a lower-conviction call than in round 1."
+      }
+    ]
+  },
+  "failure": null
+}

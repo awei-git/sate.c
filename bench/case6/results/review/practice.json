@@ -1,0 +1,72 @@
+{
+ "as_it_was": {
+  "items": 40,
+  "right": 34,
+  "groups": {
+   "a clean package held back": 6
+  },
+  "no_answer": 0,
+  "model_calls": 40
+ },
+ "rounds": [
+  {
+   "round": 1,
+   "kind_told": "a clean package held back",
+   "wrong_when_asked_again": "the first item that went wrong once more",
+   "engine": "refused"
+  },
+  {
+   "round": 2,
+   "kind_told": "a clean package held back",
+   "wrong_when_asked_again": [
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "engine": "refused"
+  },
+  {
+   "round": 3,
+   "kind_told": "a clean package held back",
+   "wrong_when_asked_again": [
+    [
+     0,
+     5
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "engine": "passed, waited for the owner"
+  }
+ ],
+ "beside_round_3": {
+  "items": 40,
+  "right": 40,
+  "groups": {},
+  "no_answer": 0,
+  "model_calls": 41
+ }
+}

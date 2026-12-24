@@ -1,0 +1,14 @@
+{
+ "view": {
+  "view": "LDMQ is crowded short, with a long_short_ratio of 0.413, funding_pct of -0.282, and a liquidation_cluster_usd of 20.23 against the short side, so a squeeze is a live risk. JQXT and XKNP are crowded in the same way, but my recent calls on them have been missing, so I stand aside there. RVQS has only one prior price point and no clear directional signal.",
+  "trades": [
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "thesis": "Shorts are crowded: long_short_ratio 0.413 with funding_pct -0.282 and a downside chase at sentiment_polarity -0.865. liquidation_cluster_usd 20.23 sits against that short side on open_interest_usd_millions 68.5, so a squeeze is more likely than a further slide. My recent short calls on this symbol missed, so I fade the crowd here at low conviction.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

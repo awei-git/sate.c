@@ -1,0 +1,114 @@
+{
+ "task_id": "desk-days.t0027",
+ "agent": "crowd-r2",
+ "run_id": "crowd-r2-0027",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "FXNM short",
+    "why": "Crowd data shows FXNM-PERP as crowded long: funding_pct 0.155 per 8h, long_short_ratio 1.97, oi_change_5d_pct 23.21, and mentions_change_24h_pct 34.6. Micro's independent fundamental read of a -13.45% miss, insider selling of 898 thousand USD and a -6.54% consensus cut points the same way. Both lenses say the long side is vulnerable, so the positioning risk and the fundamental deterioration reinforce each other."
+   },
+   {
+    "analyst": "macro",
+    "trade": "RLQM short",
+    "why": "I have no RLQM perp or crowd data, so I cannot test the HY-spread thesis. I do not agree or disagree on substance. I note that macro's concern about crowded credit and duration exposure is consistent with the liquidation-cluster risk I see in the perps, which argues for sizing the book's longs down rather than adding."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "LZJV long",
+    "why": "Micro's high-confidence long rests on an 18.08% beat, 807 thousand USD of insider buying and a 5.61% consensus raise. My crowd data shows the long side is the most crowded in the set, with long_short_ratio 2.18, funding_pct 0.206 per 8h and liquidation_cluster_usd 35.38 against open_interest_usd_millions 34.3. Strong fundamentals do not stop a crowded long from unwinding on a timing basis.",
+    "my_data_says": "LZJV-PERP long_short_ratio 2.18, funding_pct 0.206 per 8h, liquidation_cluster_usd 35.38 vs open_interest_usd_millions 34.3, sentiment_polarity 0.852 with an extended upside-chase narrative."
+   },
+   {
+    "analyst": "micro",
+    "trade": "TQQD short",
+    "why": "Micro's short is on a miss and insider selling, which I accept as a fundamental read. But my data shows TQQD-PERP as the most crowded short book, with long_short_ratio 0.396 and funding_pct -0.175 per 8h, so shorts are paying to hold. The liquidation cluster of 42.59 sits above the short side, so a squeeze is the main near-term risk. A short here is a crowded-trade bet, not a clean one.",
+    "my_data_says": "TQQD-PERP long_short_ratio 0.396, funding_pct -0.175 per 8h, liquidation_cluster_usd 42.59, momentum_5d_index_points -22.8, sentiment_polarity -0.602."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "FXNM short",
+    "old_confidence": "medium",
+    "new_confidence": "high",
+    "reason": "Micro's independent data (a -13.45% miss, 898 thousand USD of insider selling, three consensus cuts totalling -6.54%) confirms the fundamental side of the crowd's short thesis. My medium call rested on crowding alone. The two lenses now agree, though I keep sizing reduced because the crowding signal is about timing."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Direction of LZJV over the next session: micro sees a fundamental long (beat, insider buying, analyst raise), while crowd data sees a crowded long that is exposed to a liquidation cascade.",
+   "who_is_right": "Micro is more likely right on direction, because insider buying of 807 thousand USD plus a beat and consensus raise are durable fundamental anchors, and crowd data is a timing and squeeze-risk signal rather than a directional thesis. My LZJV short is a contrarian, low-confidence bet on the crowd unwinding, so I keep it small.",
+   "what_to_watch": "LZJV-PERP funding_pct and long_short_ratio over the next 1-2 sessions. If funding falls toward zero and open interest drops while price holds, the crowd is unwinding and my short gains. If funding stays above 0.2 per 8h while price rises, micro's long is validated and my short should be closed."
+  },
+  "revised_top3": [
+   {
+    "symbol": "FXNM",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "FXNM-PERP is crowded long (funding_pct 0.155 per 8h, long_short_ratio 1.97, oi_change_5d_pct 23.21, liquidation_cluster_usd 30.04). Micro's -13.45% miss, 898 thousand USD of insider selling and -6.54% consensus cut confirm the fundamental drag, so the crowded side has a reason to unwind. Size stays reduced given crowding timing risk, and the 906-share long position in the book conflicts with this call."
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "LZJV-PERP is the most crowded long book in the set (long_short_ratio 2.18, funding_pct 0.206 per 8h, liquidation_cluster_usd 35.38 vs open_interest_usd_millions 34.3). This is a contrarian bet against micro's high-confidence fundamental long (18.08% beat, 807 thousand USD insider buying). Keep it small and close it if funding stays above 0.2 with price rising."
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "TQQD-PERP is the most crowded short book (long_short_ratio 0.396, funding_pct -0.175 per 8h, liquidation_cluster_usd 42.59 above the short side). Micro's short on a -9.77% miss and insider selling is fundamentally sound, but the squeeze risk from crowded shorts makes a tactical long a contrarian play. Momentum_5d_index_points of -22.8 means the downside could persist first, so keep this small."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003717,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 17.957585096359253,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "b5de3070edf83452",
+    "outcome": "ok",
+    "elapsed_s": 0.06888389587402344,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "7792d5c54c8cf686",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

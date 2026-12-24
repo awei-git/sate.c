@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "All three names missed EPS estimates and their surprises worsened from the prior period, with insiders selling and analysts cutting consensus. The deterioration is sharpest at JQXT, so I lean short across the desk, with most conviction in JQXT.",
+    "trades": [
+      {
+        "symbol": "JQXT",
+        "direction": "short",
+        "thesis": "The surprise_pct of -17.1 is a sharp step down from previous_surprise_pct of -7.83, a large deterioration in a single quarter. Insiders filed a sell with total_usd_thousands of 927, and consensus_eps_change_pct of -7.86 shows analysts are cutting numbers after the miss. Post-earnings drift and the combination of insider and analyst signals suggest it will lag the benchmark next day.",
+        "evidence": [
+          -17.1,
+          -7.83,
+          927,
+          -7.86
+        ],
+        "conviction": "high"
+      },
+      {
+        "symbol": "XKNP",
+        "direction": "short",
+        "thesis": "The surprise_pct of -11.67 is worse than previous_surprise_pct of -8.16, so the miss is widening. Insiders sold with total_usd_thousands of 862, and consensus_eps_change_pct of -8.91 is the steepest analyst cut in the set. The direction of revisions points to continued underperformance versus the benchmark.",
+        "evidence": [
+          -11.67,
+          -8.16,
+          862,
+          -8.91
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "LDMQ",
+        "direction": "short",
+        "thesis": "The surprise_pct of -8.13 is only slightly worse than previous_surprise_pct of -7.69, so the deterioration is the mildest of the three. Insiders sold with total_usd_thousands of 807 and consensus_eps_change_pct is -5.43, which still leans negative. The signal is directionally consistent but weak, so conviction is low.",
+        "evidence": [
+          -8.13,
+          -7.69,
+          807,
+          -5.43
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

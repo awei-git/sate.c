@@ -1,0 +1,49 @@
+# Recorded model replies for projects/sql-agent, by case id: what the model answered
+# when its cases ran live. The tests replay them.
+beans-in-all:
+  analyst:
+  - call:
+      tool: sql_db_list_tables
+      args:
+        db: garden
+        input: ''
+  - call:
+      tool: sql_db_schema
+      args:
+        db: garden
+        input: harvest
+  - call:
+      tool: sql_db_schema
+      args:
+        db: garden
+        input: plot
+  - call:
+      tool: sql_db_query
+      args:
+        db: garden
+        input: SELECT SUM(h.kg) AS total_kg FROM harvest h JOIN plot p ON h.plot_id = p.id WHERE p.crop = 'beans'
+  - artifact:
+      sql: SELECT SUM(h.kg) AS total_kg FROM harvest h JOIN plot p ON h.plot_id = p.id WHERE p.crop = 'beans'
+      result_mark: cf1b1ee6720b
+beds-never-harvested:
+  analyst:
+  - call:
+      tool: sql_db_list_tables
+      args:
+        db: garden
+        input: ''
+  - call:
+      tool: sql_db_schema
+      args:
+        db: garden
+        input: harvest, plot
+  - call:
+      tool: sql_db_query
+      args:
+        db: garden
+        input: SELECT DISTINCT p.bed FROM plot p WHERE NOT EXISTS (SELECT 1 FROM harvest h WHERE h.plot_id = p.id)
+          LIMIT 10;
+  - artifact:
+      sql: SELECT DISTINCT p.bed FROM plot p WHERE NOT EXISTS (SELECT 1 FROM harvest h WHERE h.plot_id = p.id) LIMIT
+        10;
+      result_mark: 9d199e8562e0

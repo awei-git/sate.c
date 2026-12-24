@@ -1,0 +1,88 @@
+{
+ "task_id": "desk-days.t0023",
+ "agent": "micro-r1",
+ "run_id": "micro-r1-0023",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Company-level data only. All three names missed EPS estimates on 2026-12-21, with insider selling and downward analyst revisions, which points to a weak near-term setup. I cannot see macro, sector, or price data, so this view is limited to earnings and insider signals.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "EPS missed: actual_eps_usd 1.735 against estimate_eps_usd 1.924 gives surprise_pct -9.82, a strong miss, following previous_surprise_pct -6.67. Five insiders filed sales totalling 717 (total_usd_thousands) on 2026-12-21, and six analysts cut consensus_eps_change_pct -5.34, both strong and recent signals pointing down.",
+    "risk": "The book already holds 8553 LDMQ shares, so this short reduces an existing long rather than adding exposure. The call is invalidated if an insider buy filing or upward revisions from 3 or more analysts appear within 30 days.",
+    "time_horizon": "weeks",
+    "target_return": "5"
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS missed: actual_eps_usd 1.81 against estimate_eps_usd 2.041 gives surprise_pct -11.32, the largest miss in the set, after previous_surprise_pct -9.05. Three insiders sold 927 (total_usd_thousands) on 2026-12-21, and three analysts cut consensus_eps_change_pct -5.91, so the signal is strong despite the small analyst count.",
+    "risk": "My last JQXT long (d3-micro-2) missed with excess -0.0484, and the earlier short (d1-micro-1) also missed, so this record is weak. The call is invalidated if JQXT outperforms the benchmark by 5 or more in the next 5 trading days.",
+    "time_horizon": "weeks",
+    "target_return": "4"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS missed: actual_eps_usd 1.811 against estimate_eps_usd 1.98 gives surprise_pct -8.54, after previous_surprise_pct -5.86. Three insiders sold 649 (total_usd_thousands) on 2026-12-21, and five analysts cut consensus_eps_change_pct -7.25, the steepest revision of the three names.",
+    "risk": "My last XKNP short (d3-micro-3) missed with excess 0.050282, so this view is not yet confirmed. The call is invalidated if insider buying or upward analyst revisions appear within 30 days.",
+    "time_horizon": "weeks",
+    "target_return": "3"
+   }
+  ],
+  "portfolio_concern": "The three shorts share one catalyst, the 2026-12-21 earnings misses plus insider selling, so they are correlated and not independent bets. The LDMQ short also sells into an existing 8553-share long, and cash is 258295.01. I have no data on HBQF, QHQJ, QNTZ or RVQS, so I made no calls on them.",
+  "blind_spot": "I cannot see price levels, short availability or borrow cost, market or sector moves, or whether the earnings misses were already priced in. I also cannot see any company-level data for the four symbols without data."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003513,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 19.003787994384766,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "748ae77172be3404",
+    "outcome": "ok",
+    "elapsed_s": 0.0626220703125,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "c20915b4a3b87c25",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

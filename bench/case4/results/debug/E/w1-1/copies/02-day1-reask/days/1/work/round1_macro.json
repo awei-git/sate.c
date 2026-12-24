@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "Yields are rising across the curve, with the 10Y at 4.32 after a 13.2 bp move, while CPI at 3.47 and core PCE at 2.35 are both firmer. Labor is cooling, with unemployment at 4.56 from 3.66, but high-yield spreads tightened by -32.2 to 421.0. That mix argues for underweighting duration and holding credit.",
+  "trades": [
+   {
+    "symbol": "QHQJ",
+    "direction": "short",
+    "thesis": "The 10Y yield is 4.32 after rising 13.2 in the recent week, and CPI is 3.47 and still firming, so rates pressure favors shorting duration. The fund has already lagged its benchmark by -3.12.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "QNTZ",
+    "direction": "long",
+    "thesis": "High-yield OAS narrowed by -32.2 to 421.0 while the credit fund has outperformed its corporate bond basket by 1.28. Spreads tightening alongside a rates-driven sell-off supports holding credit.",
+    "conviction": "medium"
+   }
+  ]
+ },
+ "failure": null
+}

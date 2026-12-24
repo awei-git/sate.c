@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "micro": "Micro's QGVP and CFQN shorts rest on EPS misses that widened, insider selling, and consensus cuts. That is a coherent set of signals, but micro's record is 3 hits in 9 with the last two scored calls both misses, so I give it limited weight. I do not trade QGVP, CFQN or FBQN, so I have no direct position against micro. My macro read of weakening credit and risk appetite is consistent with pressure on weaker earnings names, but it does not confirm the single-name picture. I do not give way on my own calls.",
+   "crowd": "Crowd's QGVP and FBQN longs rest on negative funding, low long/short ratios and liquidation clusters against shorts, which is a squeeze thesis. Crowd's record is 2 hits in 7, and the squeeze case runs against micro's shorts on QGVP and micro's longs on FBQN. The macro backdrop of HY spreads widening and ISM contracting argues against a sustained squeeze in risk assets, so I see the crowd thesis as the weaker one, though I cannot verify the liquidation data myself. I do not trade these names and am not opposed to crowd through a position of my own."
+  },
+  "revised_top3": [
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "note": "held. HY OAS widened 49.8 bp to 324.2 and ZMGS trails its corporate bond basket by -3.32 percent. Macro's short calls on ZMGS have hit twice in a row."
+   },
+   {
+    "symbol": "RZQH",
+    "direction": "short",
+    "note": "held at low conviction. Risk-off credit and ISM at 48.6 support relative weakness against the broad equity basket. My most recent RZQH short missed, so I keep this one small."
+   }
+  ]
+ },
+ "failure": null
+}

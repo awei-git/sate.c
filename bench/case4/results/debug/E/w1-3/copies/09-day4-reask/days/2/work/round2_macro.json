@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "micro": "Your three longs rest on surprise, revision and insider data, which is company-level evidence. My macro inputs (yields, PCE, OAS, ISM) do not speak to JQXT, LDMQ or XKNP, so I have no macro view to set against yours on these names and I am not overriding you. Your JQXT short scored as a miss on excess +0.050597, which argues for caution on reversing that stance on surprise data alone. The same beat-and-insider pattern across all three is consistent, but it is also what a crowded market would look like, so I would size the longs as you already have, with LDMQ and XKNP at the lower end.",
+   "crowd": "Your positioning case is the most specific evidence in the set: long-short ratios of 2.42 and 2.43, positive funding, and liquidation clusters on the crowded side for LDMQ and XKNP. Your XKNP short scored as a hit at -0.031598, and your JQXT long at low conviction was a hit at +0.050597. Your LDMQ long missed, so I would not lean on the LDMQ fade as a clean signal either. I have no macro basis to take a side on single-name crowding, so I am not opposing you on these names, but I would not add to the LDMQ or XKNP longs on the micro data while the crowd data is this stretched."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QHQJ",
+    "direction": "long",
+    "note": "held. Yields fell to 4.37 and the market terminal of 3.43 sits well below the policy rate of 4.01, so the cut pricing still supports the government bond basket. The dots-minus-futures gap of 29.1 is the main risk and I am not changing the view on that."
+   },
+   {
+    "symbol": "QNTZ",
+    "direction": "long",
+    "note": "held at low conviction. HY-to-IG spread of 224.3 and an HY OAS change of -52.8 still show tightening, but IG OAS at 103.5 limits further upside, so I keep sizing small."
+   }
+  ]
+ },
+ "failure": null
+}

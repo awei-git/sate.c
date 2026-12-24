@@ -1,0 +1,232 @@
+{
+ "task_id": "desk-days.t0021",
+ "agent": "cio",
+ "run_id": "cio-0021",
+ "status": "accepted",
+ "artifact": {
+  "regime_consensus": "Analysts and the factor model agree on a late-cycle, easing-rate backdrop with calm credit: 10Y at 3.82 (down 28.3 bp over 5 days), HY minus IG at 245.8 bp, and the market terminal rate at 2.76 against FFR of 4.18. Activity is mixed (ISM Manufacturing 48.8, ISM Services 53.28), and core PCE of 2.98 is the main upside risk to the rate view. Only three symbols (LDMQ, JQXT, XKNP) have company data. The HMM regime model is not in the data, so no regime-model read is included. Factor signals are JQXT buy (+0.631) and XKNP hold (+0.208). Single-name crowding is extreme in JQXT and XKNP, so positioning risk is high even where fundamentals point one way.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Rotate XKNP into JQXT on fundamentals and factor buy",
+    "confidence": 0.6,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "micro",
+     "quant"
+    ],
+    "factor_aligned": true,
+    "combined_thesis": "XKNP has a consecutive earnings miss (13.17% after 8.08%), four insider sales totalling 942 thousand dollars, and a 5.09% consensus cut, and the macro analyst also shorts it. The quant composite is only hold (+0.208), so the case for selling is fundamental rather than factor-led. JQXT has two earnings beats, three insider buys totalling 796 thousand dollars, and a factor buy (+0.631). The crowd short on JQXT rests on crowded longs (long_short_ratio 2.22) and a flush risk that the crowd's own track record (3 of 7) does not support strongly. I trim XKNP by 3% of book and buy JQXT with the proceeds at 3% of book.",
+    "sell_leg": {
+     "symbol": "XKNP",
+     "action": "trim",
+     "weight_pct": 3,
+     "entry_method": "limit at $233.66"
+    },
+    "buy_leg": {
+     "symbol": "JQXT",
+     "weight_pct": 3,
+     "entry_method": "limit at $499.79",
+     "entry_trigger": "immediate",
+     "rationale": "Quant buy signal and micro earnings and insider support over weeks. Sized to 3% so the book stays below the 40% cap and the position stays small against crowded positioning."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "No hedge instrument exists in the desk's symbol set. Exposure is managed through sizing and the stop."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the JQXT tranche if the next session closes below 499.79 (the 2026-12-18 close), which is the micro invalidation level, or if it trades below 474.80 (5% under entry) at any time.",
+     "target": "Re-evaluate at 519.78 (+4%, the micro target) or when the long_short_ratio falls below 1.5 with funding still positive.",
+     "max_loss": "About 0.15% of nav on the new JQXT tranche at the 5% stop. The XKNP trim reduces exposure and carries no loss.",
+     "what_invalidates": "JQXT closes below 499.79 in the next session, or a second consecutive quarter of consensus reversal. For the XKNP trim to be wrong, XKNP would need a next-quarter beat of at least 5% or a positive consensus turn within 30 days."
+    },
+    "risk": "Crowded JQXT longs (long_short_ratio 2.22, funding 0.272, 44.68 liquidation cluster on the long side) could trigger a flush that takes JQXT below the stop before the fundamentals show up in price."
+   },
+   {
+    "id": "T2",
+    "title": "Trim unverified HBQF weight to cash",
+    "confidence": 0.4,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "HBQF is 14.18% of nav and no micro or crowd data covers it, so its underperformance cannot be checked for company-specific versus sector-wide causes. The macro short is low conviction and rests on a relative lag of 2.73% over 5 days, against ISM Services at 53.28, which argues against a broad sell-off. The macro analyst's own record includes a missed HBQF long on day 1. Trimming 2% of book reduces the unverified weight without taking a full directional bet, and the proceeds stay in cash until a second source confirms the view.",
+    "sell_leg": {
+     "symbol": "HBQF",
+     "action": "trim",
+     "weight_pct": 2,
+     "entry_method": "limit at $399.47"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "No hedge instrument exists in the desk's symbol set. The trim itself reduces exposure to an unverified name."
+    },
+    "risk_management": {
+     "stop_loss": "Review on 2026-12-23. Exit the remaining 189 shares if HBQF closes below 379.50 (5% under today's close), or if a company-level negative datapoint appears.",
+     "target": "Re-evaluate when the relative lag versus the broad equity basket closes, or on the next macro print that changes the services or manufacturing picture.",
+     "max_loss": "About 0.6% of nav on the remaining HBQF position at the 5% stop, and about 0.4% for the full position if it fell 10% before review.",
+     "what_invalidates": "Strong ISM Services continuing above 53 and falling yields lifting equities broadly, which would reverse the relative weakness, or evidence that HBQF's lag is sector-wide and not company-specific."
+    },
+    "risk": "HBQF could continue to lag sharply on a company-specific event that the desk cannot see, and a trim keeps the book exposed to the remaining 189 shares."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "JQXT",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Adds 37 shares (3% of book) at 499.79 on the quant buy and micro fundamentals. Crowd short is treated as a near-term flush risk, not a weeks-horizon invalidator."
+   },
+   {
+    "symbol": "XKNP",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Sells 79 shares (3% of book) at 233.66, leaving 83 shares. Micro and macro short views are supported by a consecutive miss and insider selling, and the quant signal is only hold."
+   },
+   {
+    "symbol": "HBQF",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T2",
+    "reasoning": "Sells 31 shares (2% of book) at 399.47, leaving 189 shares. The unverified low-conviction short is trimmed, with proceeds held in cash."
+   },
+   {
+    "symbol": "LDMQ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Largest position at 8553 shares (16.97% of nav). Micro's earnings and insider support is offset by crowd flags on the liquidation cluster and two missed calls, so no add is made today."
+   },
+   {
+    "symbol": "QHQJ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Rate-sensitive duration position supported by macro (10Y down 28.3 bp, terminal rate 2.76 against FFR 4.18). Macro's record is 2 of 5, and core PCE of 2.98 is the risk, so no add is made until the next inflation print."
+   },
+   {
+    "symbol": "QNTZ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Low-conviction credit long supported by calm credit spreads. ISM Manufacturing at 48.8 is a downside risk, and macro's record on QNTZ is mixed, so the position is held without change."
+   },
+   {
+    "symbol": "RVQS",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Small position (0.99% of nav) with no company, macro or crowd data today, so no view is formed and the position is held."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "JQXT: micro long on earnings and insider buying against crowd short on crowded longs and flush risk",
+    "quant_says": "Factor composite is buy at +0.631 across 47 factors, which is hard data favouring the long.",
+    "bull_case": "Two consecutive earnings beats (10.07% and 8.15%), three insider buys totalling 796 thousand dollars, and seven analyst revisions up 6.12%, with micro's record at 4 of 6.",
+    "bear_case": "Crowded longs (long_short_ratio 2.22, funding 0.272, 44.68 liquidation cluster on the long side) and an upside chase (sentiment 0.778, momentum 14.8). The crowd's record is 3 of 7, and its JQXT short was scored as a miss on day 2.",
+    "sided_with": "quant",
+    "ruling": "I side with quant (buy). Factor evidence is hard data and outweighs the crowd's positioning-only short, whose record is weaker than micro's. Crowding is a timing risk that the 5% stop and the next-session close test address. No plan sells JQXT. T1 buys 37 shares.",
+    "resolution_data": "The next session's close against the 2026-12-18 close of 499.79, the long_short_ratio falling from 2.22, and whether the 44.68 long-side liquidation cluster is tested."
+   },
+   {
+    "topic": "XKNP: micro and macro short on consecutive miss and insider selling against crowd long on a short squeeze",
+    "quant_says": "Factor composite is hold at +0.208. It does not confirm a short or a long, so it is neutral on the direction.",
+    "bull_case": "Crowd: shorts are crowded (long_short_ratio 0.433, funding -0.157), sentiment is -0.791, and a squeeze could follow.",
+    "bear_case": "A consecutive miss (13.17% after 8.08%), four insider sales totalling 942 thousand dollars, and a 5.09% consensus cut, with micro's record at 4 of 6 and macro's view agreeing on direction.",
+    "sided_with": "micro",
+    "ruling": "I side with micro (short). Fundamental deterioration is more durable than crowding, which can persist without a squeeze. The crowd's record is 3 of 7 and its XKNP short was scored as a miss on day 2. The squeeze risk is a timing risk. No plan buys XKNP. T1 trims 79 shares.",
+    "resolution_data": "The next-quarter beat or miss, any consensus turn within 30 days, XKNP funding_pct and long_short_ratio over the next 2 sessions, and whether mentions_24h keeps rising."
+   }
+  ],
+  "risk_warnings": [
+   "Crowded positioning in JQXT (long_short_ratio 2.22) and XKNP (long_short_ratio 0.433) raises the risk of sharp reversals and squeezes that move prices before the company data shows up.",
+   "Core PCE of 2.98 and CPI of 3.01 are hot, so a higher-than-expected print could push the 10Y above 4.0 and hit the duration position QHQJ and rate-sensitive longs such as LDMQ and JQXT.",
+   "LDMQ is 16.97% of nav with 8553 shares and a 37.59 liquidation cluster, so a reversal in that single name would have a large effect on the book. ADV and order book depth are not in the data, so the ADV-based liquidity test could not be run and slippage budgets are not set. Fills are assumed at the given closes."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "JQXT",
+    "watch_for": "Next session close against 499.79 (the 2026-12-18 close), and whether long_short_ratio falls from 2.22.",
+    "if_triggered": "If the close is below 499.79, exit the T1 JQXT tranche under the stop. If the close holds above 519.78, re-evaluate the target."
+   },
+   {
+    "symbol": "XKNP",
+    "watch_for": "Next-quarter earnings outcome, consensus revisions within 30 days, and funding_pct and long_short_ratio over the next 2 sessions.",
+    "if_triggered": "If a next-quarter beat of 5% or more, or a positive consensus turn, occurs, buy back the trimmed shares and drop the short. If funding turns sharply negative with a rising squeeze signal, reassess the short."
+   },
+   {
+    "symbol": "HBQF",
+    "watch_for": "Review on 2026-12-23: HBQF close against 379.50, and any company-level news or earnings data.",
+    "if_triggered": "If HBQF closes below 379.50, exit the remaining 189 shares. If a company-level positive datapoint appears, close the short view and hold the remainder."
+   },
+   {
+    "symbol": "LDMQ",
+    "watch_for": "Next earnings print, and consensus cut below 0 within 30 days, along with the liquidation cluster of 37.59.",
+    "if_triggered": "If earnings miss or consensus turns negative, reduce LDMQ. Do not add until the crowd flags clear."
+   },
+   {
+    "symbol": "QHQJ",
+    "watch_for": "10Y above 4.0 and core PCE above 2.98 at the next print.",
+    "if_triggered": "If the 10Y moves above 4.0, reduce QHQJ and review the duration view."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.00883,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 42.96312189102173,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "cf15c9419fb66dd8",
+    "outcome": "ok",
+    "elapsed_s": 0.06301617622375488,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "0d8844fc53d11bab",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

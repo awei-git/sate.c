@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Day 3 is a bearish single-stock earnings read, not a regime call. FXNM (surprise_pct -7.52, previous -5.71), TQQD (surprise_pct -8.93, previous -8.77) and LZJV (surprise_pct -18.88, previous -7.61) all missed EPS on 2026-12-18, with 4-5 insiders filing sells the same day and consensus revisions negative (-8.76, -4.34, -7.72). Two consecutive misses in the same direction are not the 3+ quarter pattern the thresholds require, but the sell clusters and the size of the misses are strong enough to anchor shorts. The desk's long FXNM and LZJV calls have missed or only just hit, which argues against adding longs. The universe offers only three symbols with data, so I can make three calls, not five.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "LZJV",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "LZJV's surprise_pct of -18.88 on 2026-12-18 (actual_eps_usd 0.984 vs estimate 1.213) is far above the 5% strong-miss threshold, and the prior quarter was also a miss at -7.61. Four insiders filed sells totaling total_usd_thousands 623 the same day, and 7 analysts moved consensus_eps_change_pct -7.72, so the private and public signals agree. The LZJV long calls were hits on d1 and d2, but the newer earnings and insider data points the other way, and I weight that above the older price-based record.",
+    "risk": "Invalidated if LZJV reports a beat or revises consensus positive by 2027-01-15, or if the insider sells are shown to be pre-scheduled 10b5-1 plans; the desk's existing 116-share long position is also exposed if the move reverses.",
+    "time_horizon": "weeks",
+    "target_return": "-5%"
+   },
+   {
+    "symbol": "FXNM",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "FXNM missed on 2026-12-18 (actual_eps_usd 1.918 vs estimate 2.074, surprise_pct -7.52), a strong miss that follows a -5.71 miss in the prior quarter. Four insiders sold for total_usd_thousands 631 on the same filing date, which clears the 2+ insiders significance bar, and 6 analysts cut consensus_eps_change_pct -8.76. The desk's FXNM long calls on d1 and d2 both missed, consistent with the earnings trend turning against the long.",
+    "risk": "Invalidated if FXNM's consensus is revised back up by 3+ analysts before 2027-01-15 or if an insider buy filing appears; the desk's 1558-share FXNM long is the largest position in the book and is directly exposed to this short.",
+    "time_horizon": "weeks",
+    "target_return": "-4%"
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "TQQD missed on 2026-12-18 (actual_eps_usd 1.316 vs estimate 1.445, surprise_pct -8.93), above the 5% strong threshold, with the prior quarter at -8.77 showing a persistent pattern. Five insiders sold for total_usd_thousands 646, the strongest insider count in the group, but consensus moved only consensus_eps_change_pct -4.34 across 4 analysts, which is near the 3-analyst threshold. I reduced confidence to medium because the d2 TQQD long missed and the analyst signal is weaker than the others.",
+    "risk": "Invalidated if TQQD's surprise_pct improves to above -2 on the next reported quarter, or if the 4 covering analysts reverse their revisions to positive before 2027-01-15.",
+    "time_horizon": "weeks",
+    "target_return": "-3%"
+   }
+  ],
+  "portfolio_concern": "All three shorts share one catalyst: the same-day 2026-12-18 earnings misses and insider sell filings across FXNM, TQQD and LZJV. A single disappointing news cycle could move all three together, so this is one bet, not three. The book also holds FXNM 1558 shares and LZJV 116 shares long, which would lose money if these shorts work. The desk should decide whether to hedge those longs or close them before taking the shorts.",
+  "blind_spot": "I cannot see price, sector or macro context, so I cannot tell whether the -18.88 LZJV miss and insider sells are already priced in. I also cannot see the book's GTHQ (510), RLQM (107) or WXTH (300) positions, which have no data in this task, so I cannot judge whether they hedge or add to the shorts."
+ },
+ "run": "micro-r1-0016",
+ "task": "desk-days.t0016"
+}

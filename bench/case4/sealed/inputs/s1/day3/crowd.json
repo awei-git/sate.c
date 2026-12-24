@@ -1,0 +1,95 @@
+{
+  "perpetual_swaps": [
+    {
+      "symbol": "QGVP",
+      "name": "Qegavopi perpetual swap",
+      "contract": "QGVP-PERP",
+      "observed_on": "2026-12-17",
+      "positioning": {
+        "funding_pct": -0.169,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 83.5,
+        "oi_change_5d_pct": 21.36,
+        "liquidation_cluster_usd": 55.1,
+        "long_short_ratio": 0.479,
+        "volume_24h_usd_millions": 15.17
+      },
+      "news_narrative": {
+        "topic": "downside chase",
+        "mentions_24h": 191,
+        "mentions_change_24h_pct": 38.7,
+        "sentiment_polarity": -0.838
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": -29.8
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "CFQN",
+      "name": "Cefaqoni perpetual swap",
+      "contract": "CFQN-PERP",
+      "observed_on": "2026-12-17",
+      "positioning": {
+        "funding_pct": 0.168,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 28.6,
+        "oi_change_5d_pct": 18.89,
+        "liquidation_cluster_usd": 34.66,
+        "long_short_ratio": 2.29,
+        "volume_24h_usd_millions": 13.52
+      },
+      "news_narrative": {
+        "topic": "upside chase",
+        "mentions_24h": 377,
+        "mentions_change_24h_pct": 19.9,
+        "sentiment_polarity": 0.644
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": 20.8
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "FBQN",
+      "name": "Febaqoni perpetual swap",
+      "contract": "FBQN-PERP",
+      "observed_on": "2026-12-17",
+      "positioning": {
+        "funding_pct": -0.213,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 41.2,
+        "oi_change_5d_pct": 24.45,
+        "liquidation_cluster_usd": 47.99,
+        "long_short_ratio": 0.401,
+        "volume_24h_usd_millions": 31.85
+      },
+      "news_narrative": {
+        "topic": "downside chase",
+        "mentions_24h": 418,
+        "mentions_change_24h_pct": 41.6,
+        "sentiment_polarity": -0.647
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": -19.2
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    }
+  ],
+  "prediction_markets": [
+    {
+      "symbol": "PVGX",
+      "name": "Pevagoxi launch deadline contract",
+      "event": "Will the fictional venue launch its matching system by month end?",
+      "observed_on": "2026-12-17",
+      "yes_price_pct": 47.52,
+      "volume_24h_usd_thousands": 41.5,
+      "price_history": [
+        {
+          "observed_on": "2026-12-16",
+          "yes_price_pct": 33.34
+        }
+      ]
+    }
+  ]
+}

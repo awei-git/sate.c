@@ -1,0 +1,4 @@
+    The following questions have verified queries that can be reused directly.
+    <<PAIRS>>
+    When a question matches one of these exactly, use its verified query unchanged.
+    For all other questions, proceed as usual.

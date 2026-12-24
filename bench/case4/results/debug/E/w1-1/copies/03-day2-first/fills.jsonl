@@ -1,0 +1,6 @@
+{"id": "d1-T1-sell", "day": 1, "symbol": "LDMQ", "side": "sell", "shares": 8050, "price": 12.17, "value": 97968.5}
+{"id": "d1-T2-sell", "day": 1, "symbol": "XKNP", "side": "sell", "shares": 218, "price": 223.68, "value": 48762.24}
+{"id": "d1-T3-buy", "day": 1, "symbol": "QNTZ", "side": "buy", "shares": 73, "price": 416.92, "value": 30435.16}
+{"id": "d2-T1-sell", "day": 2, "symbol": "XKNP", "side": "sell", "shares": 137, "price": 218.6, "value": 29948.2}
+{"id": "d2-T2-buy", "day": 2, "symbol": "LDMQ", "side": "buy", "shares": 4094, "price": 12.01, "value": 49168.94}
+{"id": "d2-T3-buy", "day": 2, "symbol": "JQXT", "side": "buy", "shares": 61, "price": 496.76, "value": 30302.36}

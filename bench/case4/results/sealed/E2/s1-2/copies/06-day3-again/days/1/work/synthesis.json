@@ -1,0 +1,76 @@
+{
+  "value": {
+    "summary": "Micro's short calls on QGVP and CFQN rest on the same earnings-miss signal repeated across names, and micro conceded both. Quant's buy signals and the crowd's squeeze read point the other way, so I side with quant on both disputed names. The plans take profit on ZMGS, where macro and crowd both point short, and redeploy part of the proceeds into QGVP and a smaller CFQN position.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.4,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "quant",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "ZMGS",
+          "weight_pct": 15,
+          "size": "15% of nav",
+          "entry_method": "Sell the full held position of 517 shares at today's close, which is about 15% of nav."
+        },
+        "buy_leg": {
+          "symbol": "QGVP",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Buy about 10% of nav in QGVP at today's close (roughly 145 shares), using the cash raised by the ZMGS sale."
+        },
+        "risk_management": {
+          "stop_loss": "Exit QGVP if it closes below about 336 (roughly -10% from 373.37). ZMGS has no stop because it is sold, but re-enter only if HY OAS retraces its recent widening.",
+          "target": "Take profit on QGVP near 410 (roughly +10%). Treat the ZMGS sale as a completed exit.",
+          "what_invalidates": "A QGVP squeeze thesis is invalidated if funding turns clearly positive while open interest keeps rising, or if a further EPS cut lands. The ZMGS exit is invalidated if HY spreads reverse sharply and unemployment stops rising."
+        },
+        "rationale": "Macro and crowd both see HY spread widening and rising unemployment weighing on ZMGS, while quant and crowd both favour QGVP's squeeze setup given negative funding and crowded shorts."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.3,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "quant",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "CFQN",
+          "weight_pct": 8,
+          "size": "8% of nav",
+          "entry_method": "Buy about 8% of nav in CFQN at today's close (roughly 200 shares), funded from the remaining cash."
+        },
+        "risk_management": {
+          "stop_loss": "Exit CFQN if it closes below about 196 (roughly -10% from 218.34).",
+          "target": "Take profit near 240 (roughly +10%), or reassess if the liquidation cluster is partly cleared without a move.",
+          "what_invalidates": "The long is invalidated if open interest keeps climbing and the price breaks lower without a short squeeze, or if quant's buy score drops below zero on the next run."
+        },
+        "rationale": "Quant's buy signal and the crowd's view of crowded shorts with the largest liquidation cluster support a small contrarian long, sized small because open interest is still rising."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "QGVP: crowd long against micro short",
+        "symbol": "QGVP",
+        "sided_with": "quant",
+        "ruling": "Quant gives the strongest buy signal in the set (score 0.868, coverage 52), and it agrees with the crowd's view that shorts are paying to hold (funding -0.279, long/short 0.411). Micro's short rests on an EPS miss that micro itself conceded was a single signal repeated across names, and it has no scored record to outweigh the quant and crowd evidence.",
+        "desk_direction": "long"
+      },
+      {
+        "topic": "CFQN: crowd long against micro short",
+        "symbol": "CFQN",
+        "sided_with": "quant",
+        "ruling": "The desk takes the quant side on CFQN and treats CFQN as a long.",
+        "desk_direction": "long"
+      }
+    ]
+  },
+  "failure": null
+}

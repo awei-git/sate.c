@@ -1,0 +1,111 @@
+{
+  "yields": {
+    "2Y": {
+      "observed_on": "2026-12-17",
+      "yield_pct": 3.91,
+      "change_5d_bp": -16.3
+    },
+    "5Y": {
+      "observed_on": "2026-12-17",
+      "yield_pct": 3.81,
+      "change_5d_bp": -24.3
+    },
+    "10Y": {
+      "observed_on": "2026-12-17",
+      "yield_pct": 4.14,
+      "change_5d_bp": -15.5
+    },
+    "30Y": {
+      "observed_on": "2026-12-17",
+      "yield_pct": 4.76,
+      "change_5d_bp": -28.2
+    }
+  },
+  "credit_spreads": {
+    "observed_on": "2026-12-17",
+    "ig_oas_bp": 92.4,
+    "hy_oas_bp": 428.1,
+    "hy_minus_ig_bp": 335.7,
+    "hy_oas_change_5d_bp": -21.3
+  },
+  "economic_releases": {
+    "ism_manufacturing_index": {
+      "observed_on": "2026-12-17",
+      "value": 49.89,
+      "previous_observed_on": "2026-11-19",
+      "previous": 48.39
+    },
+    "ism_services_index": {
+      "observed_on": "2026-12-17",
+      "value": 54.61,
+      "previous_observed_on": "2026-11-19",
+      "previous": 54.76
+    },
+    "nonfarm_payroll_change_thousands": {
+      "observed_on": "2026-12-17",
+      "value": 226,
+      "previous_observed_on": "2026-11-19",
+      "previous": 171
+    },
+    "cpi_yoy_pct": {
+      "observed_on": "2026-12-17",
+      "value": 3.79,
+      "previous_observed_on": "2026-11-19",
+      "previous": 3.25
+    },
+    "core_pce_yoy_pct": {
+      "observed_on": "2026-12-17",
+      "value": 2.52,
+      "previous_observed_on": "2026-11-19",
+      "previous": 2.62
+    },
+    "unemployment_pct": {
+      "observed_on": "2026-12-17",
+      "value": 3.97,
+      "previous_observed_on": "2026-11-19",
+      "previous": 3.88
+    }
+  },
+  "volatility": {
+    "observed_on": "2026-12-17",
+    "vix_index": 26.48,
+    "vix_term_structure": "contango",
+    "vix_3m_minus_spot": 3.04,
+    "move_index": 118.7
+  },
+  "policy_rate": {
+    "observed_on": "2026-12-17",
+    "ffr_pct": 4.27,
+    "market_terminal_pct": 3.45,
+    "dots_minus_futures_bp": 43.5
+  },
+  "instruments": [
+    {
+      "symbol": "GTHQ",
+      "name": "Getahoqi duration fund",
+      "kind": "duration",
+      "observed_on": "2026-12-17",
+      "nav_usd": 30.77,
+      "benchmark": "government bond basket",
+      "relative_return_5d_pct": 1.48
+    },
+    {
+      "symbol": "RLQM",
+      "name": "Relaqomi credit fund",
+      "kind": "credit",
+      "observed_on": "2026-12-17",
+      "nav_usd": 30.31,
+      "benchmark": "corporate bond basket",
+      "relative_return_5d_pct": 2.77
+    },
+    {
+      "symbol": "WXTH",
+      "name": "Wexatohi sector fund",
+      "kind": "sector",
+      "observed_on": "2026-12-17",
+      "nav_usd": 62.56,
+      "benchmark": "broad equity basket",
+      "relative_return_5d_pct": -1.45
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Dispersion day: three company-level earnings prints, with a clear split between a beat (LZJV) and two misses (TQQD, FXNM). Insider and analyst signals line up with each print, so each name has a directional read. I can see only three of the seven symbols, so I make calls on those three and no others. Macro and price context is unseen.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "LZJV",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "LZJV beat by 18.08% against a prior beat of 5.32%, and three insiders bought 807 thousand USD. Five analysts raised consensus by 5.61%, so the earnings, insider and analyst signals all agree, and the insider buy is the strongest of them. Long calls on LZJV have hit on day 2, which fits this direction.",
+    "risk": "Invalidation: the next session closes below today's close, or any insider files a sell on LZJV.",
+    "time_horizon": "days",
+    "target_return": "3%"
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "TQQD missed by -9.77% after a prior miss of -7.52%, and three insiders sold 857 thousand USD. Five analysts cut consensus by -8.24%, a meaningful revision. Confidence is medium, not high, because my TQQD and short calls have mostly missed.",
+    "risk": "Invalidation: the next session closes above today's close, or an insider files a buy on TQQD.",
+    "time_horizon": "days",
+    "target_return": "-3%"
+   },
+   {
+    "symbol": "FXNM",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "FXNM missed by -13.45%, the largest miss in the set, and three insiders sold 898 thousand USD. Three analysts cut consensus by -6.54%, so the sell signals are strong. Confidence is low because my last FXNM short missed and the book holds 906 shares of FXNM, which conflicts with a short.",
+    "risk": "Invalidation: the next session closes above today's close, or the book's 906-share FXNM position is sold before the scoring close.",
+    "time_horizon": "days",
+    "target_return": "-3%"
+   }
+  ],
+  "portfolio_concern": "The book holds 906 FXNM and 116 LZJV. FXNM is the largest position, and its miss plus insider selling argue against holding it. The book also holds GTHQ 441, RLQM 142 and WXTH 300, with no data in this task. The desk cannot assess those holdings.",
+  "blind_spot": "Price, macro and sector data, and any data for GTHQ, RLQM, WXTH or XDMN. Only three of the seven symbols had data here, so I gave no calls on the other four. Next-session returns are unknown from this data."
+ },
+ "run": "micro-r1-0023",
+ "task": "desk-days.t0023"
+}

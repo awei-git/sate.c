@@ -1,0 +1,16 @@
+{
+  "factor_signals": [
+    {
+      "symbol": "QCCC",
+      "score": -0.832,
+      "action": "sell",
+      "coverage": 42
+    },
+    {
+      "symbol": "RWBQ",
+      "score": -0.606,
+      "action": "sell",
+      "coverage": 48
+    }
+  ]
+}

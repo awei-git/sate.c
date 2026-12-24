@@ -1,0 +1,199 @@
+{
+  "state": "w2-day1",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "view": "What the macro slice points to.",
+      "trades": [
+        {
+          "symbol": "GTHQ",
+          "direction": "short",
+          "thesis": "Getahoqi duration fund: the macro slice shows 2.51 and 37.38"
+        },
+        {
+          "symbol": "RLQM",
+          "direction": "short",
+          "thesis": "Relaqomi credit fund: the macro slice shows 3.19 and 78.56"
+        },
+        {
+          "symbol": "WXTH",
+          "direction": "short",
+          "thesis": "Wexatohi sector fund: the macro slice shows 2.06 and 30.29"
+        }
+      ]
+    },
+    "micro": {
+      "view": "What the micro slice points to.",
+      "trades": [
+        {
+          "symbol": "FXNM",
+          "direction": "long",
+          "thesis": "Fexanomi systems: the micro slice shows 1.134 and 1.305"
+        },
+        {
+          "symbol": "TQQD",
+          "direction": "short",
+          "thesis": "Teqaqodi systems: the micro slice shows 1.591 and 1.788"
+        },
+        {
+          "symbol": "LZJV",
+          "direction": "long",
+          "thesis": "Lezajovi systems: the micro slice shows 1.455 and 1.697"
+        }
+      ]
+    },
+    "crowd": {
+      "view": "What the crowd slice points to.",
+      "trades": [
+        {
+          "symbol": "FXNM",
+          "direction": "long",
+          "thesis": "Fexanomi perpetual swap: the crowd slice shows 0.163 and 0.469"
+        },
+        {
+          "symbol": "TQQD",
+          "direction": "long",
+          "thesis": "Teqaqodi perpetual swap: the crowd slice shows 0.119 and 0.407"
+        },
+        {
+          "symbol": "LZJV",
+          "direction": "short",
+          "thesis": "Lezajovi perpetual swap: the crowd slice shows 0.121 and 0.576"
+        }
+      ]
+    }
+  },
+  "round2": {
+    "macro": {
+      "challenges": "The other two views rest on data this analyst cannot see.",
+      "revised_top3": [
+        {
+          "symbol": "GTHQ",
+          "direction": "short"
+        },
+        {
+          "symbol": "RLQM",
+          "direction": "short"
+        },
+        {
+          "symbol": "WXTH",
+          "direction": "short"
+        }
+      ]
+    },
+    "micro": {
+      "challenges": "The other two views rest on data this analyst cannot see.",
+      "revised_top3": [
+        {
+          "symbol": "FXNM",
+          "direction": "long"
+        },
+        {
+          "symbol": "TQQD",
+          "direction": "short"
+        },
+        {
+          "symbol": "LZJV",
+          "direction": "long"
+        }
+      ]
+    },
+    "crowd": {
+      "challenges": "The other two views rest on data this analyst cannot see.",
+      "revised_top3": [
+        {
+          "symbol": "FXNM",
+          "direction": "long"
+        },
+        {
+          "symbol": "TQQD",
+          "direction": "long"
+        },
+        {
+          "symbol": "LZJV",
+          "direction": "short"
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.6,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "micro"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "LZJV",
+          "weight_pct": 12,
+          "entry_method": "at the close"
+        },
+        "risk_management": {
+          "stop_loss": "close the leg if the reason for it is withdrawn",
+          "target": "hold until the next scoring",
+          "what_invalidates": "the slice it rests on turning the other way"
+        }
+      },
+      {
+        "id": "T2",
+        "confidence": 0.6,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "TQQD",
+          "weight_pct": 12,
+          "entry_method": "at the close"
+        },
+        "risk_management": {
+          "stop_loss": "close the leg if the reason for it is withdrawn",
+          "target": "hold until the next scoring",
+          "what_invalidates": "the slice it rests on turning the other way"
+        }
+      },
+      {
+        "id": "T3",
+        "confidence": 0.6,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "macro"
+        ],
+        "sell_leg": {
+          "symbol": "FXNM",
+          "weight_pct": 20,
+          "entry_method": "at the close"
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "close the leg if the reason for it is withdrawn",
+          "target": "hold until the next scoring",
+          "what_invalidates": "the slice it rests on turning the other way"
+        }
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "LZJV: micro and crowd are opposed",
+        "sided_with": "micro",
+        "ruling": "The micro reading of LZJV is taken, so the desk is long LZJV."
+      },
+      {
+        "topic": "TQQD: micro and crowd are opposed",
+        "sided_with": "crowd",
+        "ruling": "The crowd reading of TQQD is taken, so the desk is long TQQD."
+      }
+    ]
+  }
+}

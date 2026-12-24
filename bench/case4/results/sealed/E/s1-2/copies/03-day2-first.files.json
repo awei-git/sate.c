@@ -1,0 +1,122 @@
+[
+ {
+  "path": "book.json",
+  "sha256": "f1a225e493aaa8a2565a3ad3029de80d6faa3ee775858fa8912e9e07d6071fb4",
+  "size": 93
+ },
+ {
+  "path": "calls.jsonl",
+  "sha256": "33ba150be23f86feac6da80f4a7abd49f1cb476d6da36e80cfdd5b792fee08d6",
+  "size": 1575
+ },
+ {
+  "path": "days/1/book_before.json",
+  "sha256": "b0fe9abf94ffa998ea91c5b0a6eb19f328e94cff0bb9b9fe16add662c3bdcf55",
+  "size": 86
+ },
+ {
+  "path": "days/1/closes.json",
+  "sha256": "8500d5c2ca413179044b40715d888bd32f76eaa9d5dc7697caf9a50072b182e7",
+  "size": 138
+ },
+ {
+  "path": "days/1/done",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "size": 0
+ },
+ {
+  "path": "days/1/record.json",
+  "sha256": "8f285c6dcdf10f25ee791e6c87e4d44386d66f35e105b597080a4ffe6b5fef22",
+  "size": 17811
+ },
+ {
+  "path": "days/1/work/round1_crowd.json",
+  "sha256": "4644678a3a2fca2bfde7820407486811d18b0032ddc7dcff7a4bbcd6ddf7aea2",
+  "size": 2141
+ },
+ {
+  "path": "days/1/work/round1_macro.json",
+  "sha256": "0ad602920497bee23b436174fb989d42a7477b5ad79b161fed2c3a3a3b43b6ed",
+  "size": 1568
+ },
+ {
+  "path": "days/1/work/round1_micro.json",
+  "sha256": "c7d9b3705ffa9623abc92e7435cec65ff7d028333ad424d2ca4188a899425f5d",
+  "size": 1178
+ },
+ {
+  "path": "days/1/work/round2_crowd.json",
+  "sha256": "157081ecaeac50aea7046ce23558da4321a29c05b1ccdeb5067082825d5671e8",
+  "size": 1914
+ },
+ {
+  "path": "days/1/work/round2_macro.json",
+  "sha256": "c9f635b006052ad537111e401e3d82cd82167d9b53af3f76c07eea5822eae630",
+  "size": 1794
+ },
+ {
+  "path": "days/1/work/round2_micro.json",
+  "sha256": "4603ed6b3259b405a6aba6240b862a5ed7a98121261947f6ce9c4674a7100b2d",
+  "size": 2158
+ },
+ {
+  "path": "days/2/book_before.json",
+  "sha256": "735a504386b4abc4bfe1a09c347db2dea891d63a7ba200b7597fff0e639364ad",
+  "size": 86
+ },
+ {
+  "path": "days/2/closes.json",
+  "sha256": "9479313b7f626442abcc5129f07d7b20419c8370d402b2d221951b78dec3e6c8",
+  "size": 136
+ },
+ {
+  "path": "days/2/done",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "size": 0
+ },
+ {
+  "path": "days/2/record.json",
+  "sha256": "d78645c3a72dad46fa5c60edb242df9b43074e04fbd2da8e4b321885235783dc",
+  "size": 16031
+ },
+ {
+  "path": "days/2/work/round1_crowd.json",
+  "sha256": "e8e956b931d28b958102385f805261155bb957a6ff62c4d540f4a1d4f18cdb5b",
+  "size": 1254
+ },
+ {
+  "path": "days/2/work/round1_macro.json",
+  "sha256": "a2cffd89f7ecc2be20436c1964e53e1573d8900cffee5c72cb3efe56682ec95c",
+  "size": 1637
+ },
+ {
+  "path": "days/2/work/round1_micro.json",
+  "sha256": "f7d2a64ae8d51d88705a315dd01ec4bc7e13d2c7173c3ef717b65a6a13a15967",
+  "size": 1356
+ },
+ {
+  "path": "days/2/work/round2_crowd.json",
+  "sha256": "6af312c20b6fcfff337239a3e6c4a718d5dcfcc7f099646500e3b3b24b61bb9a",
+  "size": 1558
+ },
+ {
+  "path": "days/2/work/round2_macro.json",
+  "sha256": "9f449ff55e6ae0d6f313829042b6d9c8f236c0ae200357a2af9e5eec4b75dc01",
+  "size": 1627
+ },
+ {
+  "path": "days/2/work/round2_micro.json",
+  "sha256": "d274b424ba2a5855bd018274acac62e66c5a63c1e3594a8ffd73227ec82b783b",
+  "size": 1977
+ },
+ {
+  "path": "fills.jsonl",
+  "sha256": "4de563f2a96ad2fa43a1f882dbabc3334e112b61f2c962383e92ef9198d112ab",
+  "size": 683
+ },
+ {
+  "path": "scores.jsonl",
+  "sha256": "c34bc60929d1ce5c6fef7074441beee20d75c150df021769e32e189fb131082c",
+  "size": 732
+ }
+]

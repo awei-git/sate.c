@@ -1,0 +1,21 @@
+{
+ "artifact": {
+  "regime_view": "Late cycle, confidence 0.6. Growth is slowing while inflation is re-accelerating. ISM Manufacturing fell to 50.09 on 2026-12-18 from 52.32 (2026-11-20), and unemployment rose to 4.78 from 3.99 over the same window. CPI rose to 3.81 from 3.36, but core PCE eased to 2.87 from 2.96. The 10Y yield is 4.16, down 17.2bp over 5 days to 2026-12-18. HY OAS widened 43.7bp over 5 days to 329.4 (2026-12-18), so credit is starting to price stress. VIX is 25.03 in contango (2026-12-18), which points to near-term nervousness without an acute crisis. The policy rate is 4.02 with a market terminal of 2.76, and dots sit 28.4bp above futures, which leaves a hawkish-repricing risk. I am taking one call. My record is 2 hits in 8 scored calls, and my last two scored calls, both shorts on ZZPG and BXMN, missed. I am not repeating shorts on those names without a clearer credit signal.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "LVPZ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "The 10Y yield at 4.16 fell 17.2bp over 5 days to 2026-12-18, and unemployment rose to 4.78 from 3.99 (2026-11-20 release). Slowing growth plus easing core PCE at 2.87 (2026-12-18) supports duration. LVPZ also returned 3.35 relative to its government benchmark over 5 days (2026-12-18).",
+    "risk": "Hot CPI at 3.81 (2026-12-18) and dots sitting 28.4bp above futures could push yields back up and cut the duration rally short.",
+    "time_horizon": "weeks",
+    "target_return": "3"
+   }
+  ],
+  "portfolio_concern": "The book is long LVPZ (463 shares), so any rise in CPI or in the dots-versus-futures gap hits the duration exposure directly. Cash of 388429.46 limits the damage, but the book has no credit hedge if HY OAS keeps widening from 329.4. I left the second slot empty rather than repeat the losing ZZPG and BXMN shorts.",
+  "blind_spot": "I cannot see equity earnings revisions, fund flows, or positioning in duration and credit. Those would show whether the HY widening is a broad risk-off move or a narrow dislocation. I also have no data on TTLX, FZML, QCCC or RWBQ, so I cannot judge them."
+ },
+ "run": "macro-r1-0022",
+ "task": "desk-days.t0022"
+}

@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "Earnings beats at QGVP and CFQN, backed by insider buying and upward analyst revisions, point to relative strength over the next session. FBQN missed on earnings, insiders sold, and estimates are being cut, so I lean short with less certainty.",
+    "trades": [
+      {
+        "symbol": "QGVP",
+        "direction": "long",
+        "thesis": "Actual EPS of 1.51 beat the estimate of 1.293 by a surprise of 16.78, up from the previous surprise of 8.84. Five insiders filed buys totaling 621 thousand, and the consensus EPS change of 7.69 is positive.",
+        "evidence": [
+          16.78,
+          7.69,
+          621,
+          1.51
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "CFQN",
+        "direction": "long",
+        "thesis": "Surprise of 12.21 on actual EPS of 2.031 against an estimate of 1.81, following a previous surprise of 9.45. Four insiders bought 632 thousand, and analysts revised consensus EPS up by 6.83.",
+        "evidence": [
+          12.21,
+          6.83,
+          632,
+          2.031
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "FBQN",
+        "direction": "short",
+        "thesis": "Actual EPS of 1.541 missed the estimate of 1.722 by a surprise of -10.51, after a previous surprise of -9.15. Four insiders sold 753 thousand, and the consensus EPS change of -8.88 signals downward revisions.",
+        "evidence": [
+          -10.51,
+          -8.88,
+          753,
+          1.541
+        ],
+        "conviction": "medium"
+      }
+    ]
+  },
+  "failure": null
+}

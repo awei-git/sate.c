@@ -1,0 +1,51 @@
+{
+  "value": {
+    "summary": "QGVP is trimmed: crowded longs (2.78 long-short ratio, positive funding) make a squeeze lower the main risk, and micro's round-2 move to short carries more weight than quant's buy score given the recent misses across all analysts. FBQN is ruled short per quant's sell signal, but the book holds no FBQN, so the ruling only means no new buying. The plan trims QGVP by 10% of NAV and adds 5% to CFQN, the squeeze-higher setup with the largest liquidation cluster.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.45,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "QGVP",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Market sell at today's close for roughly 150 shares (about 10% of NAV), leaving about 256 shares"
+        },
+        "buy_leg": {
+          "symbol": "CFQN",
+          "weight_pct": 5,
+          "size": "5% of nav",
+          "entry_method": "Market buy at today's close, about 128 shares (about 5% of NAV), taking the position to about 12.7% of NAV"
+        },
+        "risk_management": {
+          "stop_loss": "Re-evaluate the QGVP remainder if it closes more than 8% above today's close of 355.03; cut the CFQN add if it closes 8% below 208.4.",
+          "target": "Take the QGVP residual down further toward a 15% book weight if crowding persists; take profit on CFQN near 230 (about 10% above the entry close).",
+          "what_invalidates": "A clear fall in long-short ratios and funding for QGVP would weaken the crowding short, and a sharp drop in CFQN open interest or a funding flip to strongly positive would undermine the squeeze-higher case."
+        },
+        "rationale": "Trimming crowded QGVP longs reduces squeeze-lower exposure, and adding to CFQN, the name with the largest short-side liquidation cluster, targets a squeeze higher that fits its negative funding."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "QGVP: micro long against crowd short",
+        "symbol": "QGVP",
+        "sided_with": "micro",
+        "ruling": "Short, with a 10% trim. Micro moved to short after round 2 on the crowding evidence, which is the most concrete risk in the set, and micro has the better scored record (2 of 3) than crowd (1 of 4). The quant buy score of 0.861 is strong, but it does not outweigh a 2.78 long-short ratio with positive funding and the 26.9% concentration in the book. Macro's advice to size these longs smaller points the same way.",
+        "desk_direction": "short"
+      },
+      {
+        "topic": "FBQN: micro long against crowd short",
+        "symbol": "FBQN",
+        "sided_with": "quant",
+        "ruling": "Short, with no buy. The quant sell signal (-0.651) is the only systematic input, and it agrees with the crowding read from micro and crowd, while the insider buy is the sole counterweight. The book holds zero FBQN, so this ruling means staying out of the name rather than shorting it. Crowd's round-2 text says it dropped its FBQN short, so the crowd position here is unclear.",
+        "desk_direction": "short"
+      }
+    ]
+  },
+  "failure": null
+}

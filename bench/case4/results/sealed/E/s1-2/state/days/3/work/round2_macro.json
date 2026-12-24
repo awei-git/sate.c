@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "micro": "I agree with your CFQN read on the fundamentals: a 12.21 EPS beat that improved on the prior 9.45, insider buying of 632 thousand, and consensus revised up 6.83 percent. I am not persuaded by your QGVP and FBQN calls, but I have no view on them. Our records differ in weight. Your record is 3 hits in 6 and the last two calls were misses, but your CFQN long scored a hit. My own record is 5 hits in 6, and the desk's tape is defensive, with high-yield spreads widening 25.9bp and VIX at 21.89, which argues for smaller single-name risk. I hold CFQN long at modest size because the earnings and revision evidence is company-specific, and the defensive tape is a reason to size down, not to reverse.",
+   "crowd": "Your CFQN short rests on positioning: a long_short_ratio of 2.29, funding of 0.168 percent, and a liquidation cluster of 34.66. Crowding is a real risk on a defensive tape, and I agree it should limit size. It does not outweigh a company-specific beat with insider buying and upward revisions. Your record is 1 hit in 6, with the most recent calls all missing, so I give your positioning read less weight than the earnings evidence. I hold the CFQN long at modest conviction and accept that the crowding risk could cause a short-term squeeze or flush."
+  },
+  "revised_top3": [
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "note": "held. High-yield OAS widened 25.9bp, the HY-minus-IG gap is 288.3bp, and the fund trails its basket by 3.26 percent. This is my strongest macro call, and the macro record is 5 hits in 6."
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "long",
+    "note": "held against the crowd analyst's short. Micro's EPS beat, insider buying and upward revisions drive the call. Crowding (long_short_ratio 2.29, positive funding) argues for modest size, not reversal."
+   },
+   {
+    "symbol": "ZBWV",
+    "direction": "long",
+    "note": "held. Ten-year yield at 4.24 is down 16.2bp over five days and the thirty-year fell 26.1bp, with payrolls and ISM slowing. Conviction stays medium because CPI at 3.61 keeps the rates signal mixed."
+   }
+  ]
+ },
+ "failure": null
+}

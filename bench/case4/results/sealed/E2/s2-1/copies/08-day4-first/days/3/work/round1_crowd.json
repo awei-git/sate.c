@@ -1,0 +1,59 @@
+{
+  "value": {
+    "view": "All three perpetual swaps show the same crowded-long setup, with long-short ratios well above one, positive funding, and large liquidation clusters on the long side, so I lean toward a squeeze down. The narrative is one-sided upside chasing in every name, which is the condition I'm watching for. ZMLQ is a separate, lower-conviction read on a prediction market that has just jumped.",
+    "trades": [
+      {
+        "symbol": "LDJQ",
+        "direction": "short",
+        "thesis": "The long-short ratio of 1.72 and funding of 0.187 show a crowded long side, and a liquidation cluster of 50.2 sits against it. Mentions rose 23.7 with sentiment polarity at 0.589, and the information gap notes that the risk to the crowded side is under-discussed, so a flush could move the price against the longs.",
+        "evidence": [
+          1.72,
+          0.187,
+          50.2,
+          23.7,
+          0.589
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "CZLQ",
+        "direction": "short",
+        "thesis": "This is the most extreme sentiment in the set, with polarity at 0.848 and mentions up 33.2. The liquidation cluster of 54.21 is the largest in the group, and the long-short ratio of 1.78 with funding of 0.142 confirms the crowded long side. Open interest rose 23.53 over the past week, so there is more leverage to unwind.",
+        "evidence": [
+          0.848,
+          33.2,
+          54.21,
+          1.78,
+          0.142,
+          23.53
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "KZNH",
+        "direction": "short",
+        "thesis": "The long-short ratio of 2.76 is the most lopsided in the set, and funding of 0.186 shows longs paying to stay in. Open interest rose 23.95 and volume is 33.23, which means a large position base. The liquidation cluster of 44.36 against that base is the setup I expect to squeeze the other way.",
+        "evidence": [
+          2.76,
+          0.186,
+          23.95,
+          44.36,
+          33.23
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "ZMLQ",
+        "direction": "short",
+        "thesis": "The yes price moved from 36.74 to 63.75 in one observation, and the crowd is chasing the outcome on a volume of 55.8. Chasing a sharp repricing before the deadline is a weak basis for the move holding, so I lean toward a fade. Conviction is low because the launch outcome itself is outside my data.",
+        "evidence": [
+          36.74,
+          63.75,
+          55.8
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

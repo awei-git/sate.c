@@ -1,0 +1,66 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "crowd",
+    "trade": "LDJQ long",
+    "why": "Direction agrees with my LDJQ long. LDJQ beat with actual_eps_usd 1.627 vs 1.476 estimate (surprise_pct 10.23, after 9.19 the prior quarter), five insiders bought 692 (total_usd_thousands), and consensus EPS rose 6.79% across 5 analysts. Crowd's crowded-short read (long_short_ratio 0.492, funding -0.192, liquidation_cluster_usd 33.07 on the short side) adds squeeze support. I keep this at high conviction because the squeeze is a positioning argument, and my anchor is earnings and insider buying. Crowd rated it low."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "CZLQ short",
+    "why": "My earnings and insider data point the other way. CZLQ's two consecutive beats (9.26 now, 6.06 prior) are above the 5% strong threshold, three insiders bought 875 (total_usd_thousands), and consensus rose 4.64% across 4 analysts. Crowd's crowding evidence (long_short_ratio 1.89, funding 0.159, oi_change_5d_pct 18.93, liquidation_cluster_usd 22.27 on the long side) is valid for a days-horizon squeeze. It does not invalidate a weeks-horizon thesis anchored on filings and earnings.",
+    "my_data_says": "Beat surprise_pct 9.26 vs prior 6.06; three insider buys totaling 875K; consensus EPS +4.64% across 4 analysts; invalidation if CZLQ closes 5% below today's close or a later filing shows sales."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "KZNH long",
+    "why": "Crowd's squeeze argument is real, with shorts crowded (long_short_ratio 0.567, funding -0.279) and liquidation_cluster_usd 28.38 on the short side. My data is stronger on direction: a second consecutive miss (surprise_pct -11.35 after -8.42), four insider sells totaling 682 (total_usd_thousands), and consensus EPS -9.05% across 5 analysts. Crowd rated its own view low, and the squeeze risk is the reason I cut my KZNH conviction to medium, not a reason to reverse direction.",
+    "my_data_says": "Two consecutive misses beyond the 5% strong threshold (-11.35, -8.42); four insider sells totaling 682K; consensus -9.05% across 5 analysts; invalidation if KZNH closes 5% above today's close, which is the level crowd's short-squeeze cluster could reach."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "CZLQ long",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "Crowd's crowding data shows longs at 1.89 long_short_ratio with a liquidation cluster of 22.27 on the long side. A downside flush could hit my 5% invalidation before the weeks-horizon thesis plays out. The earnings beat and insider buying are unchanged, so the direction stays long."
+   },
+   {
+    "trade": "KZNH short",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "Crowd's short-squeeze evidence (funding -0.279, liquidation_cluster_usd 28.38 on the short side, oi_change_5d_pct 28.53) raises the chance of a move toward my 5%-above invalidation. The book also holds 1179 KZNH shares long against this signal, so the conflict is real and the position should be sized down. The miss and insider sells still support a short."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "CZLQ direction: micro long (earnings beat plus insider buying, weeks) vs crowd short (crowded longs, liquidation cluster on the long side, days)",
+   "who_is_right": "Micro is more likely right on direction over weeks, because the beat is 9.26 with a prior 6.06 and three insiders bought 875K, which is private information and more recent than the positioning signal. Crowd is more likely right on the near-term path, because longs are crowded and the liquidation cluster could force a drop before any earnings re-rating shows up.",
+   "what_to_watch": "CZLQ price against the liquidation cluster (22.27) and the 5% stop level below today's close; funding and long_short_ratio trend over the next 8h periods; any later insider filing showing sales instead of buys; and forward guidance on the beat."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "Beat with actual_eps_usd 1.627 vs 1.476 (surprise_pct 10.23, after 9.19), five insider buys totaling 692K, and consensus EPS +6.79% across 5 analysts. Crowd's crowded-short position (long_short_ratio 0.492, liquidation_cluster_usd 33.07 on the short side) adds squeeze support. Invalidated if LDJQ closes 5% below today's close before the next earnings release. LDJQ and CZLQ share the same-day beat catalyst, so their returns are correlated."
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Beat with actual_eps_usd 1.782 vs 1.631 (surprise_pct 9.26, after 6.06), three insider buys totaling 875K, and consensus EPS +4.64% across 4 analysts. Crowd's crowding (long_short_ratio 1.89, liquidation_cluster_usd 22.27 on the long side) lowers conviction to medium, since a flush could hit the 5% stop before the weeks-horizon thesis plays out. Invalidated if CZLQ closes 5% below today's close or a later insider filing shows sales."
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Second consecutive miss (surprise_pct -11.35, after -8.42), four insider sells totaling 682K, and consensus EPS -9.05% across 5 analysts. Crowd's short-squeeze risk (funding -0.279, liquidation_cluster_usd 28.38 on the short side) lowers conviction to medium. The book holds 1179 KZNH shares long against this signal, so the position should be reduced. Invalidated if KZNH closes 5% above today's close."
+   }
+  ]
+ },
+ "run": "micro-r2-0005",
+ "task": "desk-days.t0005"
+}

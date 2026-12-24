@@ -57,7 +57,7 @@ from hurm.candidate import world_of
 from hurm.runtime import NO_CONNECTORS
 from hurm.tooluse import SCOPED, Scope
 from interface import protected
-from records import BadCall, Blocked, Candidate, ModelFailed
+from records import BadCall, Blocked, Candidate, ModelFailed, Timeout
 
 KINDS = ("model", "agent_run")
 ENV = ("PATH", "HOME", "LANG", "TMPDIR", "USER")      # what every agent run's command sees
@@ -217,13 +217,16 @@ class Act:
                                             hide=(*runtime.sealed(copy), iface.hurm.world, world), network=True)
                 try:
                     out, problem = runtime.launch(argv, copy, spec["timeout_s"], env, limits)
+                except Timeout:
+                    runtime.priced(None)
+                    raise
                 finally:
                     if limits is not None:
                         shutil.rmtree(scratch, ignore_errors=True)
                 try:
-                    cost = float(json.loads(out).get("total_cost_usd") or 0.0)
-                except (ValueError, AttributeError, TypeError):
-                    cost = 0.0
+                    cost = runtime.priced(json.loads(out)["total_cost_usd"])
+                except (ValueError, KeyError, TypeError):
+                    cost = runtime.priced(None)
                 if problem:                          # what it spent before it failed is spent
                     runtime.budget.charge("money_usd", cost, f"{agent.name}.agent_run")
                     raise ModelFailed(f"{agent.name}: the agent run failed: {problem}")

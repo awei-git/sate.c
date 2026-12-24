@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "My recent calls have mostly missed (1 hit in 5 scored), so I am reading the crowding signals the other way. The short-heavy QGVP and FBQN books carry liquidation clusters that could squeeze higher, and the long-heavy CFQN book carries a cluster that could be hit on a drop. I am taking low-conviction fades on the crowded sides and standing aside on QGVP and PVGX.",
+  "trades": [
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "thesis": "Crowded shorts: long_short_ratio 0.401 with funding_pct -0.213 means shorts dominate and pay longs, while liquidation_cluster_usd 47.99 sits against that crowded side. Downside-chase narrative is loud (mentions_24h 418), so a squeeze is the contrarian read after my earlier FBQN short missed.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "short",
+    "thesis": "Crowded longs: long_short_ratio 2.29 with funding_pct 0.168 means longs dominate and pay shorts, and liquidation_cluster_usd 34.66 sits on that side. Upside-chase sentiment is strong (sentiment_polarity 0.644), so a fade is the contrarian read after my earlier CFQN long missed.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

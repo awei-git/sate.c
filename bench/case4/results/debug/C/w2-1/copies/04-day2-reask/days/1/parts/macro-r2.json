@@ -1,0 +1,76 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "FXNM long",
+    "why": "My data has no FXNM inputs, so it cannot confirm the 15.08% EPS beat or the insider buying. I agree with micro's own concentration caveat: the book already holds 1792 FXNM shares, so a new long stacks on existing single-name exposure. Any add should be small."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "FXNM long",
+    "why": "The direction matches micro's, but my macro data is silent on FXNM, so this is not a regime-based agreement. I agree with crowd's sizing rule: keep FXNM reduced because the book already holds 1792 shares and crowd shows low confidence on the squeeze."
+   },
+   {
+    "analyst": "micro",
+    "trade": "TQQD short",
+    "why": "Weak regime-level support only. HY OAS widened 34.4 bp over five days to 448.7 bp (2026-12-16), and the 2Y rose 29.3 bp over five days to 3.92 (2026-12-16). That risk-off backdrop makes a sustained short squeeze less likely. My data does not show TQQD-specific fundamentals, so the EPS miss itself is micro's evidence, not mine."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "TQQD long",
+    "why": "The squeeze thesis needs a rally to persist in a tightening backdrop, and crowd itself flags thin volume (19.39 million USD over 24 hours) and rising mentions that could add to the short crowd before any squeeze. Crowd names no catalyst.",
+    "my_data_says": "HY OAS widened 34.4 bp over five days to 448.7 bp (2026-12-16). The 2Y yield is 3.92 with a 5-day change of +29.3 bp (2026-12-16). Credit and front-end rates are tightening, which works against a sustained squeeze rally."
+   },
+   {
+    "analyst": "micro",
+    "trade": "LZJV long",
+    "why": "Micro's beat and insider buying are company-level and may hold on a weeks horizon. But the macro backdrop of rising front-end yields and widening credit makes a crowded long in LZJV more fragile, and crowd shows open interest up 20.22% over 5 days.",
+    "my_data_says": "Core PCE rose to 2.76 from 2.57 while CPI eased to 2.69 from 3.45 (2026-12-16), leaving the cut path uncertain. The 2Y rose 29.3 bp over five days to 3.92 (2026-12-16) and HY OAS widened to 448.7 bp (2026-12-16). Tighter financial conditions raise the risk to crowded longs."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "GTHQ short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Neither micro nor crowd covers rates. Their views on single names do not bear on the 2Y at 3.92 or the 32.2 bp gap between the market terminal rate and the dots (2026-12-16)."
+   },
+   {
+    "trade": "RLQM short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Neither peer view covers credit spreads. Crowd's negative sentiment on FXNM and TQQD is single-name, so it does not show equity risk appetite breaking, which was my blind spot. HY OAS at 448.7 bp (2026-12-16) is unchanged."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Direction of LZJV: micro is long on the 16.63% EPS beat and insider buying, while crowd is short on crowded positioning (funding 0.121, long/short ratio 2.65, open interest up 20.22% over 5 days).",
+   "who_is_right": "Micro is more likely right on a weeks horizon, because its signals are fundamental (beat, insider buying, upward revisions by 5 analysts). Crowd may be right on a days horizon, because the long crowd is extended and macro tightening raises squeeze risk. My macro data does not cover LZJV, so this call rests on the nature of each analyst's evidence.",
+   "what_to_watch": "LZJV funding and open interest after 2026-12-16, and whether consensus EPS revisions reverse within 30 days. A downward revision by 2 or more analysts would favor crowd's short."
+  },
+  "revised_top3": [
+   {
+    "symbol": "GTHQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "The 2Y at 3.92 (+29.3 bp over 5 days, 2026-12-16) and the market terminal rate 32.2 bp below the dots (2026-12-16) mean futures still price cuts that core PCE of 2.76 (2026-12-16) may not deliver. Peer views do not change this."
+   },
+   {
+    "symbol": "RLQM",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "HY OAS widened 34.4 bp over five days to 448.7 bp (2026-12-16) while the VIX sits at 16.13 with contango (2026-12-16), so spreads are widening without an equity volatility signal. Peer views do not touch credit."
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "I defer to micro's EPS miss and insider selling for the catalyst. My macro backdrop of widening HY and rising front-end yields (2026-12-16) argues against a sustained squeeze, but my data does not cover TQQD directly, so conviction stays low."
+   }
+  ]
+ },
+ "run": "macro-r2-0004",
+ "task": "desk-days.t0004"
+}

@@ -1,0 +1,88 @@
+{
+ "task_id": "desk-days.t0017",
+ "agent": "crowd-r1",
+ "run_id": "crowd-r1-0017",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Crowd positioning is one-sided in both directions: TQQD longs are crowded and euphoric, while FXNM and LZJV shorts are crowded with negative funding. Squeeze and liquidation risk is high on both sides, so conviction stays low to medium.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "TQQD",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Funding_pct of 0.282 and long_short_ratio of 1.88 show the long side is crowded, with a liquidation_cluster_usd of 56.36 sitting against it. Mentions rose 42.3 percent in 24 hours with sentiment_polarity at 0.809, which looks like a chase, so fading it is the contrarian read.",
+    "risk": "Momentum can carry the upside chase further, and the long liquidation cluster may be cleared without a reversal.",
+    "time_horizon": "days",
+    "target_return": "8"
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "Funding_pct of -0.211 and long_short_ratio of 0.384 show shorts are crowded, with a liquidation_cluster_usd of 27.17 against them. Sentiment_polarity of -0.643 and social momentum of -27.9 are extreme, so a squeeze is possible, though the downtrend is still intact. My day 2 LZJV long hit, but it followed a short miss on day 1, so size stays small.",
+    "risk": "The downside chase continues and the short crowd is not forced to cover.",
+    "time_horizon": "days",
+    "target_return": "5"
+   },
+   {
+    "symbol": "XDMN",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "The yes_price_pct rose to 57.73 from 34.66 the day before on a thin volume_24h_usd_thousands of 67.9, which looks like a crowd chase on a deadline with only days left. My last XDMN long missed, so I am fading the move rather than chasing it.",
+    "risk": "A confirmed launch or an announcement near month end would push the yes price higher.",
+    "time_horizon": "days",
+    "target_return": "10"
+   }
+  ],
+  "portfolio_concern": "The book holds 2358 FXNM shares, the largest position, while FXNM shorts are crowded (oi_change_5d_pct at 28.59) and the liquidation cluster is 25.91 against them. A squeeze would hit the book hard, so trimming should be considered before adding.",
+  "blind_spot": "I cannot see spot flows, order book depth, or fundamentals, so I cannot tell whether the crowded positioning is being absorbed or whether a launch is actually on track."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003071,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 15.218313932418823,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "ab251684609b57bb",
+    "outcome": "ok",
+    "elapsed_s": 0.0641789436340332,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "1ce234e654c01d67",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

@@ -1,0 +1,88 @@
+{
+ "task_id": "desk-days.t0009",
+ "agent": "micro-r1",
+ "run_id": "micro-r1-0009",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Company-level signals only. QCCC, RWBQ and TTLX all missed EPS estimates on 2026-12-16 and all show insider sell filings and downward consensus revisions dated the same day. The three signals point the same way and are not decaying, but they cover only three names.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "EPS surprise of -15.46 (actual 1.219 vs estimate 1.442) is well past the 5% strong threshold and extends a prior -6.13 miss. Three insiders filed sells totaling 979 (total_usd_thousands) on 2026-12-16, and 7 analysts cut consensus EPS by -5.11, so earnings, insider and consensus signals all agree. Last scored call was a short on RWBQ that hit.",
+    "risk": "Invalidated if 2 or more insiders file buys within 30 days, or if 3 or more analysts revise consensus upward within 30 days.",
+    "time_horizon": "weeks",
+    "target_return": "8%"
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS surprise of -14.75 (actual 0.988 vs estimate 1.159) follows a prior -6.01 miss, and 3 insiders sold 898 (total_usd_thousands) on 2026-12-16, with 7 analysts revising consensus by -6.25. The book is long 122 TTLX shares, so this is a reversal, and medium confidence reflects that the prior long call on TTLX scored as a miss.",
+    "risk": "Invalidated if the next EPS report beats estimate by 5% or more, or if 2 or more insiders file buys within 30 days.",
+    "time_horizon": "weeks",
+    "target_return": "6%"
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS surprise of -9.87 (actual 1.708 vs estimate 1.895) is a strong miss that follows a prior -9.05 miss. Four insiders sold 832 (total_usd_thousands) on 2026-12-16, the largest insider count in the set, and 3 analysts cut consensus EPS by -7.64. Medium confidence because this call shares its catalyst with RWBQ and TTLX, and the prior long call on QCCC scored as a miss.",
+    "risk": "Invalidated if the next EPS report beats estimate by 5% or more, or if 2 or more insiders file buys within 30 days.",
+    "time_horizon": "weeks",
+    "target_return": "5%"
+   }
+  ],
+  "portfolio_concern": "The book is long 122 TTLX and 53 QCCC, both showing earnings misses, insider selling and consensus cuts. All three calls share one catalyst (earnings miss plus insider sells dated 2026-12-16), so the three shorts are correlated and should be sized as one position. LVPZ (476) and ZZPG (110) have no data in this set.",
+  "blind_spot": "Price reaction to today's prints and any signal on LVPZ, ZZPG, BXMN and FZML, which have no company-level data in this set."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.00435,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 27.836230039596558,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "7134be2aa59ab001",
+    "outcome": "ok",
+    "elapsed_s": 0.06342411041259766,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "87aae149807ca03f",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

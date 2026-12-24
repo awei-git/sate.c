@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "The macro snapshot is mixed: strong activity from ISM services at 54.98 and a payroll print of 174 argues against further rate cuts, yet the market terminal of 3.43 sits well below the policy rate of 4.01. Credit has been tightening, with HY OAS down -52.8 over five days, and volatility is contained at a VIX of 18.61. The data is dated before today, so the calls below carry lower conviction.",
+    "trades": [
+      {
+        "symbol": "QHQJ",
+        "direction": "short",
+        "thesis": "Activity is firm, with ISM services at 54.98 and nonfarm payrolls at 174. The market terminal of 3.43 is well below the policy rate of 4.01, so a hawkish repricing of the cut path would hurt duration. Yields have already fallen, which leaves room for a reversal, but the trade is not strongly supported.",
+        "evidence": [
+          54.98,
+          174,
+          3.43,
+          4.01
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "QNTZ",
+        "direction": "long",
+        "thesis": "Credit spreads are still tightening, with HY OAS down -52.8 over five days and the fund ahead of its benchmark by 2.34. The VIX term structure is in contango with a 3-month minus spot of 3.67, which suggests calm conditions that support carry. The IG OAS of 103.5 is already tight, so the upside is limited.",
+        "evidence": [
+          -52.8,
+          18.61,
+          3.67,
+          103.5
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "HBQF",
+        "direction": "long",
+        "thesis": "Both ISM readings are in expansion territory, with manufacturing at 52.48 and services at 54.98, and the VIX is low at 18.61. The sector fund already leads its basket by 2.03, which points to momentum in risk assets. Unemployment has risen to 4.62, a reminder that growth is not uniformly strong.",
+        "evidence": [
+          52.48,
+          54.98,
+          18.61,
+          4.62
+        ],
+        "conviction": "medium"
+      }
+    ]
+  },
+  "failure": null
+}

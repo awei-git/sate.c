@@ -1,0 +1,228 @@
+{
+ "artifact": {
+  "regime_consensus": "Macro reads late-cycle expansion at medium confidence: ISM manufacturing 52.48 and services 54.98 are expanding, core PCE is easing to 2.97, and HY OAS is tightening (-52.8 bp over 5 days). Rates have rallied hard (10Y -19.6 bp over 5 days) and the market terminal of 3.43 sits well below ffr 4.01, so the cut pricing may be stretched. Micro is uniformly bullish on company-level data (EPS beats, insider buying, upward revisions). Crowd is lopsided: LDMQ and XKNP are crowded long, JQXT is crowded short. The quant models are hard data: LDMQ buy (+0.614) and XKNP sell (-0.591). No HMM regime label was supplied, so no bearish-regime limit is applied on longs.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Trim XKNP and rotate the proceeds into JQXT",
+    "confidence": 0.6,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "quant",
+     "crowd",
+     "micro"
+    ],
+    "factor_aligned": true,
+    "combined_thesis": "The quant sell on XKNP (score -0.591) and the crowd read of a crowded long (long_short_ratio 2.43, funding 0.272, 38.53M USD long-side liquidation cluster) argue for trimming the 273-share XKNP holding. JQXT is the name where micro and crowd both agree on long: a 19.54% EPS beat, five insiders buying 675K USD, and a crowded short with a 45.3M USD short-side liquidation cluster. Rotating a 5% trim of XKNP into JQXT cuts the crowded long side and keeps the weeks-horizon fundamental exposure.",
+    "sell_leg": {
+     "symbol": "XKNP",
+     "action": "trim",
+     "weight_pct": 5,
+     "entry_method": "limit at $218.60"
+    },
+    "buy_leg": {
+     "symbol": "JQXT",
+     "weight_pct": 5,
+     "entry_method": "limit at $496.76",
+     "entry_trigger": "immediate",
+     "rationale": "JQXT is the only symbol where micro and crowd both give a high-confidence long, and quant has no signal against it. The buy is funded by the XKNP sale, so no existing holding is added to beyond the trim proceeds. Fills 61 shares, about 4.9% of book."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument; the XKNP trim is the risk reduction."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the remaining 133 XKNP shares if XKNP closes below $201.11 (-8%).",
+     "target": "Re-evaluate the XKNP remainder on the next quant refresh. Take JQXT profit at $546.44 (+10%) or re-evaluate at the next EPS print.",
+     "max_loss": "About 0.4% of book on the remaining XKNP shares if the $201.11 stop is hit, and about 0.5% of book on the 61 JQXT shares at a -10% move.",
+     "what_invalidates": "The XKNP quant action flipping to buy, or the XKNP crowding unwinding without any price damage, would invalidate the trim."
+    },
+    "risk": "JQXT is crowded short with sentiment -0.731 on 442 mentions and momentum -29.5, so the price could fall further before any squeeze."
+   },
+   {
+    "id": "T2",
+    "title": "Exit QHQJ and redeploy into QNTZ",
+    "confidence": 0.45,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "Macro's low-confidence short on QHQJ rests on the 10Y at 4.37 falling 19.6 bp over 5 days, with the 3.43 terminal well below ffr 4.01. The position is only 1.94% of book and macro's record is 1 hit in 3, so the exit is cheap and the call is weak. Macro's medium-confidence long on QNTZ rests on hy_oas_bp at 327.8 after a 52.8 bp five-day tightening, supported by ism_manufacturing_index 52.48, and no crowd or micro read contradicts it.",
+    "sell_leg": {
+     "symbol": "QHQJ",
+     "action": "exit",
+     "weight_pct": 2,
+     "entry_method": "limit at $74.38"
+    },
+    "buy_leg": {
+     "symbol": "QNTZ",
+     "weight_pct": 2,
+     "entry_method": "limit at $432.22",
+     "entry_trigger": "immediate",
+     "rationale": "QNTZ is an existing holding, so the add keeps the credit-carry exposure in a name the book already knows, and macro is the only analyst with a view on it. The 2% add fills 28 shares and lifts QNTZ to about 13.3% of book."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "No hedge is available in this desk. The QHQJ exit is the rate-risk reduction."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the 28 added QNTZ shares if QNTZ closes below $410.61 (-5%) or if hy_oas_change_5d_bp turns positive for 5 consecutive days.",
+     "target": "Re-evaluate QNTZ on 2026-12-27, and take profit at $453.83 (+5%).",
+     "max_loss": "QHQJ is fully exited today with no residual. The QNTZ add loses about 0.1% of book at a -5% move.",
+     "what_invalidates": "unemployment_pct rising above 4.62 or hy_oas_bp widening back above 327.8 (both 2026-12-17) would invalidate the QNTZ add."
+    },
+    "risk": "Macro missed on both QNTZ (d1-macro-2) and QHQJ (d1-macro-1), so the rotation rests on a weak track record."
+   },
+   {
+    "id": "T3",
+    "title": "Add JQXT from idle cash",
+    "confidence": 0.7,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "micro",
+     "crowd"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "Micro and crowd both rate JQXT high-confidence long after round 2: EPS of 1.401 beat 1.172 by 19.54% (up from 9.08%), five insiders bought 675K USD, and the crowd sees a crowded short (long_short_ratio 0.352, funding -0.136, 45.3M USD short-side liquidation cluster). Quant has no signal on JQXT. Cash is 33% of book, so a 3% add funded from cash lifts JQXT to about 16% of book, well under the 40% cap.",
+    "sell_leg": null,
+    "buy_leg": {
+     "symbol": "JQXT",
+     "weight_pct": 3,
+     "entry_method": "limit at $496.76",
+     "entry_trigger": "immediate",
+     "rationale": "Cash-funded, so no sale is needed. Adds 37 shares on top of the 165 held after T1. Liquidity ADV is not in the data, so the size is kept at 3% of book on a single-day fill."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "No hedge is available in this desk. The stop below is the risk control."
+    },
+    "risk_management": {
+     "stop_loss": "Exit all JQXT shares if JQXT closes below $471.92 (-5%), or on any insider sale filing for JQXT.",
+     "target": "Take profit at $546.44 (+10%), or re-evaluate at the next JQXT EPS print.",
+     "max_loss": "About 0.15% of book on the 37 shares bought today at the -5% stop, and about 0.8% of book on all 202 JQXT shares at the same stop.",
+     "what_invalidates": "An insider sale filing for JQXT, or at least 3 of the 6 covering analysts cutting EPS estimates within 30 days."
+    },
+    "risk": "The crowd sees downside momentum of -29.5 and sentiment -0.731, so JQXT could fall further before any squeeze arrives."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "HBQF",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Macro's round 2 view moved to a low-confidence long, but no analyst gives a fresh trigger today. At 16.9% of book it is the second-largest holding, so no trade is taken and it is watched against the ffr terminal gap."
+   },
+   {
+    "symbol": "JQXT",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T3",
+    "reasoning": "Micro and crowd both high-confidence long, with EPS and insider signals and a crowded short setup. T1 also adds 61 shares funded by the XKNP trim, and T3 adds 37 from cash, for a total of 98 added shares."
+   },
+   {
+    "symbol": "LDMQ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The contested view resolves to long on quant buy (+0.614) and micro's consecutive beats. No plan sells it. No add is made because the crowd long_short_ratio of 2.42 and the 20.28M USD long-side liquidation cluster make adding poor timing on a 18.7% position."
+   },
+   {
+    "symbol": "QHQJ",
+    "action": "exit",
+    "urgency": "immediate",
+    "linked_trade": "T2",
+    "reasoning": "Macro's low-confidence short view on the 10Y and the weak macro record make the 1.94% position not worth holding. The full 160-share exit fills at the close."
+   },
+   {
+    "symbol": "QNTZ",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T2",
+    "reasoning": "Macro's medium-confidence long on credit tightening, with no contrary single-name read from micro or crowd. The add of 28 shares lifts the position to about 13.3% of book."
+   },
+   {
+    "symbol": "RVQS",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The book holds no shares, and the crowd short is low confidence on a month-end launch contract. Selling nothing and buying nothing, so no plan is needed; monitored for the month-end launch outcome."
+   },
+   {
+    "symbol": "XKNP",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Quant sell at -0.591 plus a crowded-long setup argue for a 5% of book trim, which sells 140 shares and leaves 133. Micro's EPS beat keeps the remainder held, and no plan buys XKNP."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "LDMQ: whether the crowded long positioning overrides the consecutive EPS beats and insider buying behind the long",
+    "quant_says": "Factor composite score +0.614 with action buy across 59 factors.",
+    "bull_case": "Micro: EPS beat of 5.57% then 9.76% (actual 1.901 against 1.732), five insiders bought 704K USD, and 7 analysts raised consensus EPS by 9.09%. Quant buy agrees.",
+    "bear_case": "Crowd: long_short_ratio 2.42, funding 0.169 per 8 hours, open interest up to 33.6M USD, mentions up 42.1%, and a 20.28M USD long-side liquidation cluster. The 9559-share position is 18.7% of book.",
+    "sided_with": "quant",
+    "ruling": "I side with quant, which is hard data and matches micro, so the position is long. The crowd short is low confidence, with a 2 of 3 record but no fundamental data, and it is a days-horizon hedge rather than a thesis. No plan sells LDMQ. I also take no add, because crowding makes adding into a possible flush poor timing. The flush risk is a monitoring item.",
+    "resolution_data": "LDMQ funding and open interest over the next 5 days, any insider sale filing, and whether the next reported EPS comes in at or above 1.732."
+   },
+   {
+    "topic": "XKNP: whether the quant sell and crowded-long flush risk override the EPS beat and insider buying behind the micro long",
+    "quant_says": "Factor composite score -0.591 with action sell across 47 factors.",
+    "bull_case": "Micro: EPS beat of 8.44% (actual 2.273 against 2.096), four insiders bought 683K USD, and 5 analysts raised consensus EPS by 8.27%.",
+    "bear_case": "Crowd: long_short_ratio 2.43, funding 0.272 per 8 hours, open interest up 26.69% to 58.1M USD, sentiment 0.846 on 351 mentions, and a 38.53M USD long-side liquidation cluster.",
+    "sided_with": "quant",
+    "ruling": "I side with quant: the sell score is hard data, and the crowd's flush risk on the long side is a days-horizon hazard that the fundamental case does not address. The micro beat is real, so I do not exit fully. I trim 5% of book, selling 140 shares and keeping 133. No plan buys XKNP.",
+    "resolution_data": "XKNP long_short_ratio and funding normalising toward 1.0 and zero, any insider sale filing within 30 days, and the next EPS print against 2.096."
+   }
+  ],
+  "risk_warnings": [
+   "Liquidity: no ADV figures were supplied, so the ADV-to-trade-size test cannot be run. All trades are capped at 5% of book and fill at the close, and any leg that lacks ADV data should be checked before it is sent.",
+   "Concentration: LDMQ (18.7%) and HBQF (16.9%) are the two largest holdings. Both are flagged, LDMQ by crowd flush risk and HBQF by a hawkish-repricing risk, and neither is sold today.",
+   "Crowd data covers only four of the seven symbols. HBQF, QNTZ and QHQJ have no crowd read, so their positions carry risk the desk cannot assess.",
+   "Track record: macro is 1 hit in 3 and its rates call was wrong on QHQJ, so the QHQJ exit and QNTZ add rest on a weak record. Micro and crowd are each 2 hits in 3.",
+   "Rates reversal: the 10Y rally of -19.6 bp over 5 days may be overextended. If the 10Y rebounds, the equity book is exposed, and the cash of about 33% of book is the only buffer."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "LDMQ",
+    "watch_for": "Funding and open interest over the next 5 days, any insider sale filing, and the next EPS print against 1.732.",
+    "if_triggered": "If funding falls while open interest rises, the flush has occurred and the crowd hedge is closed. If an insider sells or EPS comes in below 1.732, review the long and do not add."
+   },
+   {
+    "symbol": "XKNP",
+    "watch_for": "The 38.53M USD liquidation cluster being hit, funding normalising, and any insider sale filing within 30 days.",
+    "if_triggered": "If the liquidation cluster is hit, do not re-buy XKNP. If it closes below $201.11, exit the remaining 133 shares."
+   },
+   {
+    "symbol": "JQXT",
+    "watch_for": "A close below $471.92, an insider sale filing, or at least 3 of 6 analysts cutting EPS estimates within 30 days.",
+    "if_triggered": "Exit all JQXT shares at the stop, or on the insider sale. Re-evaluate on the cut estimates."
+   },
+   {
+    "symbol": "QNTZ",
+    "watch_for": "hy_oas_bp moving back above 327.8, or unemployment_pct above 4.62.",
+    "if_triggered": "Exit the 28 added shares at the stop. Re-evaluate the rest of the QNTZ position on 2026-12-27."
+   },
+   {
+    "symbol": "HBQF",
+    "watch_for": "Market terminal (3.43) moving toward ffr 4.01, or a hawkish repricing in the 10Y.",
+    "if_triggered": "Review the 267-share position for a 5% trim at the next macro update. No trade is taken today."
+   },
+   {
+    "symbol": "RVQS",
+    "watch_for": "The launch-by-month-end contract resolving, or the yes price moving away from 40.08.",
+    "if_triggered": "If the contract resolves yes, no action is needed because the book holds no shares. If the yes price falls sharply, note it for the crowd's next round."
+   }
+  ]
+ },
+ "run": "cio-0014",
+ "task": "desk-days.t0014"
+}

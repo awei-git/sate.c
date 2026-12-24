@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "All three names missed EPS on the same day, with the misses wider than the prior quarter and analyst consensus cut. Insiders sold in each case, so the desk's micro data points the same way for every symbol. FBQN carries the sharpest deterioration, so I rate it highest conviction.",
+    "trades": [
+      {
+        "symbol": "QGVP",
+        "direction": "short",
+        "thesis": "EPS came in at a surprise_pct of -11.1, worse than the previous_surprise_pct of -9.21. Analysts cut consensus_eps_change_pct to -6.34, and five insiders filed sells totaling 932 thousand USD.",
+        "evidence": [
+          -11.1,
+          -9.21,
+          -6.34,
+          932
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "CFQN",
+        "direction": "short",
+        "thesis": "The surprise_pct of -11.6 is weaker than the previous_surprise_pct of -8.88, and five analysts revised consensus_eps_change_pct to -7.97. Four insiders sold for 869 thousand USD in the same filing window.",
+        "evidence": [
+          -11.6,
+          -8.88,
+          -7.97,
+          869
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "FBQN",
+        "direction": "short",
+        "thesis": "The surprise_pct of -18.88 is a sharp step down from the previous_surprise_pct of -8.94. Six analysts pushed consensus_eps_change_pct to -8.03, the largest cut of the three, and four insiders sold for 837 thousand USD.",
+        "evidence": [
+          -18.88,
+          -8.94,
+          -8.03,
+          837
+        ],
+        "conviction": "high"
+      }
+    ]
+  },
+  "failure": null
+}

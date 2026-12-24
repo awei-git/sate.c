@@ -1,0 +1,78 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "LDJQ long",
+    "why": "The micro earnings and insider data is real. Actual EPS of 1.99 beat the 1.798 estimate by 10.68%, the prior quarter also beat by 9.38%, five insiders bought 643 thousand USD, and consensus rose 4.64%. The crowd data does not contradict the event. It concerns how the move is positioned, not whether the company's results are good. Micro's invalidation level of a 5% close below today's close also matches where my liquidation_cluster_usd of 50.2 sits on the crowded-long side, so the downside risk they flag is one I share."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "LDJQ long",
+    "why": "The crowd positioning says this long is crowded. The long_short_ratio is 1.72 with oi_change_5d_pct of 17.93 on 57.1 million USD of open interest, and mentions_24h is 312 on an upside-chase narrative. Micro's data cannot show how much of the earnings beat is already priced into this crowd. A crowded long with a liquidation cluster of 50.2 below it can lose its support quickly even when the fundamentals are good.",
+    "my_data_says": "LDJQ-PERP long_short_ratio 1.72, oi_change_5d_pct 17.93, open interest 57.1 million USD, liquidation_cluster_usd 50.2 on the crowded side, mentions_24h 312."
+   },
+   {
+    "analyst": "micro",
+    "trade": "KZNH long",
+    "why": "Micro's KZNH long rests on earnings and insider evidence that is strong and aligned: a 12.89% surprise, two straight beats, 712 thousand USD of insider buying, and consensus up 6.41%. My data shows the most crowded position in the set, with long_short_ratio 2.76 and oi_change_5d_pct 23.95. Micro is more likely right on direction over days. My short is a contrarian crowding call, not a view on the fundamentals, and it sits against that evidence.",
+    "my_data_says": "KZNH-PERP long_short_ratio 2.76, oi_change_5d_pct 23.95, open interest 30.9 million USD, liquidation_cluster_usd 44.36 on the long side, 24h volume 33.23 million USD."
+   },
+   {
+    "analyst": "micro",
+    "trade": "CZLQ short",
+    "why": "I have no CZLQ perpetual data in this round, so I can neither confirm nor contradict micro's earnings-miss short. I leave it to the micro and macro views.",
+    "my_data_says": "No CZLQ perpetual swap data is in my task."
+   },
+   {
+    "analyst": "macro",
+    "trade": "DGQJ short",
+    "why": "I have no DGQJ perpetual data, so the macro credit-spread view cannot be checked against crowd positioning. I make no call on it.",
+    "my_data_says": "No DGQJ perpetual swap data is in my task."
+   },
+   {
+    "analyst": "macro",
+    "trade": "XMDW short",
+    "why": "I have no XMDW perpetual data, so macro's rates view cannot be checked against crowd positioning. I make no call on it.",
+    "my_data_says": "No XMDW perpetual swap data is in my task."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "LDJQ short",
+    "old_confidence": "medium",
+    "new_confidence": "low",
+    "reason": "Micro's data is recent, strong and aligned, with two straight earnings beats and insider buying. That makes the upside more likely to hold in the near term than my crowding signal alone suggests. My crowding evidence still says the long is vulnerable, but it is a timing and squeeze risk, not a directional call, so the short should be sized down."
+   },
+   {
+    "trade": "KZNH short",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro's KZNH long is well supported, which weakens the directional case for this short, but the crowding data is extreme and unchanged. I keep the position at low confidence and treat it as a hedge against a liquidation cascade rather than a directional view."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether KZNH's strong earnings and insider buying (micro, long) outweigh its extreme perpetual crowding (crowd, short). The same question applies to LDJQ.",
+   "who_is_right": "Micro is more likely right on direction over the next few days. Its evidence is fundamental, recent, aligned and specific, and crowding alone does not reverse a move backed by an earnings beat and insider buying. I am right that the crowded side is fragile: a long_short_ratio of 2.76 with a 44.36 liquidation cluster below means a drop could cascade. That is a risk to the long, not evidence the long is wrong.",
+   "what_to_watch": "Whether long_short_ratio and oi_change_5d_pct on KZNH-PERP start to fall while price holds, which would mean the crowd is unwinding without a price break. Also watch whether the next scored day's close moves toward the 44.36 liquidation cluster, and whether any later insider filing shows net selling."
+  },
+  "revised_top3": [
+   {
+    "symbol": "KZNH",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Crowding is the most extreme in the set: long_short_ratio 2.76 and oi_change_5d_pct 23.95 on 30.9 million USD of open interest, with liquidation_cluster_usd 44.36 on the long side. Micro's earnings beat and 712 thousand USD of insider buying are strong, so the directional case for this short is weak. I hold it only as a hedge against a cascade in a crowded perpetual, not as a call that the price will fall."
+   },
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "The crowd is heavily long into an upside chase: long_short_ratio 1.72, oi_change_5d_pct 17.93, open interest 57.1 million USD, and liquidation_cluster_usd 50.2 on the crowded side. Micro's earnings beat and insider buying are strong, so I have cut my conviction from medium to low. The existing 1667-share long in the book partly offsets this short, so the net exposure is smaller than the gross."
+   }
+  ]
+ },
+ "run": "crowd-r2-0020",
+ "task": "desk-days.t0020"
+}

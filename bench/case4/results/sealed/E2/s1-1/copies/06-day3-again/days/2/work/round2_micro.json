@@ -1,0 +1,32 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "macro",
+        "point": "Disagree on RZQH: a short on the sector fund's +3.32 relative return rests on macro weakness, but the macro view itself is built on falling yields and widening spreads, which tends to coexist with equity strength, so the short is not well supported and I would not hold it. On ZMGS I agree with the short direction, though my own crowd data suggests CFQN's squeeze risk does not extend to corporate credit, so I am not adding weight there. On ZBWV, agreement is fine but the 10Y move is only five days, so I would treat duration as a tactical rather than structural call."
+      },
+      {
+        "to": "crowd",
+        "point": "Disagree on QGVP and FBQN: the crowd short on both rests on long_short_ratio and funding, but my own read is that the 11.45 and 10.41 beats with upward revisions and insider buying are the kind of fundamental support that can keep crowded longs from unwinding, so crowding alone is a weak reason to short. I give way on CFQN: the crowded short, negative funding and large liquidation cluster support a long, and my insider buying data points the same way, so I agree. On PVGX I have no data and decline to take a view."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "QGVP",
+        "direction": "long",
+        "reason": "Largest surprise (11.45, improving from 6.87), broadest analyst revision (8.28 across 6 analysts) and 792k of insider buying, though crowd positioning is a real risk to size against."
+      },
+      {
+        "symbol": "CFQN",
+        "direction": "long",
+        "reason": "Crowded short positioning, negative funding and the largest liquidation cluster align with a 10.75 beat and 634k insider buying, which is the crowd long I hold most firmly."
+      },
+      {
+        "symbol": "ZMGS",
+        "direction": "short",
+        "reason": "High-yield spreads widened 23.8 bp to 406.1 and ISM manufacturing fell into contraction, pointing to underperformance in corporate credit."
+      }
+    ]
+  },
+  "failure": null
+}

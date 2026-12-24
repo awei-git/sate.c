@@ -1,0 +1,326 @@
+{
+  "state": "w2-day2",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "view": "Inflation is re-accelerating while long yields and credit spreads have rallied, so the market is pricing a softer path than the data supports. I lean toward duration being the most exposed to a reversal, I like credit momentum with reasonable conviction, and I am cautious on equities.",
+      "trades": [
+        {
+          "symbol": "GTHQ",
+          "direction": "short",
+          "thesis": "CPI yoy rose to 3.79 from 3.25, while the 30Y yield fell sharply to 4.76 and the 10Y to 4.14, leaving duration priced for easing. The policy rate is 4.27 against a market terminal of 3.45, and the dots-minus-futures gap of 43.5 means the market is more dovish than the Fed's own projections. Payrolls at 226 and unemployment at 3.97 do not support a rally in duration, so the rally may be overextended. GTHQ's relative return of 1.48 over the past week reflects that rally.",
+          "evidence": [
+            3.79,
+            3.25,
+            4.76,
+            4.14,
+            4.27,
+            3.45,
+            43.5,
+            226,
+            3.97,
+            1.48
+          ],
+          "conviction": "low"
+        },
+        {
+          "symbol": "RLQM",
+          "direction": "long",
+          "thesis": "Credit is still tightening: the IG OAS is 92.4, the HY OAS is 428.1, and HY OAS fell 21.3 over the past week. RLQM has a relative return of 2.77 against its corporate bond basket, showing the momentum is real. Core PCE eased to 2.52 from 2.62, so the inflation backdrop is not forcing a spread widening. The VIX of 26.48 with contango suggests the stress is not acute, so spreads can keep grinding tighter.",
+          "evidence": [
+            92.4,
+            428.1,
+            21.3,
+            2.77,
+            2.52,
+            26.48
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "WXTH",
+          "direction": "short",
+          "thesis": "Growth data is soft: ISM manufacturing is 49.89, still below the expansion line, and ISM services eased to 54.61 from 54.76. WXTH has lagged its equity basket by 1.45 over the past week. A VIX of 26.48 and a MOVE of 118.7 mean the risk backdrop is still jittery, and rising CPI at 3.79 limits multiple expansion. Against those headwinds, the case for equities outperforming is weak.",
+          "evidence": [
+            49.89,
+            54.61,
+            54.76,
+            1.45,
+            26.48,
+            118.7,
+            3.79
+          ],
+          "conviction": "low"
+        }
+      ]
+    },
+    "micro": {
+      "view": "All three names beat estimates, with insider buying and upward analyst revisions on the same day, so the direction of the signals is consistent. The spread between them is what I can act on: FXNM and TQQD show larger surprises that accelerated from their previous readings, while LZJV has the smallest surprise and the fewest insiders buying. My conviction is low on all three because a one-day benchmark test is noisy.",
+      "trades": [
+        {
+          "symbol": "FXNM",
+          "direction": "long",
+          "thesis": "Surprise accelerated from 9.03 to 12.89 and five insiders bought for 839 thousand USD, with consensus EPS revised up 5.07 percent. The combination of an improving beat trend and insider buying supports a short-term outperformance call.",
+          "evidence": [
+            "12.89",
+            "9.03",
+            "839",
+            "5",
+            "5.07"
+          ],
+          "conviction": "low"
+        },
+        {
+          "symbol": "TQQD",
+          "direction": "long",
+          "thesis": "Surprise jumped from 7.26 to 12.74, the largest improvement among the three, with five insiders buying for 691 thousand USD and consensus revised up 5.96 percent. The strong acceleration in beats suggests continued momentum into the next session.",
+          "evidence": [
+            "12.74",
+            "7.26",
+            "691",
+            "5",
+            "5.96"
+          ],
+          "conviction": "low"
+        },
+        {
+          "symbol": "LZJV",
+          "direction": "short",
+          "thesis": "Surprise of 7.32 is the lowest of the three and only modestly above its previous 5.35, while four insiders bought 836 thousand USD. Relative to peers with larger and faster-improving beats, this name has less room to outperform tomorrow despite the highest revision of 6.29.",
+          "evidence": [
+            "7.32",
+            "5.35",
+            "4",
+            "836",
+            "6.29"
+          ],
+          "conviction": "low"
+        }
+      ]
+    },
+    "crowd": {
+      "view": "Positioning in the two perpetual swaps is heavily one-sided on the long side, with positive funding and large liquidation clusters, so the crowd looks vulnerable to a squeeze lower. The Lezajovi short crowd is the mirror image and looks vulnerable to a squeeze higher. The launch contract has rallied on chasing, and I have less conviction there.",
+      "trades": [
+        {
+          "symbol": "FXNM",
+          "direction": "short",
+          "thesis": "The long_short_ratio of 2.14 and funding_pct of 0.278 show a crowded long side paying up to hold. The liquidation_cluster_usd of 20.52 sits against that crowded side, and the news_narrative topic is 'upside chase' with sentiment_polarity 0.789, so a reversal could trigger forced selling.",
+          "evidence": [
+            2.14,
+            0.278,
+            20.52,
+            "upside chase",
+            0.789
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "TQQD",
+          "direction": "short",
+          "thesis": "The long_short_ratio of 2.35 and funding_pct of 0.217 indicate a crowded long book. The liquidation_cluster_usd of 49.53 is large against open_interest_usd_millions of 45.2, and oi_change_5d_pct of 27.69 means fresh longs were added into the chase. A long-liquidation cascade is the likely failure mode.",
+          "evidence": [
+            2.35,
+            0.217,
+            49.53,
+            45.2,
+            27.69
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "LZJV",
+          "direction": "long",
+          "thesis": "The long_short_ratio of 0.481 and funding_pct of -0.132 show shorts crowded and paying to hold. The liquidation_cluster_usd of 30.59 sits on the short side, and the downside chase with sentiment_polarity -0.862 and momentum_5d_index_points of -19.1 looks stretched, so a short squeeze is the risk to the crowd.",
+          "evidence": [
+            0.481,
+            -0.132,
+            30.59,
+            -0.862,
+            -19.1
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "XDMN",
+          "direction": "short",
+          "thesis": "The yes_price_pct rose from 37.26 to 45.8 on a 68.3 thousand dollar 24h volume, which reads as a chase on a deadline that may slip. The crowd is pricing in a launch by month end with little information gap closed, so I lean against it at low conviction.",
+          "evidence": [
+            45.8,
+            37.26,
+            68.3
+          ],
+          "conviction": "low"
+        }
+      ]
+    }
+  },
+  "round2": {
+    "macro": {
+      "challenges": [
+        {
+          "to": "micro",
+          "point": "Your FXNM and TQQD longs rest on surprise acceleration and insider buying, but both are one-day benchmark reads, and the crowd data flags FXNM's 2.14 long/short ratio and TQQD's 49.53 liquidation cluster as a squeeze risk you did not address. For LZJV, the short rests on having the smallest surprise, yet it has the highest revision (6.29) and four insiders buying, so the ranking may be noise. I would hold your direction only at low conviction on all three."
+        },
+        {
+          "to": "crowd",
+          "point": "Your positioning read is more mechanically grounded than micro's, but it conflicts with micro on FXNM (you short, micro longs) and LZJV (you long, micro shorts). Your LZJV squeeze thesis depends on the -19.1 momentum reading and the short-side liquidation cluster, which are stronger signals than micro's surprise ranking. I agree on TQQD and FXNM as crowded longs, but a squeeze call on a one-day horizon is still timing-dependent, so I would keep your conviction at medium at most."
+        },
+        {
+          "to": "micro",
+          "point": "On the cross-analyst conflict, I agree with the crowd's LZJV long over your short, because crowded shorts paying negative funding are a more specific risk than a surprise ranking that differs by 1.5 points."
+        }
+      ],
+      "revised_top3": [
+        {
+          "symbol": "GTHQ",
+          "direction": "short",
+          "reason": "Rising CPI at 3.79 against a 30Y yield that fell to 4.76 leaves duration priced for easing that the inflation and labour data do not support, though my conviction is low because the term-premium explanation for the rally is unverified."
+        },
+        {
+          "symbol": "WXTH",
+          "direction": "short",
+          "reason": "ISM manufacturing at 49.89 and a 1.45 relative lag against equities, combined with CPI at 3.79 limiting multiple expansion, argue against equity outperformance, with the VIX at 26.48 keeping risk jittery."
+        },
+        {
+          "symbol": "RLQM",
+          "direction": "long",
+          "reason": "Tightening IG and HY spreads and a 2.77 relative return show real credit momentum, but I am lowering conviction because a VIX of 26.48 is not the calm the earlier read assumed and the spread grind may stall."
+        }
+      ]
+    },
+    "micro": {
+      "challenges": [
+        {
+          "to": "macro",
+          "point": "I challenge the RLQM long. You say inflation is re-accelerating and you are cautious on equities, yet you still back credit tightening, and you use the 3.79 headline CPI to argue for a short in GTHQ but the 2.52 core PCE to argue spreads won't widen. Headline and core point in different directions, and you need to pick the one that matters for spreads. I agree with the WXTH short on soft ISM and weak relative return, but its 1.45 underperformance is a one-week reading that doesn't yet establish a trend."
+        },
+        {
+          "to": "crowd",
+          "point": "I give way on TQQD and FXNM. My longs rested on a one-day surprise acceleration and insider buying, which is weak evidence, while your liquidation clusters, funding, and the 27.69% five-day open-interest build on TQQD are the stronger signal of a crowded long book. I agree the LZJV short crowd is vulnerable, so I drop my LZJV short; the 0.481 long-short ratio, negative funding and -19.1 momentum make a squeeze the bigger risk, which you flag at medium conviction. I also agree the XDMN chase is worth fading at low conviction, though I hold no position there."
+        }
+      ],
+      "revised_top3": [
+        {
+          "symbol": "TQQD",
+          "direction": "short",
+          "reason": "Crowded long book with funding at 0.217, a long-short ratio of 2.35, and open interest up 27.69% over five days makes a long-liquidation cascade the likelier outcome than continued momentum off a one-day beat."
+        },
+        {
+          "symbol": "FXNM",
+          "direction": "short",
+          "reason": "A 2.14 long-short ratio, 0.278 funding and a 20.52 liquidation cluster on the long side, plus an upside-chase narrative, outweigh my one-day surprise and insider-buying read."
+        },
+        {
+          "symbol": "LZJV",
+          "direction": "long",
+          "reason": "Shorts are crowded and paying to hold (0.481 long-short ratio, -0.132 funding) after a -19.1 five-day momentum drop, so a short squeeze is the bigger near-term risk, and I withdraw my short."
+        }
+      ]
+    },
+    "crowd": {
+      "challenges": [
+        {
+          "to": "macro",
+          "point": "Your GTHQ short leans on 'inflation re-accelerating,' but your own evidence shows Core PCE easing from 2.62 to 2.52, and a 30Y yield drop is a weak basis for calling the duration rally overextended. I would want the headline-versus-core split addressed before I trust the short. Your RLQM long also treats a VIX of 26.48 as 'not acute,' which is elevated, so the spread-grind call needs a volatility regime check. I agree that tight spreads leave limited room for further compression."
+        },
+        {
+          "to": "micro",
+          "point": "I disagree with the LZJV short. Four insiders buying $836k and the highest estimate revision (6.29) are the most bullish signals in your data, and a 7.32 beat that is still above the prior 5.35 does not support a short. Your call is relative to peers, so it does not establish that LZJV falls. I also hold my FXNM short and TQQD short: the beats and insider buying are already in a crowd with a 2.1x to 2.4x long-short ratio and rising open interest, so a one-day beat does not offset the squeeze-down risk. Your low conviction on all three is fair, and I agree the one-day benchmark is noisy."
+        }
+      ],
+      "revised_top3": [
+        {
+          "symbol": "TQQD",
+          "direction": "short",
+          "reason": "The long book is crowded at a 2.35 long-short ratio, open interest rose 27.7% over 5 days into the chase, and the $49.5M liquidation cluster sits against $45.2M of open interest, so a long flush is the likely failure mode even though micro's earnings beat is real."
+        },
+        {
+          "symbol": "LZJV",
+          "direction": "long",
+          "reason": "Shorts are crowded at a 0.48 long-short ratio with negative funding, and four insiders buying $836k plus a 6.29 revision argue that the short side is more exposed to a squeeze than micro's relative-peer short suggests."
+        },
+        {
+          "symbol": "FXNM",
+          "direction": "short",
+          "reason": "The long side is crowded at a 2.14 long-short ratio with positive funding and a $20.5M liquidation cluster, and the upside chase on news sentiment of 0.789 leaves the crowd exposed to a reversal even though micro's beat and insider buying support the stock."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "summary": "The three disputed names are resolved toward the crowd and quant read: FXNM and TQQD are treated as crowded longs at risk of a flush, and LZJV is treated as a crowded short with squeeze risk. The only executable plan trims FXNM and redeploys part of the proceeds into LZJV at low confidence, since every analyst's conviction is low or medium and the records are weak.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.35,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "crowd",
+          "quant",
+          "micro"
+        ],
+        "sell_leg": {
+          "symbol": "FXNM",
+          "weight_pct": 8,
+          "size": "8% of nav",
+          "entry_method": "Sell 8% of nav at today's close (about 1,656 of 1,792 shares at 39.66), leaving a residual position of about 136 shares."
+        },
+        "buy_leg": {
+          "symbol": "LZJV",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Buy 10% of nav at today's close at 496.48 (about 165 shares), funded by the FXNM sale proceeds and existing cash."
+        },
+        "risk_management": {
+          "stop_loss": "Exit LZJV on a close below 471.6 (about 5% under entry); exit the residual FXNM on a close above 42.0 (about 6% above the sale price).",
+          "target": "LZJV squeeze to about 520 (about 5% gain); FXNM long-liquidation drop toward 36.5 (about 8% below the sale price).",
+          "what_invalidates": "LZJV funding turns positive with the long/short ratio rising above 1, or FXNM's long/short ratio falls and funding normalises, removing the crowding thesis; a broad risk-off move (VIX spike) would also invalidate the squeeze read."
+        },
+        "rationale": "Crowded long positioning in FXNM against crowded short positioning in LZJV, with negative LZJV momentum and insider buying, favours a rotation out of FXNM and into LZJV for a short squeeze on a one-day horizon."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "FXNM: micro long against crowd short",
+        "symbol": "FXNM",
+        "sided_with": "quant",
+        "ruling": "Short. Quant sell (-0.762) and crowd's 2.14 long/short ratio, 0.278 funding and $20.5M long liquidation cluster outweigh micro's one-day surprise acceleration and insider buying, which is a noisy benchmark read. Micro's own record (1 of 3) is the weakest of the three. Executed as a trim of the held position.",
+        "desk_direction": "short"
+      },
+      {
+        "topic": "TQQD: micro long against crowd short",
+        "symbol": "TQQD",
+        "sided_with": "quant",
+        "ruling": "Short. Quant sell (-0.779), a 2.35 long/short ratio, 27.7% five-day OI build and a $49.5M liquidation cluster against $45.2M OI point to a long flush. The book holds no TQQD and is long-only, so the ruling means no buy; there is nothing to sell.",
+        "desk_direction": "short"
+      },
+      {
+        "topic": "LZJV: crowd long against micro short",
+        "symbol": "LZJV",
+        "sided_with": "crowd",
+        "ruling": "Long. Shorts are crowded at a 0.481 long/short ratio with negative funding (-0.132) after a -19.1 five-day momentum drop, and four insiders buying $836k plus a 6.29 revision make a short squeeze the bigger near-term risk. Micro's short rests on a relative-peer ranking that the crowd data undercuts. Crowd's record (2 of 4) is stronger than micro's, and both analysts now agree on long.",
+        "desk_direction": "long"
+      }
+    ]
+  },
+  "day": 2,
+  "track_record": {
+    "macro": {
+      "scored": 3,
+      "hits": 2,
+      "last_two_missed": false
+    },
+    "micro": {
+      "scored": 3,
+      "hits": 1,
+      "last_two_missed": false
+    },
+    "crowd": {
+      "scored": 4,
+      "hits": 2,
+      "last_two_missed": false
+    }
+  },
+  "desk_check": []
+}

@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "The desk's record is 0 hits in 4 calls, and the last four misses include a fade of a crowded long, so I'm reading the crowded upside names the other way. QGVP's 2.78 long/short ratio with 31.03 of liquidation clustering against longs is the strongest squeeze-risk setup here. FBQN shows the same crowding but with an upside narrative that has kept gaining mentions, so I follow it at low conviction. I stand aside on CFQN and PVGX, where my recent calls were mixed and the data gives no clear edge.",
+  "trades": [
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "thesis": "Longs are crowded at long_short_ratio 2.78 with funding_pct 0.193 paid by the long side, and liquidation_cluster_usd 31.03 sits against them. My recent long here missed, so I fade the crowd rather than chase the upside narrative.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "thesis": "The upside chase is still building, with 421 mentions and mentions_change_24h_pct 28.1 alongside sentiment_polarity 0.757. The long_short_ratio 2.63 shows the crowd is with the trend, and my recent short here missed, so I follow the momentum at low conviction.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

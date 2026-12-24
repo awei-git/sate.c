@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "macro": "",
+   "micro": ""
+  },
+  "revised_top3": [
+   {
+    "symbol": "JQXT",
+    "direction": "short",
+    "note": "held: micro's beat and insider buying are real, but a 2.22 long-short ratio with 0.272 funding is still a crowded long, and my JQXT record is weak, so conviction stays low"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "note": "held, aligned with micro: a miss, four insider sells, and a consensus cut agree with the crowded-short read; crowd's XKNP record is mixed, so conviction is medium at most"
+   }
+  ]
+ },
+ "failure": null
+}

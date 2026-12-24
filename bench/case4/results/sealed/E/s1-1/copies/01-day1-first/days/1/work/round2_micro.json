@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "",
+   "crowd": ""
+  },
+  "revised_top3": [
+   {
+    "symbol": "FBQN",
+    "direction": "short",
+    "note": "held. EPS surprise of -18.88, the worst of the three, plus insider sales and a consensus cut. The crowd agrees on crowded longs and a stretched upside chase."
+   },
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "note": "held against crowd long. The EPS miss, insider sales and consensus cut still point down. Squeeze risk from crowded shorts (ratio 0.411, funding -0.279) is the main hazard, so size modestly."
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "long",
+    "note": "gave way to crowd long. Crowded shorts (ratio 0.522, funding -0.189, open interest up 27.3, liquidation cluster 58.82 against shorts) outweigh my medium-conviction fundamental short. Low conviction, since the EPS miss still stands."
+   }
+  ]
+ },
+ "failure": null
+}

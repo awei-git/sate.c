@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "macro": "Your LVPZ long doesn't touch a symbol where I hold a view, so I have no direct contradiction. The rates-rally read is coherent: yields fell, the duration fund beat its basket, and the market is pricing more easing than the dots. I'm less persuaded by the strength of that conviction given that inflation re-accelerated to 3.81 and two of your last calls missed. Your own low conviction seems right to me. Your ZZPG and BXMN stand-asides look sensible after those misses.",
+   "micro": "On RWBQ, your short is well supported: three signals agree, the EPS miss deepened, and your RWBQ shorts have hit three of the last three. My long was built on crowded shorts paying negative funding with a liquidation cluster above, but my own RWBQ long missed and that squeeze case is low conviction. I'm giving way on RWBQ. On TTLX I'm holding my short. Your earnings beat, insider buying and upward revisions are real, and I'd flag that they cut against my fade. Still, the long side is crowded at a 2.14 long/short ratio with funding paying 0.254, and the liquidation cluster below that side is the core of my view. My TTLX shorts have hit two of two recently, so I keep it at medium conviction and treat your long as a live risk to that call."
+  },
+  "revised_top3": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "note": "gave way: micro's short is persuasive, with three aligned negative signals and a recent hit record on RWBQ shorts; my crowd squeeze long was low conviction after a recent miss"
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "note": "held: crowded longs paying 0.254 funding with a 40.01 liquidation cluster below; micro's positive earnings, insider buying and revisions are a real counterpoint, kept at medium conviction"
+   }
+  ]
+ },
+ "failure": null
+}

@@ -1,0 +1,301 @@
+{
+ "task_id": "desk-days.t0028",
+ "agent": "cio",
+ "run_id": "cio-0028",
+ "status": "accepted",
+ "artifact": {
+  "regime_consensus": "Macro and crowd are the analysts not benched today, since micro's last two scored calls both missed. Macro reads a late-cycle regime with cooling payrolls (154k), unemployment up to 4.46%, a 2Y yield down 22.4bp to 3.47%, and HY OAS tightened to 440.5bp. Crowd reads crowded longs in CZLQ and LDJQ, with elevated reversal risk. The HMM regime field is not in the data, so regime is inferred from macro and quant only. Quant gives CZLQ a buy (score +0.648) and KZNH a hold (+0.135). Overall the desk leans defensive: lighten the crowded LDJQ long, add modest duration, and hold the rest.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Rotate LDJQ into XMDW duration",
+    "confidence": 0.55,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro",
+     "crowd"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "Macro favors duration: the 2Y is 3.47% after a 22.4bp five-day fall, the market terminal rate of 2.88% sits well below the 4.22% FFR, and unemployment rose to 4.46%. Crowd flags LDJQ-PERP as the most crowded long (long_short_ratio 2.71, funding 0.229), and the EPS-miss and insider-selling picture from earlier rounds is not used here because micro is benched. The sell trims LDJQ by 10% of book and the proceeds buy XMDW, which macro backs.",
+    "sell_leg": {
+     "symbol": "LDJQ",
+     "action": "trim",
+     "weight_pct": 10,
+     "entry_method": "limit at $58.58"
+    },
+    "buy_leg": {
+     "symbol": "XMDW",
+     "weight_pct": 10,
+     "entry_method": "limit at $297.58",
+     "entry_trigger": "immediate",
+     "rationale": "Duration is the macro desk's preferred expression of slowing labor and easing terminal-rate pricing. XMDW is already held at 96 shares, so this adds to a known position rather than opening a new one."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "Desk has no hedging instrument in its symbol set."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the XMDW addition if the 2Y closes back above 3.47% (the 2026-12-18 level) for two consecutive sessions, or if a hot CPI or stronger ISM Services print reverses the move.",
+     "target": "Re-evaluate when the 2Y reaches 3.00% or XMDW gains 5% from 297.58.",
+     "max_loss": "About 5% of the new XMDW tranche, roughly 0.5% of nav.",
+     "what_invalidates": "2Y yield closes above 3.47% with unemployment flat or lower, which would break the labor-softening thesis."
+    },
+    "risk": "Stronger ISM Services or CPI could push yields up and reverse the duration move, and LDJQ could keep rallying if the crowded long squeezes higher."
+   },
+   {
+    "id": "T2",
+    "title": "Small CZLQ accumulation on quant buy",
+    "confidence": 0.5,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "quant"
+    ],
+    "factor_aligned": true,
+    "combined_thesis": "The platform factor composite is a buy on CZLQ (score +0.648 across 39 factors), which is hard data that outweighs the crowd's squeeze-risk narrative under the synthesis rules. The desk holds no CZLQ, so this is a new position. Size is small (3% of book) because crowd flags a crowded long (long_short_ratio 2.27, funding 0.249) and micro's beat is benched.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "CZLQ",
+     "weight_pct": 3,
+     "entry_method": "limit at $210.47",
+     "entry_trigger": "immediate",
+     "rationale": "Factor composite is a buy and the position starts from zero, so a small initial tranche tests the signal without adding crowded-long risk at size."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "Desk has no hedging instrument in its symbol set."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the CZLQ position if it closes below the 2026-12-18 close of 210.47 on the next scored session with no follow-through.",
+     "target": "Take profit at 216.78 (+3%) or re-evaluate if the factor action turns to hold or sell.",
+     "max_loss": "About 3% of the position, roughly 0.1% of nav.",
+     "what_invalidates": "Factor action turning to sell, or a close below 210.47 with rising open interest, which would confirm the crowd's cascade view."
+    },
+    "risk": "CZLQ-PERP is crowded long, so a liquidation cascade could push price below the stop before the factor signal plays out."
+   },
+   {
+    "id": "T3",
+    "title": "Trim WFSX on cooling payrolls",
+    "confidence": 0.35,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "Macro has a low-confidence short on WFSX: payrolls cooled to 154k from 199k, and ISM Manufacturing fell to 49.27. VIX at 25.93 in contango shows no stress yet, so the call is small. Trimming 3% of book locks in part of the position at the 2026-12-18 close while keeping most of the exposure.",
+    "sell_leg": {
+     "symbol": "WFSX",
+     "action": "trim",
+     "weight_pct": 3,
+     "entry_method": "limit at $444.21"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "Desk has no hedging instrument in its symbol set."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the remaining WFSX shares if the close exceeds 466.42 (+5%) on two sessions, since a rally on falling yields would mean the trim was early.",
+     "target": "Re-evaluate the remaining 122 shares when ISM Manufacturing rises above 50 or payrolls reaccelerate.",
+     "max_loss": "Not applicable to the trim itself; the remaining position carries normal equity risk.",
+     "what_invalidates": "ISM Manufacturing back above 50 or a clear rise in payrolls."
+    },
+    "risk": "Tightening HY spreads (440.5bp) could support equities and reverse the short."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "LDJQ",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Macro and crowd both flag a crowded long with reversal risk, so the position is trimmed by 10% of book to 812 shares."
+   },
+   {
+    "symbol": "XMDW",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Macro's duration thesis is supported by falling yields and a terminal rate well below the FFR; this adds 153 shares to the existing 96."
+   },
+   {
+    "symbol": "CZLQ",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T2",
+    "reasoning": "Factor composite is a buy (+0.648); a small 3% initial tranche starts from zero given the crowded-long risk."
+   },
+   {
+    "symbol": "WFSX",
+    "action": "reduce",
+    "urgency": "this_week",
+    "linked_trade": "T3",
+    "reasoning": "Low-confidence macro short on cooling payrolls; trim 30 shares, keep 122."
+   },
+   {
+    "symbol": "KZNH",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Crowd's squeeze-risk argument against the short is supported by crowded positioning (ratio 0.432, funding -0.214), and quant holds. No plan sells KZNH and none buys it."
+   },
+   {
+    "symbol": "DGQJ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "No active macro or crowd call on DGQJ today; the credit exposure is watched through HY OAS at 440.5bp."
+   },
+   {
+    "symbol": "ZMLQ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "No analyst call and no position; no basis for action today."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "CZLQ direction: micro long on EPS beat and insider buying vs crowd short on crowded positioning",
+    "quant_says": "Factor composite is a buy, score +0.648 across 39 factors.",
+    "bull_case": "Micro's EPS beat of 9.24%, four insiders buying $955K, and upward revisions point to a fundamental long over weeks.",
+    "bear_case": "Crowd's long_short_ratio of 2.27, funding of 0.249, and a liquidation cluster of 32.59 point to a squeeze and cascade risk on short horizons.",
+    "sided_with": "quant",
+    "ruling": "Quant is hard data and outweighs narrative under the synthesis rules, and the factor buy aligns with micro's direction. Micro is benched today, so it cannot support a plan alone, but its direction matches quant. Crowd's short is low conviction and days-horizon. The position is capped at 3% of book with a stop at 210.47, which covers the crowd's cascade risk. No plan sells CZLQ.",
+    "resolution_data": "CZLQ close versus the 2026-12-18 close of 210.47 on the next scored session, CZLQ-PERP funding and open interest trend, and the factor action on CZLQ."
+   },
+   {
+    "topic": "KZNH direction: crowd long on squeeze risk vs micro short on EPS miss and insider selling",
+    "quant_says": "Factor composite is a hold, score +0.135, so no directional signal.",
+    "bull_case": "Crowd's crowded short (long_short_ratio 0.432, funding -0.214, short liquidation cluster 51.45) means shorts pay longs and a squeeze can follow.",
+    "bear_case": "Micro's EPS miss of -6.67%, three insiders selling $712K, and consensus cut of -7.09% point to continued weakness.",
+    "sided_with": "crowd",
+    "ruling": "Quant is a hold, so it cannot decide the direction. Crowd's squeeze-risk argument is the only non-benched directional view, and crowd is not benched. The desk keeps the 906-share KZNH position and sells nothing, so the squeeze risk is not compounded by adding a short. Micro's fundamental short is benched today and cannot support a sell alone.",
+    "resolution_data": "KZNH close versus the 2026-12-18 close, KZNH-PERP funding and long_short_ratio direction, and the next factor action on KZNH."
+   }
+  ],
+  "risk_warnings": [
+   "Macro and crowd are the only analysts not benched today; micro's calls are excluded, so the book is not using its earnings and insider view.",
+   "CZLQ and LDJQ are both crowded, so a sharp reversal across the long-side names could hit the book together.",
+   "The desk has no hedging instrument, so the duration and credit exposure cannot be offset within the symbol set.",
+   "Analyst track records are weak; macro has missed some recent calls, so position sizes are kept small."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "XMDW",
+    "watch_for": "2Y yield closing above 3.47% and the next CPI and ISM Services prints",
+    "if_triggered": "If the 2Y closes above 3.47% for two sessions, exit the T1 addition."
+   },
+   {
+    "symbol": "CZLQ",
+    "watch_for": "Close versus 210.47 and factor action on the next session",
+    "if_triggered": "If it closes below 210.47 with no follow-through, exit the 65 shares; if factor action turns to sell, cut to zero."
+   },
+   {
+    "symbol": "LDJQ",
+    "watch_for": "Close versus 58.58 and the long_short_ratio on LDJQ-PERP",
+    "if_triggered": "If the ratio stays above 2.5 with funding positive, consider trimming further next week."
+   },
+   {
+    "symbol": "KZNH",
+    "watch_for": "Short squeeze signs: funding turning less negative and long_short_ratio rising above 0.5",
+    "if_triggered": "If a squeeze forms, keep the 906 shares and reassess after the move."
+   },
+   {
+    "symbol": "WFSX",
+    "watch_for": "ISM Manufacturing above 50 or a close above 466.42",
+    "if_triggered": "Exit the remaining 122 shares if the close holds above 466.42 for two sessions."
+   },
+   {
+    "symbol": "DGQJ",
+    "watch_for": "HY OAS moving back above 440.5bp",
+    "if_triggered": "If HY OAS widens sharply, review the 200-share DGQJ position for a reduce."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.018297,
+   "model_calls": 2.0,
+   "attempts": 2.0,
+   "tool_calls": 4.0,
+   "delegations": 0.0
+  },
+  "elapsed": 86.91651606559753,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "7d1f855e499b1477",
+    "outcome": "ok",
+    "elapsed_s": 0.0649268627166748,
+    "readback": null,
+    "exit": 1
+   },
+   {
+    "name": "added.new_rule",
+    "mode": "observe",
+    "args": "4fa09e3b6756532a",
+    "outcome": "ok",
+    "elapsed_s": 0.05102801322937012,
+    "readback": null,
+    "exit": 0
+   },
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "765cd9671cd90fc2",
+    "outcome": "ok",
+    "elapsed_s": 0.053199052810668945,
+    "readback": null,
+    "exit": 0
+   },
+   {
+    "name": "added.new_rule",
+    "mode": "observe",
+    "args": "d9721fa0c8a3069a",
+    "outcome": "ok",
+    "elapsed_s": 0.04914426803588867,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 3,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "2aecf53c4cfc3edb",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

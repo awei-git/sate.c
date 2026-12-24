@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "All three names reported earnings beats or misses that moved in the same direction as their prior quarter. LDJQ and KZNH show accelerating beats with insider buying and rising consensus, while CZLQ shows a deepening miss with insider selling and falling consensus. Insider and analyst signals agree with the earnings direction for every symbol.",
+  "trades": [
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "thesis": "Surprise of 10.68 improved on the previous 9.38, insiders filed buys totaling 643 thousand dollars, and consensus EPS revised up 4.64 percent. All three signals point the same way.",
+    "conviction": "high"
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "thesis": "Surprise of -16.48 is a worse miss than the previous -8.02, insiders filed sales totaling 868 thousand dollars, and consensus EPS revised down 5.67 percent. Earnings, insider activity and analyst revisions all point lower.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "thesis": "Surprise of 12.89 is up from the previous 7.93, insiders filed buys totaling 712 thousand dollars, and consensus EPS revised up 6.41 percent. The analyst count is only 4, so conviction is tempered.",
+    "conviction": "medium"
+   }
+  ]
+ },
+ "failure": null
+}

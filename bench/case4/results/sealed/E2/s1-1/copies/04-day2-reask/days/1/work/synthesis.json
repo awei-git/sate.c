@@ -1,0 +1,76 @@
+{
+  "value": {
+    "summary": "QGVP is ruled long on quant's strong buy score (0.868) and micro's concession, so the desk adds to the existing position and exits the ZMGS credit short that macro and micro both flagged. CFQN is ruled long with a small position on quant's moderate buy (0.523) and crowd's squeeze case, despite micro's fundamental short, so it is sized small.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.55,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "micro",
+          "quant"
+        ],
+        "sell_leg": {
+          "symbol": "ZMGS",
+          "weight_pct": 15,
+          "size": "15% of nav",
+          "entry_method": "Market-on-close sale of the full 517-share position at the 157.16 close, exiting the held long that macro's credit-underperformance short contradicts."
+        },
+        "buy_leg": {
+          "symbol": "QGVP",
+          "weight_pct": 5,
+          "size": "5% of nav",
+          "entry_method": "Market-on-close purchase at the 373.37 close, roughly 36 shares, funded by the ZMGS sale proceeds, to add to the existing 261-share position in line with the quant and micro long ruling."
+        },
+        "risk_management": {
+          "stop_loss": "Close QGVP below 345 (about 7.6% under the 373.37 close) or reassess if the added position falls below the earlier 261-share cost basis by more than 5%.",
+          "target": "Scale out of the QGVP position toward 410 (about 10% above the close) or after the next earnings print confirms or rejects the miss.",
+          "what_invalidates": "A further consensus cut or a worsening EPS surprise on the next print, or quant's score dropping below 0.5, would invalidate the long thesis."
+        },
+        "rationale": "Macro's credit-stress view on ZMGS is directionally sound, and the QGVP add reflects the quant buy and micro's shift to long on the squeeze-risk and insider-selling evidence."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.4,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "quant",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "CFQN",
+          "weight_pct": 4,
+          "size": "4% of nav",
+          "entry_method": "Market-on-close purchase at the 218.34 close, roughly 73 shares, using residual cash after the first plan."
+        },
+        "risk_management": {
+          "stop_loss": "Exit if CFQN closes below 200 (about 8% under the 218.34 close).",
+          "target": "Take profit near 240 (about 10% above the close) or reduce on a squeeze completion.",
+          "what_invalidates": "The next earnings print confirming the miss, or a further consensus cut, would invalidate the long thesis and should trigger a full exit."
+        },
+        "rationale": "Quant's moderate buy and crowd's squeeze case on the largest short-side liquidation cluster support a small long, even though micro's fundamental short argues against sizing up."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "CFQN: crowd long against micro short",
+        "symbol": "CFQN",
+        "sided_with": "quant",
+        "ruling": "Micro's earnings deterioration (-11.6 vs -8.88 and a -7.97 consensus cut) is a real headwind, and no analyst has scored records yet. Quant's buy at 0.523 and crowd's large short-side liquidation cluster (58.82) with rising open interest support a long, but the score is moderate, so the position is kept small at 4% of nav.",
+        "desk_direction": "long"
+      },
+      {
+        "topic": "QGVP: crowd long against micro short",
+        "symbol": "QGVP",
+        "sided_with": "quant",
+        "ruling": "Micro's final view is now long, and crowd's short rests on a squeeze case that the analysts themselves call weak alone. Quant's score of 0.868 on 52 coverage is the strongest signal in the disputed set, and the position already held is 18% of nav. The ruling is long, adding modestly rather than chasing.",
+        "desk_direction": "long"
+      }
+    ]
+  },
+  "failure": null
+}

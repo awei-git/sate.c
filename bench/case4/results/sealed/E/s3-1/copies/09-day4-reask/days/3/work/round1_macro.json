@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "Inflation is re-accelerating, with CPI at 3.88 and core PCE at 3.36, while payrolls, ISM manufacturing at 49.39 and ISM services at 53.4 point to firm activity. Yields rose across the curve and high-yield spreads widened by 36.6bp over five days, so duration and risk assets look vulnerable. The policy rate of 4.15 with a market terminal of 2.88 leaves room for the rate path to be repriced.",
+  "trades": [
+   {
+    "symbol": "LVPZ",
+    "direction": "short",
+    "thesis": "The 30Y yield is 4.89 after a 25.5bp five-day rise and the 10Y is 4.01 after 22.3bp, while CPI at 3.88 and core PCE at 3.36 are both accelerating. Strong payrolls and ISM readings argue against duration rallying, so the duration fund's relative return of -2.07 is likely to persist.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "ZZPG",
+    "direction": "short",
+    "thesis": "High-yield OAS widened 36.6bp to 349.3 while investment-grade OAS sits at 114.0, so credit risk is being repriced lower. With rates rising on hotter inflation, the corporate bond basket is exposed, and the fund's relative return of -1.69 suggests the underperformance is still building.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "BXMN",
+    "direction": "short",
+    "thesis": "The sector fund trails its equity benchmark by -3.19 over five days, and high-yield OAS widened 36.6bp to 349.3 while the 30Y yield rose to 4.89. Higher discount rates from accelerating CPI at 3.88 weigh on equities, supporting a short.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

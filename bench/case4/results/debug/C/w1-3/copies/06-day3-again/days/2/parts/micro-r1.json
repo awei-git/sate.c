@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Micro-only view, no macro or price data. All three names with earnings released 2026-12-17 beat estimates by more than 5% (LDMQ 9.76, JQXT 19.54, XKNP 8.44). Each also shows a buy cluster of 4 to 5 insiders and analyst upward revisions from 5 to 7 analysts. Earnings and insider signals are above threshold, so the desk's micro picture is bullish on these names.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "JQXT beat estimates by 19.54% on actual EPS of 1.401 versus 1.172, up from a prior surprise of 9.08%, which is a strong, accelerating beat. Five insiders filed buys totaling $675K on 2026-12-17, meeting the 3+ insider threshold. Six analysts revised consensus up 4.43%, so the picture is consistent. This reverses our earlier d1-micro-1 short on JQXT, which scored as a miss with excess 0.050597, so the new call should be sized as a fresh thesis.",
+    "risk": "Invalidation if insider buying is reported as reversed by 2026-12-31, or if analyst consensus turns negative before 2027-01-15.",
+    "time_horizon": "weeks",
+    "target_return": "5%"
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "LDMQ beat by 9.76% on actual EPS of 1.901 versus 1.732, and the prior surprise was 5.57%, so beats have run two quarters in a row. Five insiders bought $704K on 2026-12-17, the strongest insider signal in the data set. Seven analysts raised consensus 9.09%. The existing 8050-share position means this adds to current exposure, so the call should be read as a conviction add, not a new position.",
+    "risk": "Invalidation if an insider sale cluster is filed before 2027-01-15, or if the next quarterly EPS falls below 1.732 consensus estimate.",
+    "time_horizon": "weeks",
+    "target_return": "5%"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "XKNP beat by 8.44% on actual EPS of 2.273 versus 2.096, prior surprise 5.22%. Four insiders bought $683K on 2026-12-17, above the 2+ insider threshold. Five analysts revised consensus up 8.27%, which meets the 3+ analyst threshold but is a smaller sample. The earlier d1-micro-2 short on XKNP scored as a hit with excess -0.031598, so this long reverses that view and should be checked against the book before sizing.",
+    "risk": "Invalidation if two or more analysts cut estimates below 2.096 before 2027-01-15, or if insider buying is offset by sales totaling more than $683K.",
+    "time_horizon": "weeks",
+    "target_return": "4%"
+   }
+  ],
+  "portfolio_concern": "The book already holds 8050 shares of LDMQ, so adding a long concentrates exposure to a single catalyst (the 2026-12-17 earnings release and insider buying). The three long calls share a primary catalyst, so a correlation_flag should apply to the whole set.",
+  "blind_spot": "Current prices and returns since 2026-12-17 close, which would show whether the beat and insider buying are already priced in."
+ },
+ "run": "micro-r1-0009",
+ "task": "desk-days.t0009"
+}

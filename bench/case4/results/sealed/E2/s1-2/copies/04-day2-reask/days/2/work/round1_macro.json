@@ -1,0 +1,45 @@
+{
+  "value": {
+    "view": "Growth is cooling while inflation eases: unemployment_pct jumped to 4.78 from 3.72 and ism_manufacturing_index sits at 48.33, and yields are falling across the curve. Credit is the weak spot, with hy_oas_change_5d_bp at 23.8. I lean toward duration over credit, with low conviction on the equity sector.",
+    "trades": [
+      {
+        "symbol": "ZBWV",
+        "direction": "long",
+        "thesis": "Yields are falling across the curve, with 10Y at 3.87 and change_5d_bp at -14.7. Unemployment rose to 4.78 from 3.72 and ISM manufacturing is at 48.33, which points to slowing growth that supports government duration. ZBWV is already ahead of its benchmark by relative_return_5d_pct 1.13.",
+        "evidence": [
+          "10Y yield_pct 3.87",
+          "10Y change_5d_bp -14.7",
+          "unemployment_pct 4.78",
+          "ism_manufacturing_index 48.33",
+          "relative_return_5d_pct 1.13"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "ZMGS",
+        "direction": "short",
+        "thesis": "High-yield spreads widened by hy_oas_change_5d_bp 23.8 to hy_oas_bp 406.1, and the HY-minus-IG gap is hy_minus_ig_bp 321.8. Credit risk is being repriced while growth slows. ZMGS already lags its benchmark by relative_return_5d_pct -2.46, so further underperformance is plausible.",
+        "evidence": [
+          "hy_oas_change_5d_bp 23.8",
+          "hy_oas_bp 406.1",
+          "hy_minus_ig_bp 321.8",
+          "relative_return_5d_pct -2.46"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "RZQH",
+        "direction": "short",
+        "thesis": "The sector fund has outperformed with relative_return_5d_pct 3.32, but the backdrop is weakening: ism_services_index fell to 51.64 from 54.52, and vix_index is 21.77 alongside widening HY spreads. Relative strength may fade as the growth slowdown and rising credit stress come through. This is a low-conviction call because the recent momentum is strong.",
+        "evidence": [
+          "relative_return_5d_pct 3.32",
+          "ism_services_index 51.64",
+          "vix_index 21.77",
+          "hy_oas_change_5d_bp 23.8"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

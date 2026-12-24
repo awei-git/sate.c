@@ -1,0 +1,32 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "micro",
+        "point": "Your JQXT high conviction rests on a single-quarter surprise step, $927k of insider selling, and a 7.86% consensus cut, but none of that is sized against the stock's float or the benchmark's own moves. Your 'lag next day' timing also conflicts with the post-earnings-drift horizon you cite. The crowd's data shows JQXT has the largest liquidation cluster and the most one-sided short book in the set, so squeeze risk is real. I'd drop JQXT to medium conviction. I also see no macro conflict with your shorts, since weaker payrolls and rising unemployment argue for defensive, lower-beta names, but that doesn't validate the single-name signals."
+      },
+      {
+        "to": "crowd",
+        "point": "The RVQS short is reasonable: a move from 38.67 to 53.88 on $36.4k of 24-hour volume is thin, and you correctly say you cannot confirm the underlying milestone. Your JQXT long at medium conviction is the most useful counterweight in the desk, because it names the squeeze fuel that micro's high-conviction short ignores. Your XKNP short depends on positive funding and a 2.02 long-short ratio, which can persist for a while in a rising-rate tape, so the timing risk is larger than your medium conviction suggests. I agree XKNP is crowded on the long side."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "QHQJ",
+        "direction": "short",
+        "reason": "Rising yields, CPI at 3.47, and a duration fund trailing its benchmark by -3.12 give the clearest macro signal, although a weak labor print could still trigger a bond rally."
+      },
+      {
+        "symbol": "QNTZ",
+        "direction": "long",
+        "reason": "High-yield spreads at 421.0 and tightening with the credit fund beating its benchmark, but I'm lowering conviction because rising unemployment could reverse spread compression."
+      },
+      {
+        "symbol": "HBQF",
+        "direction": "long",
+        "reason": "ISM services at 54.91 and the fund's 2.81 relative outperformance support the trade, but weakening payrolls at 177 keep it a low-conviction call."
+      }
+    ]
+  },
+  "failure": null
+}

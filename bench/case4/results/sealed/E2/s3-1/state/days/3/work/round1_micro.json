@@ -1,0 +1,50 @@
+{
+  "value": {
+    "view": "All three names reported beats on 2026-12-17 and show insider buying and upward consensus revisions, so the data is uniformly positive and gives little basis for separating them over the next trading day. I rank RWBQ highest on breadth of revision support and keep the other two at low conviction.",
+    "trades": [
+      {
+        "symbol": "QCCC",
+        "direction": "long",
+        "thesis": "Earnings surprise of 14.93 is the largest beat on the desk and improves on the previous surprise of 9.23. Five insiders filed buys totaling 942 thousand USD, which supports the move, but three analysts and a consensus change of 6.92 leave the revision signal thinner than RWBQ's.",
+        "evidence": [
+          "surprise_pct 14.93",
+          "previous_surprise_pct 9.23",
+          "insiders 5",
+          "total_usd_thousands 942",
+          "analysts 3",
+          "consensus_eps_change_pct 6.92"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "RWBQ",
+        "direction": "long",
+        "thesis": "This name has the broadest support in the data: seven analysts show a consensus change of 8.25, the highest on the desk, alongside a beat of 9.15 that improves on the previous 6.25. Four insiders bought 897 thousand USD, and the broad revision base makes this the most robust of the three longs.",
+        "evidence": [
+          "analysts 7",
+          "consensus_eps_change_pct 8.25",
+          "surprise_pct 9.15",
+          "previous_surprise_pct 6.25",
+          "insiders 4",
+          "total_usd_thousands 897"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "TTLX",
+        "direction": "short",
+        "thesis": "The beat of 14.29 is large, but it rests on the thinnest support on the desk: three insiders bought 879 thousand USD and only four analysts revised, with a consensus change of 6.09. A sharp jump from the previous 7.13 with so little revision breadth may be partly priced in, so I lean short with low conviction.",
+        "evidence": [
+          "surprise_pct 14.29",
+          "previous_surprise_pct 7.13",
+          "insiders 3",
+          "total_usd_thousands 879",
+          "analysts 4",
+          "consensus_eps_change_pct 6.09"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

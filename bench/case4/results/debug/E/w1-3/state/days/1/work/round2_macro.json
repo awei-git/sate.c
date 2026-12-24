@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "micro": "I can't see your filings or estimate records, so I'm taking the EPS misses, estimate cuts and insider sales as stated. The macro data doesn't speak to single-name earnings, so I'm not confirming or rejecting your shorts in LDMQ, JQXT or XKNP. I'd push back on 'the data points consistently to downside for the whole group.' Three names with misses don't show a group-wide trend, and I'd want the sector or peer records before accepting that claim. My macro backdrop is rising yields and tighter credit spreads. That supports caution on rate-sensitive names but says little about these three. I have no opposing view on your three shorts.",
+   "crowd": "Your fade trades on JQXT and LDMQ (long) and XKNP (short) depend on positioning and squeeze timing, which macro data doesn't reach, so I'm not taking a view on them. I'm not opposed to your XKNP short, and it agrees with the micro view. On JQXT, your squeeze case and the micro short conflict, and I don't have a macro reason to side with either. On RVQS, I'm not expressing a view. Momentum on a deadline contract isn't something the macro data can test. Where your evidence is positioning data, I defer to the desk's records rather than my own read."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QHQJ",
+    "direction": "short",
+    "note": "held. The 10Y at 4.32 (up 13.2 bp in five days), the 30Y at 4.67 and CPI rising to 3.47 still point to duration losing ground. Neither micro nor crowd has a view on QHQJ, so nothing has changed."
+   },
+   {
+    "symbol": "QNTZ",
+    "direction": "long",
+    "note": "held. HY OAS fell 32.2 bp to 421.0 and the IG OAS is 93.3, which supports carry in credit. Neither other analyst takes a position on QNTZ."
+   },
+   {
+    "symbol": "HBQF",
+    "direction": "long",
+    "note": "held, low conviction. ISM services at 54.91 and tighter high-yield spreads support risk appetite for the sector fund. Neither other analyst takes a position on HBQF."
+   }
+  ]
+ },
+ "failure": null
+}

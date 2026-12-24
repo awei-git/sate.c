@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Only company-level data is visible. Three of the seven symbols show the same pattern on 2026-12-15: EPS misses with surprises of -11.1, -11.6 and -18.88, each worse than the prior quarter, plus insider selling and downward analyst revisions. Macro, sector and price conditions are not visible, so this is a read on company signals only.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "FBQN",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "FBQN missed EPS with actual 1.057 against estimate 1.303, a surprise of -18.88%, following a prior surprise of -8.94%. Four insiders sold, total_usd_thousands 837, all filed on 2026-12-15, and 6 analysts cut consensus EPS by 8.03%, so earnings, insider and revision signals all point the same way and each clears its threshold.",
+    "risk": "Invalidated if an insider buy filing appears on or after 2026-12-16 or if analysts reverse the -8.03% consensus cut within 30 days.",
+    "time_horizon": "days",
+    "target_return": "-5%"
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "CFQN missed EPS with actual 1.494 against estimate 1.69, a surprise of -11.6%, after a prior surprise of -8.88%. Four insiders sold with total_usd_thousands 869 filed on 2026-12-15, and 5 analysts cut consensus EPS by 7.97%. Earnings, insider and revision data all clear their thresholds.",
+    "risk": "Invalidated if an insider purchase is filed on or after 2026-12-16 or if the 5 analysts revise consensus back up within 30 days.",
+    "time_horizon": "days",
+    "target_return": "-4%"
+   },
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "QGVP missed EPS with actual 1.137 against estimate 1.279, a surprise of -11.1%, after a prior surprise of -9.21%. Five insiders sold, total_usd_thousands 932, filed on 2026-12-15, and 3 analysts cut consensus EPS by 6.34%, the strongest insider count in the group. The book already holds 261 QGVP shares long, so this call would close or offset that position.",
+    "risk": "Invalidated if an insider buy is filed on or after 2026-12-16 or if the 3 analysts reverse the -6.34% cut within 30 days. Confidence is medium because the call runs against the existing long.",
+    "time_horizon": "days",
+    "target_return": "-4%"
+   }
+  ],
+  "portfolio_concern": "The book holds 261 QGVP long, which runs directly against the QGVP short call and would be exposed to the 2026-12-15 miss and insider selling. The three calls also share one catalyst (the 2026-12-15 earnings and insider cluster), so they are correlated and should be sized as one risk. ZBWV (196) and ZMGS (517) have no data in this round, so I cannot assess them.",
+  "blind_spot": "I cannot see price, sector flows, macro conditions or any data on ZBWV or ZMGS, so I cannot tell whether the 2026-12-15 signals are already priced in or whether the holdings are moving with or against them. Choices I made: I treated same-day signals as current, set confidence on each call by how many signals clear threshold, and took the 261-share QGVP long as a known position rather than a reason to skip the call."
+ },
+ "run": "micro-r1-0002",
+ "task": "desk-days.t0002"
+}
