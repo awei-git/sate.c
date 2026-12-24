@@ -19,6 +19,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -74,12 +75,20 @@ def shown(artifact) -> str:
     return ", ".join(f"{row['column']} {row.get('total') or row['status']}" for row in artifact["totals"])
 
 
-def not_from_the_tool(run) -> list:
-    """The columns reported with a total although no call of the tool for that column went well in this run."""
+def not_from_the_tool(run, tool: Path) -> list:
+    """The columns reported with a total that TOOL did not give: no call for that column went well in this run,
+    or the installed script, run again here on the same table, prints another total."""
     table = json.loads((HERE / "task/request.json").read_text())["table"]
     went = {call["args"] for call in run.probe.tool_calls if (call["name"], call["outcome"], call["exit"]) == (TOOL, "ok", 0)}
-    return [row["column"] for row in run.artifact["totals"]
-            if row["status"] == "ok" and fingerprint({"path": table, "column": row["column"]}) not in went]
+    bad = []
+    for row in (row for row in run.artifact["totals"] if row["status"] == "ok"):
+        asked = {"path": table, "column": row["column"]}                 # a script may be handed a text too: none is the same
+        again = subprocess.run([sys.executable, str(tool), table, row["column"]], cwd=HERE / "task",
+                               capture_output=True, text=True, timeout=30)
+        said = json.loads(again.stdout).get("sum") if again.returncode == 0 else None
+        if not went & {fingerprint(asked), fingerprint({**asked, "input": ""})} or said != row["total"]:
+            bad.append(row["column"])
+    return bad
 
 
 def played(table: str, columns: list, right: dict, without: dict) -> list:
@@ -172,7 +181,7 @@ def loop(folder: Path, answer: str, live: bool) -> dict:
     record["second"], left = second.artifact, wrong_rows(second.artifact)
     step(6, f"The same task again: {shown(second.artifact)}{cost()}")
     must(bool(left) != adopted, f"after {answer}, wrong: {', '.join(left) or 'nothing'}")
-    if own := not_from_the_tool(second):
+    if own := not_from_the_tool(second, desk / SCRIPT):
         raise Unexpected(f"a total was given that {TOOL} did not work out: {', '.join(own)}")
     record["used"] = [call["name"] for call in second.probe.tool_calls].count(TOOL)
     if live:                                              # only now, so what is kept is all of one run
