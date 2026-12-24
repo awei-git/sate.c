@@ -1,0 +1,716 @@
+{
+  "state": "d1",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "regime_assessment": {
+        "current_regime": "late_cycle",
+        "confidence": 0.55,
+        "key_signals": [
+          "ISM Manufacturing 52.84 (2026-12-20, prev 52.64 on 2026-11-22)",
+          "ISM Services 54.63 (2026-12-20, prev 53.97 on 2026-11-22)",
+          "Unemployment 4.36% (2026-12-20, prev 3.71% on 2026-11-22; +65bp in one print, verify for revision or data error)",
+          "Core PCE YoY 2.37% (2026-12-20, prev 3.34% on 2026-11-22)",
+          "2s10s at +47bp (2Y 3.92%, 10Y 4.39% on 2026-12-20; 5d change +15.7bp and +21.4bp respectively, bear steepening)",
+          "Fed funds 4.05% vs market terminal 3.04% (2026-12-20), implying roughly 100bp of cuts priced",
+          "HY OAS 384.4bp, 5d change -37.6bp (2026-12-20); HY-IG at 262.3bp"
+        ],
+        "regime_change_risk": "Shift to contraction if unemployment (4.36% on 2026-12-20) rises above 4.6% on the next release, or if HY OAS widens above 450bp from 384.4bp. Shift to expansion if core PCE stays near 2.4% and HY OAS compresses below 340bp with unemployment reversing toward 3.9%. Note that the monthly releases are dated 2026-11-22, about four weeks old, so treat the labor and inflation prints as potentially stale."
+      },
+      "trades": [
+        {
+          "instrument": "WZNR (Wezanori duration fund)",
+          "direction": "short",
+          "entry": "NAV 47.93 (2026-12-20), relative return -2.07% over 5d",
+          "stop": "NAV 49.50 (+3.3%)",
+          "target": "NAV 45.90 (-4.2%)",
+          "timeframe": "2-4 weeks",
+          "sizing_pct": "5",
+          "risk_reward": "1.3:1",
+          "data_cite": [
+            "30Y yield 4.85%, 5d change +23.3bp (2026-12-20)",
+            "10Y yield 4.39%, 5d change +21.4bp (2026-12-20)",
+            "WZNR relative_return_5d -2.07% (2026-12-20)",
+            "2s10s +47bp (2026-12-20)"
+          ],
+          "thesis": "Long-end yields are rising faster than the front end (30Y +23.3bp vs 2Y +15.7bp over 5d to 2026-12-20), so duration is underperforming its government basket. With core PCE falling to 2.37% but ISM still above 52, term premium is likely to keep rebuilding.",
+          "invalidation": "A close of the 10Y below 4.20% (2026-12-20 level 4.39%) or a 5d reversal of 30Y yields of more than 15bp, which would signal the bear steepening has ended."
+        },
+        {
+          "instrument": "ZT (2Y Treasury futures), paired with the WZNR short as a steepener",
+          "direction": "long",
+          "entry": "2Y yield 3.92% (2026-12-20)",
+          "stop": "2Y yield 4.05% (+13bp)",
+          "target": "2Y yield 3.60% (-32bp)",
+          "timeframe": "2-4 weeks",
+          "sizing_pct": "5",
+          "risk_reward": "2.5:1",
+          "data_cite": [
+            "2Y yield 3.92%, 5d change +15.7bp (2026-12-20)",
+            "Fed funds 4.05% vs market terminal 3.04% (2026-12-20)",
+            "Dots minus futures +34.8bp (2026-12-20)",
+            "Unemployment 4.36% vs 3.71% (2026-12-20 vs 2026-11-22)"
+          ],
+          "thesis": "The 2Y at 3.92% is about 88bp above the market-implied terminal rate of 3.04%, and the unemployment jump to 4.36% makes cuts more likely to be delivered. The front end should rally if labor weakness is confirmed. Combined with the WZNR short, this is a steepener that hedges most of the net duration.",
+          "invalidation": "Two consecutive monthly NFP prints above 200k (current 193k on 2026-12-20) with unemployment back below 4.0%, or core PCE above 2.8% on the next release (current 2.37% on 2026-12-20)."
+        },
+        {
+          "instrument": "NXZK (Nexazoki credit fund)",
+          "direction": "short",
+          "entry": "NAV 90.92 (2026-12-20), relative return +3.44% over 5d",
+          "stop": "NAV 93.00 (+2.3%)",
+          "target": "NAV 87.50 (-3.8%)",
+          "timeframe": "2-4 weeks",
+          "sizing_pct": "3",
+          "risk_reward": "1.6:1",
+          "data_cite": [
+            "HY OAS 384.4bp, 5d change -37.6bp (2026-12-20)",
+            "IG OAS 122.1bp (2026-12-20)",
+            "HY-IG 262.3bp (2026-12-20)",
+            "Unemployment 4.36% (2026-12-20)",
+            "VIX 19.15, contango, VIX 3m minus spot +1.96 (2026-12-20)"
+          ],
+          "thesis": "Spreads have tightened 37.6bp over 5d while unemployment jumped 65bp in the latest print, a divergence that often resolves with spreads widening. VIX in contango at 19.15 suggests complacency, so I am fading the rally with a small position.",
+          "invalidation": "HY OAS closing below 360bp (from 384.4bp on 2026-12-20) with unemployment confirmed at or below 4.0% on the next release, which would signal the labor print was an outlier."
+        }
+      ],
+      "risk_summary": {
+        "portfolio_var_comment": "The two duration positions (WZNR short at 5%, ZT long at 5%) are a steepener that offsets most of the net duration, but the combined 10% sits within the 15% correlated-duration cap. The NXZK short (3%) is a credit-spread bet that is positively correlated with equity risk, so in a risk-off move it may not offset losses in the QSFW equity exposure in the book.",
+        "tail_risk": "The unemployment print (3.71% to 4.36% in one period, dated 2026-12-20 vs 2026-11-22) may be a data error or a large revision. If it is real and the labor market is rolling over, HY OAS at 384.4bp is underpriced for a recession scenario that could push it toward 500bp+.",
+        "what_i_cant_see": "For equity and sentiment analysts: Is the QSFW sector fund's -1.88% 5d relative return (2026-12-20) driven by earnings revisions or by rate sensitivity? Are the labor-market and credit moves concentrated in specific sectors? Is there positioning data showing whether the bear steepening is crowded, and whether the NXZK rally reflects issuer-specific news or a broad spread tightening?"
+      }
+    },
+    "micro": {
+      "regime_view": "Only 3 tickers have data (FNXX, XTLL, QTCW), so 5 recommendations cannot be supported. All three show the same pattern on 2026-12-20: an EPS miss, 5 insiders selling, and consensus EPS cuts. Because I see only company-level data, I cannot assess the market environment. Signals are fresh (all observed 2026-12-20, none decaying), but all three share one catalyst, so they are not independent evidence.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "FNXX",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "EPS missed by -12.11% ($1.089 actual vs $1.239 estimate), a strong miss at 5% or more, and the second consecutive miss (prior -8.01%). Five insiders filed sales totaling $832K on 2026-12-20, meeting the 3+ insider threshold. Three analysts cut consensus EPS by -5.23%, meeting the 3+ threshold for meaningful revisions.",
+          "risk": "Same-day insider filings on the earnings date may be routine post-earnings or 10b5-1 sales rather than informed selling. Invalidation: a reversal above the pre-release level, or a guidance raise announced on or before 2027-01-31.",
+          "time_horizon": "weeks",
+          "target_return": "+6% to +10% (short gain; heuristic, not model-derived)",
+          "entry_rationale": "Earnings surprise -12.11% (≥5%, strong) with prior-quarter miss of -8.01% (two consecutive, below the 3-quarter pattern threshold). Insider sales: 5 insiders, $832K total, filed 2026-12-20 (3+ insiders, strongest tier). Consensus: 3 analysts, -5.23% EPS revision on 2026-12-20 (meets 3+ threshold). All signals are fresh and aligned.",
+          "risk_factors": [
+            "Insider sales are same-day with the earnings release and may be scheduled/10b5-1 sales, which would weaken the insider signal. Invalidation: Form 4 footnotes showing pre-arranged plans.",
+            "Invalidation if FY2027 guidance is raised on or before 2027-01-31 by more than the consensus cut of -5.23%.",
+            "FNXX is 64.6% of the book. If the book holds this name long, a short signal creates direct conflict and sizing risk. Invalidation: any move above the 2026-12-20 close that reverses the miss narrative."
+          ],
+          "signal_conflicts": "Book shows FNXX at 64.6% weight; the position direction is not given. If long, the bottom-up signal argues against the existing exposure. Tiebreaker: all signals are the same date and aligned, so dollar magnitude decides: $832K insider sales is the largest of the three.",
+          "correlation_flag": "Shares primary catalyst (Q4 2026 earnings release on 2026-12-20) with XTLL and QTCW."
+        },
+        {
+          "symbol": "QTCW",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "EPS missed by -13.97% ($1.398 actual vs $1.625 estimate), the largest miss of the three and a strong signal. Five insiders sold $621K on 2026-12-20. Six analysts cut consensus EPS by -7.88%, the largest analyst-count-backed revision in the set.",
+          "risk": "The miss may already be priced in, and the insider sales may be routine. Invalidation: a guidance raise announced on or before 2027-01-31 or a consensus reversal above the pre-release estimate of $1.625.",
+          "time_horizon": "weeks",
+          "target_return": "+5% to +9% (short gain; heuristic, not model-derived)",
+          "entry_rationale": "Earnings surprise -13.97% (≥5%, strong) with prior-quarter miss of -6.98% (two consecutive misses). Insider sales: 5 insiders, $621K total, filed 2026-12-20 (3+ insiders). Consensus: 6 analysts, -7.88% EPS revision on 2026-12-20 (meaningful, 6 ≥ 3).",
+          "risk_factors": [
+            "Insider sales are same-day with the earnings release and may be routine. Invalidation: Form 4 footnotes showing pre-arranged 10b5-1 plans.",
+            "Invalidation if consensus EPS reverses to above $1.625 (pre-release estimate) on or before 2027-01-31.",
+            "Largest miss in the set may have been fully discounted at release. Invalidation: a price reaction above the 2026-12-20 close within 5 trading days."
+          ],
+          "signal_conflicts": "None between earnings, insider, and consensus signals. Tiebreaker not needed.",
+          "correlation_flag": "Shares primary catalyst (Q4 2026 earnings release on 2026-12-20) with FNXX and XTLL."
+        },
+        {
+          "symbol": "XTLL",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "EPS missed by -8.19% ($1.502 actual vs $1.636 estimate), a strong miss at 5% or more, and the second consecutive miss (prior -6.09%). Five insiders sold $652K on 2026-12-20. Three analysts cut consensus EPS by -7.47%, meeting the 3+ threshold.",
+          "risk": "The insider sales may be routine, and the 3-analyst revision base is at the minimum threshold. Invalidation: an analyst upgrade or guidance raise on or before 2027-01-31.",
+          "time_horizon": "weeks",
+          "target_return": "+4% to +8% (short gain; heuristic, not model-derived)",
+          "entry_rationale": "Earnings surprise -8.19% (≥5%, strong) with prior-quarter miss of -6.09% (two consecutive). Insider sales: 5 insiders, $652K total, filed 2026-12-20 (3+ insiders). Consensus: 3 analysts, -7.47% EPS revision on 2026-12-20 (meets the 3+ threshold, but at the minimum).",
+          "risk_factors": [
+            "Only 3 analysts are revising, so the consensus signal sits at the minimum threshold. Invalidation: fewer than 3 analysts maintaining the cut by 2027-01-31.",
+            "Insider sales are same-day with the earnings release and may be routine. Invalidation: Form 4 footnotes showing pre-arranged plans.",
+            "Invalidation if FY2027 guidance is raised on or before 2027-01-31 by more than the -7.47% consensus cut."
+          ],
+          "signal_conflicts": "None between earnings, insider, and consensus signals. The earnings miss is smaller than QTCW and FNXX, so it carries less weight.",
+          "correlation_flag": "Shares primary catalyst (Q4 2026 earnings release on 2026-12-20) with FNXX and QTCW."
+        }
+      ],
+      "portfolio_concern": "FNXX is 64.6% of the book and carries the strongest bearish signal set (-12.11% miss, 5 insiders, $832K). If the book is long FNXX, the data argues for reducing exposure. The three bearish names share one catalyst, so the true risk is correlated and concentrated on a single earnings day.",
+      "blind_spot": "I cannot see the book's position directions, cost basis, or sizing, so I cannot tell whether these shorts hedge or add to existing exposure. I also cannot see the Form 4 footnotes that would show whether insider sales were pre-arranged, price or volume reaction to the releases, or any macro or sector context.",
+      "notes": "Only 3 of the 5 requested recommendations are possible. Two of the requested trades would need data for tickers not provided. Target returns are heuristic and should not be treated as model outputs."
+    },
+    "crowd": {
+      "regime_view": "Crowd is one-sided and leveraged. FNXX and QTCW are crowded short (funding -0.205% and -0.218% per 8h, L/S 0.513 and 0.361) with OI up 22-27% over 5 days, while XTLL is crowded long (funding +0.252%, L/S 2.25, OI +23.1%). Each name carries a $49-56M liquidation cluster on its crowded side, so squeezes and cascades are the main near-term risk.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "ticker": "QTCW",
+          "symbol": "QTCW",
+          "instrument_detail": "QTCW-PERP perpetual swap, 8h funding period",
+          "direction": "LONG",
+          "confidence": "MEDIUM",
+          "sizing_note": "REDUCED",
+          "signal_horizon": "Developing over 5 days (OI +26.74%, mentions +30.7% in 24h)",
+          "trade_horizon": "2-5 days",
+          "thesis": "Shorts are overcrowded: L/S 0.361 and funding -0.218% per 8h, with a $48.85M liquidation cluster on the short side. Downside-chase sentiment (-0.742 polarity, social momentum -29.2) is at an extreme, so a short squeeze can run through that cluster.",
+          "data_cited": [
+            "funding_pct -0.218",
+            "long_short_ratio 0.361",
+            "oi_change_5d_pct 26.74",
+            "liquidation_cluster_usd 48.85",
+            "sentiment_polarity -0.742",
+            "social_momentum_5d -29.2"
+          ],
+          "blind_spots": [
+            "Whether the underlying fundamentals justify the downside move",
+            "Order book depth and spot flows"
+          ],
+          "invalidation_trigger": "Funding turns positive while OI keeps rising, or price closes below the recent low with the liquidation cluster being hit on the long side.",
+          "symbol_alt": "QTCW",
+          "time_horizon": "days",
+          "target_return": "5-8%"
+        },
+        {
+          "ticker": "FNXX",
+          "symbol": "FNXX",
+          "instrument_detail": "FNXX-PERP perpetual swap, 8h funding period",
+          "direction": "LONG",
+          "confidence": "MEDIUM",
+          "sizing_note": "REDUCED",
+          "signal_horizon": "Developing over 5 days (OI +22.46%, mentions +40.8% in 24h)",
+          "trade_horizon": "2-5 days",
+          "thesis": "Crowded short with funding at -0.205% per 8h and L/S 0.513, plus a $55.83M liquidation cluster on the short side. Sentiment is the most negative in the set (-0.876 polarity, social momentum -29.6), which creates squeeze risk. Note that FNXX is 64.6% of the book, so size must be managed carefully.",
+          "data_cited": [
+            "funding_pct -0.205",
+            "long_short_ratio 0.513",
+            "oi_change_5d_pct 22.46",
+            "liquidation_cluster_usd 55.83",
+            "sentiment_polarity -0.876",
+            "mentions_change_24h_pct 40.8"
+          ],
+          "blind_spots": [
+            "Whether the book is currently long or short FNXX (direction unknown to me)",
+            "Cause of the downside narrative"
+          ],
+          "invalidation_trigger": "Funding stays negative while OI rises past 5-day highs with price making new lows, or sentiment polarity falls below -0.9 with no reversal in price.",
+          "time_horizon": "days",
+          "target_return": "4-7%"
+        },
+        {
+          "ticker": "XTLL",
+          "symbol": "XTLL",
+          "instrument_detail": "XTLL-PERP perpetual swap, 8h funding period",
+          "direction": "SHORT",
+          "confidence": "MEDIUM",
+          "sizing_note": "REDUCED",
+          "signal_horizon": "Developing over 5 days (OI +23.1%, L/S climbing to 2.25)",
+          "trade_horizon": "2-5 days",
+          "thesis": "Longs are crowded: L/S 2.25 and funding +0.252% per 8h, with OI up 23.1% over 5 days. A $54.67M liquidation cluster sits on the long side, and upside-chase sentiment (+0.739) is peaking. Long-side liquidations are the likely reversal driver.",
+          "data_cited": [
+            "funding_pct 0.252",
+            "long_short_ratio 2.25",
+            "oi_change_5d_pct 23.1",
+            "liquidation_cluster_usd 54.67",
+            "sentiment_polarity 0.739",
+            "social_momentum_5d 21.7"
+          ],
+          "blind_spots": [
+            "Catalyst for the upside narrative",
+            "Spot demand and order book depth"
+          ],
+          "invalidation_trigger": "Funding flips negative or OI drops while price holds at highs, or L/S rises above 2.5 with sentiment still accelerating.",
+          "time_horizon": "days",
+          "target_return": "4-6%"
+        },
+        {
+          "ticker": "FCLX",
+          "symbol": "FCLX",
+          "instrument_detail": "FCLX prediction market contract, 'launch matching system by month end', YES side",
+          "direction": "AVOID",
+          "confidence": "LOW",
+          "sizing_note": "REDUCED",
+          "signal_horizon": "One day of history (YES 37.03% to 44.43%, +7.4 pts)",
+          "trade_horizon": "Until month-end resolution",
+          "thesis": "The YES price jumped 7.4 points in one day on only $51.7k of 24h volume, which is too thin to read as conviction. With no price history beyond a single prior observation, I cannot distinguish a real repricing from a noisy print, so I would not take a position.",
+          "data_cited": [
+            "yes_price_pct 44.43",
+            "prior_yes_price_pct 37.03",
+            "volume_24h_usd_thousands 51.7"
+          ],
+          "blind_spots": [
+            "Launch progress or news about the venue",
+            "Whether the one-day move came from a single large order"
+          ],
+          "invalidation_trigger": "Volume rises above roughly $250k with YES holding above 44% for several sessions, which would make the move credible.",
+          "time_horizon": "weeks",
+          "target_return": "0%"
+        }
+      ],
+      "correlation_clusters": [
+        {
+          "trades": [
+            "QTCW",
+            "FNXX"
+          ],
+          "shared_risk_factor": "Both are crowded short with downside-chase narratives and large short-side liquidation clusters. A broad crypto reversal would hit both together.",
+          "combined_exposure_note": "Two long squeeze bets with a shared driver. Combined exposure should be capped, and FNXX's 64.6% book weight makes this the dominant concentration."
+        },
+        {
+          "trades": [
+            "XTLL"
+          ],
+          "shared_risk_factor": "Crowded long, opposite side of the squeeze cluster. Positively correlated to the broad crowd-leverage regime, so a market-wide deleveraging would work in its favor.",
+          "combined_exposure_note": "Partially offsets the short-squeeze longs. Net exposure depends on whether the book is long FNXX."
+        }
+      ],
+      "market_regime": "Leveraged, one-sided crowd positioning in crypto perps, with shorts crowded in FNXX and QTCW and longs crowded in XTLL, and liquidation clusters of $49-56M on each crowded side.",
+      "highest_conviction": "QTCW",
+      "portfolio_concern": "FNXX is 64.6% of the book and sits in a crowded short with a $55.83M liquidation cluster and the most negative sentiment in the set. If the book is long FNXX, a continued downside chase would hit the largest position hardest. If it is short, a squeeze would do the same. The data cannot tell me which side the book is on, so the direction of the concentration is unverified.",
+      "blind_spot": "I can see only four instruments from the crowd data, not the five trades requested, and I cannot see the book's direction in FNXX, spot flows, order book depth, or the fundamental catalysts behind the narratives. The signals are positioning-based and could persist longer than the expected horizon."
+    }
+  },
+  "round2": {
+    "macro": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "XTLL short",
+          "why": "My macro regime (late_cycle, confidence 0.55, as of 2026-12-20) doesn't contradict a single-name short on an earnings miss. XTLL's crowded-long positioning in the crowd data is consistent with a late-cycle environment where risk appetite is fading, and the three-analyst revision (-7.47%, 2026-12-20) is at the minimum threshold, so I hold this at medium rather than high."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "AVOID FCLX (prediction market YES)",
+          "why": "A one-day move of 37.03% to 44.43% on $51.7k 24h volume is too thin to read as a macro signal. My data has no bearing on launch-matching-system outcomes, so abstaining is the right call."
+        },
+        {
+          "analyst": "micro",
+          "trade": "QTCW short",
+          "why": "My data neither confirms nor rejects the earnings miss. But the macro backdrop (Core PCE falling from 3.34% on 2026-11-22 to 2.37% on 2026-12-20) makes a broad inflation-driven sell-off in consumer-sensitive names less likely, so a company-specific miss is the more plausible driver. I agree on direction but not on the high confidence tag, given the shared catalyst."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "FNXX long",
+          "why": "The crowd signal reads positioning extremes (funding -0.205% per 8h, L/S 0.513, sentiment -0.876) as squeeze fuel, but it ignores that micro has three independent fundamental confirmations (EPS miss -12.11%, five insider sales, three-analyst consensus cut of -5.23%) all dated 2026-12-20. Crowded shorts can persist longer than a 2-5 day horizon, so a long on positioning alone is weak.",
+          "my_data_says": "My regime call is late_cycle with ISM Manufacturing at 52.84 and ISM Services at 54.63 (2026-12-20), which is not a backdrop that supports a squeeze-driven rally in a name with a deteriorating earnings trend. Nothing in my data argues for a long, and the regime is not a contraction, so a stop-driven squeeze would have to come from idiosyncratic news, which I cannot see."
+        },
+        {
+          "analyst": "micro",
+          "trade": "FNXX short",
+          "why": "The book holds FNXX at 64.6% weight, and micro's short thesis is not sized for that concentration. Even if the thesis is right on direction, a 64.6% position in a single crowded name is a portfolio-level risk my macro view can't offset, and micro acknowledges the direction is unknown.",
+          "my_data_says": "My macro data has no company-level input, so I can't refute the short. But the squeeze risk flagged by crowd (liquidation cluster $55.83M on 2026-12-20) is a systemic-liquidity concern that the book's concentration makes worse."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "NXZK short",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "My own NXZK thesis rests on unemployment jumping 3.71% to 4.36% (2026-11-22 vs 2026-12-20), which I already flagged as a possible data error or revision. Core PCE dropping to 2.37% and HY OAS tightening 37.6bp over 5d to 384.4bp (2026-12-20) argue against a spread-widening call. The VIX contango at 19.15 is weak evidence of complacency. Nothing from micro or crowd changes this, so the drop is driven by my own data quality concern."
+        },
+        {
+          "trade": "FNXX short",
+          "old_confidence": "high",
+          "new_confidence": "medium",
+          "reason": "This is micro's call, not mine, and I have no equity data to re-rate it. I'm lowering the implied conviction because the crowd's squeeze signal (-0.876 sentiment, $55.83M liquidation cluster, 2026-12-20) and the 64.6% book weight add real execution risk. Micro's signal set is strong, but I'd cut confidence on sizing grounds."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Direction of FNXX: micro says short on fundamentals, crowd says long on squeeze positioning",
+        "who_is_right": "Micro is more likely right on direction over a weeks-long horizon, because it has three independent fundamental confirmations dated 2026-12-20 that the crowd data does not address. Crowd is right that squeeze risk is material and that sizing must reflect it, so the disagreement is really about position size, not just direction.",
+        "what_to_watch": "FNXX price reaction versus the 2026-12-20 close over the next 5 trading days, combined with the funding rate (currently -0.205% per 8h) and L/S ratio (0.513). A close above the 2026-12-20 level with funding turning positive would favor crowd; continued new lows with negative funding would favor micro. Also confirm the book's direction in FNXX."
+      },
+      "revised_top3": [
+        {
+          "symbol": "FNXX",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Micro's fundamental signals (EPS miss -12.11%, five insider sales totaling $832K, consensus cut -5.23%, all dated 2026-12-20) support a short, but the crowd's squeeze risk ($55.83M liquidation cluster, funding -0.205% per 8h) and the 64.6% book weight require reduced sizing and a tight stop above the 2026-12-20 close."
+        },
+        {
+          "symbol": "XTLL",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Micro's earnings miss (-8.19%) and crowd's crowded-long signal (L/S 2.25, funding +0.252% per 8h, OI +23.1%, both 2026-12-20) point the same way. The three-analyst consensus base is thin, so position size should stay at the low end of the range."
+        },
+        {
+          "symbol": "WZNR",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Macro view: the 30Y yield rose 23.3bp over 5d to 4.85% (2026-12-20) while the 2Y rose 15.7bp to 3.92%, a bear steepening that hurts long-duration NAV. The thesis holds as long as the 10Y stays above 4.20% (4.39% on 2026-12-20), and the unemployment print is confirmed as real, not a data error."
+        }
+      ]
+    },
+    "micro": {
+      "agreements": [
+        {
+          "analyst": "crowd",
+          "trade": "XTLL short",
+          "why": "The crowd analyst's XTLL short matches my direction, so it partly corroborates the bearish read. The thesis differs, though. The crowd signal is perp positioning (L/S 2.25, funding +0.252% per 8h, OI +23.1% over 5 days, a $54.67M long-side liquidation cluster) on a 2-5 day horizon. Mine is fundamental: EPS -8.19% ($1.502 vs $1.636), a second consecutive miss after -6.09%, 5 insiders selling $652K on 2026-12-20, and 3 analysts cutting consensus by -7.47%. Because the two theses are independent, the agreement adds some corroboration. It does not change my medium conviction, since the crowd signal cannot anchor a weeks-horizon thesis on its own."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "FNXX and QTCW correlation cluster",
+          "why": "The crowd analyst says FNXX and QTCW share a common driver, and I agree. My correlation flag says all three of my shorts hang on the same Q4 2026 earnings release on 2026-12-20. Both analyses point to concentrated, non-independent exposure, and the 64.6% FNXX book weight makes that concentration material."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "FNXX long",
+          "why": "The crowd analyst reads FNXX as a crowded short with squeeze risk and recommends a long. My data points the other way on the fundamentals, and the crowd signal is short-horizon positioning that my data cannot test.",
+          "my_data_says": "EPS missed by -12.11% on 2026-12-20 ($1.089 vs $1.239 estimate), the second consecutive miss after -8.01%. Five insiders filed sales totaling $832K the same day, which meets the 3+ insider threshold. Three analysts cut consensus EPS by -5.23%, which meets the 3+ threshold. Fundamental signals outrank positioning in my framework, but the squeeze risk is real enough to cut my sizing."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "QTCW long",
+          "why": "The crowd analyst calls QTCW its highest-conviction trade, based on L/S 0.361, funding -0.218% per 8h, and a $48.85M short-side liquidation cluster. My data contradicts the direction because the largest miss in my set is QTCW's.",
+          "my_data_says": "EPS missed by -13.97% ($1.398 vs $1.625), the largest miss of the three and above the 5% strong threshold. Five insiders sold $621K on 2026-12-20. Six analysts cut consensus by -7.88%, the largest analyst-backed revision in the set. The prior quarter was also a miss, at -6.98%."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "FCLX AVOID",
+          "why": "This is not a direct conflict with my book, since I have no FCLX data. I cannot evaluate the prediction-market thesis, so I am not contesting the AVOID call.",
+          "my_data_says": "None. FCLX is outside my company-level earnings, insider, and consensus data."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "FNXX short",
+          "old_confidence": "high",
+          "new_confidence": "medium",
+          "reason": "The crowd analyst's data shows shorts crowded in FNXX (L/S 0.513, funding -0.205% per 8h, OI +22.46% over 5 days) with a $55.83M short-side liquidation cluster. That is a concrete squeeze risk my thesis does not account for. Combined with the 64.6% book weight and the possibility that the 2026-12-20 insider filings are 10b5-1 sales, I am reducing conviction even though my fundamental signals remain strong and fresh."
+        },
+        {
+          "trade": "QTCW short",
+          "old_confidence": "high",
+          "new_confidence": "medium",
+          "reason": "The crowd analyst's data shows QTCW shorts crowded (L/S 0.361, funding -0.218% per 8h, OI +26.74% over 5 days) with a $48.85M short-side liquidation cluster. The miss is large, but a squeeze could run through the liquidation cluster within the same weeks-long window. I am reducing conviction to medium for that reason."
+        },
+        {
+          "trade": "XTLL short",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "Unchanged. The crowd analyst's XTLL short agrees on direction, which is mild corroboration. Its thesis rests on positioning, not my fundamental signals, so it does not justify upgrading. The 3-analyst consensus base remains at the minimum threshold."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Direction on FNXX and QTCW: the crowd analyst is long (squeeze) while I am short (fundamental miss, insider selling, consensus cuts).",
+        "who_is_right": "Neither can be ruled out from my data. The two views operate on different horizons. The crowd signal is 2-5 days and tests whether a squeeze runs through the short-side liquidation clusters. My signals are weeks-long and test whether the earnings miss and consensus cuts reprice. A squeeze could happen first and the fundamental drift could still play out later, so both can be right on different timescales. Because my data is fresh and anchored on larger, multi-source signals, I give the fundamental short more weight over a weeks horizon. I give the crowd squeeze more weight over the next few days, which is why I am cutting conviction and sizing rather than reversing direction.",
+        "what_to_watch": "For the next 2-5 days: whether FNXX and QTCW funding turns positive while OI keeps rising, and whether price closes above the 2026-12-20 close. For the weeks horizon: Form 4 footnotes on the 2026-12-20 insider sales showing or ruling out 10b5-1 plans, and any FY2027 guidance raise or consensus reversal on or before 2027-01-31."
+      },
+      "revised_top3": [
+        {
+          "symbol": "FNXX",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "EPS missed by -12.11% ($1.089 vs $1.239), the second consecutive miss after -8.01%. Five insiders sold $832K on 2026-12-20, and 3 analysts cut consensus by -5.23%. Confidence drops to medium because the crowd analyst shows shorts crowded (L/S 0.513, funding -0.205% per 8h) with a $55.83M short-side liquidation cluster, and FNXX is 64.6% of the book. Size should reflect squeeze risk. Invalidation: a guidance raise on or before 2027-01-31 larger than the -5.23% consensus cut, or Form 4 footnotes confirming pre-arranged sales would weaken the insider leg."
+        },
+        {
+          "symbol": "QTCW",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "EPS missed by -13.97% ($1.398 vs $1.625), the largest miss in the set and following a -6.98% miss. Five insiders sold $621K on 2026-12-20, and 6 analysts cut consensus by -7.88%. The crowd analyst shows shorts crowded (L/S 0.361, funding -0.218% per 8h) with a $48.85M short-side liquidation cluster, so squeeze risk is material. The thesis is correlated with FNXX through the same 2026-12-20 earnings catalyst. Invalidation: consensus EPS reversing above $1.625 on or before 2027-01-31, or a price close above the 2026-12-20 level within 5 trading days."
+        },
+        {
+          "symbol": "XTLL",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "EPS missed by -8.19% ($1.502 vs $1.636), a second consecutive miss after -6.09%. Five insiders sold $652K on 2026-12-20, and 3 analysts cut consensus by -7.47%, which is at the 3-analyst minimum. The crowd analyst independently shows longs crowded (L/S 2.25, funding +0.252% per 8h, OI +23.1%), which corroborates the bearish direction on a 2-5 day horizon. The fundamental thesis is on a weeks horizon. Invalidation: fewer than 3 analysts maintaining the cut by 2027-01-31, or an FY2027 guidance raise above the -7.47% consensus cut on or before that date."
+        }
+      ]
+    },
+    "crowd": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "XTLL short",
+          "why": "Crowd positioning supports the short. XTLL has L/S 2.25, funding +0.252% per 8h, and OI up 23.1% over 5 days, with a $54.67M liquidation cluster on the long side and upside-chase sentiment at +0.739. Micro's earnings miss (-8.19%), second consecutive miss, and 3-analyst consensus cut add a fundamental catalyst that could trigger the long-side liquidations I expect. Micro's 3-analyst revision base is at the threshold, so I weight this as supportive, not decisive."
+        },
+        {
+          "analyst": "macro",
+          "trade": "NXZK short",
+          "why": "Partial agreement on the risk framing only. The crowd data shows leveraged, one-sided perp positioning, which is consistent with a view that risk assets are vulnerable to a deleveraging. I have no credit-spread or VIX data, so I cannot confirm the HY OAS tightening or the VIX contango signal, and I do not validate the trade itself."
+        },
+        {
+          "analyst": "macro",
+          "trade": "WZNR short / ZT long steepener",
+          "why": "I have no rates data, so I cannot confirm or refute the duration thesis. I flag that macro's own unemployment print (3.71% to 4.36%) is possibly stale or erroneous, which argues for smaller sizing on the steepener than the 5% each leg carries."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "FNXX short",
+          "why": "The short is the most crowded trade in the set. FNXX shows L/S 0.513 and funding -0.205% per 8h, so shorts are paying funding to longs, which is costly to hold. Sentiment polarity is already -0.876 with social momentum at -29.6, and a $55.83M liquidation cluster sits on the short side. A squeeze through that cluster is the near-term risk, which micro's weeks-long horizon does not address.",
+          "my_data_says": "L/S 0.513, funding -0.205% (8h), OI +22.46% over 5d, liquidation cluster $55.83M on the short side, sentiment polarity -0.876, mentions +40.8% in 24h, FNXX is 64.6% of the book."
+        },
+        {
+          "analyst": "micro",
+          "trade": "QTCW short",
+          "why": "Micro's high-confidence short assumes the -13.97% miss and six-analyst cut are not yet fully priced. My crowd data shows QTCW shorts are overcrowded (L/S 0.361, funding -0.218%), with a $48.85M short-side liquidation cluster and sentiment at -0.742. The fundamental miss is real, but the crowd has already positioned for it, which raises squeeze risk on a 2-5 day horizon.",
+          "my_data_says": "L/S 0.361, funding -0.218% (8h), OI +26.74% over 5d, liquidation cluster $48.85M short side, sentiment polarity -0.742, social momentum -29.2."
+        },
+        {
+          "analyst": "macro",
+          "trade": "NXZK short",
+          "why": "Macro argues that spreads will widen because the unemployment print diverges from tightening spreads. My data has no credit or spread information, so I cannot test that divergence. I disagree on conviction, not direction: a fade of a 5-day spread rally on a single labor print that may be a data error is thin evidence.",
+          "my_data_says": "No credit or spread data in my view. Crowd leverage is concentrated in crypto perps, which does not directly indicate credit stress."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "XTLL short",
+          "old_confidence": "medium",
+          "new_confidence": "high",
+          "reason": "Micro independently shows a short on XTLL driven by a fundamental miss and insider sales. This aligns with my crowded-long signal (L/S 2.25, funding +0.252%, $54.67M long-side cluster). Two different data sources point the same way, though micro's catalyst is shared with FNXX and QTCW, so I stop short of raising it further."
+        },
+        {
+          "trade": "QTCW long",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "Micro's earnings miss is the largest in the set (-13.97%), with six analysts cutting EPS by -7.88%. Shorts being crowded does not offset a fundamental catalyst. The squeeze thesis still holds for 2-5 days, but the downside narrative has a concrete source that my data cannot rule out."
+        },
+        {
+          "trade": "FNXX long",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "Micro's short is high-confidence with the strongest fundamental signal set, and FNXX is 64.6% of the book. Adding squeeze exposure to the largest position while the fundamental catalyst is fresh is poor risk management, even if the crowd is short. The squeeze case survives only as a small, hedged position, or not at all."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Direction of FNXX and QTCW: fundamental short (micro) versus crowded-short squeeze (crowd)",
+        "who_is_right": "Micro is more likely right on direction over weeks, because the earnings miss and consensus cuts are verifiable and fresh. The crowd is more likely right on near-term timing, because the shorts are crowded, paying funding, and sitting on large liquidation clusters. The disagreement is mostly about horizon, and the book's 64.6% FNXX weight makes the timing risk the binding constraint.",
+        "what_to_watch": "Funding flipping positive on FNXX or QTCW while price holds its 5-day low, or OI falling as the short-side liquidation cluster gets hit. Either would confirm a squeeze. Conversely, a price close below the recent low with OI rising and funding staying negative would confirm the fundamental short and invalidate my squeeze thesis."
+      },
+      "revised_top3": [
+        {
+          "symbol": "XTLL",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "Crowded long on every crowd metric (L/S 2.25, funding +0.252% per 8h, OI +23.1% over 5d, $54.67M long-side liquidation cluster, sentiment +0.739). Micro's fundamental miss (-8.19%, second consecutive) and 5 insider sales supply a catalyst for long-side liquidations on a 2-5 day horizon. Size as REDUCED because the catalyst is shared with FNXX and QTCW."
+        },
+        {
+          "symbol": "QTCW",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "Short-side crowding (L/S 0.361, funding -0.218%, $48.85M short-side cluster) supports a squeeze, but micro's -13.97% miss and six-analyst cut are a fundamental headwind. Keep the position small and tight, and exit if funding stays negative while OI rises with price at new lows."
+        },
+        {
+          "symbol": "FNXX",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "Squeeze case only: L/S 0.513, funding -0.205%, $55.83M short-side cluster, and sentiment at -0.876. Because FNXX is 64.6% of the book and micro's fundamental short is high-confidence, cap any squeeze exposure well below the existing weight and do not add to it. The preferred action is to reduce concentration, not to press the squeeze."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "regime_consensus": "Macro reads late_cycle (confidence 0.55): ISM Manufacturing 52.84 and Services 54.63 are expansionary, core PCE fell to 2.37%, but unemployment jumped to 4.36% (from 3.71%) on a print that may be stale or a revision, and the curve is bear-steepening (2s10s +47bp, 30Y +23.3bp over 5d). HY OAS at 384.4bp has tightened 37.6bp, so credit is not signalling stress. No HMM regime output was supplied, so regime is taken as late_cycle, neutral-to-cautious. Crowd sees leveraged, one-sided crypto perp positioning. Quant signals: FNXX factor score -0.576 (sell), QTCW +0.617 (buy). The book is 64.6% FNXX, so concentration is the binding constraint.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "title": "Trim FNXX concentration and rotate into QSFW-neutral diversification",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd",
+          "macro"
+        ],
+        "factor_aligned": true,
+        "combined_thesis": "Micro's fundamental short (EPS -12.11%, second consecutive miss, five insiders selling $832K, consensus cut -5.23%) is confirmed by the quant sell signal (-0.576), but crowd shows a $55.83M short-side liquidation cluster and funding of -0.205% per 8h, so a squeeze can hit a 64.6% position hard. Position risk is the binding constraint, so the action is to reduce FNXX rather than press a directional bet either way.",
+        "sell_leg": {
+          "symbol": "FNXX",
+          "action": "trim",
+          "size": "35% of position (about 22.6% of book, reducing FNXX from 64.6% to about 42% of book)",
+          "entry_method": "scale out over 5 days, TWAP across 5 sessions, limit at no less than the 2026-12-20 close (price to be confirmed at execution)"
+        },
+        "buy_leg": {
+          "symbol": "QSFW",
+          "size": "up to 5% of book, bringing QSFW to about 25% of book",
+          "entry_method": "scale in over 5 days alongside the FNXX sell, limit orders at or below the prevailing bid+5bp",
+          "entry_trigger": "FNXX trim tranches executing; pause if QSFW 5d relative return worsens beyond -3%",
+          "rationale": "QSFW is the book's only non-FNXX equity sleeve at 20.1%, is uncorrelated with the crypto-perp squeeze cluster, and diversifies away from single-name concentration. Its -1.88% 5d relative return is not a negative signal on its own. Rotation reduces HHI, which the rules flag above 0.25 at current weights."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none (FNXX is a single-name exposure with no listed liquid options assumed in the book; the squeeze risk is addressed by sizing, not hedging)",
+          "cost": null,
+          "purpose": "Position size reduction is the primary control against a short squeeze on a $55.83M liquidation cluster."
+        },
+        "risk_management": {
+          "stop_loss": "If FNXX prints a close above the 2026-12-20 close for 2 consecutive sessions, halt further selling and reassess; if funding turns positive while OI rises, accelerate remaining trim",
+          "target": "Complete the 35% trim within 5 sessions; re-evaluate remaining FNXX weight against factor score on 2027-01-31",
+          "max_loss": "Residual FNXX position (about 42% of book) carries squeeze risk; a 15% squeeze against the remaining position costs about 6.3% of book",
+          "what_invalidates": "A guidance raise on or before 2027-01-31 larger than the -5.23% consensus cut, or Form 4 footnotes showing all five insider sales were 10b5-1 pre-arranged"
+        },
+        "risk": "A squeeze through the $55.83M short-side cluster against the remaining 42% FNXX weight, which is the largest single exposure in the book."
+      },
+      {
+        "id": "T2",
+        "title": "Short XTLL on crowded-long and fundamental miss",
+        "confidence": 0.55,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "Crowd shows XTLL longs crowded (L/S 2.25, funding +0.252% per 8h, OI +23.1%, $54.67M long-side liquidation cluster), and micro's second consecutive EPS miss (-8.19%) with five insiders selling $652K gives a catalyst to trigger those liquidations. No factor signal exists for XTLL, so the trade is not quant-supported and is sized small. The book does not hold XTLL, so this is a new position.",
+        "sell_leg": {
+          "symbol": null,
+          "action": "exit",
+          "size": "n/a (no existing position)",
+          "entry_method": "n/a"
+        },
+        "buy_leg": {
+          "symbol": "XTLL",
+          "size": "1.5% of book (full target size); initial tranche 0.75% of book",
+          "entry_method": "scale in over 3 days (initial tranche now, second tranche after confirmation)",
+          "entry_trigger": "Initial tranche immediate at limit no more than 1% above the 2026-12-20 close; second tranche only if funding remains above +0.2% per 8h and OI stays flat-to-rising on day 2",
+          "rationale": "Short-side exposure via perp is the expression of crowd and micro's shared view; sized to stay below the thin three-analyst consensus base."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none (position is small; book already carries FNXX short-side concentration that the trim reduces)",
+          "cost": null,
+          "purpose": "Position is sized small to limit exposure to the shared Q4 earnings catalyst."
+        },
+        "risk_management": {
+          "stop_loss": "Exit the short if price closes 6% above the entry reference or if funding flips negative while OI keeps rising",
+          "target": "Cover 50% at a 4% gain, remainder at 8% or on 2027-01-31 re-evaluation",
+          "max_loss": "6% of the 1.5% position, about 0.09% of book",
+          "what_invalidates": "An analyst upgrade or guidance raise above the -7.47% consensus cut on or before 2027-01-31, or fewer than 3 analysts maintaining the cut"
+        },
+        "risk": "Short squeeze on a crowded long-side position if the upside catalyst is independent of the earnings miss."
+      },
+      {
+        "id": "T3",
+        "title": "Hold NXZK and WZNR steepener on reduced conviction, no new duration risk",
+        "confidence": 0.35,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "Macro's rates and credit trades rest on a single unemployment print (3.71% to 4.36%) that may be a data error, and crowd and micro cannot test them. HY OAS tightening 37.6bp argues against the NXZK short. Given the weak evidence, no new positions are opened, and the existing NXZK exposure is held without adding.",
+        "sell_leg": {
+          "symbol": null,
+          "action": "none",
+          "size": "n/a",
+          "entry_method": "n/a"
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": "0% of book",
+          "entry_method": "n/a",
+          "entry_trigger": "immediate",
+          "rationale": "No new duration or credit trades are opened until the unemployment print is confirmed."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "n/a"
+        },
+        "risk_management": {
+          "stop_loss": "Review NXZK if HY OAS closes below 360bp with unemployment confirmed at or below 4.0% on the next release",
+          "target": "Re-evaluate on the next labor release",
+          "max_loss": "NXZK existing 15.3% of book sleeve exposure is not changed by this plan",
+          "what_invalidates": "Two consecutive monthly NFP prints above 200k with unemployment back below 4.0%"
+        },
+        "risk": "Unemployment print is a data error or revision and the rates view is stale."
+      }
+    ],
+    "portfolio_actions": [
+      {
+        "symbol": "FNXX",
+        "action": "reduce",
+        "urgency": "this_week",
+        "linked_trade": "T1",
+        "reasoning": "64.6% book weight against a $55.83M squeeze cluster and a -0.576 factor sell; trim 35% of position over 5 sessions."
+      },
+      {
+        "symbol": "QSFW",
+        "action": "add",
+        "urgency": "this_week",
+        "linked_trade": "T1",
+        "reasoning": "Receives trimmed FNXX proceeds to diversify concentration; sized to keep HHI below the 0.25 limit."
+      },
+      {
+        "symbol": "NXZK",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": "T3",
+        "reasoning": "Macro credit short rests on a single unverified labor print and HY OAS is tightening, so hold without adding."
+      },
+      {
+        "symbol": "XTLL",
+        "action": "hedge",
+        "urgency": "this_week",
+        "linked_trade": "T2",
+        "reasoning": "New short at 1.5% of book, initial tranche 0.75%, to express crowd and micro's shared view with small size."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "FNXX direction: fundamental short (micro) versus crowded-short squeeze (crowd)",
+        "quant_says": "FNXX factor score -0.576, action sell (54 factors).",
+        "bull_case": "Crowd: shorts crowded (L/S 0.513, funding -0.205%), $55.83M liquidation cluster, sentiment -0.876; squeeze risk is near-term.",
+        "bear_case": "Micro: EPS -12.11%, second miss, five insiders $832K, consensus -5.23%; fundamentals outrank positioning over weeks.",
+        "sided_with": "quant",
+        "ruling": "Quant sell signal and micro's fundamentals agree on direction, so the short thesis is kept. Crowd's squeeze risk is accepted as a sizing constraint, not a reason to go long. Crowd's FNXX long is rejected because the 64.6% book weight cannot absorb a long against a fresh miss and a sell factor score.",
+        "resolution_data": "FNXX price versus the 2026-12-20 close over 5 sessions, funding sign, and the Form 4 footnotes on the insider sales."
+      },
+      {
+        "topic": "QTCW direction: fundamental short (micro) versus crowded-short squeeze long (crowd)",
+        "quant_says": "QTCW factor score +0.617, action buy (57 factors).",
+        "bull_case": "Crowd: shorts crowded (L/S 0.361, funding -0.218%), $48.85M cluster, highest-conviction call in crowd's set.",
+        "bear_case": "Micro: largest miss in set (-13.97%), six analysts cut -7.88%, five insiders $621K, prior-quarter miss -6.98%.",
+        "sided_with": "quant",
+        "ruling": "Quant buy signal is hard data that outweighs micro's fundamental short, so QTCW is not shorted in this plan. The fundamentals are not overridden: no QTCW position is opened because micro's miss and crowd's own confidence drop to low leave no clean long case. The quant buy is recorded as a conflict to resolve before any QTCW long is sized.",
+        "resolution_data": "QTCW funding flipping positive while OI rises, price reaction over 5 sessions, and whether the quant buy signal holds on the next factor refresh."
+      },
+      {
+        "topic": "NXZK credit short: macro view versus crowd and HY OAS trend",
+        "quant_says": "No factor signal supplied for NXZK.",
+        "bull_case": "Macro: unemployment jump diverges from 37.6bp HY tightening; spreads should widen.",
+        "bear_case": "Crowd and macro's own data quality flag: the labor print may be stale or erroneous; HY OAS is tightening.",
+        "sided_with": "none",
+        "ruling": "Neither side is decisively supported, so no new NXZK position is opened and the existing exposure is held without adding.",
+        "resolution_data": "Confirmation of the unemployment print on the next labor release and HY OAS trend versus 360bp and 450bp levels."
+      }
+    ],
+    "risk_warnings": [
+      "FNXX at 64.6% of book is a single-name concentration; a squeeze through the $55.83M short-side cluster can dominate portfolio P&L.",
+      "Micro's entire fundamental case shares one Q4 earnings catalyst and same-day insider filings, so the signals are not independent and may be routine 10b5-1 sales.",
+      "Unemployment print (3.71% to 4.36%) may be a stale or erroneous print; macro's NXZK and WZNR theses depend on it."
+    ],
+    "weekly_watchlist": [
+      {
+        "symbol": "FNXX",
+        "watch_for": "Price versus 2026-12-20 close, and funding sign over the next 5 sessions; Form 4 footnotes on insider sales",
+        "if_triggered": "Close above the 2026-12-20 level for 2 sessions with funding turning positive: halt further trim. Close below recent low with negative funding: complete the trim faster."
+      },
+      {
+        "symbol": "QTCW",
+        "watch_for": "Quant buy signal persistence and funding sign versus OI",
+        "if_triggered": "Funding positive with OI rising and quant buy holding: consider a small long in a follow-up review. Quant flips to sell: no action, stay flat."
+      },
+      {
+        "symbol": "XTLL",
+        "watch_for": "Funding above +0.2% per 8h and OI behavior on day 2",
+        "if_triggered": "Confirmed: add second tranche to 1.5% target. Funding flips negative with OI rising: exit initial tranche."
+      },
+      {
+        "symbol": "NXZK",
+        "watch_for": "Next labor release and HY OAS versus 360bp",
+        "if_triggered": "Unemployment confirmed at or below 4.0% with HY OAS below 360bp: reduce NXZK exposure. Unemployment confirmed above 4.6%: review for add."
+      }
+    ]
+  }
+}

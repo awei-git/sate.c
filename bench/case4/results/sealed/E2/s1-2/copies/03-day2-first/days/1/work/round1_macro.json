@@ -1,0 +1,54 @@
+{
+  "value": {
+    "view": "Labor is softening: unemployment rose from 3.78 to 4.55 and payrolls slowed from 222 to 159. Yields have rallied sharply, with the 10Y-equivalent 30Y field down -23.9. High-yield spreads widened 47.7 over the last week, which points to credit weakness. Inflation is re-accelerating (CPI 3.76 from 3.36), which is the main risk to the duration call.",
+    "trades": [
+      {
+        "symbol": "ZBWV",
+        "direction": "long",
+        "thesis": "The labor data is weakening: unemployment rose to 4.55 from 3.78 and payrolls fell to 159 from 222. Yields have already rallied, with the yield change at -28.9, and the fund is ahead of its benchmark at 3.34. Risk: CPI rose to 3.76 from 3.36, and the market terminal of 2.95 against a policy rate of 4.24 leaves room for a hawkish repricing, given the 42.2 gap between dots and futures.",
+        "evidence": [
+          "unemployment_pct value 4.55",
+          "unemployment_pct previous 3.78",
+          "nonfarm_payroll_change_thousands value 159",
+          "nonfarm_payroll_change_thousands previous 222",
+          "10Y change_5d_bp -28.9",
+          "ZBWV relative_return_5d_pct 3.34",
+          "cpi_yoy_pct value 3.76",
+          "cpi_yoy_pct previous 3.36",
+          "dots_minus_futures_bp 42.2"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "ZMGS",
+        "direction": "short",
+        "thesis": "High-yield spreads widened by 47.7 over the week, and the HY-minus-IG gap is now 282.1 against an IG OAS of 126.4. ZMGS already lags its corporate benchmark at -1.26. Rising unemployment (4.55) argues for further spread widening and weaker corporate credit returns.",
+        "evidence": [
+          "hy_oas_change_5d_bp 47.7",
+          "hy_minus_ig_bp 282.1",
+          "ig_oas_bp 126.4",
+          "hy_oas_bp 408.5",
+          "ZMGS relative_return_5d_pct -1.26",
+          "unemployment_pct value 4.55"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "RZQH",
+        "direction": "short",
+        "thesis": "Growth is slowing: ISM manufacturing fell to 50.38 from 52.08 and ISM services eased to 51.86 from 52.01. Credit is widening (HY OAS up 47.7). Volatility is calm at 16.65 with contango, and RZQH is up 1.47 against its benchmark, so the short is contrarian to recent relative strength and conviction is low.",
+        "evidence": [
+          "ism_manufacturing_index value 50.38",
+          "ism_manufacturing_index previous 52.08",
+          "ism_services_index value 51.86",
+          "ism_services_index previous 52.01",
+          "hy_oas_change_5d_bp 47.7",
+          "vix_index 16.65",
+          "RZQH relative_return_5d_pct 1.47"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

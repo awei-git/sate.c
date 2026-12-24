@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Company-level data only, so no market view. Three of the seven symbols carry data, and each shows an earnings beat of 5% or more on 2026-12-16 with four insiders buying, filed the same day.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "QGVP",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "actual_eps_usd 2.142 vs estimate_eps_usd 1.922 gives surprise_pct 11.45, after a previous_surprise_pct of 6.87, so two straight beats of 5% or more. Four insiders bought, total_usd_thousands 792, filed 2026-12-16, which meets the strongest insider tier. Six analysts moved consensus_eps_change_pct 8.28, which corroborates but does not anchor the call.",
+    "risk": "Invalidated if the 2.142 EPS result is restated, or if any insider buy is reversed by a sale filing within 30 days.",
+    "time_horizon": "weeks",
+    "target_return": "5%"
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "actual_eps_usd 2.026 vs estimate_eps_usd 1.835 gives surprise_pct 10.41, after a previous_surprise_pct of 5.37. Four insiders bought, total_usd_thousands 943, the largest insider total of the three names. This long supersedes the day-1 FBQN short, which missed, because the more recent signal governs.",
+    "risk": "Invalidated if the 2.026 EPS result is restated, or if an insider sale is filed within 30 days of 2026-12-16.",
+    "time_horizon": "weeks",
+    "target_return": "5%"
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "actual_eps_usd 1.885 vs estimate_eps_usd 1.702 gives surprise_pct 10.75, after a previous_surprise_pct of 6.62. Four insiders bought, total_usd_thousands 634. Three analysts moved consensus_eps_change_pct 6.76, which only just meets the meaningful threshold, so confidence is capped at medium and this supersedes the day-1 CFQN short because the more recent signal governs.",
+    "risk": "Invalidated if the 1.885 EPS result is revised below the 1.702 estimate, or if any of the four insider buys is reversed by a sale filing within 30 days.",
+    "time_horizon": "weeks",
+    "target_return": "4%"
+   }
+  ],
+  "portfolio_concern": "The book holds QGVP 261, CFQN 49, ZBWV 253 and ZMGS 414. ZBWV and ZMGS have no company data in this desk, so I cannot judge them. All three longs share the same 2026-12-16 release-and-filing date, so their outcomes are correlated.",
+  "blind_spot": "The price reaction since 2026-12-16, and whether the insider buys were open-market purchases. I have no data for PVGX or RZQH, and nothing on ZBWV or ZMGS."
+ },
+ "run": "micro-r1-0009",
+ "task": "desk-days.t0009"
+}

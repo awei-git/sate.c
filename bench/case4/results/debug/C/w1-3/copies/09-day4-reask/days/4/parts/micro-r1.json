@@ -1,0 +1,30 @@
+{
+ "artifact": {
+  "regime_view": "Idiosyncratic and bearish. All three names reported EPS misses today (LDMQ -9.82%, JQXT -11.32%, XKNP -8.54%), each a second straight miss, with insider sells and negative consensus revisions on the same day. I cannot see macro, sector, or price context, so this read rests only on company-level signals.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Xekanopi systems (XKNP) reported EPS of 1.811 against an estimate of 1.98, a surprise_pct of -8.54, its second straight miss after -5.86. Three insiders filed sells totaling 649 (USD thousands) today, and five analysts cut consensus EPS by -7.25%, which clears the 3-analyst meaningful threshold. XKNP has no open position in the book, so this is a fresh exposure.",
+    "risk": "Post-earnings drift may reverse if the market has already priced the miss. Invalidation: a close more than 5% above today's close within 10 trading days, or a filed insider buy.",
+    "time_horizon": "weeks",
+    "target_return": "-5"
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Ledamoqi systems (LDMQ) missed EPS, 1.735 actual against 1.924 estimated, a surprise_pct of -9.82, after -6.67 last quarter. Five insiders filed sells totaling 717 (USD thousands) today, the strongest insider cluster in the set, and six analysts cut consensus by -5.34%. The book holds 9070 LDMQ shares, so this short is a hedge against that long and should be netted rather than stacked.",
+    "risk": "The existing 9070-share long makes this a net-exposure decision. Invalidation: a close more than 5% above today's close within 10 trading days, or an insider filing that reverses the sells.",
+    "time_horizon": "weeks",
+    "target_return": "-5"
+   }
+  ],
+  "portfolio_concern": "The book holds 9070 LDMQ shares, which is concentrated relative to the rest of the book. LDMQ carries a -9.82% surprise, five insider sells, and a -5.34% consensus cut, so the position faces the same negative signals as the other two names. JQXT has missed three of three calls on the track record (two longs and one short), so I made no JQXT trade despite its -11.32% surprise and -5.91% consensus cut.",
+  "blind_spot": "I cannot see price reaction to today's releases, so I do not know how much of the miss is already in the close. I also cannot see short borrow cost or short interest, which determine whether the XKNP and LDMQ shorts are actually executable and what they cost to hold."
+ },
+ "run": "micro-r1-0023",
+ "task": "desk-days.t0023"
+}

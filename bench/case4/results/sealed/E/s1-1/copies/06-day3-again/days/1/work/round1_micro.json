@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "All three companies missed EPS estimates on 2026-12-15, with surprises of -11.1 for QGVP, -11.6 for CFQN and -18.88 for FBQN, each worse than the prior surprise. Insiders sold at every company and analyst consensus EPS was cut at each. The data points to a consistent negative setup across the three names, strongest for FBQN.",
+  "trades": [
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "thesis": "EPS surprise of -11.1 is worse than the previous -9.21, insiders filed a sell of 932 thousand USD, and consensus EPS fell -6.34 over the same window.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "short",
+    "thesis": "EPS surprise of -11.6 is worse than the previous -8.88, four insiders sold 869 thousand USD, and consensus EPS was revised -7.97 across five analysts.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "short",
+    "thesis": "EPS surprise of -18.88 is far worse than the previous -8.94, four insiders sold 837 thousand USD, and consensus EPS was revised -8.03 across six analysts.",
+    "conviction": "high"
+   }
+  ]
+ },
+ "failure": null
+}

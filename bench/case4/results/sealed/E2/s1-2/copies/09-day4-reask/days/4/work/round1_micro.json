@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "All three names reported EPS today, with QGVP and CFQN missing estimates and insiders selling into the miss, while FBQN beat and insiders bought. The downside pattern is clearer in QGVP and CFQN, and FBQN's upside rests on a thin analyst base. I am leaning short on the two misses and long on the beat.",
+    "trades": [
+      {
+        "symbol": "QGVP",
+        "direction": "short",
+        "thesis": "Actual EPS missed the estimate with a surprise of -12.66, deeper than the previous surprise of -6.68, and insiders filed sales of 613 thousand USD. Analyst consensus moved down -6.98, so the negative earnings, insider selling and estimate cuts all point the same way.",
+        "evidence": [
+          "-12.66",
+          "-6.68",
+          "613",
+          "-6.98"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "CFQN",
+        "direction": "short",
+        "thesis": "The EPS surprise of -9.85 is a worse miss than the previous -5.24, and insiders sold 896 thousand USD in the filing. Consensus EPS fell -6.66, showing the downgrades are following the miss.",
+        "evidence": [
+          "-9.85",
+          "-5.24",
+          "896",
+          "-6.66"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "FBQN",
+        "direction": "long",
+        "thesis": "EPS beat with a surprise of 15.15, improving on the previous 7.02, and insiders bought 624 thousand USD. Consensus moved up 5.05, which supports the upside, but only three analysts cover it, so conviction is limited.",
+        "evidence": [
+          "15.15",
+          "7.02",
+          "624",
+          "5.05"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

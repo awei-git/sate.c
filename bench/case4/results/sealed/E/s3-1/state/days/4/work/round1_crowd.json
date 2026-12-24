@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "Positioning is lopsided in QCCC and TTLX, where longs are crowded with clustered liquidations below, and in RWBQ, where shorts are crowded with a large liquidation cluster above. News narrative is chasing the same side in each, so I read these as fade setups. My recent RWBQ long missed, so that trade is low conviction, and I stand aside on FZML because the prediction-market move gives no clear directional trade.",
+  "trades": [
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "thesis": "Fading the upside chase: long_short_ratio of 2.59 with funding_pct of 0.239 means longs are crowded and paying, and liquidation_cluster_usd of 26.89 sits on the crowded long side, so a flush is the more likely path.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "thesis": "Fading the upside chase: long_short_ratio of 2.14 with funding_pct of 0.254 shows crowded longs paying up, and liquidation_cluster_usd of 40.01 against that side gives downside fuel; the information gap is the lack of attention on those liquidations.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "long",
+    "thesis": "Fading the downside chase: long_short_ratio of 0.347 and funding_pct of -0.176 show crowded shorts paying, and liquidation_cluster_usd of 58.9 sits on the short side, so a squeeze is possible; my recent RWBQ long missed, so I keep this small.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

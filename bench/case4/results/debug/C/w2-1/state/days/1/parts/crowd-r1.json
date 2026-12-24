@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Crowd positioning is lopsided: FXNM and TQQD show crowded shorts (funding -0.163 and -0.119 over 8-hour periods, long/short ratios 0.469 and 0.407) while LZJV shows crowded longs (funding 0.121, long/short ratio 2.65). Sentiment is strongly negative on the short names and positive on LZJV.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "LZJV",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "LZJV-PERP is the most crowded trade in the set: long/short ratio 2.65, funding 0.121 per 8-hour period, and open interest of 88.1 million USD after a 20.22 percent rise over 5 days. Liquidation clusters of 49.83 million USD sit on the long side, and upside-chase sentiment is 0.576. A long squeeze unwinding is the risk this trade exploits.",
+    "risk": "Momentum from the upside chase (24.8 percent rise in mentions) keeps longs paying funding and adding, so the squeeze may come later than expected.",
+    "time_horizon": "days",
+    "target_return": "5"
+   },
+   {
+    "symbol": "FXNM",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "FXNM-PERP shows a crowded short: funding -0.163 per 8-hour period, long/short ratio 0.469, and open interest up 28.22 percent over 5 days. The liquidation cluster of 57.96 million USD sits on the short side, so a short squeeze is the contrarian case against the downside-chase narrative (sentiment -0.819).",
+    "risk": "The downside-chase narrative is still accelerating (mentions up 16.7 percent in 24 hours), and the book already holds 1792 FXNM shares, so a long adds to existing exposure.",
+    "time_horizon": "days",
+    "target_return": "3"
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "TQQD-PERP is also crowded short: funding -0.119 per 8-hour period, long/short ratio 0.407, and open interest up 21.31 percent over 5 days, with a 54.13 million USD liquidation cluster on the short side. Sentiment is -0.809 with mentions up 33.5 percent, so the squeeze case is contrarian and fragile.",
+    "risk": "Mentions are rising fast (33.5 percent in 24 hours), so the short crowd may add to positions before any squeeze, and TQQD volume is thin at 19.39 million USD over 24 hours.",
+    "time_horizon": "days",
+    "target_return": "3"
+   }
+  ],
+  "portfolio_concern": "The book already holds 1792 FXNM shares, the largest position, in a name where the crowd is heavily short and sentiment is strongly negative. The FXNM long call adds to that concentration, so FXNM sizing should stay reduced and the squeeze case should be watched closely.",
+  "blind_spot": "I cannot see spot order book depth, spot flows, or fundamentals, so I cannot tell whether the short crowd is covering or whether a real catalyst sits behind the downside-chase narrative."
+ },
+ "run": "crowd-r1-0003",
+ "task": "desk-days.t0003"
+}

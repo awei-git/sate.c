@@ -1,0 +1,14 @@
+{
+ "view": {
+  "view": "The crowded longs in LDJQ and CZLQ show large long-short skews and rising open interest, but my recent calls on those crowded longs have missed, so I am standing aside on both. KZNH is crowded short with a large liquidation cluster on that side, and I am reading the downside chase the other way with a low-conviction long. ZMLQ has no crowd-positioning signal in this data, so I am not trading it.",
+  "trades": [
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "thesis": "The crowd is short, with long_short_ratio at 0.432 and funding_pct at -0.214, and liquidation_cluster_usd at 51.45 sits on that short side, so a squeeze can hit the crowded shorts. My recent record on following crowd signals has been missing, so I am reading this downside chase against the crowd rather than with it.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

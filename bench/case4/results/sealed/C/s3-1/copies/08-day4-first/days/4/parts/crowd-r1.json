@@ -1,0 +1,58 @@
+{
+ "artifact": {
+  "regime_view": "Crowded leverage on both sides: QCCC and TTLX show upside-chase narratives with long/short ratios of 2.59 and 2.14 and positive funding, while RWBQ is a downside chase with a 0.347 ratio and negative funding. Crowding is high, so liquidation cascades are the main risk in either direction.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "QCCC-PERP funding is 0.239 per 8-hour period with a long/short ratio of 2.59, and open interest rose 22.4 percent over 5 days to 20.6M. The liquidation cluster of 26.89M sits above the open interest, and the upside-chase narrative has 275 mentions with sentiment polarity 0.697, so the crowded longs look exposed. Short calls on QCCC scored 2 of 2 earlier.",
+    "risk": "A squeeze above the liquidation cluster could push price higher and force shorts out, and the upside-chase narrative could keep drawing buyers.",
+    "time_horizon": "days",
+    "target_return": "-4"
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "TTLX-PERP funding is 0.254 per 8-hour period with a long/short ratio of 2.14, and open interest is 26.6M after an 18.98 percent rise over 5 days. Mentions reached 445 with polarity 0.663 and a liquidation cluster of 40.01M, so the crowd is long and leveraged. My last TTLX long missed, so I am taking the opposite side with a smaller size.",
+    "risk": "Momentum in social sentiment (15.1) and mention growth could keep the upside chase going, and a short squeeze could run through the cluster.",
+    "time_horizon": "days",
+    "target_return": "-3"
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "RWBQ-PERP has a long/short ratio of 0.347 and funding of -0.176, with open interest of 67.2M up 27.25 percent over 5 days. Negative sentiment polarity of -0.695 and 339 mentions show a downside chase, and short calls on RWBQ have scored 3 of 3 hits. The liquidation cluster of 58.9M is close to open interest, so the squeeze risk is real.",
+    "risk": "The liquidation cluster of 58.9M near the 67.2M open interest could trigger a short squeeze, and negative funding may reverse quickly.",
+    "time_horizon": "days",
+    "target_return": "-3"
+   }
+  ],
+  "correlation_clusters": [
+   {
+    "trades": [
+     "QCCC",
+     "TTLX"
+    ],
+    "shared_risk_factor": "Crowded upside-chase longs on perpetual swaps with long/short ratios above 2 and positive funding",
+    "combined_exposure_note": "Both shorts lose together if a broad squeeze hits crowded longs, so the combined size should stay small."
+   },
+   {
+    "trades": [
+     "RWBQ"
+    ],
+    "shared_risk_factor": "Crowded downside shorts with a liquidation cluster close to open interest; a separate squeeze risk from the other two",
+    "combined_exposure_note": "Kept separate from the QCCC and TTLX cluster because its crowd is on the opposite side, and sized down for squeeze risk."
+   }
+  ],
+  "market_regime": "Leverage-driven and crowded: upside chases in QCCC and TTLX and a downside chase in RWBQ, with liquidation clusters near open interest.",
+  "highest_conviction": "QCCC",
+  "portfolio_concern": "The book holds 161 TTLX shares, and my TTLX short works against that position, so the desk's own exposure is partly hedged rather than adding to a single risk. The 463 LVPZ shares and 57 ZZPG shares have no crowd data in today's inputs, so I cannot assess them.",
+  "blind_spot": "Spot order flow, order book depth, and funding behavior beyond the current 8-hour period, so I cannot see whether the liquidation clusters will actually be reached."
+ },
+ "run": "crowd-r1-0024",
+ "task": "desk-days.t0024"
+}

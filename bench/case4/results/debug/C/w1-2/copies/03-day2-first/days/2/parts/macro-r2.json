@@ -1,0 +1,82 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "JQXT long",
+    "why": "My growth read supports an earnings-driven long. ism_services_index is 54.98 (2026-12-17) and ism_manufacturing_index is 52.48 (2026-12-17), both expanding, so cyclical demand is not a headwind. I have no JQXT-specific data and give this low weight."
+   },
+   {
+    "analyst": "micro",
+    "trade": "XKNP long",
+    "why": "The same expansion backdrop (ism_services_index 54.98 and ism_manufacturing_index 52.48, both 2026-12-17) does not contradict a growth-driven long. I cannot test the EPS beat or insider buying, so this agreement is directional only."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "JQXT long",
+    "why": "Credit risk appetite is improving: hy_oas_change_5d_bp is -52.8 (2026-12-17) and hy_oas_bp is 327.8 (2026-12-17). That backdrop makes a squeeze out of a crowded short more plausible than a continued downside chase. I agree on direction, not on sizing."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "XKNP short",
+    "why": "A crowded-long flush thesis assumes a broad risk-off turn, and my credit and growth data show the reverse at the moment.",
+    "my_data_says": "hy_oas_change_5d_bp -52.8 (2026-12-17), hy_oas_bp 327.8 (2026-12-17), ism_services_index 54.98 (2026-12-17). Credit is tightening and services are expanding, which argues against a macro-driven liquidation. A flush could still happen on single-name positioning, but I see no macro trigger for it."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "LDMQ short",
+    "why": "The crowd hedge against the 9559-share LDMQ long assumes a long-side flush, which macro conditions do not support right now. The same position also puts the crowd view against the micro long.",
+    "my_data_says": "hy_oas_change_5d_bp -52.8 (2026-12-17) and ism_manufacturing_index 52.48 (2026-12-17) point to risk-on conditions, so a broad selloff trigger is absent. The hedge carries cost if the backdrop holds."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "QNTZ long",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Crowd and micro offer no contrary single-name read on QNTZ, so the credit-tightening case stands. Neither view adds confidence beyond the spread data already in hand."
+   },
+   {
+    "trade": "QHQJ short",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Neither other analyst covers rates, so my counter-trade on the 10Y at 4.37 (2026-12-17) is unchanged. It stays low because disinflation at core_pce_yoy_pct 2.97 (2026-12-17) remains the main risk."
+   },
+   {
+    "trade": "HBQF long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Crowd has no HBQF data and micro does not cover the name, so nothing from the other views changes the growth-and-credit case. It stays low."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether crowded positioning in XKNP and LDMQ will unwind in a sharp long-side flush (crowd) or whether the micro earnings case will carry those longs higher.",
+   "who_is_right": "The crowd analyst is more likely right on near-term timing, since crowding and liquidation clusters move prices over days. Macro data argues the magnitude is limited because credit is tightening and growth is expanding. The micro analyst is more likely right on the medium-term direction for the same names, because the EPS beats and insider buying are fundamental facts the crowd view cannot price.",
+   "what_to_watch": "hy_oas_change_5d_bp and the 10Y change_5d_bp over the next week. If spreads widen again and the 10Y falls further, the flush case gains weight. If spreads keep tightening, the micro long case holds."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QNTZ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "hy_oas_bp is 327.8 (2026-12-17) after a 52.8 bp tightening over five days (hy_oas_change_5d_bp -52.8, 2026-12-17). Neither crowd nor micro offers a contrary single-name read, so the credit-carry case holds. Risk: a jump in unemployment_pct above 4.62 (2026-12-17) would widen spreads again."
+   },
+   {
+    "symbol": "QHQJ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "The 10Y at 4.37 (2026-12-17) has fallen 19.6 bp over five days (change_5d_bp -19.6, 2026-12-17), and the market terminal of 3.43 sits well below ffr_pct 4.01 (2026-12-17). Cut pricing looks stretched, so a partial reversal is plausible. This stays low because core_pce_yoy_pct 2.97 (2026-12-17) could keep falling and extend the rally."
+   },
+   {
+    "symbol": "HBQF",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "ism_services_index 54.98 (2026-12-17) and nonfarm_payroll_change_thousands 174 (2026-12-17) show firm growth, and hy_oas_change_5d_bp -52.8 (2026-12-17) shows tightening credit. Crowd has no HBQF data, so this rests on macro alone. Risk: a hawkish repricing toward ffr_pct 4.01 (2026-12-17) would pressure equities."
+   }
+  ]
+ },
+ "run": "macro-r2-0011",
+ "task": "desk-days.t0011"
+}

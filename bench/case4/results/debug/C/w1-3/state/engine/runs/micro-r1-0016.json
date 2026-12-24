@@ -1,0 +1,88 @@
+{
+ "task_id": "desk-days.t0016",
+ "agent": "micro-r1",
+ "run_id": "micro-r1-0016",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Bottom-up only, so no macro or price view. Three names reported and had insider filings on the same day. LDMQ (surprise_pct 15.99), JQXT (surprise_pct 10.07) and XKNP (surprise_pct -13.17) all show earnings and insider signals agreeing in direction. Track record is 4 hits of 6 scored, with last_two_both_missed false, so no forced pullback. The desk should treat the two long calls as one catalyst.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "LDMQ surprise_pct 15.99 is well above the 5% strong threshold and extends a prior beat of previous_surprise_pct 8.75. Three insiders bought with total_usd_thousands 629 in the same filing window, the strongest insider tier, and 5 analysts lifted consensus by consensus_eps_change_pct 9.01. Earnings, insider and consensus signals all agree, so this call is not consensus-only.",
+    "risk": "Invalidated if any of the 3 buying insiders files a sale or if 3 or more of the 5 analysts cut estimates back toward the prior consensus.",
+    "time_horizon": "weeks",
+    "target_return": "5%"
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "JQXT surprise_pct 10.07 is a strong beat and follows previous_surprise_pct 8.15. Three insiders bought total_usd_thousands 796 and 7 analysts raised consensus by consensus_eps_change_pct 6.12. The track record shows 2 misses on JQXT calls, so I cap conviction at medium even though the signals are strong.",
+    "risk": "Invalidated if the 3 insider buyers reverse to sales or if consensus turns negative across the 7 analysts.",
+    "time_horizon": "weeks",
+    "target_return": "4%"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "XKNP surprise_pct -13.17 is a strong miss, the second straight one after previous_surprise_pct -8.08. Four insiders sold total_usd_thousands 942, the strongest insider tier, and 3 analysts cut consensus by consensus_eps_change_pct -5.09, which meets the 3-analyst threshold. Both prior XKNP calls were hits, which supports the thesis.",
+    "risk": "Invalidated if any of the 4 selling insiders files a purchase or if 3 analysts reverse their cut.",
+    "time_horizon": "weeks",
+    "target_return": "5%"
+   }
+  ],
+  "portfolio_concern": "The book holds 9070 LDMQ shares, so adding to the LDMQ long concentrates more of the book in one same-day earnings and insider catalyst. The same catalyst also drives the JQXT long, so the two longs are correlated. The 94 XKNP shares are exposed to the short thesis, so the XKNP short should be read as a hedge against that holding.",
+  "blind_spot": "Price and volume reaction to these releases, and whether the insider buys and sales were open-market transactions or scheduled grants."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003695,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 21.819103002548218,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "a9ba3f5c61dbdbd1",
+    "outcome": "ok",
+    "elapsed_s": 0.07288503646850586,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "88c53dbe1b09f6be",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

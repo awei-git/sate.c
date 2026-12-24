@@ -1,0 +1,55 @@
+{
+  "value": {
+    "view": "The crowd is one-sided in all three swaps, and the positioning looks crowded enough to unwind against the majority. Prediction market FZML has moved up in price, so I take a low-conviction fade there rather than follow the move.",
+    "trades": [
+      {
+        "symbol": "QCCC",
+        "direction": "long",
+        "thesis": "Shorts are crowded: long_short_ratio is 0.414 and funding_pct is -0.196, so shorts pay to hold. The downside chase has sentiment_polarity -0.639 with 205 mentions, and liquidation_cluster_usd of 41.53 sits on the short side, so a squeeze higher would force covering.",
+        "evidence": [
+          0.414,
+          -0.196,
+          -0.639,
+          41.53
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "RWBQ",
+        "direction": "short",
+        "thesis": "Longs are the crowded side: long_short_ratio is 1.93 and funding_pct is 0.214, and the upside chase has sentiment_polarity 0.646. The largest liquidation_cluster_usd in the set, 55.77, sits against those longs, so a flush lower is the more likely unwind.",
+        "evidence": [
+          1.93,
+          0.214,
+          0.646,
+          55.77
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "TTLX",
+        "direction": "long",
+        "thesis": "Sentiment is extreme on the downside: sentiment_polarity is -0.867 and mentions rose 38.4 in 24 hours, with funding_pct at -0.188 and long_short_ratio at 0.557. That leaves shorts exposed to a squeeze, with liquidation_cluster_usd at 39.57 on that side.",
+        "evidence": [
+          -0.867,
+          -0.188,
+          0.557,
+          39.57
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "FZML",
+        "direction": "short",
+        "thesis": "The yes price rose from 37.88 to 44.43 in a single day on thin volume_24h_usd_thousands of 36.2, which looks like crowd enthusiasm running ahead of a fixed launch deadline. I expect partial mean reversion, but my conviction is weak.",
+        "evidence": [
+          37.88,
+          44.43,
+          36.2
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

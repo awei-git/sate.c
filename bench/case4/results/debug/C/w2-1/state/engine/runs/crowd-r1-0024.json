@@ -1,0 +1,88 @@
+{
+ "task_id": "desk-days.t0024",
+ "agent": "crowd-r1",
+ "run_id": "crowd-r1-0024",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Crowded, leveraged positioning across the three perps with long-heavy books on FXNM and LZJV (long_short_ratio 1.97 and 2.18, funding_pct 0.155 and 0.206 per 8h) and a short-heavy book on TQQD (long_short_ratio 0.396, funding_pct -0.175). Liquidation clusters are sizeable on all three (30.04, 35.38, 42.59 USD millions) while news for each is one-sided and loud, with few mentions of the liquidation risk. Prediction market XDMN has moved up from 32.79 to 40.23 yes.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "FXNM",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "FXNM-PERP funding_pct 0.155 per 8h with long_short_ratio 1.97 and oi_change_5d_pct 23.21 marks a crowded long side. Upside-chase narrative with mentions_change_24h_pct 34.6 and sentiment_polarity 0.765 is the kind of late-stage crowding that precedes a liquidation cascade of the 30.04 cluster. Sized small because the last FXNM long call hit on day 3.",
+    "risk": "A continued squeeze higher with fresh inflows keeps funding elevated and pushes the crowd through the liquidation cluster without unwinding.",
+    "time_horizon": "days",
+    "target_return": "3"
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "LZJV-PERP is the most crowded long book in the set, with long_short_ratio 2.18, funding_pct 0.206 per 8h, and liquidation_cluster_usd 35.38 against open_interest_usd_millions 34.3. Day 3 LZJV long was a hit, but the crowding has grown and the upside-chase narrative (sentiment_polarity 0.852) is extended. A short is a contrarian bet against the crowd.",
+    "risk": "Momentum from the day 3 hit continues and the long side keeps paying funding while price rises.",
+    "time_horizon": "days",
+    "target_return": "3"
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "TQQD-PERP has the opposite setup: long_short_ratio 0.396, funding_pct -0.175 per 8h, and a downside-chase narrative with sentiment_polarity -0.602. Shorts are paying funding and the liquidation cluster of 42.59 sits above the crowded short side, so a short squeeze is the risk to the crowd. The last TQQD short call missed on day 3.",
+    "risk": "Downside momentum persists, with momentum_5d_index_points at -22.8, and the short side keeps extending before any squeeze.",
+    "time_horizon": "days",
+    "target_return": "3"
+   }
+  ],
+  "portfolio_concern": "The book holds long FXNM (906 shares) and LZJV (116 shares), both in the crowded-long setup. Together with the WXTH and RLQM positions, a liquidation cascade in the perps would hit the book together, and my data cannot see spot flows or depth to size that risk.",
+  "blind_spot": "I cannot see order book depth, spot flows, or the timing of the liquidation clusters relative to price, so I cannot tell whether the crowded side unwinds in days or keeps extending."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.002092,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 6.55388879776001,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "7fc570c56b062148",
+    "outcome": "ok",
+    "elapsed_s": 0.06532788276672363,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "efc73562f9e7fd3b",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

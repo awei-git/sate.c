@@ -1,0 +1,53 @@
+{
+  "value": {
+    "view": "Yields have risen across the curve while activity and inflation data have firmed, which is a poor backdrop for duration. Credit is tightening and volatility is subdued, so I lean toward credit over duration and see no clear edge in the equity sector fund.",
+    "trades": [
+      {
+        "symbol": "LVPZ",
+        "direction": "short",
+        "thesis": "Rates have sold off across the curve: the 30Y yield is 4.42 after a 23.4 basis point move and the 2Y is 3.48 after 26.6. The fund already trails its government bond benchmark by -2.22. Inflation is re-accelerating, with CPI at 3.55 up from 3.28, and payrolls are stronger at 211 thousand against 153 thousand. Rates are steepening, and the policy rate of 3.75 sits well above the market terminal of 2.85, so there is room for further repricing against duration.",
+        "evidence": [
+          "30Y 4.42",
+          "23.4",
+          "2Y 3.48",
+          "26.6",
+          "-2.22",
+          "CPI 3.55",
+          "211",
+          "3.75"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "ZZPG",
+        "direction": "long",
+        "thesis": "High-yield spreads tightened by -34.7 over the period, with HY OAS at 419.2 and IG OAS at 120.7, which supports corporate credit against government duration. The fund is already beating its corporate benchmark by 2.53. Low volatility, with VIX at 17.66 in contango and MOVE at 111.0, favours carry. Strong ISM services at 54.14 supports corporate fundamentals. The risk is that rising yields could widen spreads if the curve keeps moving up.",
+        "evidence": [
+          "-34.7",
+          "419.2",
+          "120.7",
+          "2.53",
+          "17.66",
+          "111.0",
+          "54.14"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "BXMN",
+        "direction": "short",
+        "thesis": "The equity sector fund trails its broad equity benchmark by -2.23, and rising real yields are a headwind for equity valuations. Unemployment has risen to 4.55 from 3.64, and the policy rate of 3.75 is well above the market terminal of 2.85, which argues against a broad equity rally. Tight credit spreads and low VIX at 17.66 offset part of this, so I hold only a low-conviction view.",
+        "evidence": [
+          "-2.23",
+          "4.55",
+          "3.64",
+          "3.75",
+          "2.85",
+          "17.66"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

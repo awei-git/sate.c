@@ -1,0 +1,79 @@
+{
+ "task_id": "desk-days.t0024",
+ "agent": "crowd-r1",
+ "run_id": "crowd-r1-0024",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Crowd positioning is one-sided on QCCC and TTLX, with long_short_ratio of 2.59 and 2.14, rising open interest, and positive upside-chase narratives, while RWBQ is crowded short with negative funding. Crowded longs with liquidation clusters above the crowd's exits are the main vulnerability.",
+  "conviction_level": "low",
+  "trades": [
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "QCCC-PERP funding is 0.239 per 8-hour period with long_short_ratio 2.59 and oi_change_5d_pct 22.4, a crowded long build. liquidation_cluster_usd 26.89 sits against the crowded side, while mentions_change_24h_pct 20.7 on the upside-chase narrative shows the crowd is still adding. Reduced size is appropriate given the crowding.",
+    "risk": "A continued upside chase could lift OI further before any liquidation cascade, and the short would be squeezed. Sizing is reduced to limit that exposure.",
+    "time_horizon": "days",
+    "target_return": "3"
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "TTLX-PERP funding is 0.254 per 8-hour period with long_short_ratio 2.14 and liquidation_cluster_usd 40.01, but momentum_5d_index_points is still positive at 15.1 and volume_24h_usd_millions is 29.63. The crowd is long and positioned for upside, so the short is a fade of a crowded trade rather than a confirmed reversal.",
+    "risk": "Momentum and volume are strong, so a further run-up is plausible and would hit this short. It also runs against the existing TTLX long of 94 shares on the book.",
+    "time_horizon": "days",
+    "target_return": "2"
+   }
+  ],
+  "portfolio_concern": "The book holds 94 TTLX shares while my TTLX short call points the other way, and TTLX crowding (long_short_ratio 2.14, funding 0.254) is a liquidation risk for that long. The ZZPG position of 70 shares is outside what my data can assess.",
+  "blind_spot": "Spot on-chain flows, order book depth, and where the liquidation clusters sit relative to price would show whether the crowded side is actually forced to exit. I also cannot see fundamentals for ZZPG, BXMN, or LVPZ."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.002741,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 12.537023782730103,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "9c39b8ad4a219108",
+    "outcome": "ok",
+    "elapsed_s": 0.051622867584228516,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "62228f18887db2a7",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

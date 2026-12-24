@@ -1,0 +1,32 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "micro",
+        "point": "I agree with the short on RWBQ and the long on QCCC, since both rest on earnings surprises and revisions that the crowd data does not contradict. The weak point is TTLX: the 13.5 surprise is strong, but the insider buys are small and the crowd's long-side crowding (long_short_ratio 1.75) is a real unwind risk, so the long needs a tighter stop rather than a change of direction. I also cannot verify the earnings figures from my own data, so I am taking the micro read as given."
+      },
+      {
+        "to": "crowd",
+        "point": "I disagree with the RWBQ long. Your squeeze case relies on mentions and open interest, but micro's earnings miss, widening to -6.92, and falling consensus are a fundamental reason to be short, and crowding alone does not overturn that. The QCCC long is consistent with micro's view, so I agree there. Your FZML short is thin: a jump in yes price on 58.1 of volume is weak evidence, and I have no view of my own to set against it, so I would not size it."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "ZZPG",
+        "direction": "long",
+        "reason": "HY spreads have tightened 34.7 with HY OAS at 419.2 and volatility is low, so corporate carry should keep beating government duration unless yields keep rising sharply."
+      },
+      {
+        "symbol": "LVPZ",
+        "direction": "short",
+        "reason": "CPI at 3.55 and payrolls at 211 thousand support continued selling in duration, although my earlier point about the policy rate sitting above the 2.85 terminal cuts against this and lowers conviction."
+      },
+      {
+        "symbol": "BXMN",
+        "direction": "short",
+        "reason": "The equity sector fund trails its benchmark by -2.23 while real yields rise, but tight spreads and low VIX keep this a low-conviction call."
+      }
+    ]
+  },
+  "failure": null
+}

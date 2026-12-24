@@ -1,0 +1,162 @@
+{
+ "task_id": "desk-days.t0005",
+ "agent": "micro-r2",
+ "run_id": "micro-r2-0005",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "macro",
+    "trade": "QNTZ long",
+    "why": "Nothing in the company data contradicts a credit-momentum long, but it does not support one either. I only agree in the narrow sense that the broad book does not add risk beyond what macro already flags. Low conviction is correct, and I would not size it up."
+   },
+   {
+    "analyst": "macro",
+    "trade": "HBQF long",
+    "why": "I have no company records for HBQF, so I cannot confirm or refute the activity thesis. I lean neutral, since the macro labor-weakness risk the analyst cites is also a risk to any sector tilt. Low conviction is appropriate."
+   },
+   {
+    "analyst": "micro",
+    "trade": "XKNP short",
+    "why": "Company data is solid here: two straight misses (-8.16, then -11.67, which is above the 5% strong threshold), three insiders selling for $862K, and six analysts cutting consensus by -8.91%. The crowd data independently shows a crowded long with OI up 25.47% over 5 days, so the short has both fundamental and positioning support."
+   },
+   {
+    "analyst": "micro",
+    "trade": "JQXT short",
+    "why": "Two straight misses with the latest at -17.1%, three insiders selling for $927K (the strongest tier), and consensus cut by -7.86% across six analysts. Every threshold in the micro rules is met, so this is the strongest signal on the desk."
+   },
+   {
+    "analyst": "micro",
+    "trade": "LDMQ short",
+    "why": "Surprise of -8.13% follows -7.69% last quarter, with three insiders selling for $807K and consensus down -5.43%. The thesis clears the strong-miss threshold, but I would size it with the 8050-share long in mind, since the short only partly offsets that exposure."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "XKNP short",
+    "why": "The crowd data shows a crowded long (long_short_ratio 2.02, funding 0.138%, OI +25.47% in 5 days), which is a positioning risk for longs. This matches my company data, where the consensus is being cut."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "LDMQ long",
+    "why": "I disagree with the direction, but agree the squeeze risk is real. The crowd data shows a crowded short, but my company data (two misses, insider selling, consensus cuts) gives no reason to expect a fundamental reversal. A contrarian long is only a squeeze trade, so I would not hold it on my data."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "JQXT long",
+    "why": "Same logic as LDMQ. A squeeze is possible, but my data is uniformly negative (two straight misses, $927K insider selling, consensus cut -7.86%), so there is no fundamental basis for a long."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "LDMQ long",
+    "why": "A squeeze-driven long asks me to bet against a bearish fundamental picture on positioning alone. The company data does not change between now and any squeeze.",
+    "my_data_says": "surprise_pct -8.13 (following -7.69), three insiders selling $807K, consensus_eps_change_pct -5.43 across six analysts, all dated 2026-12-16."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "JQXT long",
+    "why": "Same disagreement as LDMQ. The short-side liquidation cluster of 56.49 is a squeeze mechanism, but it does not override the earnings and insider signals.",
+    "my_data_says": "surprise_pct -17.1 (actual 1.202 vs estimate 1.45), the second straight miss, three insiders selling $927K, consensus cut -7.86% across six analysts."
+   },
+   {
+    "analyst": "macro",
+    "trade": "QHQJ long",
+    "why": "I have no company data on QHQJ, so I cannot judge whether the macro duration call holds at the name level. I would not treat it as a company-level signal, and I flag that the macro thesis rests on labor data I cannot see.",
+    "my_data_says": "No company records exist for QHQJ in my data, so the thesis cannot be corroborated or contradicted at the company level."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "XKNP short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "The crowd analyst's crowded-long data (funding 0.138%, OI +25.47%) corroborates my signal but cannot anchor it alone. Confidence stays medium. Both the insider and earnings signals are one day old and not decaying."
+   },
+   {
+    "trade": "JQXT short",
+    "old_confidence": "high",
+    "new_confidence": "high",
+    "reason": "The crowd analyst's short-side liquidation cluster (56.49) is a squeeze risk that could create a sharp rally. That risk is noted, but it does not change the fundamental thesis, so confidence holds at high."
+   },
+   {
+    "trade": "LDMQ short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "The crowd analyst's squeeze risk on LDMQ (funding -0.257, long_short_ratio 0.588) is the main reason to watch the position. I keep medium, but the hedge logic against the 8050-share long remains intact."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether LDMQ and JQXT are contrarian longs on squeeze potential (crowd) or shorts on fundamental deterioration (micro).",
+   "who_is_right": "Micro. Squeeze potential is a positioning argument that can reverse fast, but two straight misses, insider selling of $807K to $927K, and consensus cuts are fundamental signals. Strong-miss thresholds are met on both names, and the crowd data does not address earnings at all.",
+   "what_to_watch": "A short squeeze in LDMQ or JQXT would need a price move above today's close, and a buyback or guidance reset above 5% within 10 days would invalidate the micro short. The next earnings revision cycle or insider filings would settle the fundamental question."
+  },
+  "revised_top3": [
+   {
+    "symbol": "JQXT",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "Two straight earnings misses (latest -17.1%, actual 1.202 vs estimate 1.45), three insiders selling $927K, and six analysts cutting consensus -7.86%. The crowd analyst's short-side liquidation cluster (56.49) is a squeeze risk, but it does not override the fundamental signals. Target -5%, invalidated by a 5% rally within 10 days on a buyback or guidance reset."
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Second straight miss (-11.67%, after -8.16%), three insiders selling $862K, and consensus cut -8.91% across six analysts. The crowd data (long_short_ratio 2.02, funding 0.138%, OI +25.47% over 5 days) shows a crowded long that corroborates the downside. The book holds 355 XKNP, so the short partly hedges it. Target -4%, invalidated by a 3% rise over 5 days."
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Surprise of -8.13% following -7.69%, three insiders selling $807K, and consensus cut -5.43% across six analysts. The crowd analyst's squeeze risk (funding -0.257, liquidation cluster 40.01) is a real threat to the short. The 8050-share long dominates the book, so the short is a partial hedge. Target -3%, invalidated by a 5% rise within 10 days."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003119,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 11.452215194702148,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "7d2f0b6002a0af43",
+    "outcome": "ok",
+    "elapsed_s": 0.060932159423828125,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "4de1f2f92ff87f6c",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

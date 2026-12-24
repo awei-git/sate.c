@@ -1,0 +1,57 @@
+{
+  "value": {
+    "view": "The three perpetual swaps show crowds leaning heavily to one side, with clustered liquidations on the crowded side, which sets up a squeeze against that side. On the Fezamoli launch contract, the yes price has risen sharply into a near deadline on thin volume, so I lean against it with low conviction.",
+    "trades": [
+      {
+        "symbol": "QCCC",
+        "direction": "long",
+        "thesis": "The crowd is heavily short: long_short_ratio is 0.414 and funding_pct is -0.196, so shorts are paying to hold. The liquidation_cluster_usd of 41.53 sits on that crowded short side, and mentions_change_24h_pct of 41.9 with sentiment_polarity of -0.639 marks a downside chase that could reverse into a squeeze higher.",
+        "evidence": [
+          0.414,
+          -0.196,
+          41.53,
+          41.9,
+          -0.639
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "RWBQ",
+        "direction": "short",
+        "thesis": "The crowd is heavily long: long_short_ratio is 1.93 and funding_pct is 0.214, so longs are paying to hold. The liquidation_cluster_usd of 55.77 is the largest in the set and sits on the long side, and sentiment_polarity of 0.646 with an upside chase suggests a long squeeze down is the more likely reversal.",
+        "evidence": [
+          1.93,
+          0.214,
+          55.77,
+          0.646
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "TTLX",
+        "direction": "long",
+        "thesis": "Sentiment is extreme at sentiment_polarity -0.867 and the crowd is leaning short, with long_short_ratio at 0.557 and funding_pct at -0.188. The liquidation_cluster_usd of 39.57 sits on the short side, so a crowded downside move could snap back, though momentum_5d_index_points of -13.9 argues against it, which keeps conviction low.",
+        "evidence": [
+          -0.867,
+          0.557,
+          -0.188,
+          39.57,
+          -13.9
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "FZML",
+        "direction": "short",
+        "thesis": "The yes price rose from 37.88 to 44.43 in one day into a launch-by-month-end deadline that is close, on a 24-hour volume of only 36.2 thousand. A thin, late bid that pushes the price up ahead of a hard deadline is more likely to fade than to hold, but the move could still be driven by real news, so conviction is low.",
+        "evidence": [
+          37.88,
+          44.43,
+          36.2
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

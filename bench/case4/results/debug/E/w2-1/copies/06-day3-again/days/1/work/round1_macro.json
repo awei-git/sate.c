@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "Yields rose across the curve over five days, and high-yield spreads widened by 34.4 bp while core PCE moved up to 2.76. Duration and credit funds are lagging their benchmarks, which points to a more defensive backdrop for rate-sensitive and credit exposure.",
+  "trades": [
+   {
+    "symbol": "GTHQ",
+    "direction": "short",
+    "thesis": "The duration fund is at -2.51 relative to its government bond basket over five days, while the 10Y yield is at 3.94 after rising 17.1 bp and the 30Y is at 4.18. Core PCE rose to 2.76 from 2.57 and the policy rate is at 3.75, so the market pricing of a terminal rate at 2.99 looks exposed to a repricing that hurts duration.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "RLQM",
+    "direction": "short",
+    "thesis": "The credit fund is at -3.19 relative to its corporate bond basket over five days, and high-yield spreads widened by 34.4 bp to 448.7. The high-yield-minus-investment-grade gap of 354.2 and the nonfarm payroll change falling to 117 from 247 point to growing credit stress rather than a spread tightening.",
+    "conviction": "medium"
+   }
+  ]
+ },
+ "failure": null
+}

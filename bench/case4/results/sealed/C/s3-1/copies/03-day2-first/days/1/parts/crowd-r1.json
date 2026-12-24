@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Crowded downside positioning in QCCC and RWBQ (funding negative, long/short ratios below 1, sentiment strongly negative, OI rising) alongside a crowded upside chase in TTLX (funding 0.271, long/short 1.75, OI up 27.71%). Crowd is extended in both directions, raising liquidation-cascade risk on either side.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "TTLX-PERP (8-hour funding period) shows funding of 0.271 and a long/short ratio of 1.75 with OI up 27.71% over 5 days, a crowded long build. Sentiment momentum of 29.7 and polarity of 0.718 are at extremes, and the liquidation cluster of 38.78 sits against the crowded longs.",
+    "risk": "Crowded longs can squeeze higher on further upside news flow, and the liquidation cluster may be taken out before any reversal.",
+    "time_horizon": "days",
+    "target_return": "5"
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "QCCC-PERP (8-hour funding period) has negative funding of -0.129 with a long/short ratio of 0.454 and OI up 17.87% over 5 days, pointing to crowded shorts. Sentiment polarity of -0.795 with momentum of -23.9 suggests the downside is already priced, so the edge is thin.",
+    "risk": "Crowded shorts can squeeze sharply, and negative funding means shorts are paid, which can keep the position profitable against the trade.",
+    "time_horizon": "days",
+    "target_return": "3"
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "RWBQ-PERP (8-hour funding period) shows funding of -0.254 and long/short 0.561 with OI up 26.1%, and mentions are up 27.9% in 24 hours. The liquidation cluster of 32.44 is on the crowded side, but the funding is deeply negative, which argues against shorting.",
+    "risk": "Deeply negative funding means shorts pay carry costs and a short squeeze is likely if sentiment turns.",
+    "time_horizon": "days",
+    "target_return": "2"
+   }
+  ],
+  "portfolio_concern": "Existing TTLX long position of 122 shares sits in the crowded upside chase, so the book is exposed to a long-liquidation cascade. LVPZ (1071 shares) has no crowd data in this desk's view, so its risk cannot be assessed here.",
+  "blind_spot": "Spot flows, order book depth, and fundamentals for TTLX, QCCC, and RWBQ, which would show whether the crowded positioning is being absorbed or distributed."
+ },
+ "run": "crowd-r1-0003",
+ "task": "desk-days.t0003"
+}

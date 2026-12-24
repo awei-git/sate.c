@@ -1,0 +1,97 @@
+{
+ "task_id": "desk-days.t0003",
+ "agent": "crowd-r1",
+ "run_id": "crowd-r1-0003",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Crowd positioning is lopsided. LDMQ-PERP (8 hour funding) and JQXT-PERP are short-crowded with negative funding and sentiment, while XKNP-PERP is long-crowded with an upside-chase narrative. Liquidation clusters sit against the crowded side on each, so squeezes are a live risk in both directions.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "LDMQ-PERP funding_pct is -0.257 with long_short_ratio 0.588 and oi_change_5d_pct 17.67, so shorts are crowded and paying to hold. The liquidation_cluster_usd of 40.01 sits against that crowded side, and sentiment_polarity of -0.776 on a downside chase is extreme, which favors a squeeze over further decline. The book already holds 8050 LDMQ, so this should be treated as a hold-and-add-only-on-confirmation view.",
+    "risk": "The downside chase keeps running: mentions_change_24h_pct of 35.3 and momentum_5d_index_points of -28.6 show the narrative is still accelerating.",
+    "time_horizon": "days",
+    "target_return": "5"
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "JQXT-PERP funding_pct is -0.172 with long_short_ratio 0.445 and a liquidation_cluster_usd of 56.49, the largest cluster in the set, against the crowded short side. Sentiment_polarity of -0.762 and momentum_5d_index_points of -21.6 show the crowd is one-sided, which makes a short squeeze the more likely move. Volume_24h_usd_millions of 26.34 is adequate, but open interest of 26.8 is small.",
+    "risk": "A thin open interest base can let downside chase continue without the squeeze arriving.",
+    "time_horizon": "days",
+    "target_return": "4"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "XKNP-PERP long_short_ratio is 2.02 with funding_pct 0.138 and oi_change_5d_pct 25.47, so longs are crowded and open interest is building into the rally. The upside chase narrative with sentiment_polarity 0.716 and a liquidation_cluster_usd of 22.77 on the long side means a flush is more likely than further upside. The book already holds 355 XKNP, so this should be sized as a partial hedge rather than a full reversal.",
+    "risk": "A continued upside chase, shown by mentions_change_24h_pct of 18.1, could push the price higher before the crowd unwinds.",
+    "time_horizon": "days",
+    "target_return": "4"
+   },
+   {
+    "symbol": "RVQS",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "RVQS yes_price_pct moved from 38.67 to 53.88 in one day on a volume_24h_usd_thousands of 36.4, which is positive momentum in the launch-deadline market. The move is a single-day jump with one prior data point, so the trend is not yet established.",
+    "risk": "A single-day move in a thin market can reverse quickly if the launch slips past month end.",
+    "time_horizon": "days",
+    "target_return": "6"
+   }
+  ],
+  "portfolio_concern": "The book is concentrated in crowd-side positions: 8050 LDMQ and 355 XKNP are both exposed to the same crowded-trade reversal risk, and adding to LDMQ deepens that concentration on the short side.",
+  "blind_spot": "Spot flows, order book depth, and fundamentals behind the launch deadline, none of which are visible in this crowd data. I also cannot see whether the liquidation clusters are tied to specific price levels or how much of the open interest is hedged."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.002718,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 14.253727912902832,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "0f4caa40b37c6764",
+    "outcome": "ok",
+    "elapsed_s": 0.07094907760620117,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "3015f6e4f965e29b",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

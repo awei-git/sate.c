@@ -1,0 +1,30 @@
+{
+ "artifact": {
+  "regime_view": "Crowd positioning is lopsided and split by symbol. JQXT longs are crowded and LDMQ and XKNP shorts are crowded, so liquidation clusters sit on the crowded side of each. Narratives are chasing the trend in every name, which makes reversals or squeezes more likely than trend continuation.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "JQXT",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "JQXT longs are crowded: long_short_ratio is 2.22, funding_pct is 0.272 per funding period, and the liquidation_cluster_usd of 44.68 sits on the long side. Upside-chase narrative (sentiment_polarity 0.778) with a momentum index of 14.8 suggests the crowd is late, so a flush is more likely than a continuation.",
+    "risk": "Upside momentum keeps pushing and squeezes shorts; the crowd's chase intensifies if mentions_24h of 434 keeps rising.",
+    "time_horizon": "days",
+    "target_return": "4"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "XKNP shorts are crowded: long_short_ratio is 0.433 and funding_pct is -0.157, so shorts pay longs. The liquidation_cluster_usd of 26.07 is on the short side, and sentiment_polarity of -0.791 is extreme enough that a short squeeze could follow. Track record is mixed: the d2 XKNP short missed, which fits a squeeze pattern, but the sample is small.",
+    "risk": "Downside chase persists; mentions_24h of 133 with a rise of 17.5 percent shows the negative narrative is still growing, and the sentiment could keep pushing the price down.",
+    "time_horizon": "days",
+    "target_return": "3"
+   }
+  ],
+  "portfolio_concern": "The book holds 8553 LDMQ shares, which is concentrated in a name with a downside-chase narrative, a long_short_ratio of 0.497, and an OI change of 20.84. The liquidation_cluster_usd of 37.59 could produce a sharp move against a large position, and LDMQ calls have missed in both scored days, so I would not add to it.",
+  "blind_spot": "Spot flows, order book depth, and fundamentals for these instruments. I cannot see whether the crowded positioning is being absorbed by spot buyers or sellers, or how thin the book is at the liquidation levels."
+ },
+ "run": "crowd-r1-0017",
+ "task": "desk-days.t0017"
+}

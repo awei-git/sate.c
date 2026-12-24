@@ -1,0 +1,42 @@
+{
+  "value": {
+    "view": "Rates are rallying sharply while high-yield spreads are widening and growth indicators are cooling, so the desk's bias leans toward duration over credit. Conviction is modest because inflation is running hotter, which limits how far the rates rally can extend.",
+    "trades": [
+      {
+        "symbol": "ZBWV",
+        "direction": "long",
+        "thesis": "Yields have fallen hard, with the 10Y yield_pct at 3.96 and change_5d_bp at -28.9, and the fund already beats its government bond basket with relative_return_5d_pct at 3.34. Unemployment rising to 4.55 from 3.78 supports the easing bias, so momentum and the labor data both favor duration.",
+        "evidence": [
+          3.96,
+          -28.9,
+          3.34,
+          4.55
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "ZMGS",
+        "direction": "short",
+        "thesis": "High-yield OAS has widened by change of 47.7 basis points to 408.5, a clear sign of credit stress, and ZMGS already lags its corporate bond basket with relative_return_5d_pct at -1.26. Weakening growth argues that spreads have further to widen and that credit will keep underperforming duration.",
+        "evidence": [
+          408.5,
+          47.7,
+          -1.26
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "RZQH",
+        "direction": "short",
+        "thesis": "ISM manufacturing slipped to 50.38 from 52.08, and payrolls slowed to 159 from 222, which points to a cooling economy that should weigh on the broad equity basket. The sector fund's relative_return_5d_pct of 1.47 is a positive reading that may not last if the growth slowdown spreads.",
+        "evidence": [
+          50.38,
+          52.08,
+          4.55
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

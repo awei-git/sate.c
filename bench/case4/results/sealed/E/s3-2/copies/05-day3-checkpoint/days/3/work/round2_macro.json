@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "micro": "Your fade of positive revisions and beats is a reasonable read of crowding, but it rests on single-name fundamentals I cannot see, so I have no macro view on RWBQ or TTLX and I do not oppose either short. Your record is 3 hits in 6, and your last two scored calls were a miss and a miss (QCCC long and TTLX long), so I would not size up the fade on that record. The surprise and revision data you cite is consistent with the crowd analyst's read on RWBQ. The point I would press is that a beat and upgrade cycle can persist under a macro backdrop that is already tightening, so the fade is stronger where the macro tightening lines up with it. I hold my macro calls and do not change them on your evidence.",
+   "crowd": "Your crowded-long fades on RWBQ and QCCC use positioning data I do not have, so I neither confirm nor oppose them. Your record is 4 hits in 8, and the last two scored calls (FZML long miss, QCCC short miss) are both misses, which argues for keeping conviction low. Standing aside on TTLX after its largest liquidation cluster is a sensible squeeze-risk call. My macro read gives no support to a crowd-driven reversal in these names, so I would not add to your shorts. I hold my own calls, which are driven by yields, credit and policy, not by positioning."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LVPZ",
+    "direction": "short",
+    "note": "held: yields rose to 4.01 and the dots sit above futures, so the market prices cuts the inflation data does not support; the macro record is 4 for 4, but the sample is small, so conviction stays medium."
+   },
+   {
+    "symbol": "ZZPG",
+    "direction": "short",
+    "note": "held: high-yield spreads widened to 349.3 and the HY-minus-IG gap is 235.3, pointing to credit stress; conviction stays medium."
+   },
+   {
+    "symbol": "BXMN",
+    "direction": "short",
+    "note": "held: risk-off pressure from wider spreads and higher yields, offset by ISM services at 53.4; kept at low conviction as the weakest of the three."
+   }
+  ]
+ },
+ "failure": null
+}

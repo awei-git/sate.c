@@ -1,0 +1,47 @@
+{
+  "value": {
+    "view": "All three names beat estimates, with insider buying and upward analyst revisions on the same day, so the direction of the signals is consistent. The spread between them is what I can act on: FXNM and TQQD show larger surprises that accelerated from their previous readings, while LZJV has the smallest surprise and the fewest insiders buying. My conviction is low on all three because a one-day benchmark test is noisy.",
+    "trades": [
+      {
+        "symbol": "FXNM",
+        "direction": "long",
+        "thesis": "Surprise accelerated from 9.03 to 12.89 and five insiders bought for 839 thousand USD, with consensus EPS revised up 5.07 percent. The combination of an improving beat trend and insider buying supports a short-term outperformance call.",
+        "evidence": [
+          "12.89",
+          "9.03",
+          "839",
+          "5",
+          "5.07"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "TQQD",
+        "direction": "long",
+        "thesis": "Surprise jumped from 7.26 to 12.74, the largest improvement among the three, with five insiders buying for 691 thousand USD and consensus revised up 5.96 percent. The strong acceleration in beats suggests continued momentum into the next session.",
+        "evidence": [
+          "12.74",
+          "7.26",
+          "691",
+          "5",
+          "5.96"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "LZJV",
+        "direction": "short",
+        "thesis": "Surprise of 7.32 is the lowest of the three and only modestly above its previous 5.35, while four insiders bought 836 thousand USD. Relative to peers with larger and faster-improving beats, this name has less room to outperform tomorrow despite the highest revision of 6.29.",
+        "evidence": [
+          "7.32",
+          "5.35",
+          "4",
+          "836",
+          "6.29"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

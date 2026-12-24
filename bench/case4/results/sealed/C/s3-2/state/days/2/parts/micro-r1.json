@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Micro data only. All three names with data missed EPS estimates on 2026-12-16 and had insiders selling on the same day, so the shared signal is negative company-level news rather than a market-wide view.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "EPS surprise_pct was -15.46 on 2026-12-16, after -6.13 the prior quarter, a second consecutive miss well past the 5% strong threshold. Three insiders sold 979 (total_usd_thousands) on 2026-12-16, which meets the 3+ insider strongest-signal tier, and 7 analysts cut consensus_eps_change_pct to -5.11. All three signals are dated the same day, so none is decaying.",
+    "risk": "Invalidation if the price closes above the 2026-12-16 level on a day with a raised consensus, or if company guidance within 2 weeks reverses the miss.",
+    "time_horizon": "weeks",
+    "target_return": "-5%"
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS surprise_pct was -14.75 on 2026-12-16, after -6.01 the prior quarter, a second consecutive miss beyond the 5% strong threshold. Three insiders sold 898 (total_usd_thousands) on 2026-12-16, and 7 analysts moved consensus_eps_change_pct to -6.25. The book holds 74 long shares, so this call runs against an existing position and sizing should be small.",
+    "risk": "Invalidation if an insider buy filing appears within 2 weeks, or if a consensus revision back above zero from the 7 analysts lands before the next scored day.",
+    "time_horizon": "weeks",
+    "target_return": "-5%"
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "EPS surprise_pct was -9.87 on 2026-12-16, after -9.05 the prior quarter, a second consecutive miss beyond the 5% strong threshold. Four insiders sold 832 (total_usd_thousands) on 2026-12-16, the strongest insider tier, and 3 analysts cut consensus_eps_change_pct to -7.64, meeting the 3+ analyst threshold. The book holds 48 long shares, and my previous long call on this name was scored a miss, so the data now points against that prior thesis.",
+    "risk": "Invalidation if an insider purchase is filed within 2 weeks or if a further consensus upgrade from the 3 analysts arrives before the next scored day.",
+    "time_horizon": "weeks",
+    "target_return": "-5%"
+   }
+  ],
+  "portfolio_concern": "The book is long QCCC (48) and TTLX (74), and all three calls share one catalyst, the 2026-12-16 misses and insider sales, so they are correlated (correlation_flag: same earnings and insider catalyst on 2026-12-16). Only three of the seven symbols have data, so I give three trades rather than five.",
+  "blind_spot": "I cannot see how the prices reacted on 2026-12-16 or whether the selloff already priced in the misses, and I cannot see whether the insider sales were scheduled under a trading plan."
+ },
+ "run": "micro-r1-0009",
+ "task": "desk-days.t0009"
+}

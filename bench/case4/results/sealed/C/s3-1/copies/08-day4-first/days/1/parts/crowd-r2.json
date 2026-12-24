@@ -1,0 +1,65 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "RWBQ short",
+    "why": "Micro's EPS miss (-6.92, after -5.59 the prior quarter), four insider sells totaling 856 shares, and a -4.33 consensus cut all point the same way as my short. My crowd data also shows a short narrative build: mentions up 27.9% in 24h and OI up 26.1%. The caveat is that funding of -0.254 makes the short expensive and squeeze-prone, so I keep my conviction low."
+   },
+   {
+    "analyst": "micro",
+    "trade": "QCCC long",
+    "why": "Micro's 8.07 EPS beat, two consecutive beats, 899 shares of insider buying, and a +5.35 consensus lift are fundamental support for a long. My crowd data points the same way: funding is -0.129, the long/short ratio is 0.454, and OI is up 17.87%, so the crowd is short and vulnerable to a squeeze. My earlier QCCC short was based on the crowded-short setup, which is the very condition that makes a short squeeze likely, so I withdraw it."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "TTLX long",
+    "why": "Micro's 13.5 EPS beat and three-insider buy of 615 shares are good weeks-horizon fundamentals. They do not address the crowding in TTLX today: the crowded longs are the same positioning that can be liquidated in days.",
+    "my_data_says": "TTLX-PERP funding is 0.271 per 8-hour period, long/short is 1.75, OI is up 27.71% over 5 days, sentiment momentum is 29.7 with polarity at 0.718, and the liquidation cluster is 38.78 against the crowded longs. The book already holds 122 TTLX shares in that crowded chase."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "TTLX short",
+    "old_confidence": "medium",
+    "new_confidence": "low",
+    "reason": "Micro's insider buying and the 13.5 beat, the strongest in the set, make a sustained short harder to hold. My short rests only on near-term crowding, so I cut confidence and keep the position small given the existing 122-share long."
+   },
+   {
+    "trade": "QCCC long",
+    "old_confidence": "low",
+    "new_confidence": "medium",
+    "reason": "Direction flipped from short to long. The original QCCC short assumed crowded shorts would keep falling, but negative funding and a 0.454 long/short ratio are the squeeze setup my crowd framework flags. Micro's beat and insider buying supply the fundamental reason for the squeeze to hold."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "TTLX direction: micro's long on earnings and insider buying versus my short on crowded longs in TTLX-PERP",
+   "who_is_right": "Micro is more likely right on the weeks horizon. A 13.5 beat with three insiders buying is firmer evidence than crowding, and crowding by itself does not set a direction. My crowd signal is more useful for near-term liquidation risk, so I hold a small short for days while accepting that the weeks-horizon call favors micro.",
+   "what_to_watch": "TTLX-PERP funding and OI over the next 8-hour periods: if OI unwinds while price falls, the crowd short is confirmed. If funding stays above 0.2 while price rises, micro's long is stronger. Any Form 4 sell filing by the three buying insiders within 30 days would settle it in my favor."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QCCC",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Micro's 8.07 beat, two consecutive beats, and 899 shares of insider buying support the long. The crowd is short (funding -0.129, long/short 0.454, OI +17.87%), so a squeeze is likely. Invalidation: an insider sell within 30 days or a consensus EPS drop below 0."
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Crowded long build in TTLX-PERP (funding 0.271, long/short 1.75, OI +27.71%) and a liquidation cluster at 38.78 argue for a short over days. Micro's 13.5 beat and insider buying argue against holding it for weeks, so the position stays small against the existing 122-share long."
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Micro's EPS miss, four insider sells, and consensus cut support the short. Mentions up 27.9% and OI up 26.1% show a building negative narrative. Funding of -0.254 makes the short expensive and squeeze-prone, so confidence stays low."
+   }
+  ]
+ },
+ "run": "crowd-r2-0006",
+ "task": "desk-days.t0006"
+}

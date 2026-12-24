@@ -1,0 +1,89 @@
+{
+ "task_id": "desk-days.t0010",
+ "agent": "crowd-r1",
+ "run_id": "crowd-r1-0010",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Crowded, leveraged upside positioning in QGVP and FBQN with long/short ratios of 2.78 and 2.63 and positive funding, against a downside-crowded CFQN, suggests a fragile market where liquidation cascades are more likely than trend continuation. Two scored misses on day 1 argue for small sizing.",
+  "conviction_level": "low",
+  "trades": [
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "QGVP-PERP (perpetual swap, 8-hour funding period) shows a crowded long: long_short_ratio 2.78, funding_pct 0.193, and open_interest_usd_millions 70.4 after oi_change_5d_pct 22.03. liquidation_cluster_usd 31.03 sits on the crowded long side while news mentions rose 35.6% on an upside-chase narrative, which the desk's information_gap says is not being discussed. Size REDUCED, since the crowd is one-sided.",
+    "risk": "Crowd momentum persists: a squeeze higher through the 31.03 million liquidation cluster would force short covering. The book also holds 261 QGVP shares long, so this call partly offsets an existing position.",
+    "time_horizon": "days",
+    "target_return": "-5"
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "FBQN-PERP (perpetual swap, 8-hour funding period) is crowded long: long_short_ratio 2.63, funding_pct 0.206, and liquidation_cluster_usd 39.8 on the long side. The upside-chase narrative has sentiment_polarity 0.757 with mentions_24h at 421. Day 1 short on FBQN missed, so this is a small REDUCED-size test rather than a conviction trade.",
+    "risk": "Its own day-1 short missed, so the pattern may not hold. Positive polarity and rising mentions could keep the crowd buying into the cluster.",
+    "time_horizon": "days",
+    "target_return": "-3"
+   }
+  ],
+  "correlation_clusters": [
+   {
+    "trades": [
+     "QGVP",
+     "FBQN"
+    ],
+    "shared_risk_factor": "Both are crowded long perpetual swaps with long_short_ratio above 2.5 and upside-chase narratives, so one liquidation or sentiment reversal would hit both.",
+    "combined_exposure_note": "Treat as one position. Keep combined REDUCED sizing well under a full position."
+   }
+  ],
+  "portfolio_concern": "The book holds 261 QGVP shares long into a crowd with long_short_ratio 2.78 and a 31.03 million liquidation cluster on the long side. CFQN's 74 shares rest on a short-crowded setup, and day-1 CFQN long and FBQN short calls both missed, so the book's crowd-driven exposure has no proven edge.",
+  "blind_spot": "Order book depth and spot flows, which would show whether the liquidation cluster is being absorbed or whether the crowd is actually reducing exposure. I also cannot see the prediction market's full event context for PVGX, which moved from 33.06 to 48.43 in one day."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.002433,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 11.022493839263916,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "15fa2358d0b723fd",
+    "outcome": "ok",
+    "elapsed_s": 0.07066798210144043,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "a0b30bcce37eaaaf",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

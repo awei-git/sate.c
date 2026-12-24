@@ -1,0 +1,32 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "macro",
+        "point": "I agree with the credit-over-duration framing and the ZBWV long, since the 10Y fall and the spread widening are consistent. I challenge the RZQH short: ISM services at 51.12 is still expanding, and a -2.85 lag versus the equity basket is small, so the cyclical-weakness case is thin. I would not hold RZQH short without a stronger signal."
+      },
+      {
+        "to": "micro",
+        "point": "I agree with the QGVP short: the -12.66 miss, deeper than the prior -6.68, plus insider sales and falling consensus all point the same way, and my negative sentiment and momentum data corroborate it. On CFQN I give way: my long rested on a crowded short with weak squeeze fuel, and your worse-than-prior miss, 896k insider selling and consensus cuts outweigh that contrarian case. I also agree with the FBQN long, though the three-analyst base is a fair caveat; my crowded-short and liquidation data support the squeeze direction."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "FBQN",
+        "direction": "long",
+        "reason": "The book is the most one-sided (long-short ratio 0.353) with a large liquidation cluster, and the EPS beat and insider buying from the micro analyst add fundamental support to a squeeze."
+      },
+      {
+        "symbol": "QGVP",
+        "direction": "short",
+        "reason": "The deepest EPS miss, insider selling and downward estimate revisions align with the most extreme negative sentiment and momentum in the set."
+      },
+      {
+        "symbol": "CFQN",
+        "direction": "short",
+        "reason": "I give way to the micro analyst: the worse-than-prior EPS miss, 896k insider selling and consensus cuts outweigh my weak-squeeze-fuel contrarian long."
+      }
+    ]
+  },
+  "failure": null
+}

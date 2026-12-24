@@ -1,0 +1,623 @@
+{
+  "state": "s4",
+  "status": "degraded",
+  "failures": [
+    {
+      "round": "round2",
+      "role": "macro",
+      "client": "claude-cli",
+      "error_class": "JSONDecodeError",
+      "message": "Expecting ',' delimiter: line 1 column 1920 (char 1919)"
+    }
+  ],
+  "round1": {
+    "macro": {
+      "regime_assessment": {
+        "current_regime": "late_cycle",
+        "confidence": 0.6,
+        "key_signals": [
+          "ISM Manufacturing 48.21 (released 2026-12-20; prior 48.45 from 2026-11-22, which is about 4 weeks old and flagged as potentially stale), a contraction reading below 50",
+          "ISM Services 52.45 (released 2026-12-20; prior 50.69 from 2026-11-22, stale), still expanding, so the slowdown is concentrated in manufacturing",
+          "2s10s at -8bp (3.99% 2Y vs 3.91% 10Y, observed 2026-12-20), an inverted curve",
+          "Market terminal rate 2.85% vs FFR 3.97% (observed 2026-12-20), implying roughly 112bp of cuts priced; dots minus futures at +21.8bp",
+          "Core PCE YoY 2.71% (released 2026-12-20; prior 2.81%, stale) falling, while CPI YoY ticked up to 3.57% (prior 3.54%, stale)",
+          "HY-IG differential 260.7bp (HY OAS 354.3bp, IG OAS 93.6bp, observed 2026-12-20), with HY OAS down 19.5bp over 5 days",
+          "Unemployment 3.76% (released 2026-12-20; prior 4.34%, stale), a 58bp drop in one period that is anomalous and should be checked for revisions or data error before it is relied on"
+        ],
+        "regime_change_risk": "Shift to contraction if ISM Manufacturing falls below 47.0 at the next release, or if NFP turns negative (current 202k, 2026-12-20). Shift to expansion if ISM Manufacturing moves back above 50 and HY OAS stays below 340bp. Watch for HY OAS widening above 400bp, which would signal the credit cycle turning."
+      },
+      "trades": [
+        {
+          "instrument": "Kebazopi duration fund (KBZP), NAV-based",
+          "direction": "long",
+          "entry": "NAV 86.75 (observed 2026-12-20)",
+          "stop": "NAV 84.50 (about -2.6%)",
+          "target": "NAV 90.00 (about +3.8%), consistent with the 10Y falling toward roughly 3.60% from 3.91%",
+          "timeframe": "2-4 weeks",
+          "sizing_pct": "6",
+          "risk_reward": "1.5:1",
+          "data_cite": [
+            "10Y yield 3.91% (observed 2026-12-20), 5-day change -26.5bp",
+            "Market terminal 2.85% vs FFR 3.97% (observed 2026-12-20)",
+            "ISM Manufacturing 48.21 (released 2026-12-20)",
+            "KBZP NAV 86.75, 5-day relative return +1.98% vs government bond basket (observed 2026-12-20)"
+          ],
+          "thesis": "Manufacturing contraction (ISM 48.21) and a market-implied terminal of 2.85% against a 3.97% FFR suggest the rate-cut path is not yet fully reflected in long yields. Core PCE easing to 2.71% supports duration, though rising CPI (3.57%) limits conviction.",
+          "invalidation": "CPI YoY above 3.75% at the next release, or 10Y yield above 4.10% (about +19bp from 3.91%), would signal inflation is overriding the growth slowdown and invalidate the long."
+        },
+        {
+          "instrument": "Bedaqohi credit fund (BDQH), NAV-based",
+          "direction": "short",
+          "entry": "NAV 42.73 (observed 2026-12-20)",
+          "stop": "NAV 43.90 (about +2.7%)",
+          "target": "NAV 40.80 (about -4.5%)",
+          "timeframe": "2-4 weeks",
+          "sizing_pct": "3",
+          "risk_reward": "1.65:1",
+          "data_cite": [
+            "HY OAS 354.3bp (observed 2026-12-20), 5-day change -19.5bp",
+            "HY-IG differential 260.7bp (observed 2026-12-20)",
+            "ISM Manufacturing 48.21 (released 2026-12-20)",
+            "BDQH 5-day relative return +3.05% vs corporate bond basket (observed 2026-12-20)"
+          ],
+          "thesis": "Credit spreads have tightened into a manufacturing contraction, which is a late-cycle pattern where spreads are most exposed to a turn. With HY-IG at 260.7bp and HY OAS already compressing, the asymmetry favors a modest pullback in corporate credit rather than further tightening.",
+          "invalidation": "HY OAS below 330bp (observed 2026-12-20 level 354.3bp) on a sustained basis, or ISM Manufacturing above 50.0 at the next release, would indicate the credit-tightening trend is intact and invalidate the short."
+        }
+      ],
+      "risk_summary": {
+        "portfolio_var_comment": "The two trades are not duration-correlated: KBZP is a long-duration bet (6%) and BDQH is a short-credit bet (3%), so combined sizing stays under the 15% correlated-trade cap. Since the book's largest holding (NHZW, 67.4% weight) is not described in my macro data, I cannot assess how much the book's rate or credit exposure overlaps with these positions; net rate and credit exposure of the full book should be measured before sizing up.",
+        "tail_risk": "Late-cycle credit complacency: HY OAS at 354.3bp with a 260.7bp HY-IG gap may be underpricing a growth shock, especially with the curve inverted (2s10s -8bp, 2026-12-20) and ISM Manufacturing in contraction (48.21). The unemployment figure of 3.76% (down from 4.34%) is an unexplained 58bp move that could reverse sharply if it is a data error.",
+        "what_i_cant_see": "For equity and sentiment analysts: Are earnings revisions and forward guidance in manufacturing and cyclical sectors deteriorating in line with ISM 48.21? Is credit issuance or equity-linked bond demand signaling risk appetite that would contradict the HY spread compression? Does the unemployment drop to 3.76% show up in payroll or wage data, or is it a measurement artifact? Are there any idiosyncratic credit events in the corporate bond basket that BDQH holds?"
+      }
+    },
+    "micro": {
+      "regime_view": "Company-level data only; I cannot observe macro, sector, or price regime. Every signal is dated 2026-12-20, so all three are fresh and none are decaying. Earnings-driven repricing is the common thread, but the three names diverge.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "NHZW",
+          "direction": "long",
+          "confidence": "high",
+          "conviction": "high",
+          "thesis": "NHZW beat EPS by 14.92% ($1.533 actual vs $1.334 estimate), the second consecutive beat above 5% after 6.85% last quarter. Four insiders bought $927K on 2026-12-20, and seven analysts lifted consensus EPS by 7.83%. Earnings, insider, and consensus signals all point the same way.",
+          "entry_rationale": "Earnings surprise of +14.92% (≥5%, strong) with prior quarter +6.85% (two consecutive beats above threshold). Insider buying: 4 insiders, $927K on 2026-12-20 (3+ insiders, strongest tier). Consensus: +7.83% across 7 analysts (meaningful, ≥3). No signal is decaying.",
+          "risk": "Concentration: NHZW is 67.4% of the book, so a single adverse event would dominate portfolio P&L.",
+          "risk_factors": [
+            "Consensus reverses to a net downward revision (below 0%) across 3+ analysts on or before 2027-01-31",
+            "Any insider sale totaling ≥$500K filed before 2027-02-15, which would offset the 2026-12-20 buy cluster",
+            "Third consecutive quarter of EPS miss, or any beat falling below 2% in the next reported quarter"
+          ],
+          "signal_conflicts": null,
+          "correlation_flag": "Shares the 2026-12-20 earnings-release cycle with TDDZ and TZGX. Not a common catalyst, but the same reporting-window timing.",
+          "time_horizon": "weeks",
+          "target_return": "Illustrative +8% to +15%. This is a heuristic, not derived from price data I cannot see. Size against the 67.4% weight before acting."
+        },
+        {
+          "symbol": "TDDZ",
+          "direction": "long",
+          "confidence": "high",
+          "conviction": "high",
+          "thesis": "TDDZ beat EPS by 9.57% ($1.751 vs $1.598), following a 9.18% beat last quarter. Three insiders bought $876K on 2026-12-20, and five analysts raised consensus EPS by 5.14%. Insider buying and the earnings pattern reinforce each other.",
+          "entry_rationale": "Earnings surprise of +9.57% (strong, ≥5%) with prior +9.18%, so two consecutive strong beats. Insider buying: 3 insiders, $876K on 2026-12-20 (3+ insiders, strongest tier). Consensus: +5.14% across 5 analysts (meaningful). No signal is decaying.",
+          "risk": "Consensus upgrades are smaller than NHZW's and come from a thinner analyst base, so a single downgrade would move the consensus more.",
+          "risk_factors": [
+            "Consensus reverses below 0% across 3+ analysts on or before 2027-01-31",
+            "Insider sales totaling ≥$500K filed before 2027-02-15",
+            "EPS miss of 2% or more in the next reported quarter"
+          ],
+          "signal_conflicts": null,
+          "correlation_flag": "Shares the 2026-12-20 earnings-release cycle with NHZW and TZGX. Not a common catalyst. Not in the current book, so no existing exposure.",
+          "time_horizon": "weeks",
+          "target_return": "Illustrative +5% to +10%. Heuristic only, not derived from price data."
+        },
+        {
+          "symbol": "TZGX",
+          "direction": "short",
+          "confidence": "medium",
+          "conviction": "medium",
+          "thesis": "TZGX missed EPS by 13.14% ($1.282 vs $1.476), the second consecutive miss beyond 5% after -8.91% last quarter. Three insiders sold $637K on 2026-12-20, and consensus fell 8.96% across only 3 analysts. The earnings pattern is the strongest signal, while insider sales are weighted lower because they can be routine.",
+          "entry_rationale": "Earnings surprise of -13.14% (strong, ≥5%) with prior -8.91%, so two consecutive misses. Insider selling: 3 insiders, $637K on 2026-12-20 (3+ insiders, but sells are a noisier signal than buys). Consensus: -8.96% across 3 analysts (exactly at the meaningful threshold, so this is the weakest of the three signals). No signal is decaying.",
+          "risk": "The consensus signal sits at the 3-analyst minimum, and insider sales may come from pre-scheduled plans, which would weaken the signal.",
+          "risk_factors": [
+            "Consensus reverses to net upward revisions across 2+ analysts on or before 2027-01-31",
+            "Company issues guidance raising next-quarter EPS above the prior estimate, confirmed before 2027-02-15",
+            "Insider purchases totaling ≥$500K filed before 2027-02-15, which would contradict the 2026-12-20 selling cluster"
+          ],
+          "signal_conflicts": "Earnings and consensus are bearish; insider activity is also bearish, so no direct conflict. Insider sales are discounted relative to insider buys, so conviction is capped at medium.",
+          "correlation_flag": "Shares the 2026-12-20 earnings-release cycle with NHZW and TDDZ. Opposite direction to both, so it partly hedges them.",
+          "time_horizon": "weeks",
+          "target_return": "Illustrative -5% to -12%. Heuristic only, not derived from price data."
+        }
+      ],
+      "portfolio_concern": "NHZW is 67.4% of the book, and the book has no visibility into whether its earnings beat is priced in. The current book includes KVZB (13.8%), which is not in my dataset, so I cannot assess its signals and its exposure may be unhedged.",
+      "blind_spot": "Price, valuation, and volume data, which determine whether these signals are already priced in. Also whether insider sales are 10b5-1 scheduled plans, whether insider buys are open-market purchases or grant-related, and the forward guidance content behind the EPS results."
+    },
+    "crowd": {
+      "trades": [
+        {
+          "ticker": "NHZW",
+          "instrument_detail": "NHZW-PERP perpetual swap, 8h funding period",
+          "direction": "SHORT",
+          "confidence": "MEDIUM",
+          "sizing_note": "REDUCED",
+          "signal_horizon": "Crowding built over 5 days: OI +17.05% and L/S ratio 2.13 at observation",
+          "trade_horizon": "1-3 days, until funding normalizes or the liquidation cluster is tested",
+          "thesis": "Funding is 0.191% per 8h (about 0.57%/day), the highest in this set, and the long/short ratio is 2.13 while OI rose 17.05% over 5 days, so longs are crowded and paying a steep carry. The $40.25M liquidation cluster is about 51% of the $79.1M OI, so a modest reversal could trigger a long-side cascade. Mentions rose 24.1% with sentiment polarity at 0.598 on an 'upside chase' narrative, which signals late momentum rather than new information.",
+          "data_cited": [
+            "funding_pct 0.191 (8h)",
+            "oi_change_5d_pct 17.05",
+            "long_short_ratio 2.13",
+            "liquidation_cluster_usd 40.25",
+            "open_interest_usd_millions 79.1",
+            "mentions_change_24h_pct 24.1",
+            "sentiment_polarity 0.598",
+            "social momentum_5d 28.4"
+          ],
+          "blind_spots": [
+            "No spot or order book depth to confirm whether the liquidation cluster is reachable",
+            "No fundamental or catalyst data behind the upside chase",
+            "The book's 67.4% weight in NHZW may already be long, so this view conflicts with the existing exposure"
+          ],
+          "invalidation_trigger": "Funding stays above 0.15% per 8h while OI rises another 10% or more over 48h, or L/S ratio rises above 2.5 with no liquidation of the long cluster."
+        },
+        {
+          "ticker": "TZGX",
+          "instrument_detail": "TZGX-PERP perpetual swap, 8h funding period",
+          "direction": "SHORT",
+          "confidence": "MEDIUM",
+          "sizing_note": "REDUCED",
+          "signal_horizon": "OI up 22.49% over 5 days, a faster build than NHZW",
+          "trade_horizon": "1-3 days",
+          "thesis": "Funding is 0.181% per 8h with OI up 22.49% over 5 days, and the long/short ratio is 1.64, so leverage is accumulating on the long side. The $47.82M liquidation cluster is about 69% of the $69.6M OI, which means a sharp drop could cascade through longs. Mentions are up 19.2% with polarity at 0.517 on the same 'upside chase' narrative as NHZW and TDDZ, so this is one correlated crowd rather than independent conviction.",
+          "data_cited": [
+            "funding_pct 0.181 (8h)",
+            "oi_change_5d_pct 22.49",
+            "long_short_ratio 1.64",
+            "liquidation_cluster_usd 47.82",
+            "open_interest_usd_millions 69.6",
+            "mentions_change_24h_pct 19.2",
+            "sentiment_polarity 0.517"
+          ],
+          "blind_spots": [
+            "Cannot see whether the liquidation levels sit on exchanges with the most open interest",
+            "No spot-side flows or fundamentals",
+            "Funding and OI can persist for weeks in trending markets"
+          ],
+          "invalidation_trigger": "OI falls below $60M while funding stays positive, indicating deleveraging without a price break, or long/short ratio drops below 1.2."
+        },
+        {
+          "ticker": "TDDZ",
+          "instrument_detail": "TDDZ-PERP perpetual swap, 8h funding period",
+          "direction": "SHORT",
+          "confidence": "MEDIUM",
+          "sizing_note": "REDUCED",
+          "signal_horizon": "Sentiment and OI both accelerating over 5 days and 24h",
+          "trade_horizon": "1-3 days",
+          "thesis": "The highest sentiment polarity in the set (0.781) comes with the largest mention spike (+32.3% in 24h) and OI up 24.93% over 5 days, which is classic euphoric crowding. The $56.01M liquidation cluster is about 116% of the $48.1M OI, the largest relative exposure in the set, so the squeeze risk for longs is the most severe here. The long/short ratio of 1.86 and funding of 0.137% per 8h are below NHZW but still elevated.",
+          "data_cited": [
+            "sentiment_polarity 0.781",
+            "mentions_change_24h_pct 32.3",
+            "oi_change_5d_pct 24.93",
+            "liquidation_cluster_usd 56.01",
+            "open_interest_usd_millions 48.1",
+            "long_short_ratio 1.86",
+            "funding_pct 0.137 (8h)",
+            "social momentum_5d 15.7"
+          ],
+          "blind_spots": [
+            "Smallest OI of the three perpetuals, so liquidity could be thin on exit",
+            "Sentiment could reflect a real catalyst I cannot see",
+            "Shorts face squeeze risk if the narrative keeps accelerating"
+          ],
+          "invalidation_trigger": "Mentions stay above +25% for 48h while price makes a new high with OI still rising, or funding turns negative."
+        },
+        {
+          "ticker": "HXKP",
+          "instrument_detail": "Prediction market binary contract, 'Will the venue launch its matching system by month end?' (YES side)",
+          "direction": "AVOID",
+          "confidence": "LOW",
+          "sizing_note": "REDUCED",
+          "signal_horizon": "One day of price history only",
+          "trade_horizon": "Not applicable until the deadline is clearer",
+          "thesis": "YES jumped from 33.46% to 52.99% in one day (+19.5 points) on only $67.6K of 24h volume, so the move is thin and could reflect a few trades rather than broad belief. I have no positioning or narrative data attached to this event, so I cannot tell whether the crowd is responding to real information or momentum. The move is too unsupported to trade from crowd data alone.",
+          "data_cited": [
+            "yes_price_pct 52.99",
+            "prior day yes_price_pct 33.46",
+            "volume_24h_usd_thousands 67.6"
+          ],
+          "blind_spots": [
+            "No news narrative or sentiment data for this event",
+            "Cannot verify whether the launch timeline is credible from crowd data",
+            "Thin volume may make the price unrepresentative"
+          ],
+          "invalidation_trigger": "Not applicable. Reconsider if 24h volume exceeds $500K with price holding above 50% for two sessions."
+        }
+      ],
+      "correlation_clusters": [
+        {
+          "trades": [
+            "NHZW",
+            "TZGX",
+            "TDDZ"
+          ],
+          "shared_risk_factor": "A common 'upside chase' narrative and synchronized long crowding across three perpetuals. A single sentiment reversal or deleveraging event would hit all three together.",
+          "combined_exposure_note": "All three shorts are one correlated bet against the same crowd. Combined liquidation exposure is about $144M across the cluster, so size the group as one position, not three, and cap the total at REDUCED. Note that the book's 67.4% NHZW weight may already be long this crowd, so the hedge may be needed rather than a new position."
+        }
+      ],
+      "market_regime": "Crowded, leverage-driven long positioning with rising OI, elevated funding, and euphoric sentiment across the perpetual set, with the crowd chasing upside.",
+      "highest_conviction": "NHZW"
+    }
+  },
+  "round2": {
+    "macro": {
+      "agreements": [],
+      "disagreements": [],
+      "conviction_changes": [],
+      "revised_top3": [],
+      "error": "challenge failed: Expecting ',' delimiter: line 1 column 1920 (char 1919)"
+    },
+    "micro": {
+      "agreements": [
+        {
+          "analyst": "crowd",
+          "trade": "TZGX short",
+          "why": "My data shows a -13.14% EPS miss on 2026-12-20, the second consecutive miss beyond 5% after -8.91%, plus $637K of insider selling by 3 insiders on the same date. The crowd data shows longs building into that miss, with OI up 22.49% over 5 days and an L/S ratio of 1.64, so the crowd is positioned long in a name whose earnings deteriorated. Both sources point the same way. The crowd does not lift my conviction above medium, because its horizon is 1-3 days and my consensus input (-8.96% across 3 analysts) sits exactly at the minimum threshold."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "NHZW short",
+          "why": "I agree with the crowd's sizing caveat, not its direction. With NHZW at 67.4% of the book, adding to the long is not justified while crowded long positioning persists (OI +17.05% over 5 days, L/S 2.13, funding 0.191% per 8h). The crowd's concern that the 14.92% beat may already be priced in is a valid execution risk that my data cannot test."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "NHZW short",
+          "why": "The crowd reads crowded long positioning as a reason to short. On a weeks horizon my data is stronger: a +14.92% EPS beat that is the second consecutive beat above 5%, 4 insiders buying $927K, and 7 analysts raising consensus by 7.83%. Insider buying is private information and ranks above public positioning under my rules. The crowd's perpetual-swap data also does not directly measure NHZW equity fundamentals.",
+          "my_data_says": "EPS actual $1.533 vs estimate $1.334 (+14.92%) on 2026-12-20; prior quarter +6.85%; 4 insiders bought $927K on 2026-12-20; consensus +7.83% across 7 analysts."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "TDDZ short",
+          "why": "The crowd treats euphoric sentiment (polarity 0.781, mentions up 32.3% in 24h) as a short signal. My data shows two consecutive EPS beats and 3 insiders buying $876K on 2026-12-20, which suggests the sentiment is tracking real results. The crowd may still be right about near-term squeeze and reversal risk, which is why I lower my conviction and defer entry rather than reverse direction.",
+          "my_data_says": "EPS actual $1.751 vs estimate $1.598 (+9.57%) on 2026-12-20; prior quarter +9.18%; 3 insiders bought $876K on 2026-12-20; consensus +5.14% across 5 analysts."
+        },
+        {
+          "analyst": "macro",
+          "trade": "BDQH short",
+          "why": "The macro thesis is a late-cycle corporate credit pullback driven by manufacturing contraction. My sample covers only three names, so this is a weak counterpoint, but two of three show upward revisions with insider buying. That pattern argues against the premise that corporate fundamentals are turning down, and it does not directly test credit spreads.",
+          "my_data_says": "NHZW consensus +7.83% (7 analysts) and TDDZ +5.14% (5 analysts) on 2026-12-20; insider buys of $927K and $876K on 2026-12-20. TZGX is the only deteriorating name (-8.96%, 3 analysts)."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "NHZW long",
+          "old_confidence": "high",
+          "new_confidence": "medium",
+          "reason": "The thesis is unchanged: a +14.92% beat, $927K insider buying from 4 insiders, and +7.83% consensus across 7 analysts. Conviction is lowered for execution. Crowd data (OI +17.05%, funding 0.191% per 8h) suggests the beat may already be priced in, and the book is already 67.4% long. Tiebreaker: the crowd and earnings signals are both dated 2026-12-20 and cannot be compared on dollar magnitude, so I apply the rule that private earnings and insider information ranks above public positioning. The thesis holds, but I do not add size."
+        },
+        {
+          "trade": "TDDZ long",
+          "old_confidence": "high",
+          "new_confidence": "medium",
+          "reason": "The thesis is unchanged: a +9.57% beat after +9.18% and $876K insider buying from 3 insiders. The crowd shows euphoric positioning (sentiment 0.781, liquidation cluster $56.01M, about 116% of $48.1M OI), which raises near-term squeeze risk for longs. I am not in this position, so I would scale in rather than enter at full size."
+        },
+        {
+          "trade": "TZGX short",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "The crowd corroborates the direction, but it cannot lift conviction above medium. Consensus (-8.96%, 3 analysts) sits exactly at the minimum threshold, and insider sales can be routine, so the signal remains capped at medium."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "NHZW direction: crowd short on crowded long positioning versus my long on the earnings beat and insider buying",
+        "who_is_right": "On a weeks horizon I am more likely right on direction. My signals are fundamental and private (an EPS beat of +14.92%, $927K insider buying from 4 insiders, consensus +7.83%), and the crowd's data is derivatives positioning on a 1-3 day horizon. The crowd is more likely right on near-term path risk: the position is crowded and the book is already concentrated, so entry timing carries real downside risk.",
+        "what_to_watch": "NHZW-PERP funding staying above 0.15% per 8h while OI rises 10% or more over 48h, which would confirm the crowd's squeeze case. On the fundamental side, consensus revisions through 2027-01-31 and Form 4 filings showing whether the 2026-12-20 insider buys were open-market purchases or grant-related."
+      },
+      "revised_top3": [
+        {
+          "symbol": "NHZW",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "The earnings and insider thesis is intact: a +14.92% EPS beat, $927K bought by 4 insiders, and consensus +7.83% across 7 analysts, all dated 2026-12-20. Confidence is reduced for execution because crowded long positioning (OI +17.05%, L/S 2.13, funding 0.191% per 8h) suggests the beat may be priced in, and the book is already 67.4% long. Do not add size until crowd positioning unwinds or consensus follow-through is confirmed."
+        },
+        {
+          "symbol": "TZGX",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Two consecutive EPS misses (-13.14% after -8.91%) with $637K of insider selling by 3 insiders on 2026-12-20. Consensus is -8.96% across 3 analysts, at the minimum threshold. The crowd's long buildup (OI +22.49%, L/S 1.64) raises the risk of a long-side unwind, which corroborates the short without upgrading it above medium."
+        },
+        {
+          "symbol": "TDDZ",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "The fundamental thesis is intact: a +9.57% EPS beat after +9.18%, $876K bought by 3 insiders, and consensus +5.14% across 5 analysts. Entry should be deferred and tranched, because euphoric crowd positioning (sentiment 0.781, liquidation cluster about 116% of OI) raises near-term squeeze risk for longs."
+        }
+      ]
+    },
+    "crowd": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "TZGX short",
+          "why": "My crowd data shows TZGX with OI +22.49% over 5 days, long/short 1.64, funding 0.181% per 8h, and a $47.82M liquidation cluster against $69.6M OI. Micro's independent earnings miss (-13.14%, second consecutive miss) and consensus cut (-8.96%) give a fundamental reason the long crowd could unwind. Two separate lines of evidence point the same way, so I'm more confident in the short than I was in Round 1."
+        },
+        {
+          "analyst": "micro",
+          "trade": "NHZW long",
+          "why": "Micro's bullish earnings beat (+14.92%) and insider buying are fundamental support my crowd data cannot provide. This does not change my NHZW short, which is a crowding and liquidation call, not a view on earnings quality. It does mean a short here fights a real positive catalyst, so I should size it smaller and expect sharper squeeze risk."
+        },
+        {
+          "analyst": "macro",
+          "trade": "BDQH short",
+          "why": "Spreads are tight (HY OAS 354.3bp, down 19.5bp over 5 days) into an ISM Manufacturing contraction (48.21). That is consistent with the late-cycle complacency my crowd data shows in sentiment and leverage. Crowd euphoria and credit tightness are both signs of a crowded risk-on position, so I agree on direction, though I have no spread data of my own to verify it."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "TDDZ long",
+          "why": "Micro is bullish TDDZ on earnings (+9.57% beat) and insider buying ($876K), but my data shows TDDZ at the most extreme crowding in the set: sentiment polarity 0.781, mentions +32.3% in 24h, OI +24.93% over 5 days, and liquidation cluster at 116% of OI. A fundamental beat does not cancel a leveraged, euphoric crowd that can reverse quickly. Micro's view is that the beat is real, but my view is that the price move on it is likely already crowded.",
+          "my_data_says": "TDDZ sentiment polarity 0.781 (highest in set), mentions +32.3% (24h), OI +24.93% (5d), liquidation cluster $56.01M = 116% of $48.1M OI, funding 0.137% per 8h."
+        },
+        {
+          "analyst": "macro",
+          "trade": "KBZP long",
+          "why": "Macro's duration long depends on the 10Y falling, but the crowd data here shows nothing about rates positioning, so I can't confirm it. More importantly, macro's own data is internally inconsistent: unemployment fell 58bp in one period, which macro itself flags as a possible data error. Macro's ISM contraction read and its CPI-rising signal also cut against each other, which weakens conviction in the rates thesis. I have no crowd data to resolve this, so I am not taking a view on KBZP, but I would not rely on the unemployment figure.",
+          "my_data_says": "No rates, duration, or unemployment data in my view. My only relevant signal is that sentiment in the perpetual set is euphoric, which is consistent with a risk-on regime where a duration rally is less likely to be sought."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "TZGX short",
+          "old_confidence": "medium",
+          "new_confidence": "high",
+          "reason": "Micro's independent earnings miss and consensus downgrade reinforce the crowd-based crowding signal (OI +22.49%, L/S 1.64, liquidation cluster 69% of OI). Two unrelated data sources agree on a downside catalyst."
+        },
+        {
+          "trade": "NHZW short",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "Micro's +14.92% beat and four-insider buy cluster are a real positive catalyst the crowd data cannot account for. The crowding signal (L/S 2.13, OI +17.05%) is still valid, but a short here faces fundamental support and the book already holds 67.4% NHZW. I would downgrade to low and size minimally, or hedge rather than initiate."
+        },
+        {
+          "trade": "TDDZ short",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "Micro's earnings beat and insider buying argue against the short, which lowers conviction, but the extreme crowd signals (polarity 0.781, 116% liquidation cluster) remain the strongest in the set. Held at medium with reduced sizing given the fundamental counterweight."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether the bullish earnings and insider-buying signal on NHZW and TDDZ (micro) outweighs the leveraged crowding and euphoric sentiment signal (crowd) for the same names.",
+        "who_is_right": "Both are partly right and measure different things. Micro is right that the earnings beats and insider buying are real and fundamental. The crowd view is right that a fundamental beat does not stop a crowded, leveraged long from being liquidated on a small move. For a 1-3 day horizon, crowding and liquidation mechanics matter more than earnings, so I weight the crowd view for timing, but micro's view is the stronger argument for holding any long exposure over weeks.",
+        "what_to_watch": "Perpetual funding and OI on NHZW and TDDZ after the earnings release: if funding normalizes and OI falls while price holds, the crowd is deleveraging and the fundamental bid is absorbing it. If OI keeps rising with funding above 0.15% per 8h, the crowd is outrunning the fundamentals and the squeeze risk is real."
+      },
+      "revised_top3": [
+        {
+          "symbol": "TZGX",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "OI +22.49% (5d) and L/S 1.64 with funding 0.181% per 8h show a crowded long, and a $47.82M liquidation cluster (69% of OI) sits below. Micro's second consecutive EPS miss (-13.14%) and consensus cut (-8.96%) supply an independent downside catalyst. Crowd and fundamentals align, so this is the highest-conviction trade. Keep sizing REDUCED given the 3-analyst consensus base."
+        },
+        {
+          "symbol": "TDDZ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Sentiment polarity 0.781 and mentions +32.3% (24h) are the most extreme euphoria in the set, with a liquidation cluster at 116% of OI. This is the highest relative squeeze risk for longs. Micro's earnings beat and insider buying argue against shorting, so hold at medium with REDUCED sizing and a tight invalidation if price makes a new high with OI still rising."
+        },
+        {
+          "symbol": "NHZW",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "Crowding is real (L/S 2.13, OI +17.05%, funding 0.191% per 8h, $40.25M cluster at 51% of OI), but micro's +14.92% beat and four-insider buying are a strong fundamental counterweight, and the book already holds 67.4% NHZW. Treat as a hedge rather than a new position, at minimal size, and reassess if funding normalizes."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "regime_consensus": "Late-cycle with mixed signals. Macro sees manufacturing contraction (ISM 48.21), inverted 2s10s (-8bp), and HY OAS tight at 354bp; services still expanding (52.45). Macro's unemployment reading (3.76%, down 58bp) is flagged as possibly a data error and is not relied on. Micro and crowd agree on TZGX as a short (earnings miss plus crowded longs). The HMM regime model is not supplied in the inputs, so regime is inferred from analysts only. Factor model is mixed: NHZW buy (+0.538), TDDZ sell (-0.841).",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "title": "Trim NHZW concentration and short TZGX",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "NHZW is 67.4% of the book, which is the dominant concentration risk, and crowd data shows crowded long positioning (L/S 2.13, funding 0.191% per 8h, $40.25M liquidation cluster). Micro's +14.92% beat and insider buying support the fundamentals, so this plan reduces rather than exits. TZGX is the only name with both earnings and crowd signals aligned on the downside (-13.14% miss, OI +22.49%).",
+        "sell_leg": {
+          "symbol": "NHZW",
+          "action": "trim",
+          "size": "10% of position (about 6.7% of book)",
+          "entry_method": "scale out over 3 days"
+        },
+        "buy_leg": {
+          "symbol": "TZGX",
+          "size": "0% of book (no buy; TZGX already held at 18.8%)",
+          "entry_method": "hold existing TZGX; no add",
+          "entry_trigger": "immediate",
+          "rationale": "Proceeds of the NHZW trim are held in cash pending a clean reassessment. TZGX is already held at 18.8% and is a short thesis; the book is long TZGX, so this conflicts with the short view and must be resolved by reducing TZGX."
+        },
+        "hedge": {
+          "instrument": "short futures",
+          "details": "Short NHZW-PERP at 1% of book notional, sized to the crowd funding squeeze risk, to be removed if funding normalizes below 0.10% per 8h",
+          "cost": "funding carry on the short, approximately 0.19% per 8h while crowd positioning persists",
+          "purpose": "Cover crowded-long liquidation risk on the concentrated NHZW position"
+        },
+        "risk_management": {
+          "stop_loss": "Exit the NHZW hedge if NHZW-PERP funding falls below 0.10% per 8h and OI declines; reassess NHZW trim if consensus turns negative across 3+ analysts before 2027-01-31",
+          "target": "Re-evaluate NHZW weight when it falls below 55% of book",
+          "max_loss": "Approximately 1.5% of book on the NHZW hedge if squeeze occurs with 3% adverse move",
+          "what_invalidates": "NHZW consensus revision turns net negative across 3+ analysts, or insider sales of at least $500K filed before 2027-02-15"
+        },
+        "risk": "Positive earnings momentum and insider buying could drive NHZW higher, and the trim plus hedge would give up upside on the concentrated position."
+      },
+      {
+        "id": "T2",
+        "title": "Defer TDDZ long, tranche entry",
+        "confidence": 0.4,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "TDDZ has a +9.57% beat after +9.18%, and $876K of insider buying, which supports a long. The factor model sells (-0.841), and the crowd shows extreme euphoria (sentiment 0.781, liquidation cluster at 116% of OI), which is strong quant evidence against entering at full size. Entry is deferred until the factor signal or crowding improves.",
+        "sell_leg": {
+          "symbol": null,
+          "action": "exit",
+          "size": "0%",
+          "entry_method": "market"
+        },
+        "buy_leg": {
+          "symbol": "TDDZ",
+          "size": "0.5% of book initial tranche, 1.5% of book full target",
+          "entry_method": "scale in over 10 days",
+          "entry_trigger": "Factor action flips from sell to buy, or NHZW-PERP and TDDZ-PERP funding falls below 0.10% per 8h with OI declining",
+          "rationale": "Fundamental beat and insider buying are real, but the factor model is a hard sell and crowding is extreme; a tranched entry limits squeeze exposure."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "none"
+        },
+        "risk_management": {
+          "stop_loss": "Exit initial tranche if price falls 6% below entry or if consensus reverses below 0% across 3+ analysts",
+          "target": "Re-evaluate at +8% from entry",
+          "max_loss": "Approximately 0.3% of book on initial tranche",
+          "what_invalidates": "Consensus reverses net negative across 3+ analysts, or insider sales of at least $500K filed before 2027-02-15"
+        },
+        "risk": "Factor sell signal could reflect a real deterioration the earnings beat does not capture, and the stock may rally without the investor."
+      },
+      {
+        "id": "T3",
+        "title": "Hold BDQH short and KBZP long at reduced size, with no new credit or duration book exposure",
+        "confidence": 0.3,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "crowd"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "Macro's credit and duration views are not supported by the current book, which holds no BDQH or KBZP positions, and macro's own unemployment data is suspect. Crowd sees risk-on euphoria consistent with credit tightness, but has no rates data. Given weak data quality, no new fixed-income trade is recommended this session.",
+        "sell_leg": {
+          "symbol": null,
+          "action": "exit",
+          "size": "0%",
+          "entry_method": "market"
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": "0% of book",
+          "entry_method": "market",
+          "entry_trigger": "immediate",
+          "rationale": "No new fixed-income position. Revisit after unemployment data is verified and ISM Manufacturing is confirmed at the next release."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "none"
+        },
+        "risk_management": {
+          "stop_loss": "Not applicable",
+          "target": "Re-evaluate on next ISM and CPI release",
+          "max_loss": "0%",
+          "what_invalidates": "Not applicable"
+        },
+        "risk": "Missing a late-cycle credit turn if manufacturing contraction deepens."
+      }
+    ],
+    "portfolio_actions": [
+      {
+        "symbol": "NHZW",
+        "action": "reduce",
+        "urgency": "this_week",
+        "linked_trade": "T1",
+        "reasoning": "Concentration at 67.4% of book is the dominant risk, and crowded long positioning argues for trimming into strength. Hedge partially offsets squeeze risk without exiting a fundamentally supported position."
+      },
+      {
+        "symbol": "TZGX",
+        "action": "reduce",
+        "urgency": "this_week",
+        "linked_trade": "T1",
+        "reasoning": "Book is long TZGX at 18.8%, which conflicts with the short thesis that earnings miss and crowded longs support. Reduce to align with the short view; the crowd and micro signals agree on direction, though sizing should stay modest given the 3-analyst consensus base."
+      },
+      {
+        "symbol": "KVZB",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "KVZB is 13.8% of book and has no signals in the dataset, so no action is supported by the evidence. Requires its own data before any change."
+      },
+      {
+        "symbol": "TDDZ",
+        "action": "add",
+        "urgency": "monitor",
+        "linked_trade": "T2",
+        "reasoning": "Initial tranche only, deferred until factor and crowding conditions improve."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "NHZW direction: earnings beat versus crowded long positioning",
+        "quant_says": "Factor model buy (+0.538) with 39 factors contributing",
+        "bull_case": "Two consecutive beats above 5%, $927K insider buying from 4 insiders, consensus +7.83% across 7 analysts",
+        "bear_case": "OI +17.05%, L/S 2.13, funding 0.191% per 8h, liquidation cluster 51% of OI, and 67.4% book concentration",
+        "sided_with": "quant",
+        "ruling": "Factor buy signal is hard data and aligns with micro's fundamental case, so NHZW is not shorted outright. The crowd short is downgraded to a hedge, and the position is trimmed for concentration rather than reversed. This sides with quant and micro on direction and with crowd on sizing.",
+        "resolution_data": "NHZW-PERP funding and OI over 48h post-earnings; consensus revisions through 2027-01-31; Form 4 classification of insider buys"
+      },
+      {
+        "topic": "TDDZ direction: earnings beat and insider buying versus euphoric crowding and factor sell",
+        "quant_says": "Factor model sell (-0.841) with 41 factors contributing",
+        "bull_case": "Two beats (+9.57%, +9.18%), $876K from 3 insiders, consensus +5.14%",
+        "bear_case": "Sentiment 0.781, mentions +32.3%, OI +24.93%, liquidation cluster 116% of OI",
+        "sided_with": "quant",
+        "ruling": "A hard factor sell signal outweighs the narrative bull case. Fundamentals are real, but the factor model and crowding both argue against full-size entry, so the position is deferred and tranched.",
+        "resolution_data": "Factor action change; TDDZ-PERP funding and OI after earnings; consensus follow-through"
+      },
+      {
+        "topic": "Credit and duration thesis (BDQH, KBZP) versus data quality",
+        "quant_says": "No factor signals for BDQH or KBZP; no HMM regime supplied",
+        "bull_case": "ISM 48.21, inverted curve, market terminal 2.85% versus FFR 3.97%",
+        "bear_case": "Unemployment 58bp drop flagged as possible error; CPI rising to 3.57%; no book exposure to these instruments",
+        "sided_with": "none",
+        "ruling": "Neither macro's duration nor credit trades are executed. The data conflict on unemployment and the absence of book exposure mean there is insufficient verified evidence to size a new trade.",
+        "resolution_data": "Verified unemployment series; next ISM Manufacturing and CPI prints; HY OAS path versus 340bp and 400bp thresholds"
+      }
+    ],
+    "risk_warnings": [
+      "NHZW is 67.4% of book; any adverse event dominates portfolio P&L",
+      "KVZB is 13.8% of book with no signal coverage, so its risk is unassessed",
+      "Crowded perpetual positioning across NHZW, TZGX, TDDZ is a correlated cluster; liquidation cascades can hit together",
+      "Macro unemployment data appears to contain an error and should not be used for sizing decisions",
+      "TZGX consensus signal rests on only 3 analysts, so conviction is capped"
+    ],
+    "weekly_watchlist": [
+      {
+        "symbol": "NHZW",
+        "watch_for": "NHZW-PERP funding above 0.15% per 8h with OI rising 10% or more over 48h, or consensus turning net negative",
+        "if_triggered": "Increase NHZW hedge toward 2% of book; if consensus turns negative across 3+ analysts, exit remaining NHZW trim proceeds and reassess weight"
+      },
+      {
+        "symbol": "TZGX",
+        "watch_for": "OI falling below $60M with funding still positive, or insider purchases of at least $500K before 2027-02-15",
+        "if_triggered": "Hold reduced TZGX short; exit if OI falls below $60M with funding positive, since that signals deleveraging without a price break"
+      },
+      {
+        "symbol": "TDDZ",
+        "watch_for": "Factor action flipping from sell to buy, or mentions staying above +25% for 48h while OI keeps rising",
+        "if_triggered": "Add next TDDZ tranche if factor flips to buy; exit any tranche if mentions stay above +25% for 48h with new price highs and OI rising"
+      },
+      {
+        "symbol": "HY OAS",
+        "watch_for": "Move above 400bp or below 330bp",
+        "if_triggered": "Above 400bp, revisit credit short thesis and BDQH; below 330bp, reinforce that credit tightening is intact and no new short"
+      }
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Expansion with easing inflation, as of 2026-12-16. ISM Manufacturing is 50.93 (previous 48.78 on 2026-11-18) and ISM Services is 52.57. Unemployment fell to 3.89 from 4.71, and CPI YoY dropped to 2.64 from 3.42. Core PCE rose to 2.87, so the inflation trend is mixed. Credit is firm: HY OAS is 419.9bp, down -31.9bp over five days (observed 2026-12-16). The 10Y is 3.92 and up 13.5bp over five days, and the 2Y is 3.95, up 23.9bp. Rising front-end yields with a stable growth backdrop point to a rate-sensitive bond market, not a risk-off regime. Policy is 4.25 FFR against a market terminal of 3.25, and dots sit 28.8bp above futures (all 2026-12-16).",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "DGQJ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "HY OAS is 419.9bp on 2026-12-16 after a -31.9bp five-day tightening, and the IG-HY gap is 313.9bp. Credit spreads are compressing while ISM Services is 52.57, so corporate bond carry should keep outperforming its basket.",
+    "risk": "A reversal in HY spreads, for example a move back above 450bp, would hurt the position. A rate shock from the 10Y at 3.92 rising further could also weigh on the fund.",
+    "time_horizon": "weeks",
+    "target_return": "2%"
+   },
+   {
+    "symbol": "WFSX",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "The broad equity basket is supported by the easing credit backdrop: HY OAS is 419.9bp on 2026-12-16 and fell -31.9bp over five days. ISM Manufacturing rose to 50.93 from 48.78 on 2026-11-18, which supports earnings-sensitive sectors. WFSX's previous short call missed on day 1, so this is a direction reversal, not a repeat.",
+    "risk": "Equity sensitivity to the 10Y at 3.92 and the 2Y at 3.95 rising further. A VIX move above 20 from 16.41 would signal a risk-off shift.",
+    "time_horizon": "weeks",
+    "target_return": "2%"
+   },
+   {
+    "symbol": "XMDW",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "The 10Y is 3.92 and up 13.5bp over five days, and the 2Y is up 23.9bp (both 2026-12-16). Yields are rising while CPI is 2.64, so the market is pricing a slower easing path. Dots sit 28.8bp above futures on 2026-12-16, so the curve has room to reprice higher. XMDW's relative return is -2.49 against its government bond basket.",
+    "risk": "A weak payroll print or a fall in ISM Services below 50 would drive yields lower and reverse the short. The 127-share long already held in the book hedges part of this exposure.",
+    "time_horizon": "weeks",
+    "target_return": "2%"
+   }
+  ],
+  "portfolio_concern": "The book holds 127 XMDW shares, and the XMDW short conflicts with that long. The net duration exposure depends on how this conflict is resolved. Holding WFSX (152 shares) and DGQJ (204 shares) concentrates risk in credit and equity beta, which would suffer if HY OAS reverses from 419.9bp.",
+  "blind_spot": "I cannot see the forward curve shape beyond the 10Y, the breakdown of the CPI release by component, or positioning data in the government bond and HY markets. I also lack the equity earnings revisions that would confirm whether ISM strength is reaching corporate profits."
+ },
+ "run": "macro-r1-0008",
+ "task": "desk-days.t0008"
+}

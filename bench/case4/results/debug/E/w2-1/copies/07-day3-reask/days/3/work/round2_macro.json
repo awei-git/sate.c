@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "micro": "Your LZJV short rests on a clear fundamental signal: the EPS miss of -18.88 is worse than the prior -7.61, consensus was cut by 7.72, and insiders sold. The record cuts against it, though. Your 2 hits in 5 scored calls are the weakest on the desk, and your two most recent scored calls were a miss and a hit. I have no macro view on LZJV, so I neither support nor oppose it. I would keep the conviction at medium at most, and the desk should weigh your record when sizing it.",
+   "crowd": "Your TQQD short is well supported by the crowding data. A long_short_ratio of 1.88 with funding at 0.282 and a 56.36 long liquidation cluster is a real vulnerability, and I have no macro view on TQQD to set against it. Your FXNM and LZJV longs rest on the same crowded-short logic as the micro short on LZJV, and the desk has one LZJV view from you going each way. Your record of 4 hits in 6 is the strongest on the desk, so I take your crowding reads seriously. Your last FXNM long missed, and I see no macro reason to add to that name. My macro view is limited to yields, credit and the policy rate, so on the crowd names I defer to your positioning data."
+  },
+  "revised_top3": [
+   {
+    "symbol": "GTHQ",
+    "direction": "short",
+    "note": "held: the 10-year yield rose to 4.51 and GTHQ trails its government bond basket, though my last GTHQ short missed, so conviction stays medium."
+   },
+   {
+    "symbol": "RLQM",
+    "direction": "long",
+    "note": "held: high-yield OAS fell 52.3 bp and RLQM beat its corporate basket. My record on RLQM is mixed, one hit and one miss, so conviction stays low."
+   }
+  ]
+ },
+ "failure": null
+}

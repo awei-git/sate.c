@@ -1,0 +1,211 @@
+{
+ "task_id": "desk-days.t0007",
+ "agent": "cio",
+ "run_id": "cio-0007",
+ "status": "accepted",
+ "artifact": {
+  "regime_consensus": "Analysts agree the environment is late-cycle with growth cooling: ISM Manufacturing fell to 50.38 from 52.08, NFP slowed to 159k from 222k (2026-11-17), unemployment rose to 4.55% from 3.78%, and HY OAS widened 47.7bp over 5 days to 408.5bp (2026-12-15). Rates rallied, with the 10Y at 3.96%. CPI at 3.76% against Core PCE at 2.14% is the main inflation disagreement. The HMM regime model output is not in this task, so no regime-model input is included; the quant block contains factor signals only. The round 1 data is as of 2026-12-15, five days before today, so it may be stale.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Rotate part of the ZMGS credit long into ZBWV duration",
+    "confidence": 0.6,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro",
+     "crowd",
+     "micro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "The 10Y fell 28.9bp over 5 days to 3.96% and unemployment rose to 4.55% from 3.78%, which supports duration as growth cools (2026-12-15 and 2026-11-17). Macro and crowd both back ZBWV long, and micro says the ZMGS credit exposure should be sized small. The 517-share ZMGS long carries credit-spread risk as HY OAS widened to 408.5bp, so trimming it by 3% of book and funding a modest ZBWV add reduces credit exposure while adding to the duration view. The ZBWV add is capped at 5% of book because CPI at 3.76% could reverse the rally.",
+    "sell_leg": {
+     "symbol": "ZMGS",
+     "action": "trim",
+     "weight_pct": 3,
+     "entry_method": "limit at $157.00"
+    },
+    "buy_leg": {
+     "symbol": "ZBWV",
+     "weight_pct": 5,
+     "entry_method": "limit at $468.50",
+     "entry_trigger": "immediate",
+     "rationale": "ZBWV is a rates and duration exposure, so it hedges the credit risk that ZMGS carries while keeping the book in a slowing-growth regime. It is not factor-aligned, since the quant block has no ZBWV signal. It is already held at 196 shares, so the add extends an existing position and keeps the single-name weight well below the 40% limit."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument. The ZMGS trim reduces credit exposure directly."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the 57-share ZBWV add if ZBWV closes below $452.00, or if the 10Y closes above 4.10%.",
+     "target": "Re-evaluate the add at $490.00 or when the 10Y closes below 3.80%.",
+     "max_loss": "About 0.3% of nav on the new 57 shares if the $452.00 stop triggers. The existing 196-share position has its own risk.",
+     "what_invalidates": "A hot CPI print that pushes the 10Y back above 4.00%, or a reversal of the unemployment trend that makes the duration case weaker."
+    },
+    "risk": "CPI at 3.76% against Core PCE at 2.14% could reverse the rally in ZBWV and push the 10Y back above 4%."
+   },
+   {
+    "id": "T2",
+    "title": "Starter CFQN long on the quant buy signal",
+    "confidence": 0.4,
+    "time_horizon": "days",
+    "supporting_analysts": [
+     "crowd",
+     "quant"
+    ],
+    "factor_aligned": true,
+    "combined_thesis": "The quant composite scores CFQN +0.523 with a buy action across 53 factors. Crowd sees crowded shorts (funding -0.189, long_short_ratio 0.522) and the largest liquidation cluster in the set at 58.82, which makes a short squeeze possible. Micro and macro both still short on the EPS miss of -11.6%, insider sales of $869k and cuts of -7.97%. Quant is hard data, so I side with the buy and take a starter position at 2% of book. The position is kept small because the fundamental short case is credible.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "CFQN",
+     "weight_pct": 2,
+     "entry_method": "limit at $218.34",
+     "entry_trigger": "immediate",
+     "rationale": "CFQN is the contested name where the factor composite points opposite to the three analysts' stated short. The position is a starter tranche to capture a squeeze, not a full-conviction reversal of the fundamental read."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument. The position is sized small so a fundamental-driven decline stays contained."
+    },
+    "risk_management": {
+     "stop_loss": "Exit if CFQN closes below $205.00, or if insider buying is filed on or after 2026-12-16 with the analysts' cuts unchanged.",
+     "target": "Take profit at $240.00 or re-evaluate when the quant score turns to sell.",
+     "max_loss": "About 0.1% of nav on the 49 shares if the $205.00 stop triggers.",
+     "what_invalidates": "The quant composite turns to sell, or HY OAS keeps widening while CFQN makes new lows and the EPS and insider signals are confirmed."
+    },
+    "risk": "The company-level EPS miss and insider selling could carry the price lower before any squeeze appears, so the long could lose money even with positive quant factors."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "ZMGS",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Trim 3% of book (about 103 shares) to cut credit-spread exposure while HY OAS is widening and micro and crowd both argue for a smaller position. The remaining 414 shares stay as the core holding."
+   },
+   {
+    "symbol": "ZBWV",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Add 57 shares, about 5% of book, on duration support from the 10Y decline and rising unemployment. The position stays well under the 40% limit."
+   },
+   {
+    "symbol": "QGVP",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The quant composite is +0.868 with a buy action, the strongest signal in the set. Micro's short call and crowd's squeeze warning are not enough to override it, and no analyst direction is contested for QGVP. Keep the 261 shares and reassess on the next insider filing or analyst revision."
+   },
+   {
+    "symbol": "CFQN",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T2",
+    "reasoning": "Starter 49-share buy at about 2% of book, sized small because the fundamental short case is credible. The position is a squeeze trade on the quant signal."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "CFQN: quant buy versus the three analysts' stated short",
+    "quant_says": "CFQN factor composite +0.523, action buy, from 53 factors.",
+    "bull_case": "Crowd sees crowded shorts (funding -0.189, long_short_ratio 0.522) and a liquidation cluster of 58.82, the largest in the set. Quant aggregates price and factor evidence, which the analysts cannot see. The quant signal therefore favours a squeeze.",
+    "bear_case": "Micro's EPS miss of -11.6% after -8.88% the prior quarter, four insider sales totalling $869k filed on 2026-12-15, and five analyst cuts of -7.97% are specific, same-day company data. Macro sees HY OAS still widening. All three analysts have stated short after round 2.",
+    "sided_with": "quant",
+    "ruling": "I side with quant. The synthesis rules treat quant as hard data that outweighs narrative, and all three analysts' short cases rest on same-day filings and a credit read they rate low to medium. Quant is the only input that aggregates price and factor evidence I cannot independently check. I take only a 2% starter tranche because the fundamental short case is credible, and no plan sells CFQN.",
+    "resolution_data": "Spot flows and order-book depth in CFQN over the next few days. Insider buying filed on or after 2026-12-16 or upward analyst revisions would support the quant long. Continued HY widening with new CFQN lows would confirm the micro short and trigger the stop."
+   }
+  ],
+  "risk_warnings": [
+   "FBQN and RZQH short calls cannot be executed. The desk holds no shares of either name, and a sell of an unheld symbol fills nothing. These calls are recorded for the watchlist only.",
+   "The 2026-12-15 data is five days old when applied, and the book's HY and rates inputs may have moved. The ZMGS trim and ZBWV add should be checked against current credit spreads before the next session.",
+   "Liquidity for ZMGS, ZBWV and CFQN is not visible. The desk has no ADV figures, so the trades are assumed liquid at their size. If ADV is below 5x trade size, the exit horizon and slippage budget must be set before further adds.",
+   "CPI at 3.76% against Core PCE at 2.14% is a divergence that could move rates sharply and reverse the duration add in ZBWV."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "FBQN",
+    "watch_for": "Insider buy filings on or after 2026-12-16, or analyst reversal of the -8.03% consensus cut, given the crowded longs (long_short_ratio 1.65).",
+    "if_triggered": "Insider buy or consensus reversal: no action, since the desk cannot short. Monitor for a crowd unwind that could reverse the trend."
+   },
+   {
+    "symbol": "RZQH",
+    "watch_for": "ISM Services staying above 51.86 and the fund's relative return staying positive.",
+    "if_triggered": "A strengthening ISM Services or a continued positive relative return: no action, since the desk cannot short RZQH."
+   },
+   {
+    "symbol": "ZBWV",
+    "watch_for": "CPI print above 3.76%, or the 10Y closing above 4.00%, or a close below $452.00.",
+    "if_triggered": "Exit the 57-share add at the stop and re-evaluate the 196-share core position."
+   },
+   {
+    "symbol": "ZMGS",
+    "watch_for": "HY OAS retracing from 408.5bp toward 360.8bp, which would signal a risk-on squeeze.",
+    "if_triggered": "Hold the remaining 414 shares and consider reversing the trim if the spread retraces."
+   },
+   {
+    "symbol": "CFQN",
+    "watch_for": "Insider purchase filings on or after 2026-12-16, short-side open interest rising with the liquidation cluster near 58.82, or a close below $205.00.",
+    "if_triggered": "A close below $205.00 exits the starter position. Insider buying supports holding. A rising liquidation cluster is the squeeze case and supports holding through the next session."
+   },
+   {
+    "symbol": "QGVP",
+    "watch_for": "Insider buy filings on or after 2026-12-16, or analyst revisions reversing the -6.34% cut.",
+    "if_triggered": "Reassess the 261-share long and the quant buy signal. An insider buy supports holding."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.009052,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 48.802030086517334,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "f946db26543e6b01",
+    "outcome": "ok",
+    "elapsed_s": 0.061615943908691406,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "7528222eb98b74b2",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

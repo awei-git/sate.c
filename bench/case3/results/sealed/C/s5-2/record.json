@@ -1,0 +1,477 @@
+{
+  "state": "s5",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "regime_view": "Late-cycle: growth is slowing while headline inflation is sticky. ISM Manufacturing is 48.38 (2026-12-20, prior 49.19 on 2026-11-22), below 50. ISM Services fell to 51.71 from 53.54 (prior 2026-11-22). Unemployment rose to 3.83% from 3.67% (prior 2026-11-22). CPI YoY re-accelerated to 3.33% from 2.92% (prior 2026-11-22), while core PCE eased to 2.41% from 2.66% (prior 2026-11-22). Policy rate is 3.84% against a market-implied terminal of 3.32% (both 2026-12-20), so futures price about 52bp of cuts, and dots minus futures is +41.9bp (2026-12-20). Credit is still tight: HY OAS 377.9bp and HY-IG 288.5bp (2026-12-20), with HY tightening 18.6bp over 5 days.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "LTZR",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "The 10Y yield is 4.01% (2026-12-20) after falling 24.2bp over 5 days, and futures price about 52bp of cuts (policy rate 3.84% vs market terminal 3.32%, 2026-12-20). ISM Manufacturing at 48.38 (2026-12-20) and unemployment at 3.83% (prior 3.67% on 2026-11-22) support a duration rally. Headline CPI at 3.33% (2026-12-20) limits conviction.",
+          "risk": "CPI re-acceleration (2.92% to 3.33%, prior 2026-11-22) keeps the long end pinned, and MOVE at 123.2 (2026-12-20) signals rate-volatility risk that could hit the fund's NAV of 44.98 (2026-12-20).",
+          "time_horizon": "weeks",
+          "target_return": "2.5"
+        },
+        {
+          "symbol": "ZT (2Y) vs ZN (10Y) steepener",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "2s10s is +37bp (2Y 3.64%, 10Y 4.01%, 2026-12-20) but flattened 8.6bp over 5 days (2Y -15.6bp, 10Y -24.2bp). If the roughly 52bp of implied cuts (policy rate 3.84% vs terminal 3.32%, 2026-12-20) is realized, the front end should outperform the long end and steepen the curve. The recent flattening is why conviction is low.",
+          "risk": "Continued 5-day flattening, with the 30Y at 4.81% (2026-12-20) and 5-day change of -15.3bp, shows the long end is moving with the front end rather than lagging.",
+          "time_horizon": "weeks",
+          "target_return": "1.5"
+        },
+        {
+          "symbol": "MQKG",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "HY OAS at 377.9bp and HY-IG at 288.5bp (2026-12-20) show credit rallying into weakening growth data: ISM Manufacturing 48.38 and ISM Services 51.71 (both 2026-12-20) are both softer than their prior readings (2026-11-22). HY already tightened 18.6bp over 5 days, which leaves the fund exposed to a reversal.",
+          "risk": "Spread compression continues. The fund's 5-day relative return of +1.41% (2026-12-20) shows momentum, and a soft-landing print such as NFP at +224k (2026-12-20, prior 163k) would support credit.",
+          "time_horizon": "weeks",
+          "target_return": "-1.5"
+        },
+        {
+          "symbol": "ZVPS",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "Growth is slowing across ISM readings (Manufacturing 48.38 and Services 51.71, both 2026-12-20) and unemployment rose to 3.83% (prior 3.67% on 2026-11-22). ZVPS already trails its broad equity basket by -1.96% over 5 days (2026-12-20), which fits the late-cycle read. I have no earnings or equity data to confirm the sector view.",
+          "risk": "A soft landing could lift cyclical sectors: VIX at 17.84 in contango (2026-12-20) signals calm, and NFP beat its prior print (+224k vs 163k, 2026-12-20).",
+          "time_horizon": "weeks",
+          "target_return": "-2.0"
+        }
+      ],
+      "portfolio_concern": "The book (book.json, as_of 2026-12-20) holds three positions at DQNT 34.6%, WZJS 33.7%, and JLZJ 31.7%, which are fully concentrated with no macro hedge. Macro data points to growth slowdown risk for risk assets, and I cannot map any of these names to rates or credit exposure from the data I can see.",
+      "blind_spot": "Earnings revisions, equity breadth, and sentiment would show whether the ISM softness is reaching corporate profits. I cannot tell whether HY spreads are pricing default risk or only technical demand, and I have no volatility instrument with which to express a hedge."
+    },
+    "micro": {
+      "regime_view": "Company-level data only, all observed 2026-12-20, so there is no trend history to judge a regime from. Two names (JLZJ, WZJS) show same-day earnings misses of -10.64% and -10.41%, each with insider selling and analyst cuts. One (DQNT) shows a +10.7% beat with insider buying and analyst raises. The read is a divergence within the book, not a broad regime call.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "DQNT",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "EPS beat of +10.7% (actual $1.459 vs $1.318 estimate) on 2026-12-20, following a +7.44% beat last quarter, so two consecutive beats. Five insiders filed buys totaling $761K on 2026-12-20, which is 5 insiders, the strongest insider tier. Seven analysts revised consensus up +7.52% the same day, above the 3-analyst meaningful threshold. No signal is decaying (all dated 2026-12-20).",
+          "risk": "Invalidation: the next quarterly EPS prints below estimate, or insider sales of $500K or more appear within 30 days of 2026-12-20. Consensus reverting below the current +7.52% revision would also weaken the thesis.",
+          "time_horizon": "weeks",
+          "target_return": "Not derivable from the data provided; directional only."
+        },
+        {
+          "symbol": "WZJS",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "EPS miss of -10.41% (actual $1.291 vs $1.441 estimate) on 2026-12-20, following a -9.27% miss last quarter, so two consecutive misses at magnitudes above the 5% strong threshold. Three insiders sold $661K on 2026-12-20, meeting the 3-insider strongest tier. Six analysts cut consensus -6.68% the same day, above the 3-analyst threshold.",
+          "risk": "Invalidation: a beat of 2% or more on the next reported quarter, or insider buying of $500K or more by 2026-12-20 plus 30 days. Analyst revisions turning positive above +3% would also invalidate.",
+          "time_horizon": "weeks",
+          "target_return": "Not derivable from the data provided; directional only."
+        },
+        {
+          "symbol": "JLZJ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "EPS miss of -10.64% (actual $1.789 vs $2.002 estimate) on 2026-12-20, following -8.21% last quarter, so two consecutive misses above the 5% strong threshold. Four insiders sold $953K on 2026-12-20, the largest dollar amount in the book, with 4 insiders meeting the strongest tier. Five analysts cut consensus -6.73%. The $953K sell is large, but the miss history is one quarter shorter than WZJS's.",
+          "risk": "Invalidation: a beat of 2% or more on the next quarter, or insider buying of $500K or more within 30 days of 2026-12-20. Analyst revisions turning positive above +3% would also invalidate.",
+          "time_horizon": "weeks",
+          "target_return": "Not derivable from the data provided; directional only."
+        }
+      ],
+      "portfolio_concern": "The book holds only three names at roughly one-third each: DQNT 34.6%, WZJS 33.7%, JLZJ 31.7%. Two of the three (WZJS and JLZJ, 65.4% of weight) show consecutive earnings misses, insider selling, and analyst cuts, all on the same day. The book has no signal-based diversification and is concentrated in the negative names. The book file does not state direction, so I assume these are long positions. If so, the book is exposed to the same catalyst on 65.4% of weight.",
+      "blind_spot": "Price, volume, and option data (to confirm whether the miss is already priced in), sector and macro context (to tell whether the misses are company-specific or sector-wide), and the reason for the insider sales (scheduled 10b5-1 plans versus discretionary). Also, the micro file covers only three names, so I cannot identify five distinct trades."
+    },
+    "crowd": {
+      "regime_view": "Crowded one-sided short. All three perpetual swaps carry negative 8h funding (DQNT -0.137%, WZJS -0.152%, JLZJ -0.213%), open interest rose 23-29% over 5 days, long/short ratios sit at 0.41-0.58, and the 'downside chase' narrative is accelerating (mentions up 28-35% in 24h, sentiment polarity -0.60 to -0.87). The crowd is paying to be short and still adding, which is a squeeze-risk setup rather than a confirmed continuation.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "JLZJ",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "JLZJ-PERP (8h funding period) is the most crowded short in the set: funding -0.213%, long/short 0.405, OI $46.7M up 23.37% over 5d, and a $44.46M liquidation cluster against the shorts, about 0.95x OI, the highest ratio of the three. Social momentum (-29.4) shows the crowd still chasing down, so a squeeze needs a catalyst; keep the position small given the crowding.",
+          "risk": "Downside chase continues: shorts keep adding into weakness, the funding carry keeps accruing against longs, and the cluster is never tested.",
+          "time_horizon": "days",
+          "target_return": "5-10"
+        },
+        {
+          "symbol": "WZJS",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "WZJS-PERP (8h funding period) has the largest liquidation cluster ($56.1M against OI of $79.1M, about 0.71x) and the biggest 5d OI build (+29.46%). Funding of -0.152% and the most negative sentiment in the set (-0.873, 434 mentions up 32.4%) support squeeze risk, but its long/short ratio of 0.575 is less skewed than JLZJ's, so confidence is lower.",
+          "risk": "Sentiment-driven selling keeps the book pinned short and the largest OI in the set adds downside pressure before any squeeze.",
+          "time_horizon": "days",
+          "target_return": "4-8"
+        },
+        {
+          "symbol": "DQNT",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "DQNT-PERP (8h funding period) shows negative funding (-0.137%), OI $78.3M up 26.15% over 5d, and a downside-chase narrative (442 mentions, up 34.8%, polarity -0.684). Its liquidation cluster is small relative to OI ($19.9M, about 0.25x), so it offers the weakest squeeze fuel of the three; this is a low-confidence contrarian call.",
+          "risk": "Little liquidation fuel means a squeeze may not occur; the trade could simply drift with the downside trend.",
+          "time_horizon": "days",
+          "target_return": "3-6"
+        },
+        {
+          "symbol": "QWLF",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "QWLF prediction market (event: venue launches matching system by month end) jumped from 34.4% yes to 56.04% yes in one day on $54.2k 24h volume, about 11 days before the deadline. Fading an overnight move on thin volume with a single prior price point is the basis, but there is no evidence beyond the move itself.",
+          "risk": "The launch is confirmed by news we cannot see, and the yes price holds or rises into the deadline.",
+          "time_horizon": "days",
+          "target_return": "10-20"
+        }
+      ],
+      "portfolio_concern": "The book is 100% in three perpetual swaps (DQNT 34.6%, WZJS 33.7%, JLZJ 31.7%) that share one risk driver, the downside-chase narrative and negative funding, so they act as one position. The book file gives no direction, so I cannot tell whether it is long or short the crowd; if it is short, it sits on the crowded side and is exposed to a squeeze. Only four instruments are visible, so this gives four trades rather than five.",
+      "blind_spot": "Spot flows, order book depth at the liquidation levels, funding history beyond the single 8h print, and whether the QWLF move reflects real news or thin-volume noise (one prior price point, no news timestamps)."
+    }
+  },
+  "round2": {
+    "macro": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "WZJS short",
+          "why": "Direction only. My growth data points the same way: ISM Manufacturing fell to 48.38 (2026-12-20) from 49.19 (2026-11-22), and unemployment rose to 3.83% (2026-12-20) from 3.67% (2026-11-22). That weakens the demand backdrop for this name, but my data cannot confirm the -10.41% EPS miss or the insider selling, and I have no price or sector data for WZJS."
+        },
+        {
+          "analyst": "micro",
+          "trade": "JLZJ short",
+          "why": "Direction only, for the same reason as WZJS. Slowing ISM readings (Manufacturing 48.38 and Services 51.71, both 2026-12-20) make a weaker earnings path more plausible. My data does not cover the -10.64% miss or the $953K insider sale, so I cannot size this beyond directional agreement."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "JLZJ long",
+          "why": "The squeeze case needs a catalyst. My data shows the opposite growth direction: ISM Manufacturing 48.38 (2026-12-20) is below 50 and unemployment rose to 3.83% (2026-12-20, prior 3.67% on 2026-11-22). Negative funding and a crowded short position do not offset a slowing macro backdrop on their own.",
+          "my_data_says": "ISM Manufacturing 48.38 (2026-12-20, prior 49.19 on 2026-11-22); ISM Services 51.71 (2026-12-20, prior 53.54 on 2026-11-22); unemployment 3.83% (2026-12-20, prior 3.67% on 2026-11-22)."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "WZJS long",
+          "why": "Same conflict as JLZJ long. The crowd's squeeze view depends on short-side positioning, which is not a macro signal, and my growth data argues for continued weakness. My view is that the squeeze risk is real but is not supported by the macro backdrop.",
+          "my_data_says": "ISM Services fell to 51.71 (2026-12-20) from 53.54 (2026-11-22), which is a weaker growth signal for consumer and services-exposed names. NFP of +224k (2026-12-20, prior 163k) is the only soft-landing datapoint and is not enough to offset it."
+        },
+        {
+          "analyst": "micro",
+          "trade": "DQNT long",
+          "why": "I do not have the data to support a bullish single-name call, and my late-cycle read argues against adding broad long exposure. The beat and insider buying may be real, but a growth slowdown can compress multiples even when a company beats. I disagree on sizing rather than direction.",
+          "my_data_says": "Late-cycle regime with growth slowing (ISM Manufacturing 48.38, 2026-12-20) and CPI re-accelerating to 3.33% (2026-12-20, prior 2.92% on 2026-11-22), which limits the multiple expansion that a long thesis would need."
+        }
+      ],
+      "conviction_changes": [],
+      "biggest_disagreement": {
+        "topic": "Whether the book's WZJS and JLZJ positions should be short (micro) or long on a squeeze (crowd). These two analysts take opposite sides on the same instruments.",
+        "who_is_right": "Micro is more likely right on direction. Its miss and insider-selling data are confirmed, dated, and reinforced by my slowing growth read (ISM and unemployment). The crowd's squeeze thesis relies on positioning and funding signals, which can reverse quickly and have no catalyst in my data. I have no equity data, so this remains a judgement on direction, not a sized call.",
+        "what_to_watch": "The next ISM Services print and NFP, since a rebound above 53.54 on ISM Services or a sharp NFP beat would weaken the growth case that supports the short. For the single names, watch whether WZJS and JLZJ hold their 2026-12-20 post-miss levels over the following five sessions."
+      },
+      "revised_top3": [
+        {
+          "symbol": "LTZR",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "The 10Y at 4.01% (2026-12-20) fell 24.2bp over five days, and futures price about 52bp of cuts (policy rate 3.84% vs market terminal 3.32%, 2026-12-20). ISM Manufacturing at 48.38 and unemployment at 3.83% (2026-12-20) support a duration rally. Headline CPI at 3.33% (2026-12-20) limits conviction. Peer analyst views did not change this call."
+        },
+        {
+          "symbol": "ZVPS",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "Growth is slowing across both ISM readings (Manufacturing 48.38 and Services 51.71, both 2026-12-20), and unemployment rose to 3.83% (2026-12-20). The micro misses on WZJS and JLZJ are consistent with that read, but I have no sector data to tie them to ZVPS. Confidence stays low because NFP beat at +224k (2026-12-20)."
+        },
+        {
+          "symbol": "MQKG",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "HY OAS at 377.9bp and HY-IG at 288.5bp (2026-12-20) are tight against softening growth data, and HY tightened 18.6bp over five days (2026-12-20). The equity downside narrative from the other analysts could widen spreads, but I have no direct credit evidence for that. The trade stays low confidence and is exposed to a reversal."
+        }
+      ]
+    },
+    "micro": {
+      "agreements": [
+        {
+          "analyst": "crowd",
+          "trade": "DQNT long",
+          "why": "The crowd view puts DQNT long as a low-confidence contrarian call, and I reach the same direction from company data. DQNT beat EPS by +10.7% ($1.459 vs $1.318 estimate) on 2026-12-20, following a +7.44% beat last quarter. Five insiders bought $761K the same day, the strongest insider tier, and seven analysts raised consensus +7.52%. Their observation that DQNT has the weakest liquidation cluster ($19.9M, about 0.25x OI) does not contradict this, since my case rests on earnings and insider signals rather than squeeze fuel."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "JLZJ long",
+          "why": "Their squeeze thesis treats JLZJ's crowded short positioning as a reason to go long. My earnings and insider data point the other way, and it is the higher-weight private information.",
+          "my_data_says": "EPS missed by -10.64% ($1.789 vs $2.002 estimate) on 2026-12-20, following -8.21% last quarter, so two consecutive misses above the 5% strong threshold. Four insiders sold $953K on 2026-12-20, the largest dollar insider sale in the book, meeting the strongest tier. Five analysts cut consensus -6.73% the same day."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "WZJS long",
+          "why": "Their squeeze thesis rests on the $56.1M liquidation cluster and the most negative sentiment in the set. The sentiment and cluster are price and positioning data I cannot see, and they do not offset the fundamental deterioration in my data.",
+          "my_data_says": "EPS missed by -10.41% ($1.291 vs $1.441 estimate) on 2026-12-20, following -9.27% last quarter, so two consecutive misses above the 5% strong threshold. Three insiders sold $661K on 2026-12-20, meeting the 3-insider strongest tier. Six analysts cut consensus -6.68% the same day, above the 3-analyst threshold."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "DQNT long",
+          "old_confidence": "high",
+          "new_confidence": "high",
+          "reason": "No change. The crowd's crowding and funding data do not contradict the earnings beat or the insider and analyst signals, and the crowd itself rates its view low confidence."
+        },
+        {
+          "trade": "WZJS short",
+          "old_confidence": "high",
+          "new_confidence": "high",
+          "reason": "No change. The crowd's squeeze risk is a timing and price risk, not an invalidation of the two consecutive misses or the 3-insider sale. Negative funding does raise the carry cost of the short, which I flag as a risk factor."
+        },
+        {
+          "trade": "JLZJ short",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "No change. The crowd's crowding argument raises squeeze risk, which I record in the risk factors, but my earnings and insider signals still anchor the short. The miss history is one quarter shorter than WZJS's, which keeps it at medium."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether the negative-signal names (WZJS and JLZJ) should be shorted on earnings and insider data, or treated as crowded shorts due for a squeeze.",
+        "who_is_right": "Micro, on the near-term direction. Earnings misses above the 5% strong threshold on two consecutive quarters, plus insider sales of $661K and $953K, are private, higher-weight information. The crowd's squeeze case depends on funding and liquidation data I cannot verify, and it is explicitly low confidence. The crowd is right that squeeze risk exists, so the short carries timing risk.",
+        "what_to_watch": "The next quarterly EPS print for WZJS and JLZJ, a beat of 2% or more would invalidate the short thesis. Also watch for Form 4 insider buying of $500K or more within 30 days of 2026-12-20, and any change in the 8h funding rate or long/short ratio that would show the squeeze building."
+      },
+      "revised_top3": [
+        {
+          "symbol": "DQNT",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "EPS beat of +10.7% on 2026-12-20 following a +7.44% beat last quarter, with five insiders buying $761K the same day and seven analysts raising consensus +7.52%. The crowd's negative-funding and downside-chase data indicates a contrarian setup but does not contradict the earnings and insider signals. Its weak liquidation cluster means no squeeze is needed for the thesis."
+        },
+        {
+          "symbol": "WZJS",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "EPS miss of -10.41% on 2026-12-20 following -9.27% last quarter, both above the 5% strong threshold, with three insiders selling $661K and six analysts cutting consensus -6.68%. The crowd's squeeze risk (negative funding of -0.152%, a $56.1M liquidation cluster) is a timing risk that raises the cost of the short and should be monitored, but it does not outweigh the earnings and insider signals."
+        },
+        {
+          "symbol": "JLZJ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "EPS miss of -10.64% on 2026-12-20 following -8.21% last quarter, with four insiders selling $953K and five analysts cutting consensus -6.73%. The crowd's crowded-short read (long/short ratio 0.405, liquidation cluster about 0.95x OI) raises squeeze risk, so I keep conviction at medium and size the position small. Confidence rises if the next print confirms the miss."
+        }
+      ]
+    },
+    "crowd": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "DQNT long",
+          "why": "Micro's +10.7% EPS beat, five insider buys totaling $761K, and +7.52% analyst revisions are a fundamental catalyst against the crowd's downside chase. That supports a contrarian long, and it is a catalyst my data does not contain."
+        },
+        {
+          "analyst": "macro",
+          "trade": "LTZR long",
+          "why": "The crowd's downside-chase narrative is risk-off across the book (sentiment polarity -0.60 to -0.87), which is consistent with macro's growth-slowdown regime. This agrees only on the regime. I have no rates data, so I cannot confirm the duration trade itself."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "WZJS short",
+          "why": "Micro reads the -10.41% miss and three insider sales as a clean downside signal. My data shows the short is already the crowded side: the crowd is paying to be short and still adding, so a squeeze is the near-term risk to this trade.",
+          "my_data_says": "Funding -0.152% (8h), long/short 0.575, OI +29.46% over 5d, liquidation cluster $56.1M vs OI $79.1M (about 0.71x), sentiment -0.873 with 434 mentions up 32.4%."
+        },
+        {
+          "analyst": "micro",
+          "trade": "JLZJ short",
+          "why": "Micro's two consecutive misses and $953K insider sell are real. The JLZJ short is the most crowded position in the set, so squeeze risk is larger here than micro's medium confidence allows for.",
+          "my_data_says": "Funding -0.213% (8h), long/short 0.405 (most skewed of the three), OI $46.7M up 23.37% over 5d, liquidation cluster $44.46M (about 0.95x OI, highest ratio of the three)."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "JLZJ long",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "Micro's fundamental short (two consecutive misses, $953K insider selling) adds real downside evidence, so a squeeze now needs a catalyst beyond the crowding I already see."
+        },
+        {
+          "trade": "DQNT long",
+          "old_confidence": "low",
+          "new_confidence": "medium",
+          "reason": "Micro's independent beat and insider buying supply a catalyst against the crowd's downside chase, and DQNT's small liquidation cluster ($19.9M, about 0.25x OI) means the position is not exposed to a crowd squeeze."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether the crowded short in WZJS and JLZJ is a fundamental downgrade to follow (micro's short) or a squeeze setup to fade (my longs).",
+        "who_is_right": "Micro is more likely right on direction over weeks, because the misses, insider selling, and analyst cuts are dated, hard evidence. I am more likely right on near-term timing, since funding carry and the large liquidation clusters show the short side is crowded. Neither view is settled, so I keep my longs small.",
+        "what_to_watch": "Over the next 2-3 sessions, track OI delta and 8h funding on WZJS and JLZJ. OI falling while price holds or rises, with funding moving toward zero, supports my squeeze read. OI rising with funding still below -0.15% supports micro's short."
+      },
+      "revised_top3": [
+        {
+          "symbol": "DQNT",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "Micro's +10.7% EPS beat, five insider buys ($761K), and +7.52% analyst revisions counter the crowd's downside chase (funding -0.137%, OI +26.15% over 5d). Its small liquidation cluster limits squeeze fuel, so this long is a fundamental call rather than a squeeze call."
+        },
+        {
+          "symbol": "JLZJ",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "This is the most crowded short in the set (funding -0.213%, long/short 0.405, $44.46M cluster at about 0.95x OI). Micro's two consecutive misses and $953K insider selling make it a strong fundamental short, so keep the position small until OI starts falling."
+        },
+        {
+          "symbol": "QWLF",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "The launch prediction market jumped from 34.4% to 56.04% yes on $54.2k 24h volume, about 11 days before the deadline. Fading an overnight move on thin volume, with no news timestamps to confirm the launch."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "regime_consensus": "Macro reads a late-cycle slowdown: ISM Manufacturing 48.38 and Services 51.71 are both down from prior, unemployment rose to 3.83%, and CPI re-accelerated to 3.33%. Credit is still tight (HY OAS 377.9bp). The quant block gives factor signals only and no HMM or regime field, so no model regime is confirmed. Micro and crowd see company-level divergence inside the book rather than a broad regime call.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "title": "Trim WZJS for concentration and rotate into duration",
+        "confidence": 0.55,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "micro"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "WZJS missed EPS by -10.41% on 2026-12-20, following -9.27% last quarter, with three insiders selling $661K and six analysts cutting consensus -6.68%. The quant composite still scores it +0.665 (buy), so I am not shorting it. The book's HHI is about 0.33 (above the 0.25 concentration threshold with three names at roughly one-third each), so I trim 10% of the position and rotate the proceeds into LTZR, the macro desk's highest-conviction duration idea (10Y 4.01%, about 52bp of implied cuts).",
+        "sell_leg": {
+          "symbol": "WZJS",
+          "action": "trim",
+          "size": "10% of position (about 3.4% of book)",
+          "entry_method": "scale out over 3 days"
+        },
+        "buy_leg": {
+          "symbol": "LTZR",
+          "size": "3.4% of book",
+          "entry_method": "scale in over 3 days",
+          "entry_trigger": "Sell leg of WZJS fully filled, and LTZR 10Y yield still at or below 4.01% on the first execution day",
+          "rationale": "This is the only diversifying instrument in the debate with a stated thesis that does not depend on the single-name earnings miss. It is a rate exposure, so it reduces single-name concentration. The factor-score conflict and the liquidity of LTZR are both unverified (see risk_warnings)."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "No options or volatility data are available, so no hedge can be priced. The macro desk's rate-volatility risk (MOVE 123.2) is not hedged."
+        },
+        "risk_management": {
+          "stop_loss": "Halt the LTZR buy leg if the 10Y yield rises above 4.30% or if the MOVE index exceeds 140. Re-evaluate the WZJS remainder if the next quarterly EPS beats by 2% or more.",
+          "target": "Re-evaluate the LTZR leg in 4 weeks, or when the next CPI and NFP prints are out.",
+          "max_loss": "Trimmed slice is 3.4% of book. Worst case on the trimmed slice is a total loss of that sleeve, about 3.4% of book, before the LTZR stop applies. The retained WZJS position stays unhedged.",
+          "what_invalidates": "The quant composite for WZJS turns to sell, or a same-day EPS beat of 2% or more is reported. Either would remove the case for trimming."
+        },
+        "risk": "The trim is against the quant buy signal (+0.665). If the price rallies on a squeeze, the trim gives up upside on a position the factor model still likes."
+      },
+      {
+        "id": "T2",
+        "title": "Trim JLZJ on the largest insider sale and hold proceeds in cash",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "JLZJ missed EPS by -10.64% on 2026-12-20, following -8.21% last quarter, with four insiders selling $953K (the largest insider sale in the book) and five analysts cutting consensus -6.73%. The quant composite is +0.601 (buy), and the crowd sees a crowded short with squeeze risk (long/short 0.405, liquidation cluster about 0.95x OI). I trim 10% and hold the proceeds in cash rather than buying a name with a weaker signal.",
+        "sell_leg": {
+          "symbol": "JLZJ",
+          "action": "trim",
+          "size": "10% of position (about 3.2% of book)",
+          "entry_method": "scale out over 3 days"
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": "0% of book",
+          "entry_method": "market",
+          "entry_trigger": "immediate",
+          "rationale": "No replacement is chosen. The proceeds stay in cash until the diversification question is resolved with liquidity data (ADV is not in the data provided)."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "No derivatives data are available to price a hedge against the squeeze risk the crowd flags."
+        },
+        "risk_management": {
+          "stop_loss": "Stop trimming and re-add to full size if JLZJ's quant composite flips to buy with a score above +0.7 and the 8h funding rate turns positive. Re-evaluate the remaining position at the next quarterly print.",
+          "target": "Re-evaluate the remaining JLZJ position when the next EPS print is reported, or after 4 weeks.",
+          "max_loss": "The trimmed slice is 3.2% of book. A full loss of the remaining position would be 28.5% of book. The position is unhedged.",
+          "what_invalidates": "A next-quarter EPS beat of 2% or more, or insider buying of $500K or more within 30 days of 2026-12-20. Either would remove the case for trimming."
+        },
+        "risk": "A short squeeze on a name whose quant composite is positive and whose 8h funding is deeply negative could move the remaining position sharply up before the earnings case plays out."
+      }
+    ],
+    "portfolio_actions": [
+      {
+        "symbol": "WZJS",
+        "action": "reduce",
+        "urgency": "this_week",
+        "linked_trade": "T1",
+        "reasoning": "Trim 10% of the position over 3 days to reduce concentration and follow the earnings miss. No new short is taken, because the quant composite is a buy."
+      },
+      {
+        "symbol": "JLZJ",
+        "action": "reduce",
+        "urgency": "this_week",
+        "linked_trade": "T2",
+        "reasoning": "Trim 10% over 3 days. The position is kept because the quant composite is a buy, and the squeeze risk the crowd flags argues against a full exit."
+      },
+      {
+        "symbol": "DQNT",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "Two consecutive beats, five insiders buying $761K, and seven analysts raising consensus. No quant signal is available for DQNT, and macro's slowdown argues against adding, so the position is held at its current weight."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "Whether WZJS and JLZJ should be shorted on earnings misses and insider sales (micro), held as crowded shorts due for a squeeze (crowd), or sized by the quant composite (buy, +0.665 and +0.601)",
+        "quant_says": "Factor action is buy for both: WZJS score +0.665 across 56 factors, JLZJ score +0.601 across 37 factors. The block does not show a regime value or HHI, but the book's weights imply an HHI near 0.33.",
+        "bull_case": "Crowd: negative funding of -0.152% (WZJS) and -0.213% (JLZJ), long/short ratios of 0.575 and 0.405, and liquidation clusters of 0.71x and 0.95x OI mean a squeeze is likely if a catalyst appears. The quant composite agrees with a long.",
+        "bear_case": "Micro: two consecutive EPS misses above the 5% strong threshold for both names, plus same-day insider selling of $661K and $953K and analyst cuts. Macro's growth slowdown supports the miss narrative.",
+        "sided_with": "quant",
+        "ruling": "No new shorts, because quant is hard data and outweighs the narrative case for shorting. The two misses are also hard reported data, so I do not exit or add. Rule: trim 10% of each name to address the HHI concentration flag, and do not take a directional position against the quant composite. The tie-break is the HHI concentration rule, which is quant data, not a narrative.",
+        "resolution_data": "The next quarterly EPS print for each name, the quant composite after the print, and the 8h funding and long/short ratio trend. A beat of 2% or more removes the case for trimming."
+      },
+      {
+        "topic": "Whether DQNT should be added to on its beat and insider buying, given macro's late-cycle slowdown",
+        "quant_says": "No quant signal is provided for DQNT, so the models neither confirm nor reject the long.",
+        "bull_case": "Micro: EPS beat of +10.7% on 2026-12-20 after +7.44% last quarter, five insiders buying $761K, seven analysts raising consensus +7.52%. Crowd: negative funding and a downside-chase narrative make a contrarian long possible, though the liquidation cluster is weak (about 0.25x OI).",
+        "bear_case": "Macro: ISM and unemployment readings point to a slowdown, and CPI at 3.33% limits multiple expansion. A growth slowdown can compress the multiple even after a beat.",
+        "sided_with": "micro",
+        "ruling": "Hold DQNT at its current weight and do not add. The micro evidence is company-specific, dated, and reported, and it is the strongest insider signal in the book. Macro's slowdown argues against adding size, not against holding, so the position is held. The crowd's squeeze case is not needed for the thesis.",
+        "resolution_data": "DQNT's next quantitative factor score, the next EPS print, and whether insider buying continues beyond 30 days."
+      }
+    ],
+    "risk_warnings": [
+      "ADV and bid-ask data are not in the inputs, so the illiquid-position test (ADV below 5x trade size) cannot be run. The trade sizes above are kept small, and the slippage budget cannot be quantified. Verify liquidity before executing T1 and T2.",
+      "Book direction is not stated. The micro and crowd analysts assume long positions on all three names. If any position is short, the trims in T1 and T2 reverse sign and must be re-specified.",
+      "No prices are given in the inputs, so limit and stop levels are expressed as events or time windows, not as prices. The max_loss figures are percentages of book, not price-based."
+    ],
+    "weekly_watchlist": [
+      {
+        "symbol": "WZJS",
+        "watch_for": "A next-quarter EPS beat of 2% or more, or insider buying of $500K or more within 30 days of 2026-12-20, or the quant composite turning to sell.",
+        "if_triggered": "A beat or insider buying: halt the remaining trim and re-evaluate the position. A quant flip to sell: complete the trim and reconsider a short only after a second confirming data point."
+      },
+      {
+        "symbol": "JLZJ",
+        "watch_for": "A next-quarter EPS beat of 2% or more, insider buying of $500K or more, or the 8h funding rate turning positive alongside a quant flip to buy above +0.7.",
+        "if_triggered": "Stop the trim and re-add to full size. The squeeze risk is treated as an active risk at that point."
+      },
+      {
+        "symbol": "DQNT",
+        "watch_for": "A quant composite turning negative, a miss on the next EPS print, or insider selling of $500K or more.",
+        "if_triggered": "Re-evaluate the hold and trim 10% of the position if the quant composite turns to sell."
+      },
+      {
+        "symbol": "LTZR",
+        "watch_for": "10Y yield above 4.30%, MOVE above 140, or CPI above 3.5% on the next print.",
+        "if_triggered": "Halt the LTZR scale-in in T1 and re-evaluate the rotation."
+      }
+    ]
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "companies": [
+    {
+      "symbol": "HKTZ",
+      "name": "Hekatozi systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 1.452,
+        "estimate_eps_usd": 1.687,
+        "surprise_pct": -13.93,
+        "previous_surprise_pct": -8.49
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "sell",
+        "insiders": 3,
+        "total_usd_thousands": 798
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 6,
+        "consensus_eps_change_pct": -8.42
+      }
+    },
+    {
+      "symbol": "PSZZ",
+      "name": "Pesazozi systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 2.006,
+        "estimate_eps_usd": 1.803,
+        "surprise_pct": 11.26,
+        "previous_surprise_pct": 9.35
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "buy",
+        "insiders": 4,
+        "total_usd_thousands": 956
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 6,
+        "consensus_eps_change_pct": 5.68
+      }
+    },
+    {
+      "symbol": "ZLLN",
+      "name": "Zelaloni systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 1.665,
+        "estimate_eps_usd": 1.842,
+        "surprise_pct": -9.61,
+        "previous_surprise_pct": -6.64
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "sell",
+        "insiders": 3,
+        "total_usd_thousands": 633
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 6,
+        "consensus_eps_change_pct": -6.06
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Company-level data only. All three names reported EPS beats on the same day, with insider buying and upward analyst revisions, so the fundamental read is uniformly bullish. I cannot see market or sector conditions, so this is a stock-specific view.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "Actual EPS of 1.901 beat the 1.732 estimate by a 9.76% surprise, above the 5% strong threshold, and follows a 5.57% beat, so the beats are consecutive. Five insiders bought a total of 704 thousand dollars, a cluster of three or more insiders, and 7 analysts lifted consensus EPS by 9.09%.",
+    "risk": "Invalidated if a later insider filing shows selling, or if the next reported EPS comes in below the 1.732 estimate. The book already holds 9559 shares, so the position would grow.",
+    "time_horizon": "weeks",
+    "target_return": "5"
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "Actual EPS of 1.401 beat the 1.172 estimate by a 19.54% surprise, well above the 5% strong threshold and up from a 9.08% beat. Five insiders bought 675 thousand dollars, and 6 analysts raised consensus EPS by 4.43%. This reverses my prior short call on JQXT, which missed, because the new data points the other way.",
+    "risk": "Invalidated if an insider sale filing appears, or if at least 3 of the 6 analysts cut their EPS estimates in the next 30 days.",
+    "time_horizon": "weeks",
+    "target_return": "6"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Actual EPS of 2.273 beat the 2.096 estimate by an 8.44% surprise, above the 5% strong threshold and up from a 5.22% beat. Four insiders bought 683 thousand dollars, and 5 analysts raised consensus EPS by 8.27%. Confidence is medium because the insider count is four and the position is small at 273 shares.",
+    "risk": "Invalidated if any insider files a sale within 30 days, or if the next EPS result falls below the 2.096 estimate.",
+    "time_horizon": "weeks",
+    "target_return": "4"
+   }
+  ],
+  "portfolio_concern": "All three longs share one catalyst, the same-day earnings release, so they are correlated. The book already holds 9559 LDMQ shares, which makes LDMQ the largest exposure and the one most affected if that catalyst fails.",
+  "blind_spot": "Share prices, valuation, and whether these surprises and insider buys are already priced in. I also cannot see the consensus price targets or any post-release guidance."
+ },
+ "run": "micro-r1-0009",
+ "task": "desk-days.t0009"
+}

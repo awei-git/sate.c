@@ -1,0 +1,70 @@
+{
+  "companies": [
+    {
+      "symbol": "RJJX",
+      "name": "Rejajoxi systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 1.984,
+        "estimate_eps_usd": 1.833,
+        "surprise_pct": 8.24,
+        "previous_surprise_pct": 6.31
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "buy",
+        "insiders": 4,
+        "total_usd_thousands": 874
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 4,
+        "consensus_eps_change_pct": 7.66
+      }
+    },
+    {
+      "symbol": "SVZD",
+      "name": "Sevazodi systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 2.393,
+        "estimate_eps_usd": 2.169,
+        "surprise_pct": 10.33,
+        "previous_surprise_pct": 6.62
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "buy",
+        "insiders": 3,
+        "total_usd_thousands": 952
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 6,
+        "consensus_eps_change_pct": 7.18
+      }
+    },
+    {
+      "symbol": "HZBQ",
+      "name": "Hezaboqi systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 1.798,
+        "estimate_eps_usd": 1.935,
+        "surprise_pct": -7.08,
+        "previous_surprise_pct": -5.86
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "sell",
+        "insiders": 4,
+        "total_usd_thousands": 782
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 5,
+        "consensus_eps_change_pct": -8.97
+      }
+    }
+  ]
+}

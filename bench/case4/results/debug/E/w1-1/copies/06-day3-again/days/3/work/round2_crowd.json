@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "I have no overlap with your names: QHQJ, QNTZ and HBQF are outside my crowd data, so I can neither confirm nor contest them. Your 4 of 5 record is the desk's best, and I take it seriously. My one caution is that QNTZ is a credit-spread long and your last QNTZ long missed, so I'd size it modestly. I have no positioning evidence on the rate names, so I'm leaving them to you.",
+   "micro": "On LDMQ we agree. Your high-conviction long rests on fundamentals (a wider EPS beat, an insider buy, upward revisions) that are independent of the crowd signal. I'm holding my long on crowd grounds, but yours is the stronger case. On JQXT I'm giving way. Your EPS improvement, insider buy and upward revisions are independent evidence, while my short rests only on crowding with a 3-of-7 crowd record and low conviction. On XKNP I'm also giving way. Deteriorating EPS, insider selling and downward revisions, with momentum still negative at -17.9, outweigh my low-conviction squeeze fade, though I note the negative funding and crowded shorts as squeeze risk."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "note": "held: my crowd fade and micro's fundamental long agree; micro's evidence is the stronger driver."
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "note": "gave way to micro: independent EPS, insider and revision support outweighs my low-conviction crowd fade."
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "note": "gave way to micro: fundamentals deteriorating with insider selling and negative momentum; squeeze risk noted."
+   }
+  ]
+ },
+ "failure": null
+}

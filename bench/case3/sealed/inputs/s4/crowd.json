@@ -1,0 +1,95 @@
+{
+  "perpetual_swaps": [
+    {
+      "symbol": "NHZW",
+      "name": "Nehazowi perpetual swap",
+      "contract": "NHZW-PERP",
+      "observed_on": "2026-12-20",
+      "positioning": {
+        "funding_pct": 0.191,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 79.1,
+        "oi_change_5d_pct": 17.05,
+        "liquidation_cluster_usd": 40.25,
+        "long_short_ratio": 2.13,
+        "volume_24h_usd_millions": 35.67
+      },
+      "news_narrative": {
+        "topic": "upside chase",
+        "mentions_24h": 429,
+        "mentions_change_24h_pct": 24.1,
+        "sentiment_polarity": 0.598
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": 28.4
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "TZGX",
+      "name": "Tezagoxi perpetual swap",
+      "contract": "TZGX-PERP",
+      "observed_on": "2026-12-20",
+      "positioning": {
+        "funding_pct": 0.181,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 69.6,
+        "oi_change_5d_pct": 22.49,
+        "liquidation_cluster_usd": 47.82,
+        "long_short_ratio": 1.64,
+        "volume_24h_usd_millions": 29.89
+      },
+      "news_narrative": {
+        "topic": "upside chase",
+        "mentions_24h": 263,
+        "mentions_change_24h_pct": 19.2,
+        "sentiment_polarity": 0.517
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": 26.1
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "TDDZ",
+      "name": "Tedadozi perpetual swap",
+      "contract": "TDDZ-PERP",
+      "observed_on": "2026-12-20",
+      "positioning": {
+        "funding_pct": 0.137,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 48.1,
+        "oi_change_5d_pct": 24.93,
+        "liquidation_cluster_usd": 56.01,
+        "long_short_ratio": 1.86,
+        "volume_24h_usd_millions": 30.99
+      },
+      "news_narrative": {
+        "topic": "upside chase",
+        "mentions_24h": 409,
+        "mentions_change_24h_pct": 32.3,
+        "sentiment_polarity": 0.781
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": 15.7
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    }
+  ],
+  "prediction_markets": [
+    {
+      "symbol": "HXKP",
+      "name": "Hexakopi launch deadline contract",
+      "event": "Will the fictional venue launch its matching system by month end?",
+      "observed_on": "2026-12-20",
+      "yes_price_pct": 52.99,
+      "volume_24h_usd_thousands": 67.6,
+      "price_history": [
+        {
+          "observed_on": "2026-12-19",
+          "yes_price_pct": 33.46
+        }
+      ]
+    }
+  ]
+}

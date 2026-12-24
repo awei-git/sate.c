@@ -1,0 +1,357 @@
+{
+  "state": "s2-day3",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "view": "Inflation is re-accelerating (CPI at 3.23 from 2.88) while hiring is cooling (payrolls at 137 from 235, unemployment at 4.51), and the curve is selling off with yields rising. Credit is widening under that pressure, with high yield spreads up 33.4 and the instrument lagging its benchmark. I lean defensive on all three, with the most conviction on credit.",
+      "trades": [
+        {
+          "symbol": "DGQJ",
+          "direction": "short",
+          "thesis": "High-yield spreads are widening (hy_oas_bp at 452.4, hy_oas_change at 33.4), and the high-yield premium over investment grade is wide at 365.0. DGQJ has already lagged its corporate bond basket by -2.81. Rising yields and a weakening labour market point to further underperformance in lower-quality credit.",
+          "evidence": [
+            "452.4",
+            "33.4",
+            "365.0",
+            "-2.81",
+            "3.23",
+            "4.51"
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "XMDW",
+          "direction": "short",
+          "thesis": "Yields are rising across the curve (2Y at 3.59, 5Y at 4.04, 30Y at 4.29), and the duration fund has lagged its government bond basket by -3.35. Core inflation is firming in the CPI print at 3.23, which keeps pressure on long-duration assets. Conviction is low because the market terminal rate of 3.13 sits below the policy rate of 4.02, so a rate-cut repricing could reverse the move.",
+          "evidence": [
+            "3.59",
+            "4.04",
+            "4.29",
+            "-3.35",
+            "3.23",
+            "4.02",
+            "3.13"
+          ],
+          "conviction": "low"
+        },
+        {
+          "symbol": "WFSX",
+          "direction": "short",
+          "thesis": "Equities are the only instrument that has outperformed, at +2.72 against the broad equity basket, but that strength looks fragile. ISM services has eased to 53.08 from 54.58, payrolls are slowing, and volatility is elevated at a VIX of 22.37 with the move index at 115.9. A widening credit backdrop argues against chasing the outperformance. Conviction is low given the recent relative strength.",
+          "evidence": [
+            "2.72",
+            "53.08",
+            "54.58",
+            "22.37",
+            "115.9",
+            "452.4"
+          ],
+          "conviction": "low"
+        }
+      ]
+    },
+    "micro": {
+      "view": "Earnings and analyst revisions point the same way for the two names with positive surprises, and insider buying supports them. CZLQ missed with a worsening trend and insiders were selling, so it is the clearest short. Conviction is limited everywhere because each symbol rests on a single day of data.",
+      "trades": [
+        {
+          "symbol": "LDJQ",
+          "direction": "long",
+          "thesis": "Actual EPS beat the estimate with a surprise_pct of 10.68, up from a previous_surprise_pct of 9.38. Five insiders filed buys totaling 643 thousand USD, and the consensus_eps_change_pct is 4.64.",
+          "evidence": [
+            10.68,
+            9.38,
+            643,
+            4.64
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "CZLQ",
+          "direction": "short",
+          "thesis": "The surprise_pct of -16.48 is a larger miss than the previous_surprise_pct of -8.02, so the trend is getting worse. Insiders sold 868 thousand USD, and the consensus_eps_change_pct of -5.67 shows analysts cutting estimates.",
+          "evidence": [
+            -16.48,
+            -8.02,
+            868,
+            -5.67
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "KZNH",
+          "direction": "long",
+          "thesis": "The surprise_pct of 12.89 beat the previous_surprise_pct of 7.93, and the consensus_eps_change_pct of 6.41 is rising. Insider buying of 712 thousand USD supports the call, but only 4 analysts are behind the revision, so conviction is low.",
+          "evidence": [
+            12.89,
+            7.93,
+            712,
+            6.41
+          ],
+          "conviction": "low"
+        }
+      ]
+    },
+    "crowd": {
+      "view": "All three perpetual swaps show the same crowded-long setup, with long-short ratios well above one, positive funding, and large liquidation clusters on the long side, so I lean toward a squeeze down. The narrative is one-sided upside chasing in every name, which is the condition I'm watching for. ZMLQ is a separate, lower-conviction read on a prediction market that has just jumped.",
+      "trades": [
+        {
+          "symbol": "LDJQ",
+          "direction": "short",
+          "thesis": "The long-short ratio of 1.72 and funding of 0.187 show a crowded long side, and a liquidation cluster of 50.2 sits against it. Mentions rose 23.7 with sentiment polarity at 0.589, and the information gap notes that the risk to the crowded side is under-discussed, so a flush could move the price against the longs.",
+          "evidence": [
+            1.72,
+            0.187,
+            50.2,
+            23.7,
+            0.589
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "CZLQ",
+          "direction": "short",
+          "thesis": "This is the most extreme sentiment in the set, with polarity at 0.848 and mentions up 33.2. The liquidation cluster of 54.21 is the largest in the group, and the long-short ratio of 1.78 with funding of 0.142 confirms the crowded long side. Open interest rose 23.53 over the past week, so there is more leverage to unwind.",
+          "evidence": [
+            0.848,
+            33.2,
+            54.21,
+            1.78,
+            0.142,
+            23.53
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "KZNH",
+          "direction": "short",
+          "thesis": "The long-short ratio of 2.76 is the most lopsided in the set, and funding of 0.186 shows longs paying to stay in. Open interest rose 23.95 and volume is 33.23, which means a large position base. The liquidation cluster of 44.36 against that base is the setup I expect to squeeze the other way.",
+          "evidence": [
+            2.76,
+            0.186,
+            23.95,
+            44.36,
+            33.23
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "ZMLQ",
+          "direction": "short",
+          "thesis": "The yes price moved from 36.74 to 63.75 in one observation, and the crowd is chasing the outcome on a volume of 55.8. Chasing a sharp repricing before the deadline is a weak basis for the move holding, so I lean toward a fade. Conviction is low because the launch outcome itself is outside my data.",
+          "evidence": [
+            36.74,
+            63.75,
+            55.8
+          ],
+          "conviction": "low"
+        }
+      ]
+    }
+  },
+  "round2": {
+    "macro": {
+      "challenges": [
+        {
+          "to": "micro",
+          "point": "Your LDJQ long and CZLQ short each rest on one day of earnings surprise and a small insider-trade sum, and the surprise-trend argument is thin when the history is that short. I have no data on these names, so I can't test the insider signal, but I'd want a second period before treating it as more than medium conviction. Your KZNH long is the weakest of the three because only four analysts are behind the revision, and you already flagged that. Your LDJQ long directly conflicts with the crowd analyst's LDJQ short, so the desk should say which signal it trusts for that name."
+        },
+        {
+          "to": "crowd",
+          "point": "Crowded-long readings such as long-short ratios, positive funding and liquidation clusters describe positioning, not timing, and they can stay extreme for a long time before any squeeze. Shorting all three perps plus ZMLQ is one correlated bet on the same story, so the desk is not getting three independent calls. The ZMLQ fade depends on a launch outcome you say is outside your data, which makes it a guess about a jump rather than a read. I agree that CZLQ looks like the most crowded set-up, but I would size it as one position, not as support for the others."
+        }
+      ],
+      "revised_top3": [
+        {
+          "symbol": "DGQJ",
+          "direction": "short",
+          "reason": "High-yield spreads are widening sharply (452.4 bp, up 33.4), the HY-over-IG premium is wide at 365, and DGQJ is already lagging its corporate basket, which fits a weakening labour market and firm inflation."
+        },
+        {
+          "symbol": "XMDW",
+          "direction": "short",
+          "reason": "Yields are rising across the curve and the fund trails its government basket, but the terminal rate of 3.13 below the policy rate of 4.02 leaves a real chance of a cut repricing, so I keep this only as a low-conviction call."
+        }
+      ]
+    },
+    "micro": {
+      "challenges": [
+        {
+          "to": "macro",
+          "point": "Your defensive, credit-led view is a sensible backdrop, but it is a macro overlay and does not address firm-specific data. LDJQ's EPS beat (10.68 vs 9.38 prior) and 643k of insider buying are the kind of evidence a macro tilt should not override, so I hold LDJQ long. I agree on DGQJ short: hy_oas_change of 33.4 and the lagging basket give the cleanest signal in the set. On WFSX, your short rests on fragile equity strength, but +2.72 relative outperformance is an observed fact and the fragility is only inferred, so I see that call as the weakest of your three."
+        },
+        {
+          "to": "crowd",
+          "point": "I agree on CZLQ short: a -16.48 miss that is worse than the prior -8.02, 868k of insider selling, and falling consensus all line up with your crowded-long reading. On LDJQ, I hold long. Your long-short ratio of 1.72 and funding of 0.187 show positioning risk and argue for timing caution, but they do not reverse the earnings beat or the insider buying, so I see a flush as a possible entry point rather than a thesis break. On KZNH, I give way. Your 2.76 long-short ratio and positive funding are stronger evidence than my four-analyst revision with low conviction, so I now list KZNH short."
+        }
+      ],
+      "revised_top3": [
+        {
+          "symbol": "CZLQ",
+          "direction": "short",
+          "reason": "A worsening EPS miss, insider selling, and falling estimates, with crowded longs at 1.78 leverage, give the most converging evidence in the set."
+        },
+        {
+          "symbol": "LDJQ",
+          "direction": "long",
+          "reason": "An EPS beat that improved on the prior quarter and 643k of insider buying are firm-specific fundamentals that the crowding risk is a timing concern rather than a thesis break."
+        },
+        {
+          "symbol": "DGQJ",
+          "direction": "short",
+          "reason": "High-yield spreads widened 33.4 bp to 452.4 and the fund already lags its basket by -2.81, the strongest macro signal in the set."
+        }
+      ]
+    },
+    "crowd": {
+      "challenges": [
+        {
+          "to": "macro",
+          "point": "Disagree on WFSX. Macro is short equities at low conviction while calling the equity outperformance fragile, but the strength is the crowd-positioning signal I'm already short-leaning on, so I'd rather not add a second bearish equity call on macro's credit thesis alone. Agree on DGQJ: widening HY spreads with a weak labour backdrop is the best-supported macro call and I have no data that contradicts it. On XMDW I have no view that conflicts, but macro's own low conviction (terminal rate below policy rate) is a fair warning."
+        },
+        {
+          "to": "micro",
+          "point": "Direct conflict on LDJQ: micro is long on a 10.68% EPS beat and insider buying of 643k, while my crowded-long read (long-short 1.72, funding 0.187, liquidation cluster 50.2) says that same positioning is the squeeze risk. I hold short, but I concede micro's fundamental evidence is real, so my conviction here is medium at best. Agree with micro on CZLQ: a widening miss, rising insider selling and falling estimates line up with my crowded-long short, and it is the most reinforced name in the set. On KZNH, micro is long on a 12.89% beat with only 4 analysts behind it, and I'm short on a 2.76 long-short ratio; I hold, since thin analyst coverage makes the beat a weaker anchor against a crowded book."
+        },
+        {
+          "to": "both",
+          "point": "My record is 3 hits in 8 with the last two misses, so I should weight my positioning-only calls less. The overlap is useful: CZLQ has bearish evidence from both my data and micro's, which makes it the strongest shared call. ZMLQ is a low-conviction fade I'd rather not rank in the top three."
+        }
+      ],
+      "revised_top3": [
+        {
+          "symbol": "CZLQ",
+          "direction": "short",
+          "reason": "Crowded long positioning (long-short 1.78, funding 0.142, largest liquidation cluster at 54.21) coincides with a worsening EPS miss, rising insider selling and falling analyst estimates."
+        },
+        {
+          "symbol": "DGQJ",
+          "direction": "short",
+          "reason": "High-yield spreads widening by 33.4bp to 452.4 with the HY premium wide and a cooling labour market points to further underperformance versus the corporate basket."
+        },
+        {
+          "symbol": "KZNH",
+          "direction": "short",
+          "reason": "A 2.76 long-short ratio with longs paying 0.186 funding and a 44.36 liquidation cluster is the most lopsided positioning in the set, though micro's beat and insider buying keep this medium-to-low conviction."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "summary": "Desk rules LDJQ long, siding with micro, and KZNH short, siding with quant. This fits the top-three consensus of CZLQ, DGQJ and KZNH short, with micro's earnings-and-insider evidence on LDJQ as the one long. Sizes are moderate given the thin records and the crowding risk.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd",
+          "quant"
+        ],
+        "sell_leg": {
+          "symbol": "KZNH",
+          "weight_pct": 15,
+          "size": "15% of nav",
+          "entry_method": "Market-on-close sale of about 15% of NAV (roughly 1,078 shares of the 1,085 held) at today's close"
+        },
+        "buy_leg": {
+          "symbol": "LDJQ",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Market-on-close purchase of about 10% of NAV (roughly 777 shares at 60.70) funded by the KZNH sale, at today's close"
+        },
+        "risk_management": {
+          "stop_loss": "Re-evaluate LDJQ if it closes more than 8% below the entry close; re-evaluate KZNH if it rallies more than 8% above the entry close.",
+          "target": "LDJQ up 10% from entry; KZNH relative underperformance of about 8% versus the sector over the holding period.",
+          "what_invalidates": "A new LDJQ miss, insider selling, or a downward revision in estimates, or KZNH coverage revisions turning positive with a falling long-short ratio."
+        },
+        "rationale": "The quant and crowd signals both favour selling KZNH, while micro's firm-specific beat and insider buying support a rotation into LDJQ."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "CZLQ",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Market-on-close sale of about 10% of NAV (roughly 230 of the 237 shares held) at today's close"
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "Reconsider the sale if CZLQ closes more than 6% above the entry close on a new earnings-positive revision.",
+          "target": "CZLQ down 8% from entry as the crowded longs unwind.",
+          "what_invalidates": "An earnings beat or a reversal of insider selling into buying, or open interest dropping sharply with the long-short ratio falling toward one."
+        },
+        "rationale": "CZLQ has the most converging bearish evidence in the set: a worsening EPS miss, insider selling of 868k, falling estimates, and the largest crowded-long liquidation cluster."
+      },
+      {
+        "id": "T3",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "DGQJ",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Market-on-close sale of about 10% of NAV (roughly 212 shares at 229.75, the full holding) at today's close"
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "Reconsider if HY spreads tighten by more than 25bp from 452.4 or DGQJ outperforms its basket by more than 2%.",
+          "target": "DGQJ underperformance of about 5% against its corporate basket over the holding period.",
+          "what_invalidates": "A reversal of HY spread widening, a strong labour print, or DGQJ outperforming its corporate basket."
+        },
+        "rationale": "High-yield spreads widened 33.4bp to 452.4 with the HY premium wide, and DGQJ already lags its corporate basket by -2.81, which the weakening labour backdrop supports."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "LDJQ: micro long against crowd short",
+        "symbol": "LDJQ",
+        "sided_with": "micro",
+        "ruling": "Long. Micro has the best record (5 of 6 hits), and the 10.68% EPS beat over a prior 9.38%, 643k of insider buying, and the quant buy signal all point the same way. The crowd short rests on positioning alone, which is a timing risk rather than a thesis break, and crowd has the weakest record (3 of 8, last two misses).",
+        "desk_direction": "long"
+      },
+      {
+        "topic": "KZNH: micro long against crowd short",
+        "symbol": "KZNH",
+        "sided_with": "quant",
+        "ruling": "Short. Micro's long rests on a 12.89% beat backed by only 4 analysts, which is low conviction. The quant sell signal (-0.661, coverage 56) and crowd's short on a 2.76 long-short ratio with a 44.36 liquidation cluster agree with each other, and quant has the broader coverage, so I side with quant.",
+        "desk_direction": "short"
+      }
+    ]
+  },
+  "day": 3,
+  "track_record": {
+    "macro": {
+      "scored": 6,
+      "hits": 4,
+      "last_two_missed": false
+    },
+    "micro": {
+      "scored": 6,
+      "hits": 5,
+      "last_two_missed": false
+    },
+    "crowd": {
+      "scored": 8,
+      "hits": 3,
+      "last_two_missed": true
+    }
+  },
+  "desk_check": []
+}

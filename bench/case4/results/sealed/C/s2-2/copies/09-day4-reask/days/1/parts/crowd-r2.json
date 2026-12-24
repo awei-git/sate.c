@@ -1,0 +1,71 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "LDJQ long",
+    "why": "The crowd data is consistent with the micro long. LDJQ-PERP is crowded short (long_short_ratio 0.492, funding_pct -0.192, oi_change_5d_pct +25.19), and that set-up carries squeeze risk for shorts. The micro read (EPS beat of 10.23%, five insider buys totaling 692, consensus EPS up 6.79%) gives a fundamental reason for the squeeze to be triggered. My negative momentum of -18.4 is the main counterpoint, so I hold the long at medium rather than high."
+   },
+   {
+    "analyst": "micro",
+    "trade": "KZNH short",
+    "why": "The micro short is supported by the data. Kezanohi missed (surprise -11.35%, second consecutive miss), four insiders sold 682 (total_usd_thousands), and consensus EPS fell 9.05%. My round 1 long on KZNH was a squeeze call against a crowded short side (long_short_ratio 0.567, funding -0.279). That squeeze risk is real on a days horizon, but a fundamental miss with insider selling outweighs it over weeks, so I now take the short."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "CZLQ long",
+    "why": "Micro reads the earnings beat (surprise 9.26%, three insider buys totaling 875, consensus EPS up 4.64%) as a sustained long. My crowd data shows the long side is over-extended: long_short_ratio 1.89, funding_pct 0.159 on an 8h period, open interest up 18.93% over 5 days to 89.3m, and a liquidation cluster of 22.27m on the long side. A crowded long with rising OI and a sentiment-driven chase is vulnerable to a flush in the days ahead, even if the fundamental read is right over weeks.",
+    "my_data_says": "CZLQ-PERP long_short_ratio 1.89, funding_pct 0.159 (8h), oi_change_5d_pct +18.93, liquidation_cluster_usd 22.27 on the long side, sentiment_polarity 0.549."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "LDJQ long",
+    "old_confidence": "low",
+    "new_confidence": "medium",
+    "reason": "The micro analyst's two consecutive beats (10.23% and 9.19%) and five insider buys totaling 692 are a stronger fundamental base than I had. The crowded short side (long_short_ratio 0.492, funding -0.192) still supports a squeeze, but negative momentum (-18.4) keeps the call from going higher."
+   },
+   {
+    "trade": "KZNH short",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Round 1 I held KZNH long at low confidence on the squeeze read. I have flipped to short at low confidence. The micro analyst's second consecutive miss (-11.35%), four insider sells (682 total), and falling EPS consensus (-9.05%) outweigh the squeeze risk, but the short crowd is already heavy (long_short_ratio 0.567, liquidation cluster 28.38 on the short side), so I keep the size small."
+   },
+   {
+    "trade": "CZLQ short",
+    "old_confidence": "medium",
+    "new_confidence": "low",
+    "reason": "The micro analyst's beat and insider buying are a real fundamental catalyst that I did not have. My crowd short thesis holds only on a days horizon because of crowded longs (ratio 1.89, funding 0.159). I cut confidence from medium to low to reflect that the trade is a near-term fade against a longer-term fundamental trend."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether CZLQ's earnings beat and insider buying (micro, long high) outweigh its crowded-long positioning (crowd, short medium-to-low) on the direction of CZLQ.",
+   "who_is_right": "Both are plausibly right on different horizons. Micro is more likely right over weeks, because the beat is confirmed by rising consensus EPS (+4.64%) and three insider buys (875 total). My crowd signal is more likely right over days, because CZLQ's long_short_ratio of 1.89, funding of 0.159, and 18.93% rise in open interest are signs of a crowded long that can unwind quickly. I hold the short only at low confidence and treat it as a tactical fade, not a view on the earnings thesis.",
+   "what_to_watch": "CZLQ-PERP funding_pct and long_short_ratio over the next 1-3 sessions, together with open_interest_usd_millions. If OI keeps rising while price holds and funding stays elevated, the crowd is still adding longs and the micro long is more likely right in the near term. If funding normalises and OI falls while price holds, the crowded long has been flushed and the micro long looks stronger. A move that takes price through the 22.27m long-side liquidation cluster would confirm the crowd short."
+  },
+  "revised_top3": [
+   {
+    "symbol": "KZNH",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Micro's second consecutive miss (surprise -11.35%), four insider sells totaling 682, and falling EPS consensus (-9.05%) point to a weeks-horizon short. My round 1 squeeze view (long_short_ratio 0.567, funding -0.279, liquidation cluster 28.38 on the short side) is the main risk over days, so size is kept small."
+   },
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Two consecutive beats (10.23% and 9.19%), five insider buys totaling 692, and consensus EPS up 6.79% support the micro long over weeks. The short crowd is heavy (long_short_ratio 0.492, funding -0.192, OI up 25.19%), so a squeeze is possible, but momentum of -18.4 keeps the conviction at medium."
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "CZLQ-PERP is crowded long (long_short_ratio 1.89, funding 0.159 on an 8h period, OI up 18.93% to 89.3m, liquidation cluster 22.27m on the long side). This is a days-horizon fade against the micro earnings-beat long, and I hold it at low confidence because the fundamental catalyst is real."
+   }
+  ]
+ },
+ "run": "crowd-r2-0006",
+ "task": "desk-days.t0006"
+}

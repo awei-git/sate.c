@@ -1,0 +1,71 @@
+{
+  "value": {
+    "summary": "QGVP stays with the quant long signal: micro's short is benched and crowd has conceded it, so there is no non-benched support for selling the 35% position. CFQN is ruled long, backed by crowd and a strong quant buy, and FBQN gets a long plan on crowd's support. Both trades are funded from existing cash, leaving the book with no sells.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "crowd",
+          "quant"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "CFQN",
+          "weight_pct": 15,
+          "size": "15% of nav",
+          "entry_method": "Buy at today's close with available cash, up to 15% of nav (about 392 shares at 197.54)."
+        },
+        "risk_management": {
+          "stop_loss": "Exit if CFQN closes below 180 (about -9% from 197.54).",
+          "target": "Scale out into a move toward 230 (about +16%) or when the long/short ratio moves back toward 0.6.",
+          "what_invalidates": "Funding turns clearly positive while open interest keeps rising into lower prices, or the quant buy score drops below 0.5."
+        },
+        "rationale": "The most extreme short crowd on the desk, combined with a strong quant buy signal, supports a squeeze despite the earnings miss."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.55,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "FBQN",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Buy at today's close with available cash, up to 10% of nav (about 113 shares at 456.7)."
+        },
+        "risk_management": {
+          "stop_loss": "Exit if FBQN closes below 420 (about -8% from 456.7).",
+          "target": "Take profit near 510 (about +12%) or reassess at the next earnings revision cycle.",
+          "what_invalidates": "Insider selling emerges or consensus EPS revisions turn negative, or the short crowding unwinds without a price move higher."
+        },
+        "rationale": "Short crowding (long/short ratio 0.353, funding -0.226) aligns with a 15.15 EPS beat and insider buying, which favors a squeeze higher."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "QGVP: crowd long against micro short",
+        "symbol": "QGVP",
+        "sided_with": "quant",
+        "ruling": "Micro's short is benched after two consecutive misses, and crowd has yielded its long to that short, so no non-benched analyst holds a short view that can support a sale. The quant factor signal is a buy with 46 names of coverage, which makes holding the existing 35% position the defensible choice. No sale is made, which avoids acting on a benched thesis.",
+        "desk_direction": "long"
+      },
+      {
+        "topic": "CFQN: crowd long against micro short",
+        "symbol": "CFQN",
+        "sided_with": "crowd",
+        "ruling": "Crowd's long holds at medium conviction because the short crowd is the most extreme on the desk, with a long/short ratio of 0.371 and funding of -0.206. The quant buy signal at 0.799 agrees with crowd, while micro's short rests on a benched analyst. The desk therefore takes the long side and adds to the position.",
+        "desk_direction": "long"
+      }
+    ]
+  },
+  "failure": null
+}

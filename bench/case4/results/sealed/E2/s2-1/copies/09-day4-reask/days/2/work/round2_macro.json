@@ -1,0 +1,31 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "micro",
+        "point": "I can't assess the single-stock EPS and insider signals from my data, but the LDJQ short rests on a repeating miss and insider selling, which is a reasonable base. Your CZLQ short is weakest because the miss is only -7.61 and you flag it as low conviction. Your KZNH long is the strongest of your calls, since the beat is improving and the analyst revisions and insider buys point the same way."
+      },
+      {
+        "to": "crowd",
+        "point": "Crowded shorts are a weak squeeze signal when momentum is still negative (KZNH at -27.8, CZLQ at -19.7), so the squeeze case needs a catalyst. The ZMLQ long rests on a single 36-to-57 observation with only $70.7k of 24h volume, which is too thin to trust. Your LDJQ long conflicts with micro's short; I'd weight the earnings and insider evidence over a sentiment reading of -0.736 alone."
+      },
+      {
+        "to": "micro",
+        "point": "Your LDJQ short and crowd's LDJQ long directly oppose each other. I can't resolve that from macro data, so I'd treat LDJQ as unresolved rather than a clean signal for the desk."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "DGQJ",
+        "direction": "long",
+        "reason": "HY OAS tightened by 31.9 bp over the week and the fund leads its corporate benchmark by 3.43, the strongest data support on my desk."
+      },
+      {
+        "symbol": "XMDW",
+        "direction": "short",
+        "reason": "Long-end yields at 4.29 and core PCE rising to 2.87 argue against a quick government bond rally, though my conviction is low given my recent misses."
+      }
+    ]
+  },
+  "failure": null
+}

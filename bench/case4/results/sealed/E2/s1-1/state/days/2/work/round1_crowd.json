@@ -1,0 +1,58 @@
+{
+  "value": {
+    "view": "Both perpetual swaps with crowded long positioning, QGVP and FBQN, carry large liquidation clusters against the crowded side, so I lean short on them. CFQN is the mirror case, with a crowded short, a larger liquidation cluster and negative funding, so I lean long. PVGX has jumped from its prior yes price, which looks like chasing, so I lean short with low conviction.",
+    "trades": [
+      {
+        "symbol": "QGVP",
+        "direction": "short",
+        "thesis": "Longs are heavily crowded, with a long_short_ratio of 2.78 and positive funding of 0.193. A liquidation cluster of 31.03 sits against the crowded longs, and the upside-chase narrative shows 443 mentions with polarity 0.755. That combination favors a long squeeze down.",
+        "evidence": [
+          2.78,
+          0.193,
+          31.03,
+          443,
+          0.755
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "CFQN",
+        "direction": "long",
+        "thesis": "Shorts are the crowded side, with a long_short_ratio of 0.467 and negative funding of -0.229. The largest liquidation cluster in the set, at 53.35, sits against those shorts, while the downside-chase narrative shows polarity of -0.535. The short crowd is exposed to a squeeze higher.",
+        "evidence": [
+          0.467,
+          -0.229,
+          53.35,
+          -0.535
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "FBQN",
+        "direction": "short",
+        "thesis": "Longs are crowded, with a long_short_ratio of 2.63 and funding of 0.206. A liquidation cluster of 39.8 sits against the longs, and the upside-chase narrative carries 421 mentions with polarity 0.757. Crowd positioning looks stretched relative to the thin volume of 17.23.",
+        "evidence": [
+          2.63,
+          0.206,
+          39.8,
+          421,
+          0.757,
+          17.23
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "PVGX",
+        "direction": "short",
+        "thesis": "The yes price moved from 33.06 on the prior observation to 48.43 now, a sharp run-up on modest volume of 46.1. That pattern looks more like chasing a deadline headline than a confirmed launch, so I expect partial reversion.",
+        "evidence": [
+          33.06,
+          48.43,
+          46.1
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

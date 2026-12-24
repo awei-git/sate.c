@@ -1,0 +1,58 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "XKNP short",
+    "why": "My macro data does not speak to XKNP directly, but it supports the direction. Unemployment rose to 4.56 on 2026-12-16 from 3.66 on 2026-11-18, NFP slowed to 177 thousand from 214 thousand, and HY OAS at 421.0 has not priced that labor weakness. A crowded long with positive funding is exposed if that repricing arrives. Micro's two consecutive misses (-8.16, then -11.67) and insider selling add company-level confirmation."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "XKNP short",
+    "why": "Crowd's long_short_ratio of 2.02, funding_pct of 0.138, and oi_change_5d_pct of 25.47 describe a crowded long. My data gives the same macro backdrop: credit is tight and volatility is 21.83 in contango, so a crowded long has little cushion if spreads reprice on the labor data. The idea is a short-horizon one, so I accept it as a tactical hedge rather than a regime call."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "LDMQ long",
+    "why": "A squeeze long into a weakening labor market goes against my regime call. Unemployment is up to 4.56 from 3.66, and the dovish futures bet (terminal 2.87 versus FFR 4.04 on 2026-12-16) depends on that weakness continuing. A short-covering rally in LDMQ does not change that backdrop, and micro's data shows two misses and insider sales.",
+    "my_data_says": "Unemployment 4.56 (2026-12-16, from 3.66 on 2026-11-18), NFP 177 thousand (2026-12-16), HY OAS 421.0 (2026-12-16) not yet repriced for labor weakness, and terminal 2.87 versus FFR 4.04 (2026-12-16). Macro risk is skewed toward further risk-off, which argues against a contrarian long."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "JQXT long",
+    "why": "A squeeze in JQXT would need a macro-neutral or risk-on path, and my data does not supply one. Credit has tightened (HY down 32.2 bp over 5 days) while labor is softening, so the path of least resistance is more downside, not a forced cover. I have no JQXT-specific data to rebut the short-interest argument, so this disagreement is about the macro setting, not the name.",
+    "my_data_says": "HY OAS 421.0 (2026-12-16, down 32.2 bp over 5 days) and unemployment 4.56 (2026-12-16) indicate that spreads are tight while the labor data weakens. That combination does not support a short squeeze as the base case."
+   }
+  ],
+  "conviction_changes": [],
+  "biggest_disagreement": {
+   "topic": "Direction of LDMQ: micro and macro are bearish, while crowd sees a short squeeze and goes long.",
+   "who_is_right": "Micro, with macro support. Micro's data shows two straight earnings misses (-8.13 now, -7.69 last quarter), three insiders selling, and consensus cuts. My macro data shows labor weakening while credit has not repriced, so there is no macro tailwind for a squeeze. Crowd's squeeze case is reasonable on positioning, but it lacks a catalyst and works against the regime I see.",
+   "what_to_watch": "HY OAS moving above roughly 450 bp, or unemployment printing above 4.6 in the next data release, would confirm the risk-off path and support the LDMQ short. A sustained fall in HY OAS below 400 bp, together with a stable or falling unemployment rate, would favor the squeeze view."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QHQJ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Unemployment of 4.56 (2026-12-16, up from 3.66) and a market terminal of 2.87 versus FFR 4.04 (2026-12-16) still favor duration if labor keeps weakening. Micro's misses and insider selling add to the case that activity is cooling. The risk is that CPI at 3.47 (2026-12-16) keeps long yields elevated, so I size this within the macro limit."
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Micro's earnings miss (-11.67) and consensus cut, together with crowd's crowded-long reading (long_short_ratio 2.02, oi_change_5d_pct 25.47), make a short the best-supported position across the desk. Macro labor weakness with unpriced spreads adds downside risk. The book's 355-share long makes this a partial hedge, not a pure bet."
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Micro's data (misses of -8.13 and -7.69, insider sales, consensus cut of -5.43) and macro's unpriced labor weakness both point to downside, so the short holds against crowd's squeeze idea. Confidence stays low because I have no company-level data, and the 8050-share long means this short only offsets part of the concentration risk."
+   }
+  ]
+ },
+ "run": "macro-r2-0004",
+ "task": "desk-days.t0004"
+}

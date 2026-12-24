@@ -1,0 +1,183 @@
+{
+ "artifact": {
+  "regime_consensus": "Macro and micro are benched today after two straight misses each, so only crowd is an active analyst, alongside the quant factor signal (CZLQ buy at +0.648, KZNH hold at +0.135). Macro reads a late-cycle slowdown: ISM Manufacturing 49.27, payrolls 154K, unemployment 4.46, and a 10Y yield of 3.87 down 14.5bp over 5 days. That supports duration. Core PCE at 3.23 and tight HY OAS at 440.5 limit how far the rally can run. Crowd flags crowded long books in LDJQ and CZLQ with positive funding and rising open interest. Overall: medium-conviction slowdown tilt, a partial trim of the crowded LDJQ long, and a modest duration add.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Trim crowded LDJQ long and rotate into XMDW duration",
+    "confidence": 0.5,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "crowd"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "LDJQ-PERP shows funding of 0.229 per 8h and a long_short_ratio of 2.71, so the long side is crowded, and the book holds 24.29% of nav in LDJQ. Crowd backs a partial trim, which the repeat EPS miss (-13.57%), five insiders selling $677K, and seven analysts cutting consensus 5.52% also support. The trim is sized to 5% of nav (390 shares) and the proceeds rotate into XMDW, which crowd also backs as a duration long on the 10Y at 3.87 and the 30Y at 4.56.",
+    "sell_leg": {
+     "symbol": "LDJQ",
+     "action": "trim",
+     "weight_pct": 5,
+     "entry_method": "limit at $58.00"
+    },
+    "buy_leg": {
+     "symbol": "XMDW",
+     "weight_pct": 4,
+     "entry_method": "limit at $300.00",
+     "entry_trigger": "immediate",
+     "rationale": "XMDW is a duration fund, so it captures the 10Y and 30Y rally directly. Rotating into it keeps the desk long the slowdown view without adding to the crowded LDJQ long. Crowd backs the direction and there is no quant signal against it."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "No hedge instrument on the desk. The LDJQ trim reduces concentration in the crowded long."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the 61-share XMDW add if the 10Y closes above 4.00% (about 13bp above 3.87), or if a strong NFP or ISM Services print reverses the slowdown. Buy back the 390 LDJQ shares if LDJQ closes above $63.00 (about 7.5% above the close).",
+     "target": "Take profit on XMDW at $303.53 (+2%) and re-evaluate. On LDJQ, re-evaluate at $56.24 (-4%) or when the next report confirms the miss.",
+     "max_loss": "XMDW: about 0.4% of book if XMDW falls 10%. LDJQ: opportunity cost only, about 0.5% of book if LDJQ rallies 10% on the trimmed 390 shares.",
+     "what_invalidates": "Insider buying by 2 or more insiders in LDJQ within 30 days of 2026-12-18, or a 10Y yield closing above 4.00%."
+    },
+    "risk": "A risk-on move with a stronger ISM Services print or core PCE re-acceleration lifts yields and undercuts XMDW, while LDJQ squeezes on upside-chase flows."
+   },
+   {
+    "id": "T2",
+    "title": "Add to CZLQ on earnings beat and quant buy signal",
+    "confidence": 0.5,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "quant"
+    ],
+    "factor_aligned": true,
+    "combined_thesis": "CZLQ beat with actual EPS 2.317 against 2.121 (surprise +9.24%), following a +8.22% beat last quarter, and four insiders bought $955K on 2026-12-18. The quant factor composite is buy at +0.648 across 39 factors, which is hard data and outweighs the crowd short, a low-confidence positioning call based on funding of 0.249 per 8h. The add is sized small at 3% of nav (65 shares) because the crowded long book adds reversal risk.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "CZLQ",
+     "weight_pct": 3,
+     "entry_method": "limit at $212.00",
+     "entry_trigger": "immediate",
+     "rationale": "CZLQ carries the strongest factor signal on the desk (buy, +0.648). Earnings and insider cluster both confirm the signal. The desk is not a crowd-driven long, so the add is kept small."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "No hedge instrument on the desk. Position size limits the exposure to the crowded CZLQ long book."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the 65-share CZLQ add if the close falls below $195.00 (about -7.4%), or if three or more analysts cut consensus within 30 days of 2026-12-18.",
+     "target": "Take profit at $221.00 (+5%) and re-evaluate. Re-check the factor score if it drops below +0.3.",
+     "max_loss": "About 0.2% of book at the $195.00 stop.",
+     "what_invalidates": "A downward consensus revision from 3 or more analysts within 30 days, or a quant factor action change from buy to sell."
+    },
+    "risk": "The crowded long book in CZLQ-PERP (long_short_ratio 2.27, OI up 27.12% over 5 days) can unwind through a liquidation cascade even if fundamentals hold."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "CZLQ",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T2",
+    "reasoning": "Quant buy (+0.648) plus a repeat EPS beat and $955K insider buying. Crowd's short is low confidence and rests on positioning, so the add stays at 3% of nav."
+   },
+   {
+    "symbol": "DGQJ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "No non-benched analyst has a current view on DGQJ, and macro's DGQJ calls are benched. Keep the 4.81% position unchanged."
+   },
+   {
+    "symbol": "KZNH",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The contested KZNH conflict is ruled for crowd, so no plan sells KZNH. Quant is hold (+0.135). Keep the 557-share position. Micro's short is benched and no buy is justified at low crowd confidence."
+   },
+   {
+    "symbol": "LDJQ",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Trim 390 shares (5% of nav) to cut crowded long exposure. The remaining 1506 shares keep a long position. Crowd backs the trim, and the EPS miss and insider selling corroborate it."
+   },
+   {
+    "symbol": "WFSX",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "No non-benched analyst takes a view on WFSX, and macro's WFSX calls are benched. The 17.68% weight is a concentration risk that should be reviewed if a backed view appears."
+   },
+   {
+    "symbol": "XMDW",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Crowd backs the duration long. The 10Y at 3.87 is down 14.5bp over 5 days, and rising unemployment supports a further rally. Add 61 shares (4% of nav) with the LDJQ proceeds."
+   },
+   {
+    "symbol": "ZMLQ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The book holds no shares. No non-benched analyst has backed a trade, and quant has no signal in the block."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "CZLQ: earnings beat and insider buying (micro long) versus crowded long funding and open interest (crowd short)",
+    "quant_says": "Buy, factor composite +0.648 across 39 factors.",
+    "bull_case": "A repeat EPS beat (+9.24%, after +8.22%), $955K insider buying by four insiders, and five analysts revising consensus up 8.83%.",
+    "bear_case": "CZLQ-PERP funding of 0.249 per 8h and long_short_ratio of 2.27 show a crowded long book with open interest up 27.12% over 5 days, which raises liquidation risk.",
+    "sided_with": "quant",
+    "ruling": "Quant is hard data and points to buy at +0.648, which outweighs the crowd's low-confidence positioning short. Micro is benched after two straight misses. The buy is kept small at 3% of nav with a $195 stop, so the crowded-book risk is bounded. No plan sells CZLQ.",
+    "resolution_data": "CZLQ-PERP funding turning negative, or long_short_ratio falling below 1.5 (confirms the crowd unwind). A close below $195.00 invalidates the add."
+   },
+   {
+    "topic": "KZNH: earnings miss and insider selling (micro short) versus crowded short squeeze risk (crowd long)",
+    "quant_says": "Hold, factor composite +0.135 across 38 factors. Neither buy nor sell.",
+    "bull_case": "Crowd: KZNH-PERP long_short_ratio 0.432 and funding -0.214 per 8h mean shorts are crowded and paying to hold, with a liquidation cluster of 51.45 that creates squeeze risk.",
+    "bear_case": "Micro: EPS miss of -6.67% (after -8.85%), three insiders selling $712K on 2026-12-18, and five analysts cutting consensus 7.09%. Micro is benched after two straight misses.",
+    "sided_with": "crowd",
+    "ruling": "Crowd is non-benched, and its squeeze call rests on positioning data the desk can see. Micro's short is benched. Quant is hold, so it gives no sell signal to override crowd. Crowd's long is low confidence, so no buy is added. No plan sells KZNH, and the existing 557 shares are held.",
+    "resolution_data": "Insider buying by 2 or more insiders within 30 days of 2026-12-18 (invalidates the squeeze hold) or an upward consensus revision by 3 or more analysts. A funding flip from negative toward positive alongside a rising price would support the squeeze view."
+   }
+  ],
+  "risk_warnings": [
+   "Both macro and micro are benched after two straight misses each. Only crowd and the quant factor signal back today's plans, so the book rests on one active analyst.",
+   "Credit spreads are tight (HY OAS 440.5 after a 48.7bp tightening over 5 days) while unemployment rises. If credit reprices, the book's long exposure in WFSX (17.68%) and LDJQ (24.29% before the trim) is exposed.",
+   "The book is concentrated in LDJQ and WFSX (about 42% of nav combined). The desk has no price, volume, or sector data to size the liquidity or correlation of those positions."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "XMDW",
+    "watch_for": "10Y closing above 4.00%, or the next ISM Manufacturing print or weekly jobless claims reversing the slowdown read.",
+    "if_triggered": "If the 10Y closes above 4.00%, exit the XMDW add. If ISM moves back above 50, re-evaluate the duration long."
+   },
+   {
+    "symbol": "LDJQ",
+    "watch_for": "Insider buying by 2 or more insiders within 30 days of 2026-12-18, or the next report showing a reversal of the miss. Also a close above $63.00.",
+    "if_triggered": "Buy back the 390-share trim (T1 sell leg) and revisit the short."
+   },
+   {
+    "symbol": "CZLQ",
+    "watch_for": "CZLQ-PERP funding turning negative, long_short_ratio falling below 1.5, or a close below $195.00.",
+    "if_triggered": "A close below $195.00 exits the T2 add. Funding turning negative confirms the crowd unwind and warrants a review of the add."
+   },
+   {
+    "symbol": "KZNH",
+    "watch_for": "Insider buying by 2 or more insiders within 30 days of 2026-12-18, or an upward consensus revision by 3 or more analysts. Alternatively a funding flip toward positive with a rising price.",
+    "if_triggered": "Insider buying or an upward revision means the micro short is invalidated, so keep the hold. A funding flip with a rising price supports the crowd squeeze view and a possible add at low confidence."
+   },
+   {
+    "symbol": "WFSX",
+    "watch_for": "Any non-benched analyst taking a view on WFSX, or credit spreads widening sharply from HY OAS 440.5.",
+    "if_triggered": "Review the 17.68% weight against the new view and the credit backdrop, and trim only on a backed signal."
+   }
+  ]
+ },
+ "run": "cio-0028",
+ "task": "desk-days.t0028"
+}

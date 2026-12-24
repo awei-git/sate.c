@@ -1,0 +1,97 @@
+{
+ "task_id": "desk-days.t0010",
+ "agent": "crowd-r1",
+ "run_id": "crowd-r1-0010",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Crowd positioning is lopsided: LDMQ (long_short_ratio 2.42, funding 0.169 per 8 hours) and XKNP (long_short_ratio 2.43, funding 0.272) are crowded long on upside chases, while JQXT is crowded short (long_short_ratio 0.352, funding -0.136) on a downside chase. Only four of the seven symbols have crowd data, so I make four calls rather than five. HBQF, QNTZ and QHQJ are held in the book but have no data here, so I make no call on them.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "XKNP-PERP is crowded long: long_short_ratio is 2.43, funding is 0.272 per 8 hours, and open interest rose 26.69 over 5 days to 58.1 million USD. Sentiment polarity of 0.846 on 351 mentions with a liquidation cluster of 38.53 million USD raises the odds of a long-side flush. Our last XKNP short scored as a hit.",
+    "risk": "A continued upside chase with sentiment staying above 0.8 could keep funding elevated and push the price higher before any flush.",
+    "time_horizon": "days",
+    "target_return": "-5"
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "LDMQ-PERP is crowded long: long_short_ratio is 2.42 and funding is 0.169 per 8 hours, with open interest up 14.25 over 5 days to 33.6 million USD. The liquidation cluster of 20.28 million USD sits against the crowded side, and mentions rose 42.1 percent to 172 on an upside chase. This is also a hedge against our 9559-share LDMQ long; our last LDMQ long missed.",
+    "risk": "A squeeze higher with mentions still climbing could extend the upside chase, and the hedge would lose against the existing long.",
+    "time_horizon": "days",
+    "target_return": "-4"
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "JQXT-PERP is crowded short: long_short_ratio is 0.352 and funding is -0.136 per 8 hours, while the liquidation cluster of 45.3 million USD sits on the short side. Sentiment of -0.731 on 442 mentions and momentum of -29.5 make the downside chase look stretched, so a squeeze is plausible. Our last JQXT long scored as a hit.",
+    "risk": "Downside momentum may continue, with 442 mentions and a sentiment of -0.731 pushing the price lower before any squeeze.",
+    "time_horizon": "days",
+    "target_return": "5"
+   },
+   {
+    "symbol": "RVQS",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "The launch contract's yes price rose from 34.64 to 40.08 in a day on a 24-hour volume of 65.6 thousand USD. A launch-by-month-end outcome looks priced on momentum rather than confirmed progress, so the yes side looks crowded.",
+    "risk": "A launch announcement before month end would resolve the contract yes and erase the short.",
+    "time_horizon": "days",
+    "target_return": "-10"
+   }
+  ],
+  "portfolio_concern": "The 9559-share LDMQ long sits against a crowded long side with a liquidation cluster of 20.28 million USD, so a long-side flush would hit the largest position directly. The HBQF, QNTZ and QHQJ holdings have no crowd data here, so I cannot assess their risk.",
+  "blind_spot": "I cannot see spot flows, order book depth, or fundamentals, so I cannot tell whether the crowded positioning will unwind or whether the liquidation clusters will actually be hit."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003266,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 17.254379749298096,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "3dd653ab6a5b5c69",
+    "outcome": "ok",
+    "elapsed_s": 0.05771493911743164,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "69e9de462e11a82f",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

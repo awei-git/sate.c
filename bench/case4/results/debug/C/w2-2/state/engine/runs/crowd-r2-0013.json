@@ -1,0 +1,103 @@
+{
+ "task_id": "desk-days.t0013",
+ "agent": "crowd-r2",
+ "run_id": "crowd-r2-0013",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "LZJV long",
+    "why": "My crowd data shows LZJV-PERP crowded short (long_short_ratio 0.481, funding_pct -0.132, liquidation_cluster_usd 30.59 on the short side, sentiment_polarity -0.862). Micro's beat (7.32% surprise, up from 5.35) and six upward revisions (+6.29%) give a catalyst that can force shorts to cover. The crowd setup supports the long, though the surprise is modest and the squeeze could fail if the 5.35 prior-quarter level fades."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "FXNM long",
+    "why": "Micro sees a strong, repeated beat with insider buying, but the crowd data shows FXNM is the most crowded long in the set. Funding and leverage are stretched, so the near-term risk is a long-liquidation cascade, not a clean continuation.",
+    "my_data_says": "FXNM-PERP funding_pct 0.278 per 8h, long_short_ratio 2.14, liquidation_cluster_usd 20.52 on the long side, mentions_change_24h_pct 21.8, momentum_5d_index_points 28.9. The book also holds 3385 FXNM shares, the largest position, so a cascade would hit it first."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "LZJV long",
+    "old_confidence": "low",
+    "new_confidence": "medium",
+    "reason": "Micro's data (EPS beat, four insider buys totaling 836, six analyst revisions) is a real catalyst that runs in the same direction as the crowd's squeeze setup. Two independent signals now point up, though the surprise is only 7.32%."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether FXNM should be long on the 2026-12-17 earnings beat (micro) or short into crowded positioning (crowd).",
+   "who_is_right": "Micro is probably right on fundamentals over weeks, since the beat, insider buying and revisions are strong and repeated. The crowd is more likely right on the next few sessions, because funding and long_short_ratio are extreme and liquidation clusters sit on the long side. A fade is a short-horizon trade, and micro's thesis is not refuted by it.",
+   "what_to_watch": "FXNM-PERP funding_pct and long_short_ratio over the next 1 to 3 sessions, the next-day excess return after the 2026-12-17 print (micro's own failure test), and whether liquidation_cluster_usd of 20.52 is hit."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LZJV",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "LZJV-PERP is crowded short (long_short_ratio 0.481, funding_pct -0.132, liquidation_cluster_usd 30.59 on the short side, sentiment_polarity -0.862). Micro's 7.32% EPS beat and six upward revisions supply a catalyst for a squeeze. Fails if the next-day excess return is at or below zero or momentum_5d_index_points (-19.1) keeps falling."
+   },
+   {
+    "symbol": "FXNM",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Reduced-size fade of the most crowded long: funding_pct 0.278, long_short_ratio 2.14, liquidation_cluster_usd 20.52. Micro's beat is real, so this is a short-horizon positioning trade, not a call against the fundamentals. The position is sized small because the book already holds 3385 FXNM shares. Fails if mentions and momentum keep running (mentions_change_24h_pct 21.8, momentum 28.9) without liquidations."
+   },
+   {
+    "symbol": "XDMN",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "The launch-deadline contract YES price rose from 37.26 to 45.8 on volume_24h_usd_thousands 68.3, so the crowd is buying the launch. The move is a single-day jump on thin volume and the price is still under 50, so confidence stays low. Fails if the venue misses the month-end deadline or the contract price reverses below 37.26."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003528,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 16.62875008583069,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "b39703c98017e931",
+    "outcome": "ok",
+    "elapsed_s": 0.0711822509765625,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "bd8785b22f381279",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

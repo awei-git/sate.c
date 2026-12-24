@@ -1,0 +1,15 @@
+# One model for every agent: the small model of the case, called as bench/case3/call_model.py
+# calls it.
+models:
+  - {id: small, provider: claude-cli, model: claude-haiku-5-5, version: "5.5", family: claude,
+     effort: low, timeout_s: 300}
+# A run with nothing asked again makes 38 model calls: the chair 8, each round-1 analyst 3, each
+# round-2 analyst 4, the synthesizer 9. The caps leave room for about twice that.
+budget:
+  - {dimension: money_usd, warning: 0.25, hard_cap: 0.5}
+  - {dimension: model_calls, warning: 60, hard_cap: 80}
+  - {dimension: attempts, warning: 16, hard_cap: 30}
+  - {dimension: tool_calls, warning: 60, hard_cap: 90}
+  - {dimension: delegations, warning: 14, hard_cap: 21}
+regression: {select: 10}
+claim_window_s: 600

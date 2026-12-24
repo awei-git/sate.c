@@ -1,0 +1,46 @@
+{
+  "value": {
+    "view": "Hot inflation with firm payrolls points to higher yields and wider credit spreads, which hurts duration and credit holdings. Equities are the least clear: calm volatility and resilient services offset a sector fund that is already lagging.",
+    "trades": [
+      {
+        "symbol": "LVPZ",
+        "direction": "short",
+        "thesis": "Core PCE rose to 3.36 and CPI to 3.88 from 2.98, and the 10-year-tenor yield_pct is 4.01 with yields still rising. Rates pressure should keep the duration fund lagging its government basket, which it already does at -2.07.",
+        "evidence": [
+          3.36,
+          3.88,
+          2.98,
+          4.01,
+          -2.07
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "ZZPG",
+        "direction": "short",
+        "thesis": "HY OAS widened by 36.6 bp while IG OAS sits at 114.0, so credit risk premia are repricing. The corporate bond fund is already trailing at -1.69, and further spread widening should keep it behind its basket.",
+        "evidence": [
+          36.6,
+          114.0,
+          -1.69
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "BXMN",
+        "direction": "short",
+        "thesis": "The sector fund trails the broad equity basket at -3.19. Rising yields at 4.01 and HY OAS at 349.3 are headwinds, though ISM services at 53.4, payrolls at 194 and VIX at 17.23 provide support, so conviction is low.",
+        "evidence": [
+          -3.19,
+          4.01,
+          349.3,
+          53.4,
+          194,
+          17.23
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

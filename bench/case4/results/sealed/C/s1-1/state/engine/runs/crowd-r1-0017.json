@@ -1,0 +1,79 @@
+{
+ "task_id": "desk-days.t0017",
+ "agent": "crowd-r1",
+ "run_id": "crowd-r1-0017",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Crowd positioning is split and crowded: CFQN is chasing upside with a long_short_ratio of 2.29 and funding of 0.168, while QGVP and FBQN are chasing downside with ratios below 0.5, so each side has a liquidation cluster that could cascade the other way.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "CFQN",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "CFQN-PERP (perpetual swap, 8-hour funding period) is crowded long: long_short_ratio is 2.29, funding_pct is 0.168, and open_interest_usd_millions rose 18.89 over 5 days with liquidation_cluster_usd of 34.66 sitting on the long side. The upside-chase narrative (mentions_24h 377, sentiment_polarity 0.644) is the kind of setup that reverses when the cluster is hit. This also corrects my earlier d1-crowd-1 long on CFQN, which missed.",
+    "risk": "A continued upside chase could push through the 34.66 liquidation cluster and squeeze the short. The desk already holds 152 CFQN long, so this call partly offsets that position rather than adding exposure.",
+    "time_horizon": "days",
+    "target_return": "3"
+   },
+   {
+    "symbol": "PVGX",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "The PVGX prediction market (launch deadline contract) moved from yes_price_pct 33.34 on 2026-12-16 to 47.52 today, with volume_24h_usd_thousands at 41.5. The price is still below even odds, so the move looks like it is building on new information rather than being fully priced. This is the same pattern as my d2-crowd-2 long, which hit.",
+    "risk": "A binary outcome: if the venue misses its month-end launch, the contract resolves to zero. The volume of 41.5 is thin, so the price could also swing back on small flows.",
+    "time_horizon": "days",
+    "target_return": "5"
+   }
+  ],
+  "portfolio_concern": "The book holds 291 QGVP long while the crowd is heavily short (long_short_ratio 0.479, funding -0.169, oi_change_5d_pct 21.36, liquidation_cluster_usd 55.1 on the short side). A squeeze could help the position, but a further downside chase would hurt it, and the crowd data cannot tell these apart. The 152 CFQN long also conflicts with the CFQN short call above.",
+  "blind_spot": "Spot flows, order book depth, and fundamentals for the venue behind PVGX. I can't see whether the liquidation clusters will actually be hit, or whether the crowd is pricing anything beyond the narrative."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.002668,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 12.33585000038147,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "21433e600fced013",
+    "outcome": "ok",
+    "elapsed_s": 0.06398200988769531,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "8d6ca68f4acecf3c",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

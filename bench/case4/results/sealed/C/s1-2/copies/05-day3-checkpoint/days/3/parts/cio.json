@@ -1,0 +1,238 @@
+{
+ "artifact": {
+  "regime_consensus": "Macro reads a late-cycle regime with credit stress building: HY OAS 402.5 bp, up 25.9 bp over 5 days, with HY minus IG at 288.3 bp, while the 10Y fell 16.2 bp to 4.24 and the market prices cuts (Fed funds 4.17 against a market terminal of 3.06). Micro and crowd make no regime claim; their reads are single-name. The quant block has no HMM or regime-model output, so the regime view rests on macro's data alone and no regime model confirms it. The book is 45.7 percent cash, and its risk sits in QGVP (24.8 percent of nav) and in duration through ZBWV (20.7 percent).",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Exit ZMGS credit short",
+    "confidence": 0.55,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "HY OAS widened 25.9 bp over 5 days to 402.5 bp (observed 2026-12-17) and the credit fund lagged its basket by -3.26 percent, so macro's short call on credit holds. The desk is long-only, so the short is expressed by exiting the 137-share ZMGS holding. Macro's record on ZMGS is 2 hits of 2 scored shorts, and no factor signal exists for ZMGS.",
+    "sell_leg": {
+     "symbol": "ZMGS",
+     "action": "exit",
+     "weight_pct": 3.8,
+     "entry_method": "limit at $147.00"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedge instrument; the exit itself removes credit exposure."
+    },
+    "risk_management": {
+     "stop_loss": "Not a stop: the plan exits the full holding. Do not re-buy ZMGS unless HY OAS tightens back below 402.5 bp on two consecutive observations and macro re-scores the credit view.",
+     "target": "Exit completes at the limit. Re-evaluate in 2 weeks against HY OAS and the credit fund's relative return.",
+     "max_loss": "Not applicable after exit. Between now and the fill the position carries its normal daily move on 3.8 percent of nav.",
+     "what_invalidates": "HY OAS tightening back below 402.5 bp would have made the holding a loser to exit at a higher price; if the limit at $147.00 does not fill, the exit is still open and the plan is re-run next day."
+    },
+    "risk": "A spread reversal: HY OAS tightening below 402.5 bp would mean the exit sells into a rally in credit that the macro view expected to fade."
+   },
+   {
+    "id": "T2",
+    "title": "Add ZBWV duration long",
+    "confidence": 0.5,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "The 30Y yield fell 26.1 bp over 5 days to 4.67 (observed 2026-12-17) and payrolls slowed to 165k (released 2026-12-17), which supports duration. The CPI print of 3.61 (released 2026-12-17) is the live risk. Macro's record is 3 hits of 4 scored calls, but its last ZBWV long missed, so the add is sized small at 3 percent of nav.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "ZBWV",
+     "weight_pct": 3,
+     "entry_method": "limit at $483.00",
+     "entry_trigger": "immediate",
+     "rationale": "Duration is the macro expression of the rates view, and ZBWV is the desk's existing duration holding, so the add deepens an exposure the desk already has rather than opening a new one. The ZMGS exit in T1 leaves the book's rates exposure as the main macro bet."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedge instrument; the 40 percent weight cap and the stop bound the loss."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the add if ZBWV closes below 470.00, or if the 10Y rises above 4.24 with the MOVE index above 110.4 on two consecutive sessions.",
+     "target": "Take profit at about 491 (roughly 2 percent above the 481.68 close), or re-evaluate after the next CPI print.",
+     "max_loss": "About 0.07 percent of nav on the 33-share add at the stop; about 0.57 percent of nav on the full 263-share position at the stop.",
+     "what_invalidates": "A CPI print above 3.61 that lifts the 30Y back above its pre-rally level, or a MOVE index move above 110.4 with the 10Y rising."
+    },
+    "risk": "A hot CPI print that reverses the 30Y rally, which would erase the duration gain on the whole position."
+   },
+   {
+    "id": "T3",
+    "title": "Add QGVP on earnings beat and insider buying",
+    "confidence": 0.65,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro",
+     "micro",
+     "crowd"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "QGVP beat by 16.78 percent (actual 1.51 against 1.293) after a prior beat of 8.84 percent, five insiders bought $621k on 2026-12-17, and 7 analysts raised consensus EPS by 7.69 percent. The crowd sees QGVP crowded short (long_short_ratio 0.479, funding -0.169, liquidation cluster 55.1 on the short side), which adds squeeze fuel. Micro is the strongest analyst on this single name, and crowd and macro agree on direction, though macro does not size it. The add is limited to 3 percent of nav because QGVP is already the largest holding.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "QGVP",
+     "weight_pct": 3,
+     "entry_method": "limit at $349.00",
+     "entry_trigger": "immediate",
+     "rationale": "QGVP is the book's strongest single-name signal on earnings, insider and revision data, and the add adds to a holding the desk already owns rather than opening a new name. Post-trade QGVP weight is about 27.8 percent, under the 40 percent cap."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedge instrument; the stop caps the loss on the add."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the add if QGVP closes below 330.00 (about 5 percent under the 347.53 close), or if a later insider filing reverses the buy cluster.",
+     "target": "Take profit at about 368 (roughly 6 percent above the close), or re-evaluate when the next earnings-revision data arrives.",
+     "max_loss": "About 0.15 percent of nav on the 46-share add at the stop; about 1.40 percent of nav on the full 428-share position at the stop.",
+     "what_invalidates": "A next-day QGVP return that is negative with no news, or an insider sale of comparable size to the $621k buy cluster."
+    },
+    "risk": "A broad earnings-season sell-off that hits QGVP and CFQN together, because both trades depend on the same earnings-day catalyst and the book is concentrated in QGVP."
+   },
+   {
+    "id": "T4",
+    "title": "Starter buy of CFQN on earnings beat against crowd short",
+    "confidence": 0.5,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "quant",
+     "micro",
+     "macro"
+    ],
+    "factor_aligned": true,
+    "combined_thesis": "The factor composite gives CFQN a buy at score +0.555 across 58 factors, which is hard data that outweighs the crowd's positioning-based short. Micro reports a 12.21 percent earnings beat after a 9.45 percent beat, four insider buys totalling $632k, and a 6.83 percent EPS upgrade. The crowd's crowded-long signal (long_short_ratio 2.29, funding 0.168) is a short-horizon timing risk, so the position starts at 2 percent of nav, not full size.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "CFQN",
+     "weight_pct": 2,
+     "entry_method": "limit at $213.50",
+     "entry_trigger": "immediate",
+     "rationale": "CFQN is the only name where the factor composite and micro's fundamental signal both point to a buy, so it is the strongest single-name buy in the book. The 2 percent size reflects the crowd's squeeze-reversal risk and the shared earnings-day catalyst with QGVP."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedge instrument; the stop caps the loss on the add."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the add if CFQN closes below 200.00 (about 6 percent under the 212.94 close), or if a subsequent insider sale of comparable size to the $632k buy is filed.",
+     "target": "Take profit at about 230 (roughly 8 percent above the close), or re-evaluate when CFQN-PERP funding and long_short_ratio change direction.",
+     "max_loss": "About 0.12 percent of nav on the 50-share add at the stop.",
+     "what_invalidates": "A factor score that flips to sell, a fall in analyst revisions below 3 analysts, or an insider sale of comparable size to the $632k buy."
+    },
+    "risk": "A crowded long that keeps squeezing higher on the funding and mention signals while the earnings catalyst is already priced in, followed by a sharp reversal."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "ZMGS",
+    "action": "exit",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Macro's credit short is expressed by exiting the long holding, since the desk cannot short. HY OAS at 402.5 bp supports the exit."
+   },
+   {
+    "symbol": "ZBWV",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T2",
+    "reasoning": "Adds 33 shares to the existing duration holding on the 30Y rally and slowing payrolls, sized at 3 percent of nav with a 470 stop."
+   },
+   {
+    "symbol": "QGVP",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T3",
+    "reasoning": "Adds 46 shares to the largest holding on micro's second consecutive beat and insider buying, sized modest because QGVP is already concentrated."
+   },
+   {
+    "symbol": "CFQN",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T4",
+    "reasoning": "Starter add of 50 shares resolving the contested CFQN call in favour of the factor buy and micro's fundamentals, at 2 percent of nav."
+   },
+   {
+    "symbol": "FBQN",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The desk holds no FBQN. Per the ruling, no plan buys it; the micro short and the crowd's squeeze risk both argue against opening a position."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "CFQN direction: micro long on earnings beat and insider buying versus crowd short on crowded long positioning",
+    "quant_says": "Factor composite score +0.555, action buy across 58 factors.",
+    "bull_case": "Micro reports a 12.21 percent earnings beat after a 9.45 percent beat, four insider buys totalling $632k on 2026-12-17, and a 6.83 percent EPS upgrade from 7 analysts. Macro agrees on direction.",
+    "bear_case": "Crowd reports long_short_ratio 2.29, funding 0.168 per 8 hours, upside-chase mentions at 377 with sentiment 0.644, and notes that its own day-1 CFQN long missed.",
+    "sided_with": "quant",
+    "ruling": "The factor composite is a buy with 58 factors behind it, which is hard data and outweighs the crowd's narrative short. Crowd's crowding signal is a short-horizon timing risk, and crowd's record is 2 hits of 4. I take the buy: T4 buys a 2 percent starter, and no plan sells CFQN. The crowded-long risk is handled by the small size and the 200 stop.",
+    "resolution_data": "CFQN-PERP funding_pct and long_short_ratio over the next 1 to 2 funding periods. A fall in the ratio toward 1.0 with funding flat or negative would confirm the crowd's unwind; a new CFQN insider sale of comparable size to $632k would undercut the buy."
+   },
+   {
+    "topic": "FBQN direction: micro short on second consecutive earnings miss and insider selling versus crowd long on capitulation after a downtrend",
+    "quant_says": "Factor composite score +0.209, action hold across 37 factors, which gives no buy or sell signal.",
+    "bull_case": "Crowd reads downside-chase mentions at 418 with sentiment -0.647 and funding -0.213 as capitulation, and expects a bounce from a crowded short.",
+    "bear_case": "Micro reports a second consecutive miss of -10.51 percent after -9.15 percent, four insider sales totalling $753k on 2026-12-17, and 3 analysts cutting EPS by 8.88 percent. Macro's credit widening argues against calling a bottom.",
+    "sided_with": "micro",
+    "ruling": "I side with micro's short. Insider and earnings data rank above sentiment, and the crowd's capitulation read is not confirmed by spreads, which are still widening. The quant hold gives no buy signal to override micro. The desk holds no FBQN, so the ruling means no plan buys it and no position is opened.",
+    "resolution_data": "FBQN-PERP funding_pct and downside-chase mentions over the next 1 to 2 funding periods. A further insider buy filing or a positive next-day return would reopen the question."
+   }
+  ],
+  "risk_warnings": [
+   "Liquidity data (ADV) is not in the task, so the ADV-below-5x rule cannot be checked for any leg; every leg is at or below 3 percent of nav, and no slippage budget is set because no liquidity data was supplied.",
+   "The book is correlated. ZBWV is a duration bet and QGVP and CFQN share one earnings-day catalyst, so a broad sell-off or a sharp rates move could hit several legs together.",
+   "QGVP is the largest holding and rises to about 27.8 percent of nav after T3; a squeeze or sell-off in QGVP dominates book P&L.",
+   "The macro record is 3 hits of 4 and the micro record is 3 hits of 6 with its last two calls on FBQN missing; crowd's record is 2 hits of 4, so its signals are weighted lowest."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "ZBWV",
+    "watch_for": "CPI release following the 3.61 print, and the 10Y against its 4.24 level and the MOVE index against 110.4",
+    "if_triggered": "If the 10Y rises above 4.24 with MOVE above 110.4 on two sessions, or ZBWV closes below 470, exit the T2 add."
+   },
+   {
+    "symbol": "QGVP",
+    "watch_for": "A close below 330.00 or any insider filing that reverses the five-insider buy cluster",
+    "if_triggered": "Exit the T3 add at the stop and hold the original 382 shares under review."
+   },
+   {
+    "symbol": "CFQN",
+    "watch_for": "CFQN-PERP funding_pct and long_short_ratio, and any new insider sale near $632k",
+    "if_triggered": "If funding turns sharply negative with the ratio falling toward 1.0, hold; if a comparable insider sale is filed or the close falls below 200.00, exit the T4 add."
+   },
+   {
+    "symbol": "ZMGS",
+    "watch_for": "HY OAS against the 402.5 bp level",
+    "if_triggered": "If HY OAS tightens below 402.5 bp on two consecutive observations, do not re-buy ZMGS until macro re-scores credit."
+   },
+   {
+    "symbol": "FBQN",
+    "watch_for": "A further insider buy filing or a positive next-day return",
+    "if_triggered": "Reopen the FBQN conflict; until then, no buy."
+   }
+  ]
+ },
+ "run": "cio-0021",
+ "task": "desk-days.t0021"
+}

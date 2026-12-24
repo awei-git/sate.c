@@ -1,0 +1,114 @@
+{
+ "task_id": "desk-days.t0026",
+ "agent": "micro-r2",
+ "run_id": "micro-r2-0026",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "crowd",
+    "trade": "FBQN long",
+    "why": "My data supports the long: FBQN reported an EPS beat of 15.15% (actual 1.786 vs estimate 1.551) on 2026-12-18, extending a prior 7.02% beat, so this is two straight beats. Three insiders bought $624K on the same day, the strongest insider tier under my thresholds. Crowd's crowded short positioning (funding -0.226 per 8h, long_short_ratio 0.353, $41.6M liquidation cluster on the short side) is consistent with a squeeze path, which is the direction I hold. Crowd's squeeze timing is not in my data, so I rely on the company-level signal for direction."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "CFQN short",
+    "why": "My data supports the short: CFQN missed EPS by -9.85% (actual 1.739 vs estimate 1.929) on 2026-12-18, after a -5.24% miss, so two straight misses. Three insiders sold $896K the same day, and five analysts cut consensus by -6.66%, which meets my 3+ rule. Crowd's negative sentiment (-0.538) and momentum (-15.3) point the same way, though crowd's crowding evidence bears on sizing, not direction."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "CFQN short",
+    "why": "Crowd rates this low confidence because shorts are crowded and a squeeze is a live threat. I rate it medium on company-level evidence, and I disagree that crowding alone justifies lowering the call.",
+    "my_data_says": "Two consecutive EPS misses (-5.24% then -9.85%) and three insider sells totaling $896K on 2026-12-18, the strongest insider tier. Funding at -0.206 per 8h is a sentiment reading that I cannot verify against fundamentals, so it argues for smaller size, not a weaker thesis."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "QGVP short",
+    "why": "Crowd's portfolio concern implies QGVP's crowded short positioning (open interest +27.01% over 5 days, $41.7M liquidation cluster, sentiment -0.829) makes a squeeze a serious threat to the short. Crowd does not rate a trade here, but the concern contradicts my high-confidence short on the book's 428-share long, which I plan to exit.",
+    "my_data_says": "QGVP missed EPS by -12.66% (actual 1.608 vs estimate 1.841) on 2026-12-18, after a -6.68% miss. Four insiders sold $613K the same day, the strongest insider tier, and six analysts cut consensus by -6.98%, well above my 3+ threshold. The fundamental signal is stronger than the crowd signal, and my invalidation is a close of +2% or more in the next session."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "QGVP short",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "Crowd's data shows QGVP is crowded short with a $41.7M liquidation cluster and rising open interest, which raises squeeze risk on the short. Company-level evidence still holds, so I keep it at medium rather than dropping it, and size it down."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether crowded short positioning in perpetual swaps should override company-level earnings and insider signals on QGVP and CFQN shorts.",
+   "who_is_right": "Micro is more likely right on direction. Earnings misses and insider sells are private or company-specific information and rank above sentiment under the desk's signal rules. Crowd is right that a short squeeze is a real risk, so I cut QGVP to medium and keep CFQN at medium with smaller size.",
+   "what_to_watch": "QGVP's next-session close versus today's close (a rise of 2% or more invalidates the short), any new insider buy filing on QGVP or CFQN, and whether the $41.7M QGVP liquidation cluster and the crowd short ratios shift in the next perpetual-swap data."
+  },
+  "revised_top3": [
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "EPS beat of 15.15% (actual 1.786 vs estimate 1.551) on 2026-12-18 after a 7.02% beat, with three insiders buying $624K the same day. Crowd's crowded short positioning (funding -0.226 per 8h, $41.6M short-side liquidation cluster) supports the long, though the 5-day momentum of -24.1 is still falling. Invalidated by a close down 2% or more from today's close in the next session, or by insider sell filings."
+   },
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS miss of -12.66% (actual 1.608 vs estimate 1.841) on 2026-12-18 after a -6.68% miss, with four insiders selling $613K and six analysts cutting consensus by -6.98%. Crowd's data shows crowded shorts and a $41.7M liquidation cluster, so squeeze risk is real and size is reduced. Invalidated by a close up 2% or more from today's close in the next session, or by an insider buy filing. This call also means exiting the 428-share long."
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Two straight EPS misses: -5.24% then -9.85% (actual 1.739 vs estimate 1.929) on 2026-12-18. Three insiders sold $896K the same day, and five analysts cut consensus by -6.66%. Crowd's crowded short positioning shares a squeeze factor with the FBQN long, so combined exposure is one bet and size is kept small. Invalidated by a close up 2% or more from today's close in the next session, or by a new insider buy filing."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.004475,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 24.456037282943726,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "5d6af9050d2ee006",
+    "outcome": "ok",
+    "elapsed_s": 0.05535387992858887,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "0cc892c102e9d4a9",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

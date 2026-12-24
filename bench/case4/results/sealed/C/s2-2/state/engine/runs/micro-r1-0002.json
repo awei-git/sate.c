@@ -1,0 +1,88 @@
+{
+ "task_id": "desk-days.t0002",
+ "agent": "micro-r1",
+ "run_id": "micro-r1-0002",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Mixed idiosyncratic earnings read: two beats (LDJQ surprise_pct 10.23, CZLQ surprise_pct 9.26) and one miss (KZNH surprise_pct -11.35). Insider filings and analyst revisions line up with each company's outcome, so this reads as company-specific rather than broad direction. Only micro data is visible; DGQJ and WFSX have no company data today.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "Ledajoqi beat with actual_eps_usd 1.627 against estimate 1.476, a surprise_pct of 10.23 after a previous_surprise_pct of 9.19, so two consecutive beats above the 5% strong threshold. Five insiders filed buys totaling 692 (total_usd_thousands), the strongest insider tier, and consensus EPS rose 6.79% across 5 analysts.",
+    "risk": "Invalidated if LDJQ closes 5% below today's close before the next earnings release, which would negate the beat-plus-insider-buying read.",
+    "time_horizon": "weeks",
+    "target_return": "5"
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "Cezaloqi beat with actual_eps_usd 1.782 against estimate 1.631, a surprise_pct of 9.26 after a previous_surprise_pct of 6.06, both above the 5% strong threshold. Three insiders filed buys totaling 875 (total_usd_thousands), meeting the 3+ insider tier, and consensus EPS rose 4.64% across 4 analysts.",
+    "risk": "Invalidated if CZLQ closes 5% below today's close, or if a later insider filing shows sales instead of buys.",
+    "time_horizon": "weeks",
+    "target_return": "4"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "Kezanohi missed with actual_eps_usd 1.632 against estimate 1.841, a surprise_pct of -11.35 after a previous_surprise_pct of -8.42, a second consecutive miss beyond the 5% strong threshold. Four insiders filed sells totaling 682 (total_usd_thousands), and consensus EPS fell -9.05% across 5 analysts.",
+    "risk": "Invalidated if KZNH closes 5% above today's close, which would mean the miss is priced in and the book's 1179-share long is not being hedged profitably.",
+    "time_horizon": "weeks",
+    "target_return": "5"
+   }
+  ],
+  "portfolio_concern": "The book holds 1179 KZNH shares while the KZNH data points to a second consecutive miss and insider selling, so the existing long runs against the signal. LDJQ (1364 shares) and CZLQ share the same-day earnings-beat catalyst, so their returns are correlated. Cash of 170121.76 is large relative to the three names with data.",
+  "blind_spot": "Price, volume, and sector data; whether the insider buys were scheduled or discretionary; and whether the LDJQ and CZLQ beats hold up in forward guidance."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.004057,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 24.90679097175598,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "d1bf99dab8460e10",
+    "outcome": "ok",
+    "elapsed_s": 0.06627798080444336,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "da3de9267766aed2",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

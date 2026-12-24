@@ -1,0 +1,16 @@
+{
+  "factor_signals": [
+    {
+      "symbol": "JLZJ",
+      "score": 0.601,
+      "action": "buy",
+      "coverage": 37
+    },
+    {
+      "symbol": "WZJS",
+      "score": 0.665,
+      "action": "buy",
+      "coverage": 56
+    }
+  ]
+}

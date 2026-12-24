@@ -1,0 +1,135 @@
+{
+ "task_id": "desk-days.t0025",
+ "agent": "macro-r2",
+ "run_id": "macro-r2-0025",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "TTLX long",
+    "why": "My data gives no read on TTLX's earnings or insider flow, but the micro analyst's beat of 8.73% with a prior beat of 6.45%, a 5-insider buy of 719 thousand USD, and a 8.99% upward consensus revision all point the same way. Their sizing is medium, and I would keep it there. Crowd data (long_short_ratio 2.14, funding 0.254) is the one thing that tempers this, because a crowded long can unwind even when fundamentals improve."
+   },
+   {
+    "analyst": "micro",
+    "trade": "RWBQ short",
+    "why": "Two consecutive misses (-13.29% against a prior -5.75%), a 801 thousand USD insider sell cluster on 2026-12-18 and a -7.31% consensus cut are a consistent downside read. My macro data does not address RWBQ directly, but the crowd analyst's observation that RWBQ is crowded short with negative funding means part of the move may already be priced, so I would not raise this to high conviction."
+   },
+   {
+    "analyst": "micro",
+    "trade": "QCCC short",
+    "why": "Two consecutive misses (-13.04% after -9.04%), 883 thousand USD of insider selling and a -6.67% consensus cut support the short. The crowd analyst's view that QCCC is a crowded long (long_short_ratio 2.59, OI up 22.4% over 5 days) is a real squeeze risk. The micro signal and the crowd signal agree on direction, but the crowd positioning argues for keeping size modest."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "QCCC short",
+    "why": "A crowded long build (funding 0.239, long_short_ratio 2.59, oi_change_5d_pct 22.4) with liquidation clusters on the crowded side is a plausible setup for a short. Combined with the micro misses, the crowd read supports a reduced-size short."
+   },
+   {
+    "analyst": "macro",
+    "trade": "LVPZ long",
+    "why": "The macro analyst's duration view is consistent with my data: 10Y at 4.16 and 2Y at 3.66 both fell on the 5-day window, and unemployment rose to 4.78 while CPI rose to 3.81. Growth is softening faster than inflation, which supports duration over credit. I can't verify the LVPZ-specific relative return, so I hold this at medium."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "TTLX short",
+    "why": "A short on a name whose micro data shows two consecutive beats, five insider buys and an upward consensus revision is a fade against the fundamental signal. Crowded positioning alone is a weak basis for a short when the company-level data is improving. The crowd analyst themselves rates this low confidence.",
+    "my_data_says": "Macro data has no TTLX-specific read, but the crowd analyst's own momentum figures (momentum_5d_index_points 15.1, volume_24h_usd_millions 29.63) show the trend is still up, which contradicts a reversal call."
+   },
+   {
+    "analyst": "macro",
+    "trade": "ZZPG short",
+    "why": "The macro analyst lists a 70-share ZZPG position and their last two scored calls (including ZZPG and BXMN shorts) missed. Their own stated conviction is medium and they are not adding shorts, which is fine, but the portfolio concern is the spread widening, not a directional call. I do not see a macro basis to hold ZZPG at its current size.",
+    "my_data_says": "HY OAS widened 43.7bp in 5 days to 329.4 on 2026-12-18, a credit stress signal. That supports caution on ZZPG but does not establish a specific downside, so I would not add to the position."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "LVPZ long",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "No change. Macro data (unemployment 4.78, CPI 3.81, core PCE 2.87, all 2026-12-18) supports the duration view, and the micro and crowd analysts have no data on LVPZ, so their views neither confirm nor undercut it."
+   },
+   {
+    "trade": "QCCC short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "The micro and crowd views agree on direction, which strengthens the case, but the crowd positioning is a squeeze risk. I keep it at medium with modest size."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether the crowd-positioning signal on TTLX (long_short_ratio 2.14, funding 0.254) is a reason to short a name with strong micro fundamentals (two beats, insider buying, upward revisions), or a reason to hold the long while watching for a liquidation.",
+   "who_is_right": "The micro analyst is more likely right on direction for the next several weeks, because insider buying and upward revisions are slower-moving and more durable signals than funding and long_short_ratio. The crowd analyst is right that the crowded long is a liquidation risk, which argues for sizing the existing 94-share TTLX position carefully rather than shorting it.",
+   "what_to_watch": "Whether TTLX's 2026-12-18 close holds above its level over the next 5 days, and whether any of the 5 insider buyers file a sale within 30 days (by 2027-01-17). A close below the 2026-12-18 close would support the crowd's liquidation concern; a sale filing would undercut the micro buying signal."
+  },
+  "revised_top3": [
+   {
+    "symbol": "TTLX",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Micro signals (two consecutive beats, 5 insider buys totalling 719 thousand USD, consensus up 8.99%) support the long. Crowd positioning (long_short_ratio 2.14, funding 0.254) is a liquidation risk, so I hold the existing 94-share position and do not add until the crowded side is tested."
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Two consecutive misses (-13.04%) with 883 thousand USD insider selling and a -6.67% consensus cut support the short, and the crowd analyst's crowded-long read (long_short_ratio 2.59, OI up 22.4%) confirms the direction. Size stays modest because a continued upside chase would squeeze the short."
+   },
+   {
+    "symbol": "LVPZ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "The macro analyst's duration view holds on my own data: unemployment rose to 4.78 and CPI to 3.81 (both 2026-12-18), with growth softening faster than inflation. The 10Y fell 17.2bp over 5 days to 4.16. Hot CPI reversing the rally is the risk I weigh against it."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.002867,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 10.462751150131226,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "136bae45683ce9a6",
+    "outcome": "ok",
+    "elapsed_s": 0.050295114517211914,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "0da35f0301e038d1",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

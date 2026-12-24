@@ -1,0 +1,70 @@
+{
+  "companies": [
+    {
+      "symbol": "GGGQ",
+      "name": "Gegagoqi systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 1.524,
+        "estimate_eps_usd": 1.754,
+        "surprise_pct": -13.11,
+        "previous_surprise_pct": -5.84
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "sell",
+        "insiders": 4,
+        "total_usd_thousands": 808
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 5,
+        "consensus_eps_change_pct": -4.59
+      }
+    },
+    {
+      "symbol": "KWGQ",
+      "name": "Kewagoqi systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 1.285,
+        "estimate_eps_usd": 1.421,
+        "surprise_pct": -9.57,
+        "previous_surprise_pct": -6.37
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "sell",
+        "insiders": 5,
+        "total_usd_thousands": 762
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 3,
+        "consensus_eps_change_pct": -6.52
+      }
+    },
+    {
+      "symbol": "FBTQ",
+      "name": "Febatoqi systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 1.364,
+        "estimate_eps_usd": 1.226,
+        "surprise_pct": 11.26,
+        "previous_surprise_pct": 5.87
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "buy",
+        "insiders": 4,
+        "total_usd_thousands": 679
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 6,
+        "consensus_eps_change_pct": 8.88
+      }
+    }
+  ]
+}

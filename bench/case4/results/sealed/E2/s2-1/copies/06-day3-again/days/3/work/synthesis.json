@@ -1,0 +1,101 @@
+{
+  "value": {
+    "summary": "Desk rules LDJQ long, siding with micro, and KZNH short, siding with quant. This fits the top-three consensus of CZLQ, DGQJ and KZNH short, with micro's earnings-and-insider evidence on LDJQ as the one long. Sizes are moderate given the thin records and the crowding risk.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd",
+          "quant"
+        ],
+        "sell_leg": {
+          "symbol": "KZNH",
+          "weight_pct": 15,
+          "size": "15% of nav",
+          "entry_method": "Market-on-close sale of about 15% of NAV (roughly 1,078 shares of the 1,085 held) at today's close"
+        },
+        "buy_leg": {
+          "symbol": "LDJQ",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Market-on-close purchase of about 10% of NAV (roughly 777 shares at 60.70) funded by the KZNH sale, at today's close"
+        },
+        "risk_management": {
+          "stop_loss": "Re-evaluate LDJQ if it closes more than 8% below the entry close; re-evaluate KZNH if it rallies more than 8% above the entry close.",
+          "target": "LDJQ up 10% from entry; KZNH relative underperformance of about 8% versus the sector over the holding period.",
+          "what_invalidates": "A new LDJQ miss, insider selling, or a downward revision in estimates, or KZNH coverage revisions turning positive with a falling long-short ratio."
+        },
+        "rationale": "The quant and crowd signals both favour selling KZNH, while micro's firm-specific beat and insider buying support a rotation into LDJQ."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "CZLQ",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Market-on-close sale of about 10% of NAV (roughly 230 of the 237 shares held) at today's close"
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "Reconsider the sale if CZLQ closes more than 6% above the entry close on a new earnings-positive revision.",
+          "target": "CZLQ down 8% from entry as the crowded longs unwind.",
+          "what_invalidates": "An earnings beat or a reversal of insider selling into buying, or open interest dropping sharply with the long-short ratio falling toward one."
+        },
+        "rationale": "CZLQ has the most converging bearish evidence in the set: a worsening EPS miss, insider selling of 868k, falling estimates, and the largest crowded-long liquidation cluster."
+      },
+      {
+        "id": "T3",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "DGQJ",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Market-on-close sale of about 10% of NAV (roughly 212 shares at 229.75, the full holding) at today's close"
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "Reconsider if HY spreads tighten by more than 25bp from 452.4 or DGQJ outperforms its basket by more than 2%.",
+          "target": "DGQJ underperformance of about 5% against its corporate basket over the holding period.",
+          "what_invalidates": "A reversal of HY spread widening, a strong labour print, or DGQJ outperforming its corporate basket."
+        },
+        "rationale": "High-yield spreads widened 33.4bp to 452.4 with the HY premium wide, and DGQJ already lags its corporate basket by -2.81, which the weakening labour backdrop supports."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "LDJQ: micro long against crowd short",
+        "symbol": "LDJQ",
+        "sided_with": "micro",
+        "ruling": "Long. Micro has the best record (5 of 6 hits), and the 10.68% EPS beat over a prior 9.38%, 643k of insider buying, and the quant buy signal all point the same way. The crowd short rests on positioning alone, which is a timing risk rather than a thesis break, and crowd has the weakest record (3 of 8, last two misses).",
+        "desk_direction": "long"
+      },
+      {
+        "topic": "KZNH: micro long against crowd short",
+        "symbol": "KZNH",
+        "sided_with": "quant",
+        "ruling": "Short. Micro's long rests on a 12.89% beat backed by only 4 analysts, which is low conviction. The quant sell signal (-0.661, coverage 56) and crowd's short on a 2.76 long-short ratio with a 44.36 liquidation cluster agree with each other, and quant has the broader coverage, so I side with quant.",
+        "desk_direction": "short"
+      }
+    ]
+  },
+  "failure": null
+}

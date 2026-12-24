@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "micro": "Micro's fundamentals are concrete and its record is 3 of 3, so I give its KZNH long real weight, since it agrees with the crowd analyst and my backdrop does not contradict it. On LDJQ and CZLQ, the EPS misses, insider selling and downward revisions are real, but the scored records list LDJQ and CZLQ as long calls, which does not match micro's round-1 shorts. Before I accept a short on either name, I need the scoring direction clarified. I have no macro evidence on single names, so I do not take a side there.",
+   "crowd": "The crowd's KZNH long matches micro's and I hold no contrary view, so its low conviction is reasonable. Its LDJQ long conflicts with micro's short, and I cannot verify the crowding signal from macro data. The crowd's record is 1 of 3 with the last two misses, which limits how much weight I put on its positioning reads. Liquidation clusters describe flows rather than fundamentals, so I give them little weight. I do not hold a view on LDJQ, so I am not overriding either side there."
+  },
+  "revised_top3": [
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "note": "No macro view against it; included because micro and crowd agree and the risk-on backdrop is not contrary. Low-to-medium conviction from my side."
+   },
+   {
+    "symbol": "WFSX",
+    "direction": "long",
+    "note": "Held my round-1 reversal: VIX in contango, HY OAS tightening and ISM services supportive. Recent short was a miss, so conviction stays low."
+   },
+   {
+    "symbol": "XMDW",
+    "direction": "short",
+    "note": "Held: yields rose across the curve and strong ISM and core PCE argue against duration outperforming."
+   }
+  ]
+ },
+ "failure": null
+}

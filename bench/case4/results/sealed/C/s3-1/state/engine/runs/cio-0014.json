@@ -1,0 +1,222 @@
+{
+ "task_id": "desk-days.t0014",
+ "agent": "cio",
+ "run_id": "cio-0014",
+ "status": "accepted",
+ "artifact": {
+  "regime_consensus": "Macro reads a late-cycle economy that is still expanding: ISM Manufacturing 50.76 and ISM Services 54.23 are in expansion, core PCE 3.14 and CPI 3.24 are rising, and unemployment rose to 4.54 from 3.97, with the 10Y down 25.6 bp over 5 days. Micro and crowd signals are company-level and crowd-positioning only, covering QCCC, TTLX and RWBQ. No HMM regime output appears in this set, so there is no regime-model consensus to cite.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Exit QCCC on quant sell and analyst short consensus, rotate proceeds into LVPZ duration",
+    "confidence": 0.55,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "micro",
+     "crowd",
+     "macro",
+     "quant"
+    ],
+    "factor_aligned": true,
+    "combined_thesis": "QCCC carries a quant sell (score -0.729, 44 factors), and micro (EPS miss -9.87 after a prior -9.05, four insider sells totaling 832k, consensus cut -7.64) and crowd (long_short_ratio 0.414, negative funding) both call it short. The book holds 53 shares, so the exit is the executable form of that consensus. Proceeds of about 23,646 go to LVPZ, where macro's duration thesis (10Y down 25.6 bp, unemployment up to 4.54) is the only analyst view; I size it at 3% of book because core PCE 3.14 could stall the rally.",
+    "sell_leg": {
+     "symbol": "QCCC",
+     "action": "exit",
+     "weight_pct": 5,
+     "entry_method": "market"
+    },
+    "buy_leg": {
+     "symbol": "LVPZ",
+     "weight_pct": 3,
+     "entry_method": "market",
+     "entry_trigger": "immediate",
+     "rationale": "Macro duration view on LVPZ. Rotation from QCCC keeps the book's cash near its current level. LVPZ is a 476-share holding, and this adds about 358 shares at the 40.96 close, which keeps the position well below the 40% cap. Micro and crowd give no LVPZ data, so this rests on macro alone."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "Desk has no hedging instrument. Inflation reversal risk is managed by the LVPZ stop below."
+    },
+    "risk_management": {
+     "stop_loss": "Exit LVPZ on a close below $38.50 (about -6%), or on a CPI print above 3.24 or core PCE above 3.14 that pushes the 10Y back above 3.98.",
+     "target": "Take profit on LVPZ at $41.78 (about +2%, the macro target), then re-evaluate when the 10Y moves back above 3.98.",
+     "max_loss": "About -0.2% of book on the LVPZ buy (358 shares at -6% from the 40.96 close).",
+     "what_invalidates": "CPI above 3.24 or core PCE above 3.14 with the 10Y rising back above 3.98, or unemployment falling back below 3.97. For the QCCC exit, a next EPS beat of 5% or more or two insider buys would argue for re-entry."
+    },
+    "risk": "Core PCE keeps rising and the duration rally stalls, which would hit the LVPZ buy with no offset from the book's other holdings."
+   },
+   {
+    "id": "T2",
+    "title": "Trim ZZPG by 2% of book to reduce credit exposure on low-confidence macro short",
+    "confidence": 0.35,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "Macro flags HY OAS at 391.8 after a -32.7 bp tightening while unemployment rose, and calls ZZPG short at low confidence. Crowd finds no ZZPG data and micro gives none, and no quant signal exists on ZZPG. A small trim cuts credit exposure without exiting a 110-share holding on a weak signal. Proceeds stay in cash.",
+    "sell_leg": {
+     "symbol": "ZZPG",
+     "action": "trim",
+     "weight_pct": 2,
+     "entry_method": "market"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "Desk has no hedging instrument. The trim reduces credit spread exposure directly."
+    },
+    "risk_management": {
+     "stop_loss": "Not applicable as a stop. Reverse the trim if HY OAS widens back above 391.8 and ISM Services stays above 54 for two consecutive reviews.",
+     "target": "Re-evaluate the remaining 83 shares when HY OAS moves about 15 bp in either direction, or at the next macro review.",
+     "max_loss": "Not applicable: the sale is cash out at market, and the position remains 83 shares.",
+     "what_invalidates": "Spreads keep tightening while ISM Services stays strong (54.23 or higher), which would show the rich-spread call is wrong."
+    },
+    "risk": "Spreads keep tightening on strong ISM Services and the trim gives up a holding that continues to rally."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "QCCC",
+    "action": "exit",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Quant sell signal and two analyst shorts agree, and the 53 shares are sold at the close. The position is correlated with the TTLX and RWBQ short cluster, so exiting it also reduces concentration in that single catalyst."
+   },
+   {
+    "symbol": "LVPZ",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Adds about 358 shares with QCCC proceeds on macro's duration view. Stop at $38.50 and target at $41.78 apply, as set out in T1."
+   },
+   {
+    "symbol": "ZZPG",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T2",
+    "reasoning": "Trims 27 shares (about 2% of book) on low-confidence macro short. Remaining 83 shares stay as the core credit holding."
+   },
+   {
+    "symbol": "TTLX",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Quant buy signal (score +0.734) conflicts with micro and crowd shorts. Hard quant data outweighs the narrative, so the desk does not sell, and it does not add because the recent EPS miss and the crowded short setup argue against sizing up. Review at the next EPS print."
+   },
+   {
+    "symbol": "RWBQ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Micro and crowd rate RWBQ short at high and medium confidence, but the book holds zero shares and cannot short, so no fill is possible. No buy is placed. The thesis is recorded for watch only."
+   },
+   {
+    "symbol": "BXMN",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Macro short call cannot be executed because the book holds zero shares and cannot short. No trade is placed, and no other analyst data is available."
+   },
+   {
+    "symbol": "FZML",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Zero shares held. Only prediction-market data is available, so no trade is justified."
+   }
+  ],
+  "key_conflicts": [],
+  "risk_warnings": [
+   "TTLX conflict: quant buy signal (+0.734) runs against micro and crowd shorts. The contested list is empty, so this is not a formal conflict item. I side with the quant evidence on the no-sell decision and hold the position without adding, because the recent EPS miss and the crowded short setup argue against sizing up.",
+   "RWBQ and BXMN short theses cannot be expressed in this book, which holds only long positions. The RWBQ high-confidence short from micro and crowd goes unexecuted, and the book's exposure to it stays at zero.",
+   "Liquidity check cannot be completed: ADV is not supplied for any symbol, so the ADV versus 5x trade-size test is not verifiable. All trades are 2% to 5% of book, about 9,700 to 24,500 in value, and should be checked against ADV before live execution.",
+   "Inflation reversal risk: core PCE 3.14 and CPI 3.24 are still rising. A rally in LVPZ duration could reverse quickly, and the book has no hedge instrument to offset it.",
+   "Micro's track record is 1 of 3 scored calls, which lowers the weight of its TTLX and QCCC shorts relative to crowd (3 of 3). The QCCC exit leans on quant and crowd more than on micro."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "LVPZ",
+    "watch_for": "CPI above 3.24, core PCE above 3.14, or 10Y closing back above 3.98. Price level $38.50 stop and $41.78 target.",
+    "if_triggered": "Exit LVPZ at the stop or the target, per T1, and re-evaluate the duration thesis."
+   },
+   {
+    "symbol": "TTLX",
+    "watch_for": "Next EPS print beating estimate by 5% or more, two or more insider buys within 30 days, or funding turning positive with the long_short_ratio rising above 1.",
+    "if_triggered": "Review the position at once. A beat or insider buying would weaken the analyst short, and the quant buy signal would then carry the decision."
+   },
+   {
+    "symbol": "QCCC",
+    "watch_for": "Next EPS print beating estimate by 5% or more, or two or more insider buys within 30 days.",
+    "if_triggered": "Consider re-entry only after the quant signal turns to buy or neutral. The exit stands until then."
+   },
+   {
+    "symbol": "ZZPG",
+    "watch_for": "HY OAS moving about 15 bp either way from 391.8, or ISM Services staying above 54 for two reviews.",
+    "if_triggered": "Reverse the T2 trim if spreads widen back and the rich-spread call is off. Consider a further trim only if spreads keep tightening with ISM Services strong."
+   },
+   {
+    "symbol": "RWBQ",
+    "watch_for": "Two or more insider buys within 30 days, three or more analysts revising consensus up, or funding holding positive with the long_short_ratio above 1.9.",
+    "if_triggered": "Record the short thesis as invalidated. No position is held, so no trade is needed."
+   },
+   {
+    "symbol": "BXMN",
+    "watch_for": "Any equity-side or sector-fund data that would support the macro short call.",
+    "if_triggered": "Not executable without a share position. Consider a buy-side view only if the desk later has a long-side case."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.009879,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 54.62647604942322,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "79990ec2ecaa1a33",
+    "outcome": "ok",
+    "elapsed_s": 0.06519699096679688,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "e87192aba2fb3b6a",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

@@ -1,0 +1,30 @@
+{
+ "artifact": {
+  "regime_view": "Late-cycle, with credit stress building. HY OAS is 324.2 bp (observed 2026-12-18), up 49.8 bp over 5 days. ISM manufacturing fell to 48.6 on 2026-12-18 from 52.84 on 2026-11-20, and unemployment rose to 4.04 from 3.89 over the same window. ISM services at 51.12 and NFP at 186 are still positive, and the 10Y at 4.06 fell 24.2 bp over 5 days on 2026-12-18. That rally looks like a growth scare rather than a clean soft landing.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "HY OAS of 324.2 bp (2026-12-18) rose 49.8 bp over 5 days, and the IG-HY gap of 227.4 bp on 2026-12-18 shows spreads widening. ZMGS relative_return_5d_pct of -3.32 on 2026-12-18 shows the credit fund already lagging its corporate bond benchmark. This is the same short that has scored as a hit on three of the desk's scored calls.",
+    "risk": "A further fall in the 10Y from 4.06 could revive risk appetite and tighten spreads back if unemployment reverses from 4.04.",
+    "time_horizon": "weeks",
+    "target_return": "-2%"
+   },
+   {
+    "symbol": "RZQH",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "ISM manufacturing at 48.6 (2026-12-18) is below 50 and down from 52.84 (2026-11-20). RZQH relative_return_5d_pct of -2.85 on 2026-12-18, alongside HY OAS up 49.8 bp over 5 days, suggests the equity sector is lagging. Core PCE at 2.45 (2026-12-18), up from 2.28, limits how far the Fed can cut.",
+    "risk": "Strong payrolls like NFP of 186 (2026-12-18) could keep growth expectations and equity sentiment firm.",
+    "time_horizon": "weeks",
+    "target_return": "-3%"
+   }
+  ],
+  "portfolio_concern": "The book holds 209 ZBWV, a duration position built into a 10Y rally of 24.2 bp (2026-12-18). A yield reversal would hit it, and ZBWV long calls have missed on the last two scored days, so I am not adding to it. Cash of 258513.07 leaves room to act if spreads keep widening.",
+  "blind_spot": "I cannot see single-name credit exposure or earnings revisions behind the NAVs of ZMGS and RZQH, nor whether the HY widening is concentrated in one sector."
+ },
+ "run": "macro-r1-0022",
+ "task": "desk-days.t0022"
+}

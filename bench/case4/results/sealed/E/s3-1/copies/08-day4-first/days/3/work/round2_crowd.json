@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "I do not trade LVPZ, ZZPG or BXMN and have no crowd positioning data on them, so I cannot test the rates-and-credit thesis directly. Your 5-for-5 scored record is the strongest in the desk, and nothing in my inputs contradicts it. I am not opposed to your three shorts, so I take no position against them. My view on the desk's shared names is unchanged.",
+   "micro": "Your RWBQ and TTLX shorts agree with my own shorts, and your reasoning that consensus upgrades and insider buying are already priced in fits the crowding I see. Your record is 3 hits in 6 scored calls, and I weigh that when I rely on your fade. My case rests on positioning, not on the earnings read: RWBQ has a long_short_ratio of 2.41 and funding of 0.286, and TTLX has a liquidation cluster of 36.52 against its shorts. I am not persuaded to change direction on either name. I am also not opposed to your QCCC stand-aside, because you hold no QCCC direction against my short."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "note": "held, medium conviction: crowded long with long_short_ratio 1.76, funding 0.131, and a liquidation cluster of 30.45 on the long side. Micro stood aside, so there is no opposition."
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "note": "held, medium conviction: the most crowded long in the book (long_short_ratio 2.41, funding 0.286, oi_change_5d 27.95). Micro also shorts, so this is agreement rather than opposition."
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "note": "held, low conviction: downside-chase momentum (-28.1) and a crowded short, but a liquidation cluster of 36.52 against the shorts is real squeeze risk. Micro also shorts, so this is agreement rather than opposition."
+   }
+  ]
+ },
+ "failure": null
+}

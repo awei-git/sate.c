@@ -1,0 +1,137 @@
+{
+ "task_id": "desk-days.t0005",
+ "agent": "micro-r2",
+ "run_id": "micro-r2-0005",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "macro",
+    "trade": "ZMGS short",
+    "why": "My micro data is consistent with credit stress: the macro view cites HY OAS up 47.7bp in 5 days to 408.5 and HY-IG at 282.1, and a rising-unemployment backdrop is the same labor softening that shows up in the 4 insider sells at each of my names. The macro call is low confidence and I share the direction, but I cannot see ZMGS-specific earnings, so I only corroborate the credit angle, not the trade itself."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "FBQN short",
+    "why": "The crowd view has FBQN crowded long (funding 0.177, long/short 1.65, sentiment 0.572). That lines up with my earnings miss (EPS 1.057 vs 1.303, -18.88%) and four same-day insider sells totaling $837K. A long flush is the path where crowded longs get hurt by a miss that is already in the tape, so the two views reinforce each other."
+   },
+   {
+    "analyst": "macro",
+    "trade": "ZBWV long",
+    "why": "I have no rate or price data, so I cannot test the duration call. I neither agree nor disagree; I note only that my micro names show no rate-sensitive anchor, so it does not bear on my trades."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "CFQN long",
+    "why": "The crowd view wants a squeeze long on CFQN, but my data is a fresh earnings miss (EPS 1.494 vs 1.69, -11.6%, strong, following -8.88% last quarter) plus four insiders selling $869K on 2026-12-15 and five analysts cutting consensus EPS by -7.97%. Those are company-level signals that I weight above sentiment and funding (private over public information). A short squeeze can happen, but it does not overturn a fresh miss plus insider cluster that has no invalidation yet before 2027-01-15.",
+    "my_data_says": "Earnings surprise -11.6% (strong, >=5%), 2 consecutive quarters of misses (-8.88%, -11.6%), 4 insiders sold $869K same day, 5 analysts cut consensus EPS -7.97%."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "QGVP short",
+    "why": "The crowd view has QGVP as a crowded short and warns of a downside cascade against my 261 long shares. I do not disagree that the holding is exposed, but its crowd flag is a squeeze warning and not a reason to keep the long against my own short. The micro call stands on five insider sells totaling $932K and an EPS miss of -11.1%, so the crowd data argues for sizing and hedging, not for ignoring the earnings signal.",
+    "my_data_says": "Earnings surprise -11.1% (strong), prior quarter -9.21%, 5 insiders sold $932K on 2026-12-15 (largest sell cluster), 3 analysts cut consensus EPS -6.34% (meets the 3-analyst threshold)."
+   },
+   {
+    "analyst": "macro",
+    "trade": "ZMGS short",
+    "why": "The macro call is low-confidence credit stress, while my earnings and insider data on ZMGS is not in the same round, so I cannot confirm the credit thesis on this name. Macro's own blind spot is that it cannot see the earnings revisions that would test whether labor softening is already priced in, which is exactly the data I hold for my three names but not for ZMGS.",
+    "my_data_says": "I have no ZMGS earnings, insider, or consensus data in my round 1 view; the macro view itself notes ZMGS trails its basket by 1.26% over 5 days and carries no earnings anchor."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "FBQN short",
+    "old_confidence": "high",
+    "new_confidence": "high",
+    "reason": "Crowd data (crowded long, positive funding, long/short 1.65) corroborates the earnings and insider anchors without adding a new anchor of its own. Confidence stays high on the micro signal, and the crowd view supports rather than replaces it."
+   },
+   {
+    "trade": "CFQN short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "The crowd squeeze argument is real and I keep the short at medium, but I cap it there because the insider dollar amount ($869K) is below the $1M two-insider sum I want for a high rating. The crowd long view does not change my short, only my sizing."
+   },
+   {
+    "trade": "QGVP short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "The crowd warning about the 261-share long raises the urgency of resolving the conflict but does not change the strength of the earnings and insider signal. I keep medium and make the long closure a precondition, not a reason to drop the short."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether CFQN is a short (my earnings and insider miss) or a squeeze long (the crowd's crowded-short setup with negative funding and a 58.82 liquidation cluster on the short side).",
+   "who_is_right": "I am more likely right on the 2027-01-15 horizon. The micro signals are company-specific and private-information-weighted (EPS -11.6%, four insiders selling $869K same day, five analysts cutting consensus). The crowd squeeze is a short-horizon (days) mechanical effect that can push price up without changing the fundamental miss. Over weeks the miss is the stronger driver, but the crowd view is right that the squeeze risk is real on a days basis, which is why I hold the short at medium and not high.",
+   "what_to_watch": "An insider buy filing on CFQN or a consensus upward revision by 3+ analysts before 2027-01-15 would invalidate my short. A spike in the CFQN liquidation cluster or a funding flip above zero would signal the squeeze is live, and I would reduce size first."
+  },
+  "revised_top3": [
+   {
+    "symbol": "FBQN",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "EPS 1.057 vs 1.303 estimate (-18.88%, strong), prior quarter -8.94%, four insiders sold $837K on 2026-12-15 (3+ insider signal), six analysts cut consensus EPS -8.03%. The crowd view (crowded long, funding 0.177, long/short 1.65) corroborates a long flush. Invalidation: insider buy filing or 3+ analyst upward revision before 2027-01-15."
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS 1.494 vs 1.69 estimate (-11.6%, strong), prior quarter -8.88%, four insiders sold $869K on 2026-12-15, five analysts cut consensus EPS -7.97%. The crowd squeeze risk (negative funding, liquidation cluster 58.82 on the short side) is a days-horizon risk I accept at medium sizing. Invalidation: insider buy filing or 3+ analyst upward revision before 2027-01-15."
+   },
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS 1.137 vs 1.279 estimate (-11.1%, strong), prior quarter -9.21%, five insiders sold $932K on 2026-12-15 (largest cluster of the three), three analysts cut consensus EPS -6.34%. Precondition: close the existing 261-share long before entering, since holding both contradicts itself. Invalidation: insider buy filing or 3+ analyst upward revision before 2027-01-15."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003051,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 12.033108949661255,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "7aab43ef172653ef",
+    "outcome": "ok",
+    "elapsed_s": 0.06171703338623047,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "430ad0cdda35b165",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

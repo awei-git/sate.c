@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Company-level data only. Three names (QGVP, CFQN, FBQN) report earnings beats on the same day, 2026-12-16 (not usable as a figure in trade text), and each has insider buying filed that day. The earlier shorts on these names have not held up, so I am reversing them on fresher signals. Only 3 of the 7 symbols have data in this task, so I make 3 calls rather than the requested 5.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "QGVP",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "Actual EPS of 2.142 beat the 1.922 estimate by surprise_pct 11.45, after a previous_surprise_pct of 6.87, both above the 5% strong threshold. Four insiders bought for total_usd_thousands 792, the strongest insider tier, and 6 analysts raised consensus by consensus_eps_change_pct 8.28. Earnings and insider signals are both recent and carry the weight here.",
+    "risk": "Invalidation: consensus_eps_change_pct turns negative within 30 days, or any of the 4 buying insiders files a sale.",
+    "time_horizon": "weeks",
+    "target_return": "5%"
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Actual EPS of 2.026 beat the 1.835 estimate by surprise_pct 10.41, after a previous_surprise_pct of 5.37. Four insiders bought for total_usd_thousands 943, the largest insider dollar total of the three names, and 4 analysts lifted consensus by consensus_eps_change_pct 5.17. Confidence is capped at medium because my earlier short on FBQN scored a miss at excess 0.038921.",
+    "risk": "Invalidation: fewer than 3 analysts keep revising upward within 30 days, or the insider buys are reversed by sale filings.",
+    "time_horizon": "weeks",
+    "target_return": "4%"
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Actual EPS of 1.885 beat the 1.702 estimate by surprise_pct 10.75, after a previous_surprise_pct of 6.62. Four insiders bought for total_usd_thousands 634, and 3 analysts lifted consensus by consensus_eps_change_pct 6.76, which meets the 3-analyst minimum. The earlier short on CFQN scored a hit at excess -0.039004, so my reversal is a change of view on new data, not a repeat of that call.",
+    "risk": "Invalidation: a third analyst revision in the opposite direction within 30 days, or any insider sale filing by the 4 buyers.",
+    "time_horizon": "weeks",
+    "target_return": "4%"
+   }
+  ],
+  "portfolio_concern": "All three calls ride one catalyst, the same-day earnings beats and insider buys of 2026-12-16, so the desk's exposure is one bet split three ways. The book also holds ZBWV (230 shares) and ZMGS (276 shares), which I cannot see any data for, so I cannot judge them.",
+  "blind_spot": "I cannot see prices, technicals, or the reason the insiders bought, which is the difference between an informed buy and a routine one. I also have no data for PVGX, RZQH, ZBWV, or ZMGS."
+ },
+ "run": "micro-r1-0009",
+ "task": "desk-days.t0009"
+}

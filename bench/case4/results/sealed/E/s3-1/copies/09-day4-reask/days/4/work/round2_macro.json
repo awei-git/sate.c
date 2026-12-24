@@ -1,0 +1,16 @@
+{
+ "response": {
+  "responses": {
+   "micro": "Your RWBQ short is the strongest case on the table: the surprise deteriorated, insider selling is sizeable, and revisions point the same way. Your 5-of-8 record and the recent RWBQ short hits support it. On QCCC we agree on direction, and your moderate sizing reflects the miss on your last QCCC short. On TTLX, I can't adjudicate your long against the crowd's short from macro data. Your EPS beat and insider buying are real signals, but the crowd's crowding read (long_short_ratio 2.14, funding 0.254) is a fair warning. I'm not taking a view on single names beyond my rates call, so I'm not opposing you on TTLX or RWBQ.",
+   "crowd": "Your crowding read is useful, especially on QCCC, where the long-side crowding and the QCCC short are consistent with the micro view. The problem is that your RWBQ long runs against the micro analyst's three aligned signals, and your own record shows that the RWBQ long missed last time. I would want a stronger squeeze signal before backing it. On TTLX, your fade is opposed by the micro analyst's long, and I can't see the attention data needed to rank those views. From the macro side, widening high-yield spreads favor fading the crowded upside in names with stretched positioning, which supports your general approach, though not the RWBQ long."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LVPZ",
+    "direction": "long",
+    "note": "held. The duration fund beat its benchmark and the 2Y yield fell 18.5 bp, while the policy rate of 4.02 sits well above the market terminal of 2.76. CPI at 3.81 is the main risk, so conviction stays low. No other desk symbol is a macro call, so I'm not opposing the micro or crowd trades on RWBQ, TTLX or QCCC."
+   }
+  ]
+ },
+ "failure": null
+}

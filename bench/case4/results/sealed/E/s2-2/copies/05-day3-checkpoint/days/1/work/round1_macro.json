@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "Growth is softening while inflation is firming: the ISM manufacturing index sits at 49.21, CPI rose to 3.52, and high-yield spreads widened to 448.8 with the VIX at 28.87. Yields fell over the period, but the market terminal of 2.84 versus the policy rate of 4.09 leaves room for pricing to reverse if inflation stays sticky.",
+  "trades": [
+   {
+    "symbol": "DGQJ",
+    "direction": "short",
+    "thesis": "DGQJ is at a NAV of 74.37 and has lagged its corporate bond basket by -2.14 in relative return. High-yield spreads widened to 448.8 and the VIX is at 28.87, so credit risk is being repriced and the fund's underperformance should continue.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "XMDW",
+    "direction": "long",
+    "thesis": "XMDW has a NAV of 86.85 and has beaten its government bond basket by 1.25 in relative return as yields fell. Softer core PCE at 3.01 and rising unemployment at 4.19 support duration, although the sharp rise in CPI to 3.52 limits conviction.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

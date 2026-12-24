@@ -1,0 +1,30 @@
+{
+ "artifact": {
+  "regime_view": "Positioning is crowded on both sides: RWBQ longs look stretched (long_short_ratio 1.93, funding 0.214) while QCCC shorts look stretched (long_short_ratio 0.414, funding -0.196). Narrative is one-directional in each name, so reversal risk is elevated.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "RWBQ-PERP (8-hour funding) shows funding of 0.214 and long_short_ratio of 1.93, so longs are crowded. Open interest rose 26.52 over 5 days, and a liquidation cluster of 55.77 sits against the crowded side. This is a short against the upside chase (mentions_24h 372), which is the reversal setup the desk is looking for.",
+    "risk": "Upside momentum (sentiment_polarity 0.646) keeps funding positive and can squeeze shorts before liquidations trigger.",
+    "time_horizon": "days",
+    "target_return": "5%"
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "QCCC-PERP (8-hour funding) shows funding of -0.196 and long_short_ratio of 0.414, so shorts are crowded and paying to hold. A liquidation cluster of 41.53 sits against the crowded side while the downside chase (mentions_24h 205) is the consensus narrative. A squeeze back up is the likely path. This is a small long because the desk already holds 48 shares.",
+    "risk": "The downside narrative (sentiment_polarity -0.639) can persist and push further into the shorts' cluster before any squeeze.",
+    "time_horizon": "days",
+    "target_return": "4%"
+   }
+  ],
+  "portfolio_concern": "TTLX (74 shares) carries funding of -0.188 and long_short_ratio of 0.557 with open interest up 27.55, so the book is exposed to a crowded-short name that could move either way. The desk also holds 536 LVPZ, which I cannot assess from crowd data.",
+  "blind_spot": "Spot order book depth and on-chain spot flows, which would show whether the liquidation clusters are actually reachable."
+ },
+ "run": "crowd-r1-0010",
+ "task": "desk-days.t0010"
+}

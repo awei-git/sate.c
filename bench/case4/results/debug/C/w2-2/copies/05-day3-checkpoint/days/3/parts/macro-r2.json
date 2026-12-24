@@ -1,0 +1,87 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "FXNM short",
+    "why": "Two consecutive EPS misses of 5%+ (-5.71, then -7.52) plus four insider sells and a -8.76 consensus revision are a coherent fundamental signal. The macro data cannot test earnings, but nothing in the macro set contradicts a weakening company. Macro's ISM Manufacturing at 48.88 (observed 2026-12-18) shows industrial contraction, which is consistent with downward estimate revisions."
+   },
+   {
+    "analyst": "micro",
+    "trade": "LZJV short",
+    "why": "A -18.88 surprise on 2026-12-18 is the largest miss in the set. Macro's ISM contraction at 48.88 (observed 2026-12-18) and core PCE pressure on margins are directionally consistent with further downgrades. I can't verify LZJV's specifics from macro data, so I accept this on the micro evidence alone."
+   },
+   {
+    "analyst": "macro",
+    "trade": "RLQM long",
+    "why": "HY OAS at 385.2 with hy_oas_change_5d_bp of -52.3 (observed 2026-12-18) shows credit tightening, and unemployment at 3.88 (observed 2026-12-18) keeps default risk low. Macro's own read is consistent with this, though I would size it smaller than the 'medium' confidence implies because ISM at 48.88 is a live risk."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "TQQD short",
+    "why": "Funding of 0.282, a long_short_ratio of 1.88, and a 42.3% mention spike with sentiment_polarity at 0.809 point to a crowded long side. Macro's rising 10Y (change_5d_bp 29.6, observed 2026-12-18) is a plausible catalyst for unwinding that crowding. This is a sound contrarian setup on the crowd data."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "macro",
+    "trade": "GTHQ short",
+    "why": "The macro thesis rests on a 10Y rise and sticky core PCE, but the 10Y change is a 5-day move and a single data point. Macro itself flags that a weak payrolls or ISM print would reverse it, and I hold a short-term view that yields may already be pricing the sticky inflation. A rate-driven short on a 2% target is too thin given the admitted risk of reversal.",
+    "my_data_says": "Core PCE at 3.19 (observed 2026-12-18) versus headline CPI falling to 3.37 suggests the inflation picture is mixed rather than clearly rising; unemployment at 3.88 and payrolls at 158k do not point firmly to cuts being removed."
+   },
+   {
+    "analyst": "micro",
+    "trade": "TQQD short",
+    "why": "Micro's short and crowd's short agree on direction, but micro's own record shows two calls missed in both directions and a TQQD long miss on day 2. Its conviction should be medium, not high, until a scored short confirms the signal.",
+    "my_data_says": "Macro cannot see TQQD earnings. The rising 10Y (change_5d_bp 29.6, observed 2026-12-18) is a plausible headwind for a long-duration growth name, which supports the short direction but not the 'high' confidence."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "GTHQ short",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro and crowd give no GTHQ view, so no new evidence. Macro's own admitted reversal risk keeps this low."
+   },
+   {
+    "trade": "RLQM long",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Micro and crowd are silent on RLQM. Credit tightening is unchanged. ISM at 48.88 (observed 2026-12-18) remains the main offset."
+   },
+   {
+    "trade": "WXTH long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro and crowd are silent on WXTH. The rising 10Y and core PCE at 3.19 (observed 2026-12-18) still weigh on multiples, so I keep it low."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether the rise in yields (macro) or the company-level earnings misses (micro) is the main driver of near-term downside in the book's equity positions, particularly FXNM and TQQD.",
+   "who_is_right": "Micro is more likely right on the short-term direction for FXNM and LZJV, because two consecutive misses plus insider selling and a consensus cut are direct evidence about those companies. Macro is more useful for the GTHQ and RLQM duration/credit views, which micro cannot test. Macro's GTHQ short is the weakest call because it rests on a single 5-day yield move.",
+   "what_to_watch": "Whether the 10Y continues to rise above its current 4.51 level (observed 2026-12-18) together with the next ISM Manufacturing print, and whether FXNM and LZJV consensus EPS revisions stabilize within 30 days."
+  },
+  "revised_top3": [
+   {
+    "symbol": "FXNM",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "Two consecutive EPS misses (-5.71, then -7.52), four insider sells totalling 631k, and a -8.76 consensus revision point to a fundamental deterioration. Macro's ISM at 48.88 (observed 2026-12-18) supports the direction. The book's 2358-share long position makes this partly a hedge."
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "A -18.88 EPS surprise on 2026-12-18 after -7.61, with seven analysts cutting consensus by -7.72 and four insider sells, is the strongest company-level signal. Macro's ISM contraction supports the direction. The desk's 82-share long must be reconciled with this short."
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Two consecutive misses (-8.77, -8.93), five insider sells, and a crowded long side (funding 0.282, long_short_ratio 1.88) support a short. Rising 10Y (change_5d_bp 29.6, observed 2026-12-18) adds a headwind. Confidence is medium given the record of missed calls on this name."
+   }
+  ]
+ },
+ "run": "macro-r2-0018",
+ "task": "desk-days.t0018"
+}

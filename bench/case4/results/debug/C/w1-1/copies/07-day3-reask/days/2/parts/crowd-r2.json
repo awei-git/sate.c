@@ -1,0 +1,88 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "macro",
+    "trade": "QHQJ long",
+    "why": "Crowd data does not contradict the duration call. Macro's 10Y -19.6bp and 2Y -28.5bp over 5 days and market terminal 3.43 below ffr 4.01 mean the market leans toward cuts. Crowd sentiment toward rates is not visible in my feeds, so I hold this as neutral-to-supportive rather than confirmed."
+   },
+   {
+    "analyst": "micro",
+    "trade": "JQXT long",
+    "why": "Crowd data supports this. JQXT is crowded short (long_short_ratio 0.352, funding -0.136 per 8h, so shorts pay to hold) with liquidation_cluster_usd 45.3 on the short side. A 19.54% EPS beat with insider buying of 675 thousand is a fundamental catalyst that can squeeze shorts, which matches the crowd setup."
+   },
+   {
+    "analyst": "micro",
+    "trade": "XKNP long",
+    "why": "Partly supported. Micro's insider buying and revisions (+8.27%) argue against my short. Sentiment_polarity 0.846 and funding 0.272 are high, though, so I am only agreeing that the fundamental signal is positive, not that it is a clean long entry."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "LDMQ long",
+    "why": "The crowd data shows LDMQ long-crowded (long_short_ratio 2.42, funding 0.169 per 8h, open interest up 14.25 over 5 days, liquidation_cluster_usd 20.28 on the long side). A new long into that crowding risks a liquidation cascade even if the earnings beat holds. Micro's confidence of high is too strong given the book already holds 8553 shares.",
+    "my_data_says": "long_short_ratio 2.42, funding_pct 0.169 per 8h period, liquidation_cluster_usd 20.28 on longs, mentions up 42.1 percent with an upside-chase narrative."
+   },
+   {
+    "analyst": "macro",
+    "trade": "QNTZ long",
+    "why": "Credit spreads are tightening, but crowd sentiment on credit is not visible in my data. Macro's own rising unemployment (4.46 to 4.62) and VIX term structure risk argue against adding exposure. I cannot verify the credit call from crowd data, so I disagree on sizing rather than direction.",
+    "my_data_says": "No credit or spread data in the crowd feed. Macro's own flagged unemployment rise and contango flip risk are the counter-evidence."
+   },
+   {
+    "analyst": "micro",
+    "trade": "LDMQ long (portfolio)",
+    "why": "Micro and macro both flag the 8553-share LDMQ holding as concentration risk. My crowd data confirms the holding sits on the crowded long side, so adding to it through any call compounds the risk.",
+    "my_data_says": "The book's LDMQ exposure faces a long-crowded perp market with a 20.28 liquidation cluster on longs. A sharp reversal hits the position directly."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "JQXT long",
+    "old_confidence": "medium",
+    "new_confidence": "high",
+    "reason": "Micro's 19.54% beat and insider buying are a fundamental catalyst that aligns with the crowd's crowded-short setup. A squeeze is more likely than before, which raises my confidence in the long direction."
+   },
+   {
+    "trade": "XKNP short",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro's insider buying and +8.27% consensus revision argue against my crowded-long short. I keep it at low confidence and I flip my stance to flat on XKNP because the fundamental signal is now stronger than my crowd signal."
+   },
+   {
+    "trade": "LDMQ short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Micro's high-confidence long and the insider buying argue against this short, but the crowd signal (long_short_ratio 2.42, funding 0.169) is still intact. I keep the short at medium because the book's own 8553 shares make a long-crowded reversal a direct risk."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether LDMQ's earnings beat and insider buying (micro, high confidence long) outweigh the crowded long positioning in the perpetual swap (crowd, medium confidence short).",
+   "who_is_right": "Crowd is more likely right on timing. Micro's fundamental signal is solid, but the long_short_ratio of 2.42 and funding of 0.169 per 8h mean the crowd has already priced in the beat, and crowded longs are vulnerable to a liquidation cascade regardless of fundamentals. Micro is right on direction over weeks, crowd is right over days.",
+   "what_to_watch": "Funding rate and long_short_ratio on LDMQ over the next 3 days. A fall in funding toward zero with long_short_ratio below 2.0 would confirm the crowd has unwound; a rise above 0.2 with liquidation_cluster_usd growing would confirm the short."
+  },
+  "revised_top3": [
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "Crowded short with long_short_ratio 0.352, funding -0.136 per 8h (shorts pay), and liquidation_cluster_usd 45.3 on the short side, now backed by a 19.54% EPS beat and 675 thousand of insider buying. A short squeeze is the most likely near-term path."
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Perpetual swap crowded long (long_short_ratio 2.42, funding 0.169 per 8h, liquidation_cluster_usd 20.28 on longs, open interest up 14.25 over 5 days). The beat and insider buying are real but already priced in. Hedge the 8553-share book position. Time horizon is days, not weeks."
+   },
+   {
+    "symbol": "RVQS",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "yes_price_pct rose from 34.64 to 40.08 on 65.6 thousand volume_24h, still below even odds, so the crowd is not fully convinced of an on-time launch. Thin volume means small size and a tight stop."
+   }
+  ]
+ },
+ "run": "crowd-r2-0013",
+ "task": "desk-days.t0013"
+}

@@ -1,0 +1,94 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "macro",
+    "trade": "DGQJ long",
+    "why": "My data is company-level only and does not cover DGQJ, so this is a weak agreement. Macro's recovery read (unemployment down to 3.89 from 4.71, ISM Manufacturing up to 50.93) is consistent with tightening credit spreads, and HY OAS down 31.9 bp over five days supports the long. I have no independent signal on DGQJ to add weight."
+   },
+   {
+    "analyst": "macro",
+    "trade": "WFSX long",
+    "why": "Macro's ISM Services rise to 52.57 and payrolls of 144K support the growth backdrop. My data does not cover WFSX, so I cannot confirm the thesis; I accept it as a low-conviction, non-overlapping view."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "KZNH long",
+    "why": "Crowd sees negative funding and long/short ratio of 0.355 with liquidation clusters on the short side. This is consistent with my KZNH long, where insider buying of $969K and an 8.69% consensus revision point up. The short crowding is a timing tailwind, not a thesis, and my own signal is the stronger anchor."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "macro",
+    "trade": "XMDW short",
+    "why": "Macro's short rests on a rising 30Y yield and firming growth. My data does not cover yields, so I cannot test that directly. But the book holds 47 XMDW shares, and my analysis gives no reason to add to duration risk. I disagree with adding to the short on a macro-only view, since the trade conflicts with the existing long exposure.",
+    "my_data_says": "No yield or price data available to me. Company-level signals are silent on XMDW; I cannot confirm or refute the duration thesis."
+   },
+   {
+    "analyst": "macro",
+    "trade": "WFSX long",
+    "why": "Macro's WFSX long is stated as low-conviction, but its earlier short call missed, and the thesis relies on sector strength I cannot see. I would not size it up.",
+    "my_data_says": "I see no company-level signal on WFSX. Earnings, insider, and consensus data for WFSX are absent from my task."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "LDJQ long",
+    "why": "Crowd's contrarian long on LDJQ conflicts with my LDJQ short. My data shows two consecutive EPS misses (-8.15% then -10.64%), $945K of insider selling by 3 insiders on 2026-12-16, and a 4.86% consensus cut from 3 analysts. Crowd's short-squeeze thesis is timing-only and cannot override that. The crowd's liquidation-cluster argument is also weaker than insider selling of this size.",
+    "my_data_says": "Two consecutive misses in the same direction (-8.15%, -10.64%); 3 insiders selling $945K on 2026-12-16; 3 analysts cutting consensus by -4.86%."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "CZLQ short",
+    "why": "Crowd did not take a CZLQ view, so this is not a disagreement. I note crowd's general short lean supports my CZLQ short, not contradicts it.",
+    "my_data_says": "CZLQ shows a persistent miss (-7.56% then -7.61%), 5 insiders selling $659K, and a -6.83% consensus cut from 3 analysts."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "KZNH long",
+    "old_confidence": "high",
+    "new_confidence": "high",
+    "reason": "Crowd's short crowding (long/short 0.355, open interest up 29.8%) is a contrarian timing tailwind, not a thesis against the trade. Earnings beat (+10.24%), 3 insiders buying $969K, and 7 analysts raising consensus by 8.69% remain the anchor. Confidence holds; the crowd view adds no downside risk I had not already weighed, though it does add timing risk."
+   },
+   {
+    "trade": "LDJQ short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Crowd's contrarian long (long/short 0.419, liquidation cluster 33.68) is a timing argument that conflicts with the signals. Two consecutive misses and $945K insider selling still anchor the short. Macro and crowd both show weakness or sell-off pressure, which does not argue for lowering the short. Confidence is unchanged."
+   },
+   {
+    "trade": "CZLQ short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "No direct disagreement. Crowd's general short lean is mildly corroborative, but the company signals (persistent misses, 5 insiders selling $659K, consensus cut -6.83%) are unchanged. Confidence holds."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "LDJQ direction: my company-level short versus crowd's contrarian long on short-squeeze potential",
+   "who_is_right": "Micro (me). My signals are private and recent: two consecutive EPS misses, $945K insider selling by 3 insiders on 2026-12-16, and a consensus cut. Crowd's squeeze thesis is timing-based and its own risk section notes the downside chase may persist. Crowd is not wrong that squeeze risk exists, but it is a timing argument, not a reason to hold a long against fundamental deterioration.",
+   "what_to_watch": "LDJQ's next quarterly EPS result (an EPS beat of 2% or more would invalidate my short), any insider buy of $500K or more filed within 30 days of 2026-12-16, and whether the liquidation cluster at 33.68 is broken to the downside or defended."
+  },
+  "revised_top3": [
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "EPS beat of +10.24% on 2026-12-16 after a prior +7.12% beat (two consecutive beats). 3 insiders bought $969K on 2026-12-16 and 7 analysts raised consensus by +8.69%. Crowd's short crowding (long/short 0.355) adds timing upside but is not the thesis. Invalidated by a miss of 2% or worse in the next release or insider selling of $500K or more filed within 30 days of 2026-12-16."
+   },
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Two consecutive EPS misses (-8.15%, then -10.64% on 2026-12-16), 3 insiders selling $945K on 2026-12-16, and 3 analysts cutting consensus by -4.86%. Crowd's contrarian squeeze long is timing-only and does not override these private signals. Invalidated by an EPS beat of 2% or more in the next quarter, or by 3 insiders filing buys of $500K or more within 30 days of 2026-12-16. Shorting reduces the existing 1667-share exposure."
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Persistent EPS misses (-7.56%, then -7.61% on 2026-12-16), 5 insiders selling $659K on 2026-12-16, and 3 analysts cutting consensus by -6.83%. Partially offsets the 126-share position. Invalidated by an EPS beat of 2% or more in the next release, or insider buys of $300K or more filed within 30 days of 2026-12-16."
+   }
+  ]
+ },
+ "run": "micro-r2-0012",
+ "task": "desk-days.t0012"
+}

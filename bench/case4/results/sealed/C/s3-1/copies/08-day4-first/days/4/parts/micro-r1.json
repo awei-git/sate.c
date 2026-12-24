@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Micro-only view. Company-level data shows two names with earnings misses, insider selling and consensus cuts (QCCC, RWBQ) and one with an earnings beat, insider buying and consensus raises (TTLX). Macro and sector context are not visible, so this is a stock-specific read.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "Earnings missed by -13.29% (actual 1.429 vs estimate 1.648), against a prior surprise of -5.75%. Four insiders sold for total_usd_thousands 801, and 7 analysts cut consensus EPS by -7.31%, so all three signals are above the strong thresholds and contemporaneous. RWBQ shorts scored hits on days 1 and 2, but its long on day 3 missed, so I am sizing on the signal set and not on the long record.",
+    "risk": "A reversal of the consensus cut to positive within 30 days, or a company guidance raise on the next filing, would invalidate the thesis. A buy cluster of 2 or more insiders would also invalidate it.",
+    "time_horizon": "weeks",
+    "target_return": "-5%"
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Earnings missed by -13.04% (actual 1.421 vs estimate 1.634), the second miss in a row after -9.04%. Four insiders sold for total_usd_thousands 883, and 3 analysts cut consensus EPS by -6.67%. The signals are strong and aligned, but my QCCC short on day 2 missed and my QCCC long on day 1 and day 3 also missed, so confidence is held at medium.",
+    "risk": "A buy filing by 3 or more insiders within 30 days, or a consensus reversal to positive by 3 or more analysts, would invalidate the thesis. Shares the same catalyst as the RWBQ short, so the two should be sized together.",
+    "time_horizon": "weeks",
+    "target_return": "-4%"
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Earnings beat by 8.73% (actual 1.931 vs estimate 1.776), following 6.45% last quarter, which makes two beats in a row. Five insiders bought for total_usd_thousands 719, and 3 analysts raised consensus EPS by 8.99%. This is the strongest bullish set in the data, but my TTLX longs on days 1 and 3 missed, so I am keeping size small and the target modest.",
+    "risk": "Insider selling by 2 or more insiders within 30 days, or an earnings miss on the next report, would invalidate the thesis. A consensus cut by 3 or more analysts would also invalidate it.",
+    "time_horizon": "weeks",
+    "target_return": "4%"
+   }
+  ],
+  "portfolio_concern": "The QCCC and RWBQ shorts share one catalyst (the earnings miss plus insider selling on the same day), so they are correlated and not two independent bets. The TTLX long adds to the 161 shares already held. My record is 3 hits in 9 scored calls, and the last two were misses, so I would size all three calls below a full position.",
+  "blind_spot": "Prices, sector flows and macro conditions, so I cannot tell whether the earnings reaction is already priced in. I also cannot see management guidance or the reasons behind the insider sales and purchases."
+ },
+ "run": "micro-r1-0023",
+ "task": "desk-days.t0023"
+}

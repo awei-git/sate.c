@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "Yields fell across the curve over five days, with the 10Y at 3.87 and down 14.7 bp, while the ISM manufacturing index dropped to 48.33 and unemployment rose to 4.78. Credit is softening: high-yield OAS widened 23.8 bp to 406.1. Strong payrolls and a 51.64 ISM services reading argue against an aggressive growth-scare call, so I favour duration over risk assets with lower conviction on equities.",
+  "trades": [
+   {
+    "symbol": "ZBWV",
+    "direction": "long",
+    "thesis": "The 10Y yield is at 3.87 and fell 14.7 bp over five days, and ISM manufacturing at 48.33 with unemployment at 4.78 points to slowing growth that supports government duration. The fund has already beaten its basket by 1.13 percent, so I expect the rally in duration to continue.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "thesis": "High-yield OAS widened 23.8 bp over five days to 406.1, and the high-yield-minus-IG spread is 321.8, so credit is under pressure while rates rally. The credit fund is already 2.46 percent behind its corporate basket, and I expect that underperformance to persist.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "RZQH",
+    "direction": "short",
+    "thesis": "ISM manufacturing fell to 48.33 and unemployment rose to 4.78 while VIX sits at 21.77, which argues against equity risk. High-yield spreads widening 23.8 bp to 406.1 is consistent with that, though the sector fund's 3.32 percent outperformance and the solid ISM services reading of 51.64 give me reason for only low conviction.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

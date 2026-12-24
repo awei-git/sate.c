@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "QGVP and CFQN both missed EPS estimates by wider margins than their previous quarters, with insiders selling and analyst consensus cutting. FBQN beat estimates by a wider margin than before, with insider buying and rising consensus, but my earlier FBQN calls missed, so I am holding that long at low conviction.",
+  "trades": [
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "thesis": "EPS surprise of -12.66 is worse than the previous -6.68, insiders filed sells totaling 613 thousand, and consensus EPS was revised -6.98 by analysts.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "short",
+    "thesis": "EPS surprise of -9.85 is worse than the previous -5.24, insiders filed sells totaling 896 thousand, and consensus EPS was revised -6.66 by analysts.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "thesis": "EPS surprise of 15.15 is above the previous 7.02, insiders filed buys totaling 624 thousand, and consensus EPS was revised 5.05 higher by analysts; my recent FBQN calls missed, so conviction is low.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

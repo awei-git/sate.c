@@ -1,0 +1,115 @@
+{
+ "task_id": "desk-days.t0020",
+ "agent": "crowd-r2",
+ "run_id": "crowd-r2-0020",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "TQQD short",
+    "why": "The micro short agrees with my crowd read on TQQD. My data shows crowded longs: funding_pct 0.282, long_short_ratio 1.88, and a liquidation_cluster_usd of 56.36 sitting against the longs. Mentions rose 42.3% in 24 hours. Micro adds a fundamental leg: an EPS miss of -8.93 after -8.77, five insider sells, and consensus down -4.34. Two independent signals point the same way."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "FXNM short",
+    "why": "The direction is not the problem, but the crowd data says FXNM shorts are already crowded. Funding is negative, oi_change_5d_pct is 28.59, and the liquidation cluster of 25.91 sits against the shorts. Micro sizes this as high confidence, but a squeeze could hit before the earnings signal plays out. The book's 2358-share long FXNM position also makes the short a hedge that could be closed early.",
+    "my_data_says": "FXNM shorts crowded: oi_change_5d_pct 28.59, liquidation cluster 25.91 against shorts, negative funding. Squeeze risk on the short side is elevated."
+   },
+   {
+    "analyst": "micro",
+    "trade": "LZJV short",
+    "why": "Micro's short cuts against my day-horizon long on LZJV. Micro's earnings signal is strong: EPS surprise -18.88 after -7.61, four insider sells, consensus down -7.72. My data shows the short crowd is extreme: funding_pct -0.211, long_short_ratio 0.384, sentiment -0.643, social momentum -27.9, and a liquidation cluster of 27.17 against the shorts. I think micro is more likely right over weeks, but my squeeze read is valid on days, so I keep only a small long.",
+    "my_data_says": "LZJV shorts crowded: funding_pct -0.211, long_short_ratio 0.384, liquidation_cluster_usd 27.17 against shorts, sentiment_polarity -0.643."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "TQQD short",
+    "old_confidence": "medium",
+    "new_confidence": "high",
+    "reason": "Micro's independent EPS miss, insider sells, and downward consensus confirm the crowd read. Crowded longs and a 42.3% mention spike now have a fundamental catalyst behind them."
+   },
+   {
+    "trade": "LZJV long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro's fresh and very large EPS miss with insider selling weakens the squeeze case. I hold it at low confidence and reduced sizing rather than dropping it, because the short crowd is still extreme and a squeeze can happen on days, even against a weeks-horizon fundamental short."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "LZJV direction: fundamental short from micro versus crowded-short squeeze long from crowd",
+   "who_is_right": "Micro is more likely right over a weeks horizon. Its data is fresh (18 Dec), the EPS miss is -18.88, and insider selling and consensus cuts are consistent. The crowd long is a days-horizon squeeze bet that may not outlast the fundamental drift. Where I hold a squeeze view, I keep it small and short-lived.",
+   "what_to_watch": "A funding_pct move back toward zero or positive, a long_short_ratio rising above 1, and a positive consensus revision within 30 days. Any of these would confirm the squeeze. A further decline in consensus or more insider sells would confirm micro and invalidate my long."
+  },
+  "revised_top3": [
+   {
+    "symbol": "TQQD",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "Crowded long side with funding_pct 0.282, long_short_ratio 1.88, and a liquidation cluster of 56.36 against the longs. Sentiment is euphoric at 0.809 after mentions rose 42.3%. Micro's EPS miss of -8.93, five insider sells, and consensus down -4.34 supply the catalyst. Target 8% over days, with the liquidation cluster as the trigger."
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "Crowded short side with funding_pct -0.211, long_short_ratio 0.384, and liquidation cluster 27.17 against shorts. Extreme negative sentiment (-0.643) and social momentum (-27.9) make a short squeeze possible on days. Micro's EPS miss of -18.88 and insider selling argue against it, so the size is small and the thesis is invalidated if consensus keeps falling."
+   },
+   {
+    "symbol": "XDMN",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "yes_price_pct rose from 34.66 to 57.73 on thin volume_24h_usd_thousands of 67.9, which looks like a crowd chase into a deadline with days left. Fading the move is the contrarian read. A confirmed launch or near-month-end announcement would invalidate it."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003417,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 15.942491054534912,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "2c99e97042fda352",
+    "outcome": "ok",
+    "elapsed_s": 0.060262203216552734,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "888549907c23ec50",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

@@ -1,0 +1,50 @@
+{
+  "value": {
+    "view": "Yields fell across the curve while the labour market and ISM readings softened, and high-yield spreads widened. That points to duration holding up and credit lagging, with equities a less clear call. Inflation re-accelerated, which limits how far the rally can extend.",
+    "trades": [
+      {
+        "symbol": "ZBWV",
+        "direction": "long",
+        "thesis": "The 10Y yield is 4.24 after a change_5d_bp of -16.2, and the 30Y is 4.67 after -26.1, so the rally is broad. Payrolls slowed to 165 from 233 and unemployment rose to 4.43 from 4.69, which supports the duration fund. Upside is tempered because CPI rose to 3.61 from 3.47.",
+        "evidence": [
+          "4.24",
+          "-16.2",
+          "4.67",
+          "165",
+          "233",
+          "3.61",
+          "3.47"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "ZMGS",
+        "direction": "short",
+        "thesis": "The HY OAS is 402.5 after widening by hy_oas_change_5d_bp of 25.9, and the HY-minus-IG gap is 288.3. Spreads are moving against credit, and the fund already trails its corporate basket by -3.26 on a relative 5-day basis. Momentum in spreads favours continued underperformance.",
+        "evidence": [
+          "402.5",
+          "25.9",
+          "288.3",
+          "-3.26",
+          "114.2"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "RZQH",
+        "direction": "short",
+        "thesis": "ISM manufacturing eased to 50.54 from 51.64 and services to 50.21 from 50.87, while HY spreads widened by 25.9. Those signals argue for a softer equity tape, but the fund has outperformed its basket by 2.25 over 5 days and VIX sits at 21.89, so conviction is low.",
+        "evidence": [
+          "50.54",
+          "51.64",
+          "50.21",
+          "25.9",
+          "2.25",
+          "21.89"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

@@ -1,0 +1,35 @@
+{
+ "artifact": {
+  "regime_view": "Late-cycle drift with easing rate expectations. The 10Y yield is 3.82 (2026-12-18, 5-day change -28.3bp) and the 2Y is 3.37 (5-day change -27.9bp), so the curve is positive and bull-steepening is not yet visible. The market terminal rate is 2.76 against an FFR of 4.18 (2026-12-18), with dots minus futures at 31.7bp, so the market prices substantial cuts that the Fed's dots do not. Inflation is sticky: CPI is 3.01 and core PCE is 2.98 (2026-12-18), up from 2.92 on 2026-11-20. Growth is mixed: ISM manufacturing is 48.8, still contracting, while ISM services is 53.28, expanding. VIX is 27.21 with contango, so near-term stress is elevated but not panicking. HY OAS is 368.2bp, down 20.7bp over 5 days, so credit is not signalling stress.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "QHQJ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "The 10Y yield fell to 3.82 on 2026-12-18 (5-day change -28.3bp) while the market terminal rate sits at 2.76 against an FFR of 4.18, so the market is pricing cuts. The duration fund has already outperformed its government bond basket by 3.25% over 5 days, and the rally should continue if the cuts are delivered.",
+    "risk": "Core PCE rose to 2.98 on 2026-12-18 from 2.92; a hot next inflation print would reprice the cut path and reverse the rally.",
+    "time_horizon": "weeks",
+    "target_return": "2"
+   },
+   {
+    "symbol": "HBQF",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "ISM manufacturing is 48.8 on 2026-12-18, still below 50 and marginally lower than 49.01 on 2026-11-20, which points to weak industrial demand. The sector fund has already underperformed its broad equity basket by -2.73% over 5 days, a trend that a contracting manufacturing cycle could extend.",
+    "risk": "ISM services at 53.28 on 2026-12-18 signals resilient activity, and a broad equity rally driven by falling yields could lift the sector fund despite weak manufacturing.",
+    "time_horizon": "weeks",
+    "target_return": "2"
+   }
+  ],
+  "risk_summary": {
+   "portfolio_var_comment": "QHQJ and HBQF are weakly correlated because one is a rates trade and the other a sector equity trade. Both depend on the path of growth and inflation, so a hot inflation print would hurt the duration position and a growth surprise would affect the sector short. Sizing stays small on both. Sizing is not stated in the output format.",
+   "tail_risk": "A rebound in core PCE above 3 with a VIX move above 30 would reverse the rate-cut pricing, flattening the curve and hurting duration assets.",
+   "what_i_cant_see": "Equity analysts: is the sector fund's underperformance driven by company-specific earnings or by sector-wide weakness? Sentiment analysts: are positioning and flows in duration funds already crowded after the 28bp move in the 10Y?"
+  },
+  "portfolio_concern": "The book is concentrated in LDMQ with 9070 shares, which I cannot assess from macro data. Duration exposure through QHQJ adds to rate sensitivity, and rising core PCE could make that exposure a drag.",
+  "blind_spot": "I cannot see forward inflation expectations or the Fed's communication after 2026-12-18, so I cannot judge whether the market's cut pricing will hold."
+ },
+ "run": "macro-r1-0015",
+ "task": "desk-days.t0015"
+}

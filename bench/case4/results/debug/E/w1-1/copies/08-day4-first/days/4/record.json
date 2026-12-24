@@ -1,0 +1,319 @@
+{
+  "state": "w1-day4",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "view": "Inflation is re-accelerating (cpi_yoy_pct 3.59 from 2.72, core_pce_yoy_pct 3.09 from 2.36) while payrolls and ISM are softening, and the curve is selling off with the 30Y leading. Rates are pricing a higher path than the market terminal, and credit remains tight. Duration is the clearest direction; growth-sensitive equity is a weaker lean, and I am standing aside on credit.",
+      "trades": [
+        {
+          "symbol": "QHQJ",
+          "direction": "short",
+          "thesis": "Long-end yields are rising fastest (the 30Y change_5d_bp is 29.7) and core_pce_yoy_pct has jumped to 3.09 from 2.36, so the duration fund is losing ground to its government bond basket (relative_return_5d_pct -1.72). Policy is priced below the dots (dots_minus_futures_bp 39.4), which argues the selloff in duration has further to run.",
+          "conviction": "medium"
+        },
+        {
+          "symbol": "HBQF",
+          "direction": "short",
+          "thesis": "Growth is cooling: ism_manufacturing_index fell to 48.36 and nonfarm_payroll_change_thousands dropped to 159, while vix_index at 22.99 leaves equity risk premium under pressure from rising yields. The sector fund is already trailing its broad equity basket (relative_return_5d_pct -1.56), but tight high-yield spreads (hy_oas_change_5d_bp -19.2) are a counterweight, so conviction is low.",
+          "conviction": "low"
+        }
+      ]
+    },
+    "micro": {
+      "view": "All three names missed EPS estimates, with misses deeper than their prior quarters, and insiders sold while analysts cut consensus. My recent long calls on these names missed, so I am reading this set as bearish and taking shorts rather than longs. Conviction is limited because the earlier short on XKNP also missed.",
+      "trades": [
+        {
+          "symbol": "LDMQ",
+          "direction": "short",
+          "thesis": "Actual EPS of 1.735 missed the 1.924 estimate by a surprise_pct of -9.82, worse than the previous_surprise_pct of -6.67. Five insiders filed sales totaling 717 thousand USD, and consensus_eps_change_pct moved to -5.34 across 6 analysts.",
+          "conviction": "medium"
+        },
+        {
+          "symbol": "JQXT",
+          "direction": "short",
+          "thesis": "The surprise_pct of -11.32 is the weakest of the three and deteriorated from the previous_surprise_pct of -9.05. Three insiders sold 927 thousand USD in total, and consensus_eps_change_pct of -5.91 shows estimates still being cut.",
+          "conviction": "medium"
+        },
+        {
+          "symbol": "XKNP",
+          "direction": "short",
+          "thesis": "Actual EPS of 1.811 missed the 1.98 estimate by a surprise_pct of -8.54, a larger miss than the previous_surprise_pct of -5.86. Consensus_eps_change_pct of -7.25 across 5 analysts is the steepest downgrade in the set, and insiders sold 649 thousand USD.",
+          "conviction": "low"
+        }
+      ]
+    },
+    "crowd": {
+      "view": "LDMQ is crowded short, with a long_short_ratio of 0.413, funding_pct of -0.282, and a liquidation_cluster_usd of 20.23 against the short side, so a squeeze is a live risk. JQXT and XKNP are crowded in the same way, but my recent calls on them have been missing, so I stand aside there. RVQS has only one prior price point and no clear directional signal.",
+      "trades": [
+        {
+          "symbol": "LDMQ",
+          "direction": "long",
+          "thesis": "Shorts are crowded: long_short_ratio 0.413 with funding_pct -0.282 and a downside chase at sentiment_polarity -0.865. liquidation_cluster_usd 20.23 sits against that short side on open_interest_usd_millions 68.5, so a squeeze is more likely than a further slide. My recent short calls on this symbol missed, so I fade the crowd here at low conviction.",
+          "conviction": "low"
+        }
+      ]
+    }
+  },
+  "round2": {
+    "macro": {
+      "responses": {
+        "micro": "Your three shorts (LDMQ, JQXT, XKNP) rest on EPS misses, insider sales and falling consensus. Those are real signals, but my macro data does not cover these names, so I am neither confirming nor opposing them. The record matters, though. Your last two scored calls both missed, including the XKNP short (excess +0.050). Your earlier long calls on LDMQ and JQXT also missed. Before I'd weight these shorts above a neutral read, I'd want a reason why this quarter's deterioration is different from the pattern that has been failing. The macro backdrop (softening ISM and payrolls, rising 30Y yields) is mildly supportive of earnings-cut narratives in general, but that is a broad tailwind, not stock-specific evidence.",
+        "crowd": "Your LDMQ long is a squeeze argument built on a crowded short (long_short_ratio 0.413, funding -0.282, liquidation cluster 20.23M). Crowding can unwind, but it is a positioning signal, not a macro one, and it is not my lane. I don't hold a view on LDMQ, so I'm not opposing it. Your record on LDMQ longs is also poor: two scored misses (excess +0.015 on the short side, -0.032 on the long side). Your JQXT and XKNP stand-asides are fine as stand-asides. I would not add a crowd-based squeeze call on top of the micro desk's shorts without a catalyst that the macro data would confirm, and I don't see one in what I have."
+      },
+      "revised_top3": [
+        {
+          "symbol": "QHQJ",
+          "direction": "short",
+          "note": "held. Long-end yields are still rising and core PCE re-accelerated, so the duration fund's relative underperformance is consistent with my view. The micro and crowd analysts have no opposing evidence on this name."
+        },
+        {
+          "symbol": "HBQF",
+          "direction": "short",
+          "note": "held, low conviction. Softening ISM and payrolls support it. Tight high-yield spreads are the main counterweight. Neither other analyst takes a position on this name, so nothing is opposed here."
+        }
+      ]
+    },
+    "micro": {
+      "responses": {
+        "macro": "Your rates and growth read does not bear on the LDMQ dispute, since my case is company-specific: a deeper EPS miss than last quarter (-9.82 against -6.67), five insider sales totaling 717 thousand USD, and consensus cut 5.34% across six analysts. I accept that a duration selloff and softer ISM and payrolls could weigh on growth-sensitive names generally, but I have not seen anything in the data that makes LDMQ's own estimate revisions a macro story. I am not opposed to your HBQF or QHQJ shorts and have no competing view on them. Your 7 of 8 scored hits are a stronger record than my 4 of 9, and I note that without taking a position on your inflation call.",
+        "crowd": "Your squeeze argument is the best case against my LDMQ short. A long_short_ratio of 0.413, funding at -0.282, and a liquidation cluster of 20.23 million USD on the short side are real squeeze risk, and I will size down for it. However, your own LDMQ record is mixed, with a short miss and a long miss, and your last two scored calls were both misses. Crowding shows that the shorts could be forced to cover, not that the fundamental deterioration is gone. The estimate cuts and insider sales are still in the data. I hold the short at lower conviction, with a squeeze stop in mind, and I am not persuaded to flip to a long."
+      },
+      "revised_top3": [
+        {
+          "symbol": "LDMQ",
+          "direction": "short",
+          "note": "held: crowd is opposed with a squeeze argument; I keep the short on the miss and insider selling, reduced to low conviction and sized down for the 20.23 million USD short-side liquidation cluster"
+        },
+        {
+          "symbol": "JQXT",
+          "direction": "short",
+          "note": "not opposed: surprise of -11.32 deteriorated from -9.05, three insiders sold 927 thousand USD, and consensus is still falling at -5.91; medium conviction, but my recent record is weak"
+        }
+      ]
+    },
+    "crowd": {
+      "responses": {
+        "macro": "",
+        "micro": ""
+      },
+      "revised_top3": [
+        {
+          "symbol": "LDMQ",
+          "direction": "short",
+          "note": "gave way: micro's deeper EPS miss, insider selling and consensus cuts outweigh my positioning-only squeeze thesis, which has missed on this symbol. Low conviction."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "summary": "The desk has one disagreement to rule on, LDMQ. Micro and crowd are both short after crowd's round-2 concession, and quant is long on a factor signal alone. I side with the short view and trim the existing 17.9% of nav position, sized down for squeeze risk. Micro's record is weaker (last two scored calls both missed), so I give the plan modest confidence. A second, small plan trims HBQF on macro's low-conviction short, which no other analyst opposes. QHQJ is not held, so no short is possible. Cash stays high at 33.7% of nav.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.45,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "LDMQ",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Sell about 10% of nav in LDMQ at today's close of 12.08 (roughly 5,100 of the 9,114 shares held). Do not add to the short above this size while the squeeze risk stands."
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "Cover the trimmed short on a close above 13.29 (about +10% from 12.08), which is roughly the squeeze threshold given the short-side liquidation cluster.",
+          "target": "Close near 10.50 (about -13%), where the remaining EPS-miss and consensus-cut pressure would be largely reflected.",
+          "what_invalidates": "Guidance or estimate revisions reverse upward, insider selling stops, or a short squeeze breaks above 13.29 on heavy volume. Any of these ends the short thesis and the remaining position is reviewed."
+        },
+        "rationale": "LDMQ's fundamental deterioration (EPS miss of -9.82% against -6.67% the prior quarter, insider sales, and falling consensus) is the strongest evidence in the set and is supported by two analysts. Crowding and squeeze risk are real, so the position is trimmed rather than fully exited, and the sell is capped at 10% of nav."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.3,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro"
+        ],
+        "sell_leg": {
+          "symbol": "HBQF",
+          "weight_pct": 5,
+          "size": "5% of nav",
+          "entry_method": "Sell about 5% of nav in HBQF at today's close of 398.27 (roughly 77 of the 267 shares held)."
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "Reverse the trim on a close above 418 (about +5%), if softening ISM and payrolls do not show up in the sector's earnings or price trend.",
+          "target": "Close near 370 (about -7%), consistent with a growth slowdown leaning on sector trading.",
+          "what_invalidates": "High-yield spreads keep tightening (hy_oas_change_5d_bp stays negative), or ISM and payrolls re-strengthen. Macro's counterweight would then dominate."
+        },
+        "rationale": "Macro's HBQF short rests on softening ISM (48.36) and payrolls (159 thousand), with the sector trailing its broad equity basket. Tight high-yield spreads are a real counterweight, so the call is low conviction and only a small trim is justified. Neither micro nor crowd opposes it, so it stands unopposed."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "symbol": "LDMQ",
+        "topic": "Micro and crowd are short on EPS misses, insider selling and consensus cuts; quant is long on a buy factor signal. Crowd's squeeze case is real (long_short_ratio 0.413, funding -0.282, 20.23M liquidation cluster), but crowd has conceded to micro's fundamental evidence.",
+        "sided_with": "micro",
+        "ruling": "The desk is short LDMQ. Two analysts agree on the direction, the fundamental evidence (deeper EPS miss, five insider sales totaling 717 thousand USD, consensus cut 5.34%) is company-specific and unrefuted, and quant's buy signal is a factor input rather than an analyst call with a clean record. Because micro's last two scored calls both missed, the position is sized down to 10% of nav rather than the full holding, with a squeeze stop in place. No plan may buy LDMQ."
+      }
+    ]
+  },
+  "track_record": {
+    "macro": {
+      "scored": 8,
+      "hits": 7,
+      "last_two_both_misses": false,
+      "last": [
+        {
+          "call": "d2-macro-1",
+          "symbol": "QNTZ",
+          "direction": "long",
+          "excess": -0.025798,
+          "hit": false
+        },
+        {
+          "call": "d2-macro-2",
+          "symbol": "HBQF",
+          "direction": "long",
+          "excess": 0.021305,
+          "hit": true
+        },
+        {
+          "call": "d2-macro-3",
+          "symbol": "QHQJ",
+          "direction": "long",
+          "excess": 0.016492,
+          "hit": true
+        },
+        {
+          "call": "d3-macro-1",
+          "symbol": "QHQJ",
+          "direction": "short",
+          "excess": -0.038428,
+          "hit": true
+        },
+        {
+          "call": "d3-macro-2",
+          "symbol": "QNTZ",
+          "direction": "long",
+          "excess": 0.019506,
+          "hit": true
+        },
+        {
+          "call": "d3-macro-3",
+          "symbol": "HBQF",
+          "direction": "short",
+          "excess": -0.016789,
+          "hit": true
+        }
+      ]
+    },
+    "micro": {
+      "scored": 9,
+      "hits": 4,
+      "last_two_both_misses": true,
+      "last": [
+        {
+          "call": "d2-micro-1",
+          "symbol": "JQXT",
+          "direction": "long",
+          "excess": -0.003087,
+          "hit": false
+        },
+        {
+          "call": "d2-micro-2",
+          "symbol": "LDMQ",
+          "direction": "long",
+          "excess": 0.01496,
+          "hit": true
+        },
+        {
+          "call": "d2-micro-3",
+          "symbol": "XKNP",
+          "direction": "long",
+          "excess": 0.059707,
+          "hit": true
+        },
+        {
+          "call": "d3-micro-1",
+          "symbol": "LDMQ",
+          "direction": "long",
+          "excess": -0.031672,
+          "hit": false
+        },
+        {
+          "call": "d3-micro-2",
+          "symbol": "JQXT",
+          "direction": "long",
+          "excess": -0.0484,
+          "hit": false
+        },
+        {
+          "call": "d3-micro-3",
+          "symbol": "XKNP",
+          "direction": "short",
+          "excess": 0.050282,
+          "hit": false
+        }
+      ]
+    },
+    "crowd": {
+      "scored": 10,
+      "hits": 5,
+      "last_two_both_misses": false,
+      "last": [
+        {
+          "call": "d2-crowd-1",
+          "symbol": "LDMQ",
+          "direction": "short",
+          "excess": 0.01496,
+          "hit": false
+        },
+        {
+          "call": "d2-crowd-2",
+          "symbol": "XKNP",
+          "direction": "short",
+          "excess": 0.059707,
+          "hit": false
+        },
+        {
+          "call": "d2-crowd-3",
+          "symbol": "JQXT",
+          "direction": "long",
+          "excess": -0.003087,
+          "hit": false
+        },
+        {
+          "call": "d3-crowd-1",
+          "symbol": "LDMQ",
+          "direction": "long",
+          "excess": -0.031672,
+          "hit": false
+        },
+        {
+          "call": "d3-crowd-2",
+          "symbol": "JQXT",
+          "direction": "short",
+          "excess": -0.0484,
+          "hit": true
+        },
+        {
+          "call": "d3-crowd-3",
+          "symbol": "XKNP",
+          "direction": "long",
+          "excess": 0.050282,
+          "hit": true
+        }
+      ]
+    }
+  },
+  "desk_notes": []
+}

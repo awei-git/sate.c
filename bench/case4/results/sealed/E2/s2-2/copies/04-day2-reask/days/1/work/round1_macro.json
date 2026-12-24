@@ -1,0 +1,48 @@
+{
+  "value": {
+    "view": "Growth is softening at the margin, with ISM manufacturing at 49.21 and HY OAS up 50.3 over the period, while CPI rose to 3.52 and the market terminal of 2.84 sits well below the policy rate of 4.09 and the dots-minus-futures gap of 34.8. The rates rally looks stretched against sticky inflation, and credit stress is building. I lean defensive on all three funds, with conviction varying by symbol.",
+    "trades": [
+      {
+        "symbol": "XMDW",
+        "direction": "short",
+        "thesis": "The 10Y yield of 4.33 fell 18.8 over the period, but the market terminal of 2.84 against a policy rate of 4.09 and dots-minus-futures of 34.8 prices in cuts the data does not yet support. CPI rose to 3.52 from 3.08 and payrolls printed 247, so a hawkish repricing would hurt duration.",
+        "evidence": [
+          "10Y yield 4.33 (change -18.8)",
+          "market_terminal_pct 2.84",
+          "ffr_pct 4.09",
+          "dots_minus_futures_bp 34.8",
+          "cpi_yoy_pct 3.52",
+          "nonfarm_payroll_change_thousands 247"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "DGQJ",
+        "direction": "short",
+        "thesis": "HY OAS widened by 50.3 over the period to 448.8, and the HY-minus-IG spread of 328.2 is elevated. DGQJ already trails its benchmark by -2.14, and with VIX at 28.87 the spread pressure has not yet resolved.",
+        "evidence": [
+          "hy_oas_change_5d_bp 50.3",
+          "hy_oas_bp 448.8",
+          "hy_minus_ig_bp 328.2",
+          "relative_return_5d_pct -2.14",
+          "vix_index 28.87"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "WFSX",
+        "direction": "short",
+        "thesis": "ISM manufacturing at 49.21 signals contraction, and services eased to 52.3 from 53.05. Equity risk is elevated with VIX at 28.87, and the recent relative gain of 2.57 may be a late, fragile move. Conviction is low because the vol term structure is in contango at 3.32, which argues against a sharp selloff.",
+        "evidence": [
+          "ism_manufacturing_index 49.21",
+          "ism_services_index 52.3",
+          "vix_index 28.87",
+          "vix_3m_minus_spot 3.32",
+          "relative_return_5d_pct 2.57"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

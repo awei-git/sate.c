@@ -1,0 +1,34 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "crowd",
+        "point": "I give way on CFQN. Its long side is crowded (long_short_ratio 2.29, funding 0.168) with a liquidation cluster of 34.66 against longs, which outweighs my earnings-and-insider case for a next-session long. Your CFQN short stands, and I drop CFQN from my calls."
+      },
+      {
+        "to": "crowd",
+        "point": "I give way on FBQN. Shorts are crowded (long_short_ratio 0.401, funding -0.213) with a 47.99 liquidation cluster against them and mentions still accelerating, so squeeze risk over the next session is high. The earnings miss and insider selling are real, but they do not override a near-term squeeze, so I drop my FBQN short and rate your FBQN long as the stronger near-term call."
+      },
+      {
+        "to": "crowd",
+        "point": "I agree with your QGVP long. Crowded shorts with negative funding and a liquidation cluster against them support it, and it matches my own beat-and-insider-buying view. Your PVGX short rests on a thin price move with no positioning data, so I hold no view there."
+      },
+      {
+        "to": "macro",
+        "point": "I agree that ZBWV's long is low conviction. The softer payroll print and falling yields help duration, but CPI at 3.61 and the 29.2 dots-minus-futures gap make it fragile. I have no overlap with your ZMGS, ZBWV or RZQH calls, and the macro view that credit is weakening does not bear on single-name earnings momentum."
+      },
+      {
+        "to": "macro",
+        "point": "Your RZQH short argues from rising risk aversion, but the VIX at 21.89 and ISM near 50 are modest stress signals, not a reversal trigger. I would want evidence that the relative lead is actually fading before I agreed on that short."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "QGVP",
+        "direction": "long",
+        "reason": "A 16.78 EPS surprise, five insider buys and upward revisions align with crowded shorts and a liquidation cluster against them, giving a squeeze-supported next-session long."
+      }
+    ]
+  },
+  "failure": null
+}

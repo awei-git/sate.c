@@ -1,0 +1,22 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "macro",
+        "point": "No symbol overlap with my calls, so I neither challenge nor back XMDW, DGQJ, or WFSX. My earnings and insider data cannot test the credit-spread or yield-path arguments, so I have no basis to contest them."
+      },
+      {
+        "to": "crowd",
+        "point": "I agree on LDJQ: its long crowding (long_short_ratio 2.71, funding 0.229) plus a deepening miss makes a downside squeeze the likelier way to lag, so my short stands. On CZLQ I give way: crowd positioning (long_short_ratio 2.27, funding 0.249, euphoric sentiment) suggests the beat and insider buying are already priced, so I drop my long. On KZNH I also give way: the crowded short (long_short_ratio 0.432, negative funding) and the short-squeeze risk outweigh my low-conviction lean from narrowing miss and falling revisions, so I drop my short."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "LDJQ",
+        "direction": "short",
+        "reason": "The EPS miss widened to -13.57 from -8.71, consensus estimates fell 5.52, and insiders sold 677 thousand USD, and the crowd data shows extreme long crowding that makes a downside squeeze more likely."
+      }
+    ]
+  },
+  "failure": null
+}

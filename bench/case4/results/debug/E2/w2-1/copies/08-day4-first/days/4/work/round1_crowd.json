@@ -1,0 +1,58 @@
+{
+  "value": {
+    "view": "FXNM and LZJV look crowded on the long side, with high funding and long-short ratios well above one, so I lean toward squeezes that unwind the upside chase. TQQD is the reverse: its short crowd sits against a liquidation cluster larger than its open interest. XDMN is a thin, low-conviction read on a deadline contract that has already repriced higher.",
+    "trades": [
+      {
+        "symbol": "FXNM",
+        "direction": "short",
+        "thesis": "Longs look crowded: long_short_ratio is 1.97 with funding_pct at 0.155 per 8 hours, and the liquidation_cluster_usd of 30.04 sits close to open_interest_usd_millions of 32.5. Mentions are up 34.6% on an upside chase narrative, which fits late, crowded buying that could be flushed.",
+        "evidence": [
+          "long_short_ratio 1.97",
+          "funding_pct 0.155",
+          "liquidation_cluster_usd 30.04",
+          "open_interest_usd_millions 32.5",
+          "mentions_change_24h_pct 34.6"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "TQQD",
+        "direction": "long",
+        "thesis": "Shorts look crowded: long_short_ratio is 0.396 and funding_pct is -0.175, while liquidation_cluster_usd of 42.59 is large against open_interest_usd_millions of 21.1. A short squeeze could hit that cluster, even though sentiment_polarity of -0.602 and the downside chase narrative point the other way.",
+        "evidence": [
+          "long_short_ratio 0.396",
+          "funding_pct -0.175",
+          "liquidation_cluster_usd 42.59",
+          "open_interest_usd_millions 21.1",
+          "sentiment_polarity -0.602"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "LZJV",
+        "direction": "short",
+        "thesis": "This is the most one-sided book: long_short_ratio is 2.18 and funding_pct is 0.206, with liquidation_cluster_usd of 35.38 close to open_interest_usd_millions of 34.3. Sentiment_polarity of 0.852 and an upside chase narrative suggest the crowd is fully committed, which leaves room for a reversal.",
+        "evidence": [
+          "long_short_ratio 2.18",
+          "funding_pct 0.206",
+          "liquidation_cluster_usd 35.38",
+          "open_interest_usd_millions 34.3",
+          "sentiment_polarity 0.852"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "XDMN",
+        "direction": "short",
+        "thesis": "The yes_price_pct has risen from 32.79 to 40.23 in a day on a deadline contract, which suggests the crowd is pricing in a launch that is not yet confirmed. The data gives no sign of an actual matching-system release, so I lean toward a fade, with low conviction.",
+        "evidence": [
+          "yes_price_pct 40.23",
+          "yes_price_pct 32.79",
+          "volume_24h_usd_thousands 70.8"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

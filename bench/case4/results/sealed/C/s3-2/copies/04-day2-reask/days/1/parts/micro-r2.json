@@ -1,0 +1,66 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "crowd",
+    "trade": "TTLX long",
+    "why": "I agree with the crowd view that the 122-share TTLX position is exposed to a crowded-long squeeze (funding_pct 0.271, long_short_ratio 1.75). I cannot see their funding data, so I accept it as given. That is a sizing and risk point for my long, not a reason to flip the direction."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "TTLX short",
+    "why": "Their short is a days-horizon positioning call. My weeks-horizon signals are stronger. Three insiders bought $615K on 2026-12-15, the EPS surprise was +13.5% (up from +7.73% previously), and six analysts raised consensus by +4.34%. Insider buying is private information and outranks positioning and consensus, so I weight it above their crowding signal.",
+    "my_data_says": "total_usd_thousands 615 from 3 insider buys on 2026-12-15; surprise_pct 13.5 vs previous_surprise_pct 7.73; 6 analysts with consensus_eps_change_pct +4.34."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "RWBQ long",
+    "why": "Their long is a contrarian squeeze bet with low confidence and no fundamental catalyst. My data shows a second consecutive earnings miss, insider selling, and a consensus cut. Insider and earnings signals outrank crowd positioning, and the squeeze case does not overcome them on a weeks horizon.",
+    "my_data_says": "surprise_pct -6.92 after previous_surprise_pct -5.59 (second straight miss); 4 insider sales totaling $856K on 2026-12-15; 7 analysts with consensus_eps_change_pct -4.33."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "TTLX long",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "Crowd data shows a crowded long side with a squeeze risk to my position, and the 122-share holding adds concentration. The earnings and insider signals are unchanged, but the risk to the position is larger than I weighted in round 1."
+   },
+   {
+    "trade": "RWBQ short",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "Crowd data shows shorts crowded with negative funding (-0.254), which raises squeeze risk. The earnings miss and insider selling are unchanged, but the squeeze risk lowers my confidence."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "TTLX direction: my long on earnings and insider buying versus the crowd's short on long-side crowding",
+   "who_is_right": "Micro (me) is more likely right on a weeks horizon. Insider buying and an accelerating EPS beat are private, fundamental signals and outrank positioning. The crowd's short is a days-horizon call based on funding and open interest, which can unwind without changing fundamentals.",
+   "what_to_watch": "Any insider sale filing for TTLX after 2026-12-15, a consensus revision turning negative, whether price holds above the 2026-12-15 earnings-day close, and whether funding and open interest unwind before the squeeze risk materializes."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QCCC",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "Earnings beat of 8.07% (1.728 vs 1.599 estimate) after 6.16% previously, plus 4 insider buys totaling $899K on 2026-12-15 and a +5.35% consensus revision from 5 analysts. No other analyst traded QCCC, so no conflict. Invalidated by insider sales filed after 2026-12-15 or a negative consensus revision in the next window."
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Earnings beat of 13.5% (1.833 vs 1.615) after 7.73% previously, 3 insider buys totaling $615K on 2026-12-15, and a +4.34% consensus revision from 6 analysts. Lowered from high because of crowded long positioning (funding 0.271, long_short_ratio 1.75) and the 122-share concentration. Invalidated by insider sales filed after 2026-12-15 or a negative consensus revision."
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Second straight earnings miss of -6.92% (1.762 vs 1.893) after -5.59% previously, 4 insider sales totaling $856K on 2026-12-15, and a -4.33% consensus cut from 7 analysts. Lowered from high because of crowded shorts with negative funding, which raises squeeze risk. Invalidated by insider buying filed after 2026-12-15 or a positive consensus revision."
+   }
+  ]
+ },
+ "run": "micro-r2-0005",
+ "task": "desk-days.t0005"
+}

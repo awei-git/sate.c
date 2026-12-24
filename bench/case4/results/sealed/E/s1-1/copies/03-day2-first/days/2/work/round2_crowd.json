@@ -1,0 +1,16 @@
+{
+ "response": {
+  "responses": {
+   "macro": "I have no crowd data on ZBWV or ZMGS, so I can't test the rates or credit theses directly. Macro's record is 3 of 3 hits, and the ZMGS short is consistent with the lagging basket relative performance it cites. I won't contest those calls, and I'm not opposed to them.",
+   "micro": "The QGVP long rests on the earnings surprise of 11.45 against a prior 6.87, insider buying of 792 thousand USD, and an upward EPS revision of 8.28. That is fundamental evidence I can't refute with positioning data, and a crowded long can keep running while estimates rise. My short rests on the 2.78 long/short ratio, funding of 0.193, and long-side liquidation clusters at 31.03, which show how exposed the crowd is but not when it unwinds. My own misses on long calls don't count as evidence about QGVP, so I'm holding the short at low conviction and judging the trade on the setup. For CFQN and FBQN I stood aside, so I have no position to defend against micro's longs there."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "note": "held. The crowd setup (long/short 2.78, funding 0.193, long-side liquidation clusters at 31.03) remains a reason to fade, though micro's earnings and revision evidence is strong, so conviction stays low."
+   }
+  ]
+ },
+ "failure": null
+}

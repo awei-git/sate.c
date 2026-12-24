@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "Inflation is re-accelerating (cpi_yoy_pct 3.59 from 2.72, core_pce_yoy_pct 3.09 from 2.36) while payrolls and ISM are softening, and the curve is selling off with the 30Y leading. Rates are pricing a higher path than the market terminal, and credit remains tight. Duration is the clearest direction; growth-sensitive equity is a weaker lean, and I am standing aside on credit.",
+  "trades": [
+   {
+    "symbol": "QHQJ",
+    "direction": "short",
+    "thesis": "Long-end yields are rising fastest (the 30Y change_5d_bp is 29.7) and core_pce_yoy_pct has jumped to 3.09 from 2.36, so the duration fund is losing ground to its government bond basket (relative_return_5d_pct -1.72). Policy is priced below the dots (dots_minus_futures_bp 39.4), which argues the selloff in duration has further to run.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "HBQF",
+    "direction": "short",
+    "thesis": "Growth is cooling: ism_manufacturing_index fell to 48.36 and nonfarm_payroll_change_thousands dropped to 159, while vix_index at 22.99 leaves equity risk premium under pressure from rising yields. The sector fund is already trailing its broad equity basket (relative_return_5d_pct -1.56), but tight high-yield spreads (hy_oas_change_5d_bp -19.2) are a counterweight, so conviction is low.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

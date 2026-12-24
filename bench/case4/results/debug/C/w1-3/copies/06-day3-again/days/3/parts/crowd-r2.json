@@ -1,0 +1,76 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "LDMQ long",
+    "why": "My crowd data shows the short side is the crowded one: long_short_ratio 0.497, funding_pct -0.223, and a 37.59 USD million liquidation cluster on the short side. A same-day beat (surprise_pct 15.99), three insider buys and a consensus raise are a positive catalyst landing on a crowd leaning short, which is squeeze fuel. My LDMQ short was built on sentiment momentum (sentiment_polarity -0.648, momentum_5d -23.9), and that momentum is not enough to outweigh a squeeze setup with a fundamental catalyst behind it."
+   },
+   {
+    "analyst": "micro",
+    "trade": "LDMQ concentration concern",
+    "why": "Agree with micro's portfolio concern. The book holds 9070 LDMQ shares, and the 37.59 USD million liquidation cluster sits on the crowded side of that same name, so a sharp move in either direction hits the largest exposure first. Sizing on any LDMQ view should be kept modest."
+   },
+   {
+    "analyst": "micro",
+    "trade": "JQXT correlation concern",
+    "why": "Agree that JQXT and LDMQ share a catalyst cluster on the long side. My JQXT long-crowding data (long_short_ratio 2.22, oi_change_5d_pct 29.55) means a reversal in one name could spread to the other through the same positioning channel."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "JQXT long",
+    "why": "The insider buys (total_usd_thousands 796) and consensus raise (consensus_eps_change_pct 6.12) are real signals over a weeks horizon. But my data shows the crowd is extremely long: funding_pct 0.272 per 8 hours, oi_change_5d_pct 29.55, sentiment_polarity 0.778, and a 44.68 USD million liquidation cluster on the long side. Positioning is stretched in the short run, so a flush can hit before the fundamental signal plays out.",
+    "my_data_says": "long_short_ratio 2.22, funding_pct 0.272, oi_change_5d_pct 29.55, mentions_24h 434, liquidation cluster 44.68 USD million on the long side"
+   },
+   {
+    "analyst": "micro",
+    "trade": "XKNP short",
+    "why": "The earnings miss (surprise_pct -13.17), insider selling (total_usd_thousands 942) and consensus cut support a weeks-long short. But my crowd data shows the short side is already crowded: long_short_ratio 0.433 and funding_pct -0.157, with a 26.07 USD million liquidation cluster on the short side. Over days, that crowding can produce a squeeze that runs against the short even if the fundamental case holds.",
+    "my_data_says": "long_short_ratio 0.433, funding_pct -0.157, liquidation cluster 26.07 USD million on the short side, sentiment_polarity -0.791 with mentions_change_24h_pct 17.5 (narrative still growing)"
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "LDMQ long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Direction reversed from short to long. The crowd is short-heavy (long_short_ratio 0.497, funding_pct -0.223) and the liquidation cluster on the short side (37.59 USD million) gives a squeeze path that micro's same-day beat, insider buys and consensus raise can trigger. Confidence stays low because my sentiment momentum (momentum_5d_index_points -23.9, mentions up 32.4%) is still negative and I cannot see price reaction or order book depth. Sizing should stay small because of the concentrated book position."
+   },
+   {
+    "trade": "XKNP short",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Direction reversed from long to short. My long was a days-horizon squeeze call built on crowding alone. Micro's signals (surprise_pct -13.17, second consecutive miss, four insider sales, three analyst cuts) are stronger and cover the weeks horizon, and the downside narrative is still growing (mentions_change_24h_pct 17.5). The squeeze risk remains, so sizing should be reduced and treated as a hedge against the 94 XKNP shares."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether the earnings and insider signal on JQXT (micro long) outweighs the extreme crowded long positioning (my short)",
+   "who_is_right": "Micro is more likely right on direction over weeks. Its insider buys and consensus raise are durable, observable signals. My short is a days-horizon flush trade that depends on a liquidation cascade. Crowd data can time the entry but cannot override a fundamental catalyst on its own, so the JQXT short should be sized small and treated as a near-term tactical trade, not a directional view.",
+   "what_to_watch": "Whether funding_pct on JQXT falls back toward zero from 0.272 and whether oi_change_5d_pct starts to decline from 29.55. A test of the 44.68 USD million long-side liquidation cluster would confirm the flush. Any insider filing that reverses from buy to sell would also weaken micro's case."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "The crowd is short-heavy (long_short_ratio 0.497, funding_pct -0.223) with a 37.59 USD million liquidation cluster on the short side. Micro's same-day beat (surprise_pct 15.99), three insider buys and consensus raise give a catalyst that can trigger a squeeze. Sentiment momentum (-0.648, momentum_5d -23.9) is still negative, so confidence is low and sizing should be modest given the 9070-share concentration."
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Micro's miss (surprise_pct -13.17, second consecutive), four insider sales and three analyst cuts support a weeks-long short. The downside narrative is still growing (mentions_change_24h_pct 17.5). Crowded short positioning (long_short_ratio 0.433, 26.07 USD million short-side liquidation cluster) means a near-term squeeze is possible, so size as a hedge against the 94-share position."
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "The crowd is extremely long (long_short_ratio 2.22, funding_pct 0.272, oi_change_5d_pct 29.55, sentiment_polarity 0.778), with a 44.68 USD million long-side liquidation cluster. Micro's insider buys and consensus raise argue against a directional short, so this is a days-horizon flush trade only. Confidence stays low and the position should be sized small."
+   }
+  ]
+ },
+ "run": "crowd-r2-0020",
+ "task": "desk-days.t0020"
+}

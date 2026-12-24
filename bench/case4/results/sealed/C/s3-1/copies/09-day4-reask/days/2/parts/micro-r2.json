@@ -1,0 +1,47 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "crowd",
+    "trade": "RWBQ short",
+    "why": "My data already supports this short: EPS actual 1.219 vs estimate 1.442 (-15.46%), 3 insiders selling 979 (total_usd_thousands) on 2026-12-16, and 7 analysts cutting consensus by -5.11. The crowd data adds a separate check. RWBQ is a crowded long with long_short_ratio 1.93, funding 0.214 per 8h, and the largest long-side liquidation cluster at 55.77, so a downside move has fuel. Crowd and micro agree on direction, and the crowd's view is independent of the company-level signals."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "TTLX short",
+    "why": "The crowd says TTLX is a crowded short (long_short_ratio 0.557, negative funding, sentiment -0.867, short-side liquidation cluster 39.57) and that a squeeze would help the 122-share long. That is a timing and squeeze risk to my short, not evidence against it. My data says the direction is anchored by private information: an EPS miss of -14.75% (0.988 vs 1.159) following a -6.01% miss, plus 3 insiders selling 898 (total_usd_thousands) on 2026-12-16. Insider and earnings signals outrank public crowd positioning under my rules, so I keep the short but treat the squeeze risk as a sizing constraint.",
+    "my_data_says": "EPS -14.75% on 2026-12-16 after a prior -6.01% miss; 3 insiders sold 898 (total_usd_thousands); 7 analysts revised consensus by -6.25. Crowd positioning is a public-information signal and does not invalidate these."
+   }
+  ],
+  "conviction_changes": [],
+  "biggest_disagreement": {
+   "topic": "Whether the crowded-short setup in TTLX and QCCC (crowd view) argues against my shorts on those names (micro view). The crowd reads the same positioning as a squeeze that would help the book's longs. I read the company-level miss and insider sells as the anchor.",
+   "who_is_right": "Micro is more likely right on direction. Earnings misses and insider sells are private, company-specific information with dated, quantified signals, and the crowd data is only public positioning. The crowd is right that squeeze risk is real and that the 122 TTLX and 53 QCCC longs are exposed to a short-covering rally, so the disagreement is about timing and size more than direction. I am not changing my confidence levels because the crowd data does not contradict any invalidation condition I set.",
+   "what_to_watch": "Funding turning positive on TTLX or QCCC, or long_short_ratio moving back above 1 with rising open interest, would signal a squeeze in progress. The next EPS report beating estimate by 5% or more, or 2 or more insider buys within 30 days, would invalidate the shorts. Both would be checkable on the next data pull."
+  },
+  "revised_top3": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "EPS miss of -15.46% (1.219 vs 1.442) on 2026-12-16 after a -6.13% prior miss, 3 insiders selling 979 (total_usd_thousands), and 7 analysts cutting consensus by -5.11. The crowd data confirms a crowded long (long_short_ratio 1.93, funding 0.214 per 8h, largest long-side liquidation cluster 55.77), which adds downside fuel. Invalidated if 2 or more insiders file buys within 30 days or 3 or more analysts revise consensus upward within 30 days."
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS miss of -14.75% (0.988 vs 1.159) after a -6.01% prior miss, 3 insiders selling 898 (total_usd_thousands) on 2026-12-16, and 7 analysts cutting consensus by -6.25. The position is a reversal of the 122-share long. The crowd shows a crowded short with a squeeze risk (funding negative, short-side liquidation cluster 39.57), so size this below full. Invalidated if the next EPS report beats estimate by 5% or more or if 2 or more insiders file buys within 30 days."
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS miss of -9.87% (1.708 vs 1.895) after a -9.05% prior miss, 4 insiders selling 832 (total_usd_thousands) on 2026-12-16, and 3 analysts cutting consensus by -7.64. The position is a reversal of the 53-share long. The crowd shows a crowded short (long_short_ratio 0.414, short-side liquidation cluster 41.53), so size this below full. Shares its catalyst with TTLX and RWBQ and should be sized as one correlated position. Invalidated if the next EPS report beats estimate by 5% or more or if 2 or more insiders file buys within 30 days."
+   }
+  ]
+ },
+ "run": "micro-r2-0012",
+ "task": "desk-days.t0012"
+}

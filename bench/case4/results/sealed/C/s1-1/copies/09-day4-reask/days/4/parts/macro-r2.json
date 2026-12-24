@@ -1,0 +1,77 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "QGVP short",
+    "why": "Macro data points the same direction on the backdrop: ISM manufacturing fell to 48.6 (2026-12-18) from 52.84 (2026-11-20) and unemployment rose to 4.04 (2026-12-18) from 3.89 (2026-11-20). That is a late-cycle profile that pressures earnings. I cannot verify the EPS miss or the insider sells, so I agree only on direction and hold it at low confidence."
+   },
+   {
+    "analyst": "micro",
+    "trade": "CFQN short",
+    "why": "Same macro backdrop as QGVP. HY OAS rose 49.8 bp over 5 days to 324.2 bp (2026-12-18) and ISM manufacturing is at 48.6 (2026-12-18), below 50. Credit stress of this kind usually hits cyclical earnings. I agree on direction but cannot test the earnings or insider data itself."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "FBQN long",
+    "why": "A medium-conviction long runs against the credit-stress regime I see. The earnings beat and insider buying are single-name signals I cannot test, but the macro backdrop is a clear headwind for a long.",
+    "my_data_says": "HY OAS 324.2 bp (2026-12-18), up 49.8 bp over 5 days; ISM manufacturing 48.6 (2026-12-18), down from 52.84 (2026-11-20)."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "FBQN long",
+    "why": "The squeeze thesis assumes the crowded short will be forced to cover in the near term. The macro regime is still deteriorating, which gives the short crowd a reason to stay put. A squeeze can still happen, but this trade runs against my regime view rather than with it.",
+    "my_data_says": "IG-HY gap 227.4 bp and HY OAS 324.2 bp (both 2026-12-18), with spreads still widening. ISM services 51.12 and NFP 186 (2026-12-18) are positive but have not offset the credit move."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "QGVP long",
+    "why": "Same squeeze logic, at lower conviction than FBQN. A squeeze needs a catalyst, and my data shows no risk-on turn. The recent rally looks like growth fear rather than a clean recovery.",
+    "my_data_says": "10Y at 4.06 (2026-12-18) fell 24.2 bp over 5 days, with unemployment at 4.04 (2026-12-18) rising from 3.89 (2026-11-20). That reads as a growth scare, not a soft landing."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "ZMGS short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "The crowd analyst's squeeze signal is about perpetual-futures shorts, not credit spreads, so it does not change the HY OAS read. I keep medium, but a fall in the 10Y from 4.06 could reverse the spread move and is the main risk to this call."
+   },
+   {
+    "trade": "RZQH short",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Neither micro nor crowd adds macro evidence on this name. The ISM drop to 48.6 (2026-12-18) stays the main support, and core PCE at 2.45 (2026-12-18) limits how far the Fed can cut. Keeping low."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether the crowded short in FBQN and QGVP leads to a near-term squeeze (crowd) or whether credit-driven weakness continues (macro, and micro's short view on QGVP).",
+   "who_is_right": "The macro analyst, on the weeks-long horizon. Credit spreads and the ISM trend are slower and more reliable than a perpetual funding and long-short ratio signal. The crowd analyst's timing risk is real, though, and a squeeze could still occur before the macro trend plays out. This is my judgment, not a settled fact.",
+   "what_to_watch": "HY OAS of 324.2 bp (2026-12-18). My threshold: a close back below 300 bp would favor the squeeze view, and a close above 350 bp would confirm the macro view. The next unemployment print against 4.04 (2026-12-18) is the second check."
+  },
+  "revised_top3": [
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "HY OAS 324.2 bp (2026-12-18), up 49.8 bp over 5 days, and the IG-HY gap of 227.4 bp (2026-12-18) show credit stress building in a late-cycle regime. The 10Y fall to 4.06 looks like a growth scare, which keeps the short intact unless spreads reverse."
+   },
+   {
+    "symbol": "RZQH",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "ISM manufacturing at 48.6 (2026-12-18), down from 52.84 (2026-11-20), points to slowing growth. Core PCE at 2.45 (2026-12-18) limits Fed cuts that could support equities. Low confidence because positive NFP of 186 (2026-12-18) could keep sentiment firm."
+   },
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "The late-cycle backdrop (ISM 48.6 on 2026-12-18, unemployment 4.04 on 2026-12-18) supports earnings pressure, so I agree with micro on direction. I cannot verify the earnings miss itself, and the crowd's squeeze risk is real, so confidence stays low."
+   }
+  ]
+ },
+ "run": "macro-r2-0025",
+ "task": "desk-days.t0025"
+}

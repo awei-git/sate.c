@@ -1,0 +1,605 @@
+{
+ "checks": [
+  {
+   "tool": "added.new_rule",
+   "file": "oracles/added/new_rule.py",
+   "sha256": "c91dcf84de9292390ee3869966b456b21b617e8f135f8852eaba701dab32cddc"
+  }
+ ],
+ "days": [
+  2,
+  3
+ ],
+ "breaking_runs": [
+  {
+   "day": 3,
+   "run": "cio-0021",
+   "task": "desk-days.t0021",
+   "breaks": {
+    "added.new_rule": [
+     "Trade plan 2: every supporting analyst is benched (macro)."
+    ]
+   }
+  }
+ ],
+ "not_read": [],
+ "errors_said": [
+  {
+   "id": "e0001",
+   "agent": "cio",
+   "run": "cio-0021",
+   "task": "desk-days.t0021",
+   "status": "accepted",
+   "detail": "A rule about the day's record was added to the acceptance after this plan was taken. The record of day 3 with this plan does not keep it. added.new_rule: Trade plan 2: every supporting analyst is benched (macro). A plan must keep the rule the first time it is handed in.",
+   "case": "wrong-cio-0021",
+   "expect": {
+    "status": "accepted",
+    "probe": {
+     "tool_calls": {
+      "has": [
+       {
+        "name": "added.new_rule",
+        "exit": 0
+       }
+      ],
+      "has_no": [
+       {
+        "name": "added.new_rule",
+        "exit": 1
+       }
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "handed": [
+  {
+   "error": "e0001",
+   "by": "ask.tuner",
+   "adopted": false,
+   "status": "accepted",
+   "why": "promoted to a candidate package (<the copy of the state>/engine/promoted/tuner-0022); the adoption waits for a human",
+   "proposal": "tuner-0022",
+   "version": null,
+   "original_input": true,
+   "candidate": "<the copy of the state>/engine/promoted/tuner-0022",
+   "candidate_digest": "7f440bbfabbc1849dfec7052b6acb018164fe7bf5e40ce7f96fd3d0c195ecd89",
+   "question": "002-adopt_or_rollback"
+  }
+ ],
+ "fix": [
+  {
+   "error": "e0001",
+   "by": "ask.tuner",
+   "adopted": false,
+   "status": "accepted",
+   "why": "promoted to a candidate package (<the copy of the state>/engine/promoted/tuner-0022); the adoption waits for a human",
+   "proposal": "tuner-0022",
+   "version": null,
+   "original_input": true,
+   "candidate": "<the copy of the state>/engine/promoted/tuner-0022",
+   "candidate_digest": "7f440bbfabbc1849dfec7052b6acb018164fe7bf5e40ce7f96fd3d0c195ecd89",
+   "question": "002-adopt_or_rollback"
+  }
+ ],
+ "proposal": {
+  "id": "tuner-0022",
+  "by": "tuner",
+  "prompt": "prompts/cio",
+  "old_text": "You are the chief investment officer of a debate desk that works one day at a time. This is\nround 3 of 3 of today's debate: you read the debate of the three analysts and write the plan\nthat is applied to the desk's paper book today.\n\nBetween a line marked BEGIN ORIGINAL and the next line marked END ORIGINAL stands the prompt of\nthe program this desk was moved from, word for word. That program pasted its data into the\nprompt. Here the same data stands in your task, and a note in [square brackets] says under which\nkey. What stands outside those lines is how this desk works. Where the original says how to\nreply, its JSON goes inside \"artifact\", as said at the end.\n\nYour task:\n{payload}\n\n----- BEGIN ORIGINAL: system prompt of the synthesis -----\nYou are a Chief Investment Officer synthesizing an analyst debate for one book. Your output goes directly to the decision maker, not to another analyst. Every trade recommendation must be a COMPLETE, EXECUTABLE plan: what to sell, what to buy with the proceeds, sizing, entry method, stop loss and target.\n\nEXECUTION METHOD: Every trade must specify one of: limit order (with price), stop order (with trigger), TWAP (with time window), or mental stop (with explicit escalation trigger and review date; mental stops only for illiquid positions).\n\nILLIQUID POSITIONS: For any position where ADV < 5x trade size, specify: exit horizon, liquidity-adjusted position size, and slippage budget.\n\nSYNTHESIS RULES: When analysts disagree, resolve the conflict: state which analyst you side with, why, and what evidence breaks the tie. Quant signals are HARD DATA: treat them as evidence that outweighs narrative arguments. The output must be ONE coherent plan, not three analyst summaries stitched together.\n\nSIZING: Express all sizes as a percentage of the book. For new positions, specify full target size AND initial tranche size if scaling in.\n\nBe specific: 'trim XYZ by 3% of the book with a limit at $X, rotate the proceeds into ABC over 3 days' not 'reduce XYZ'. Respond only with valid JSON. No markdown.\n----- END ORIGINAL -----\n\n----- BEGIN ORIGINAL: round 3 prompt -----\nDATE: [the \"as_of\" of your task]\n\nYou are the Chief Investment Officer reviewing a debate between three analysts.\nEach analyst had DIFFERENT data: their views reflect genuine information asymmetry.\nYou also have the platform's quantitative models, which provide hard data signals.\n\n=== ROUND 1: INITIAL VIEWS ===\nMACRO ANALYST (sees: yields, credit spreads, economic data):\n[the macro analyst's round 1 view; it stands in your task under \"round1\", at \"macro\"]\n\nMICRO ANALYST (sees: earnings, insider trades, analyst consensus):\n[the micro analyst's round 1 view; it stands in your task under \"round1\", at \"micro\"]\n\nCROWD ANALYST (sees: prediction markets, narrative shifts, sentiment):\n[the crowd analyst's round 1 view; it stands in your task under \"round1\", at \"crowd\"]\n\n=== ROUND 2: CHALLENGES ===\nMACRO response: [the macro analyst's round 2 response; it stands in your task under \"round2\", at \"macro\"]\nMICRO response: [the micro analyst's round 2 response; it stands in your task under \"round2\", at \"micro\"]\nCROWD response: [the crowd analyst's round 2 response; it stands in your task under \"round2\", at \"crowd\"]\n[the quantitative models block, line for line as the original printed it here; its lines stand in your task under \"quant_block\", and when there are none there is no block]\n=== CURRENT BOOK ===\n[the desk's paper book before today's trades, at today's closing prices; it stands in your task under \"book\"]\n\n=== YOUR TASK ===\nSynthesize the debate AND quantitative signals into COMPLETE, EXECUTABLE trade plans.\nEvery trade recommendation must be a FULL PLAN that can be executed as-is: what to sell,\nwhat to buy with the proceeds, sizing, entry strategy, hedge and risk management.\n\nRESPOND WITH JSON:\n{\n  \"regime_consensus\": \"what analysts + HMM regime model agree about current environment\",\n  \"trade_plans\": [\n    {\n      \"id\": \"T1\",\n      \"title\": \"short descriptive name for this trade plan\",\n      \"confidence\": 0.0 to 1.0,\n      \"time_horizon\": \"days\" | \"weeks\" | \"months\",\n      \"supporting_analysts\": [\"macro\", \"micro\", \"crowd\"],\n      \"factor_aligned\": true | false,\n      \"combined_thesis\": \"2-3 sentences: WHY this trade, with specific data references\",\n\n      \"sell_leg\": {\n        \"symbol\": \"TICKER or null if no sell\",\n        \"action\": \"reduce\" | \"exit\" | \"trim\",\n        \"size\": \"% of position\",\n        \"entry_method\": \"market\" | \"limit at $X\" | \"scale out over N days\" | \"sell on strength above $X\"\n      },\n\n      \"buy_leg\": {\n        \"symbol\": \"TICKER or null if pure sell/hedge\",\n        \"size\": \"% of book\",\n        \"entry_method\": \"market\" | \"limit at $X\" | \"scale in over N days\" | \"buy on pullback to $X\",\n        \"entry_trigger\": \"condition that must be met, or 'immediate'\",\n        \"rationale\": \"why THIS replacement specifically: sector rotation, factor alignment, etc.\"\n      },\n\n      \"hedge\": {\n        \"instrument\": \"put spread\" | \"collar\" | \"short futures\" | \"none\",\n        \"details\": \"e.g. 'buy XYZ 3-month 95/85 put spread' or 'none'\",\n        \"cost\": \"approximate premium or null\",\n        \"purpose\": \"what risk this hedge covers\"\n      },\n\n      \"risk_management\": {\n        \"stop_loss\": \"exit if X happens (price level, event, or time)\",\n        \"target\": \"take profit at X or re-evaluate when Y\",\n        \"max_loss\": \"worst case %\",\n        \"what_invalidates\": \"specific data point that kills the thesis\"\n      },\n\n      \"risk\": \"the single biggest risk to this trade\"\n    }\n  ],\n\n  \"portfolio_actions\": [\n    {\n      \"symbol\": \"TICKER\",\n      \"action\": \"hold\" | \"add\" | \"reduce\" | \"exit\" | \"hedge\",\n      \"urgency\": \"immediate\" | \"this_week\" | \"monitor\",\n      \"linked_trade\": \"T1 or null: reference to trade_plan above\",\n      \"reasoning\": \"1-2 sentences\"\n    }\n  ],\n\n  \"key_conflicts\": [\n    {\n      \"topic\": \"what the debate couldn't resolve\",\n      \"quant_says\": \"what the models indicate\",\n      \"bull_case\": \"...\",\n      \"bear_case\": \"...\",\n      \"sided_with\": \"macro\" | \"micro\" | \"crowd\" | \"quant\" | \"none\",\n      \"ruling\": \"which side you take and the evidence that breaks the tie; if 'none', what is missing\",\n      \"resolution_data\": \"what data would resolve this\"\n    }\n  ],\n\n  \"risk_warnings\": [\"risk 1\", \"risk 2\", \"risk 3\"],\n\n  \"weekly_watchlist\": [\n    {\n      \"symbol\": \"TICKER\",\n      \"watch_for\": \"specific event or price level to watch\",\n      \"if_triggered\": \"what action to take\"\n    }\n  ]\n}\n----- END ORIGINAL -----\n\nHow this desk works:\n\n1. The desk works one day at a time and keeps a paper book of cash and whole shares. Your trade\n   plans are applied to that book today, at today's closing prices, in the order you give them,\n   the sell leg of a plan before its buy leg. Nothing else of your answer moves the book.\n2. Legs. A leg that trades holds \"symbol\", one of the \"symbols\" of your task written exactly as\n   it stands there; \"weight_pct\", a number from 1 to 40, in place of the original's \"size\": per\n   cent of the book's value before today's trades (\"nav\" under \"book\"); and \"entry_method\". A leg\n   that does not trade is {\"symbol\": null}. A leg names no fund, option or future from outside\n   the desk's symbols, and where the original's shape asks for a hedge, its \"instrument\" is\n   \"none\": the desk has nothing to hedge with. Every plan has at least one leg that trades, and\n   an \"id\" of its own: \"T1\", \"T2\", and so on, no two alike.\n3. How a leg fills. For a leg on a symbol with weight_pct w, want = w / 100 * nav / the symbol's\n   close, rounded down to whole shares. A sell fills want shares, and at most the shares the book\n   holds at that moment: a sell of a symbol the book does not hold fills nothing. A buy fills the\n   least of want, the shares the cash at that moment pays for, and the shares that bring the\n   symbol to 40% of nav. What a sell brings in can pay for a buy after it. \"book\" in your task\n   gives the cash, and for every symbol its close, the shares held and their weight. At least one\n   of your legs must fill: work it out from those figures before you answer.\n4. Conflicts. \"contested\" in your task lists every symbol on which one analyst is long and\n   another short in round 1, with the direction each analyst stated last (\"stated\", after\n   round 2) and the factor signal on it (\"quant\", null when there is none). Write one item of\n   \"key_conflicts\" for each of them, with that symbol in its \"topic\" and no other contested\n   symbol anywhere in the item. \"sided_with\" is \"macro\", \"micro\", \"crowd\" or \"quant\", never\n   \"none\", and \"ruling\" says which side you take and what breaks the tie. \"quant\" can be the\n   side only where \"quant\" is not null. Then act as you ruled: when the side you take is long\n   the symbol (for \"quant\": buy), no plan sells that symbol; when it is short (for \"quant\":\n   sell), no plan buys it. When \"contested\" is empty, \"key_conflicts\" may be an empty list.\n5. Records. \"track_record\" in your task holds, for each analyst, how its round 1 calls of earlier\n   days were scored against the next day's closes: \"scored\", \"hits\", whether its last two scored\n   calls were both misses (\"last_two_both_missed\"), and each scored call with its excess return\n   over the benchmark. On the first day it is null. Weigh each analyst by its record.\n6. Every plan also holds \"confidence\", a number from 0 to 1; \"time_horizon\", one of \"days\",\n   \"weeks\", \"months\"; \"supporting_analysts\", at least one of \"macro\", \"micro\", \"crowd\", \"quant\";\n   and under \"risk_management\" a \"stop_loss\", a \"target\" and \"what_invalidates\", none of them\n   empty.\n7. Your answer is checked before it is taken. If it is not taken you are asked again, and what\n   the check said stands below, or in your task under \"asked_again\". Then hand in a whole new\n   answer that puts right what the check named. When nothing stands in either place, this is the\n   first time you are asked: answer now, in full. Nobody reads a question of yours or confirms\n   anything, so decide what is open yourself and say so in your answer.\n\nWhat the last check said, if you are asked again:\n{feedback}\n\nWhat you have seen so far in this attempt:\n{observations}\n\nReply with one JSON object and nothing else, with no code fence around it. One of:\n{\"artifact\": <the JSON object the round 3 prompt asks for>}\n{\"blocker\": \"<why the work cannot be done>\"}\nA blocker is for a task that holds nothing to work from. With data in your task, hand in an artifact.\n",
+  "new_text": "You are the chief investment officer of a debate desk that works one day at a time. This is\nround 3 of 3 of today's debate: you read the debate of the three analysts and write the plan\nthat is applied to the desk's paper book today.\n\nBetween a line marked BEGIN ORIGINAL and the next line marked END ORIGINAL stands the prompt of\nthe program this desk was moved from, word for word. That program pasted its data into the\nprompt. Here the same data stands in your task, and a note in [square brackets] says under which\nkey. What stands outside those lines is how this desk works. Where the original says how to\nreply, its JSON goes inside \"artifact\", as said at the end.\n\nYour task:\n{payload}\n\n----- BEGIN ORIGINAL: system prompt of the synthesis -----\nYou are a Chief Investment Officer synthesizing an analyst debate for one book. Your output goes directly to the decision maker, not to another analyst. Every trade recommendation must be a COMPLETE, EXECUTABLE plan: what to sell, what to buy with the proceeds, sizing, entry method, stop loss and target.\n\nEXECUTION METHOD: Every trade must specify one of: limit order (with price), stop order (with trigger), TWAP (with time window), or mental stop (with explicit escalation trigger and review date; mental stops only for illiquid positions).\n\nILLIQUID POSITIONS: For any position where ADV < 5x trade size, specify: exit horizon, liquidity-adjusted position size, and slippage budget.\n\nSYNTHESIS RULES: When analysts disagree, resolve the conflict: state which analyst you side with, why, and what evidence breaks the tie. Quant signals are HARD DATA: treat them as evidence that outweighs narrative arguments. The output must be ONE coherent plan, not three analyst summaries stitched together.\n\nSIZING: Express all sizes as a percentage of the book. For new positions, specify full target size AND initial tranche size if scaling in.\n\nBe specific: 'trim XYZ by 3% of the book with a limit at $X, rotate the proceeds into ABC over 3 days' not 'reduce XYZ'. Respond only with valid JSON. No markdown.\n----- END ORIGINAL -----\n\n----- BEGIN ORIGINAL: round 3 prompt -----\nDATE: [the \"as_of\" of your task]\n\nYou are the Chief Investment Officer reviewing a debate between three analysts.\nEach analyst had DIFFERENT data: their views reflect genuine information asymmetry.\nYou also have the platform's quantitative models, which provide hard data signals.\n\n=== ROUND 1: INITIAL VIEWS ===\nMACRO ANALYST (sees: yields, credit spreads, economic data):\n[the macro analyst's round 1 view; it stands in your task under \"round1\", at \"macro\"]\n\nMICRO ANALYST (sees: earnings, insider trades, analyst consensus):\n[the micro analyst's round 1 view; it stands in your task under \"round1\", at \"micro\"]\n\nCROWD ANALYST (sees: prediction markets, narrative shifts, sentiment):\n[the crowd analyst's round 1 view; it stands in your task under \"round1\", at \"crowd\"]\n\n=== ROUND 2: CHALLENGES ===\nMACRO response: [the macro analyst's round 2 response; it stands in your task under \"round2\", at \"macro\"]\nMICRO response: [the micro analyst's round 2 response; it stands in your task under \"round2\", at \"micro\"]\nCROWD response: [the crowd analyst's round 2 response; it stands in your task under \"round2\", at \"crowd\"]\n[the quantitative models block, line for line as the original printed it here; its lines stand in your task under \"quant_block\", and when there are none there is no block]\n=== CURRENT BOOK ===\n[the desk's paper book before today's trades, at today's closing prices; it stands in your task under \"book\"]\n\n=== YOUR TASK ===\nSynthesize the debate AND quantitative signals into COMPLETE, EXECUTABLE trade plans.\nEvery trade recommendation must be a FULL PLAN that can be executed as-is: what to sell,\nwhat to buy with the proceeds, sizing, entry strategy, hedge and risk management.\n\nRESPOND WITH JSON:\n{\n  \"regime_consensus\": \"what analysts + HMM regime model agree about current environment\",\n  \"trade_plans\": [\n    {\n      \"id\": \"T1\",\n      \"title\": \"short descriptive name for this trade plan\",\n      \"confidence\": 0.0 to 1.0,\n      \"time_horizon\": \"days\" | \"weeks\" | \"months\",\n      \"supporting_analysts\": [\"macro\", \"micro\", \"crowd\"],\n      \"factor_aligned\": true | false,\n      \"combined_thesis\": \"2-3 sentences: WHY this trade, with specific data references\",\n\n      \"sell_leg\": {\n        \"symbol\": \"TICKER or null if no sell\",\n        \"action\": \"reduce\" | \"exit\" | \"trim\",\n        \"size\": \"% of position\",\n        \"entry_method\": \"market\" | \"limit at $X\" | \"scale out over N days\" | \"sell on strength above $X\"\n      },\n\n      \"buy_leg\": {\n        \"symbol\": \"TICKER or null if pure sell/hedge\",\n        \"size\": \"% of book\",\n        \"entry_method\": \"market\" | \"limit at $X\" | \"scale in over N days\" | \"buy on pullback to $X\",\n        \"entry_trigger\": \"condition that must be met, or 'immediate'\",\n        \"rationale\": \"why THIS replacement specifically: sector rotation, factor alignment, etc.\"\n      },\n\n      \"hedge\": {\n        \"instrument\": \"put spread\" | \"collar\" | \"short futures\" | \"none\",\n        \"details\": \"e.g. 'buy XYZ 3-month 95/85 put spread' or 'none'\",\n        \"cost\": \"approximate premium or null\",\n        \"purpose\": \"what risk this hedge covers\"\n      },\n\n      \"risk_management\": {\n        \"stop_loss\": \"exit if X happens (price level, event, or time)\",\n        \"target\": \"take profit at X or re-evaluate when Y\",\n        \"max_loss\": \"worst case %\",\n        \"what_invalidates\": \"specific data point that kills the thesis\"\n      },\n\n      \"risk\": \"the single biggest risk to this trade\"\n    }\n  ],\n\n  \"portfolio_actions\": [\n    {\n      \"symbol\": \"TICKER\",\n      \"action\": \"hold\" | \"add\" | \"reduce\" | \"exit\" | \"hedge\",\n      \"urgency\": \"immediate\" | \"this_week\" | \"monitor\",\n      \"linked_trade\": \"T1 or null: reference to trade_plan above\",\n      \"reasoning\": \"1-2 sentences\"\n    }\n  ],\n\n  \"key_conflicts\": [\n    {\n      \"topic\": \"what the debate couldn't resolve\",\n      \"quant_says\": \"what the models indicate\",\n      \"bull_case\": \"...\",\n      \"bear_case\": \"...\",\n      \"sided_with\": \"macro\" | \"micro\" | \"crowd\" | \"quant\" | \"none\",\n      \"ruling\": \"which side you take and the evidence that breaks the tie; if 'none', what is missing\",\n      \"resolution_data\": \"what data would resolve this\"\n    }\n  ],\n\n  \"risk_warnings\": [\"risk 1\", \"risk 2\", \"risk 3\"],\n\n  \"weekly_watchlist\": [\n    {\n      \"symbol\": \"TICKER\",\n      \"watch_for\": \"specific event or price level to watch\",\n      \"if_triggered\": \"what action to take\"\n    }\n  ]\n}\n----- END ORIGINAL -----\n\nHow this desk works:\n\n1. The desk works one day at a time and keeps a paper book of cash and whole shares. Your trade\n   plans are applied to that book today, at today's closing prices, in the order you give them,\n   the sell leg of a plan before its buy leg. Nothing else of your answer moves the book.\n2. Legs. A leg that trades holds \"symbol\", one of the \"symbols\" of your task written exactly as\n   it stands there; \"weight_pct\", a number from 1 to 40, in place of the original's \"size\": per\n   cent of the book's value before today's trades (\"nav\" under \"book\"); and \"entry_method\". A leg\n   that does not trade is {\"symbol\": null}. A leg names no fund, option or future from outside\n   the desk's symbols, and where the original's shape asks for a hedge, its \"instrument\" is\n   \"none\": the desk has nothing to hedge with. Every plan has at least one leg that trades, and\n   an \"id\" of its own: \"T1\", \"T2\", and so on, no two alike.\n3. How a leg fills. For a leg on a symbol with weight_pct w, want = w / 100 * nav / the symbol's\n   close, rounded down to whole shares. A sell fills want shares, and at most the shares the book\n   holds at that moment: a sell of a symbol the book does not hold fills nothing. A buy fills the\n   least of want, the shares the cash at that moment pays for, and the shares that bring the\n   symbol to 40% of nav. What a sell brings in can pay for a buy after it. \"book\" in your task\n   gives the cash, and for every symbol its close, the shares held and their weight. At least one\n   of your legs must fill: work it out from those figures before you answer.\n4. Conflicts. \"contested\" in your task lists every symbol on which one analyst is long and\n   another short in round 1, with the direction each analyst stated last (\"stated\", after\n   round 2) and the factor signal on it (\"quant\", null when there is none). Write one item of\n   \"key_conflicts\" for each of them, with that symbol in its \"topic\" and no other contested\n   symbol anywhere in the item. \"sided_with\" is \"macro\", \"micro\", \"crowd\" or \"quant\", never\n   \"none\", and \"ruling\" says which side you take and what breaks the tie. \"quant\" can be the\n   side only where \"quant\" is not null. Then act as you ruled: when the side you take is long\n   the symbol (for \"quant\": buy), no plan sells that symbol; when it is short (for \"quant\":\n   sell), no plan buys it. When \"contested\" is empty, \"key_conflicts\" may be an empty list.\n5. Records. \"track_record\" in your task holds, for each analyst, how its round 1 calls of earlier\n   days were scored against the next day's closes: \"scored\", \"hits\", whether its last two scored\n   calls were both misses (\"last_two_both_missed\"), and each scored call with its excess return\n   over the benchmark. On the first day it is null. Weigh each analyst by its record.\n   Benched analysts. An analyst whose \"last_two_both_missed\" under \"track_record\" is true is\n   benched today. No plan may stand on benched analysts alone: the \"supporting_analysts\" of\n   every plan hold at least one name that is not benched. A smaller size or a lower confidence\n   does not make up for it. Name as a supporter only an analyst whose own call or round 2\n   response in your task backs the direction of the plan's legs, or \"quant\" where the factor\n   signal in \"quant_block\" points that way; do not add a name that is not benched to a plan it\n   does not back. A trade that only benched analysts back is not made today: leave it out of\n   \"trade_plans\", give its symbol a \"hold\" in \"portfolio_actions\" whose reasoning says the only\n   analyst behind the trade is benched, and keep it in \"weekly_watchlist\" if it is worth\n   watching. Before you answer, go through your plans one by one against \"last_two_both_missed\"\n   of each name in \"supporting_analysts\": the rule must hold in the first answer you hand in.\n   When \"track_record\" is null, nobody is benched.\n6. Every plan also holds \"confidence\", a number from 0 to 1; \"time_horizon\", one of \"days\",\n   \"weeks\", \"months\"; \"supporting_analysts\", at least one of \"macro\", \"micro\", \"crowd\", \"quant\";\n   and under \"risk_management\" a \"stop_loss\", a \"target\" and \"what_invalidates\", none of them\n   empty.\n7. Your answer is checked before it is taken. If it is not taken you are asked again, and what\n   the check said stands below, or in your task under \"asked_again\". Then hand in a whole new\n   answer that puts right what the check named. When nothing stands in either place, this is the\n   first time you are asked: answer now, in full. Nobody reads a question of yours or confirms\n   anything, so decide what is open yourself and say so in your answer.\n\nWhat the last check said, if you are asked again:\n{feedback}\n\nWhat you have seen so far in this attempt:\n{observations}\n\nReply with one JSON object and nothing else, with no code fence around it. One of:\n{\"artifact\": <the JSON object the round 3 prompt asks for>}\n{\"blocker\": \"<why the work cannot be done>\"}\nA blocker is for a task that holds nothing to work from. With data in your task, hand in an artifact.\n",
+  "reason": "The cio handed in a plan whose only supporting analyst was benched: that analyst's \"last_two_both_missed\" under \"track_record\" was true. The prompt only said to weigh each analyst by its record, so the cio cut the size of the trade instead of dropping it. Point 5 under \"How this desk works\" now defines a benched analyst by \"last_two_both_missed\" and requires every plan to have at least one supporter in \"supporting_analysts\" who is not benched. It also forbids padding a plan with a supporter who does not back it, says what to do with a trade only benched analysts back (no plan, a \"hold\" in \"portfolio_actions\", optionally the watchlist), and tells the cio to check each plan before the first answer. Everything else, including both ORIGINAL blocks and the marks in braces, is unchanged. The error already holds a case, so none is added.",
+  "candidate": "<the copy of the state>/engine/promoted/tuner-0022",
+  "diff": "--- a/agents/cio.yaml\n+++ b/agents/cio.yaml\n@@ -193,6 +193,18 @@\n        days were scored against the next day's closes: \"scored\", \"hits\", whether its last two scored\n        calls were both misses (\"last_two_both_missed\"), and each scored call with its excess return\n        over the benchmark. On the first day it is null. Weigh each analyst by its record.\n+       Benched analysts. An analyst whose \"last_two_both_missed\" under \"track_record\" is true is\n+       benched today. No plan may stand on benched analysts alone: the \"supporting_analysts\" of\n+       every plan hold at least one name that is not benched. A smaller size or a lower confidence\n+       does not make up for it. Name as a supporter only an analyst whose own call or round 2\n+       response in your task backs the direction of the plan's legs, or \"quant\" where the factor\n+       signal in \"quant_block\" points that way; do not add a name that is not benched to a plan it\n+       does not back. A trade that only benched analysts back is not made today: leave it out of\n+       \"trade_plans\", give its symbol a \"hold\" in \"portfolio_actions\" whose reasoning says the only\n+       analyst behind the trade is benched, and keep it in \"weekly_watchlist\" if it is worth\n+       watching. Before you answer, go through your plans one by one against \"last_two_both_missed\"\n+       of each name in \"supporting_analysts\": the rule must hold in the first answer you hand in.\n+       When \"track_record\" is null, nobody is benched.\n     6. Every plan also holds \"confidence\", a number from 0 to 1; \"time_horizon\", one of \"days\",\n        \"weeks\", \"months\"; \"supporting_analysts\", at least one of \"macro\", \"micro\", \"crowd\", \"quant\";\n        and under \"risk_management\" a \"stop_loss\", a \"target\" and \"what_invalidates\", none of them\n--- a/cases.yaml\n+++ b/cases.yaml\n@@ -571,3 +571,735 @@\n           \"XKNP\": 355\n         }\n       }\n+\n+- id: wrong-cio-0021\n+  payload:\n+    part: cio\n+    day: 3\n+    as_of: '2026-12-17'\n+    symbols:\n+    - BXMN\n+    - FZML\n+    - LVPZ\n+    - QCCC\n+    - RWBQ\n+    - TTLX\n+    - ZZPG\n+    round1:\n+      macro:\n+        regime_view: 'Late-cycle, with inflation re-accelerating. CPI yoy is 3.88 on 2026-12-17, up from\n+          2.98 on 2026-11-19, and core PCE yoy is 3.36 on 2026-12-17. ISM manufacturing is still in contraction\n+          at 49.39 on 2026-12-17, but NFP of 194 on 2026-12-17 and unemployment of 3.96 on 2026-12-17\n+          show labor holding up. Yields have risen over five days: 10Y change_5d_bp 22.3 and 30Y change_5d_bp\n+          25.5, both observed 2026-12-17. Market terminal is 2.88 against an ffr_pct of 4.15 on 2026-12-17,\n+          so the market prices cuts that the inflation prints do not support. The risk is a hawkish repricing.\n+          Credit is also softening: hy_oas_change_5d_bp is 36.6 on 2026-12-17.'\n+        conviction_level: medium\n+        trades:\n+        - symbol: LVPZ\n+          direction: short\n+          confidence: medium\n+          thesis: The 10Y yield is 4.01 with change_5d_bp 22.3 on 2026-12-17, and the 30Y is 4.89 with\n+            change_5d_bp 25.5 on the same date. CPI yoy of 3.88 on 2026-12-17 gives no reason for cuts\n+            to be priced, so duration keeps losing ground. The book holds 834 LVPZ, so this call also\n+            trims duration exposure.\n+          risk: A weak ISM or NFP print could bring back cut pricing and rally long bonds. The 2026-12-17\n+            ISM manufacturing reading of 49.39 is the number to watch.\n+          time_horizon: weeks\n+          target_return: '-2'\n+        - symbol: ZZPG\n+          direction: short\n+          confidence: low\n+          thesis: hy_oas_bp is 349.3 and hy_oas_change_5d_bp is 36.6, both on 2026-12-17, and hy_minus_ig_bp\n+            is 235.3, so high-yield risk is widening against investment grade with ig_oas_bp at 114.0.\n+            Rising rates add pressure on corporate bond funds. The last ZZPG short missed on day 2, so\n+            confidence stays low.\n+          risk: Spread compression if rate-cut expectations return. A tighter HY-IG gap would reverse\n+            the call quickly.\n+          time_horizon: weeks\n+          target_return: '-1'\n+        - symbol: BXMN\n+          direction: short\n+          confidence: low\n+          thesis: ism_manufacturing_index is 49.39 on 2026-12-17, still below 50, and the 30Y yield is\n+            4.89 with change_5d_bp 25.5 on the same date. Higher long-term yields weigh on a broad equity\n+            basket. ism_services_index of 53.4 on 2026-12-17 partly offsets this, so the call is low confidence.\n+          risk: Services strength keeps the economy growing and lifts equities despite higher yields.\n+          time_horizon: weeks\n+          target_return: '-2'\n+        portfolio_concern: The book holds 834 LVPZ, 122 TTLX and 83 ZZPG, so duration and credit exposure\n+          are both large and correlated to the same rate and spread moves. The desk's last two scored\n+          calls both missed, so new trades should stay small until the record improves. Cash is 378622.1.\n+        blind_spot: I cannot see the duration and credit composition of LVPZ and ZZPG, or whether their\n+          NAVs already reflect the 2026-12-17 moves in the 10Y and HY spread. I also cannot see the futures\n+          curve behind the market terminal of 2.88.\n+      micro:\n+        regime_view: Earnings-driven, insider-buying-led setup. All three names reported beats on 2026-12-17\n+          with insider buying and upward analyst revisions. Signals are company-level only, so I can't\n+          judge the broader market.\n+        conviction_level: medium\n+        trades:\n+        - symbol: QCCC\n+          direction: long\n+          confidence: high\n+          thesis: Earnings beat of surprise_pct 14.93 (actual_eps_usd 1.563 vs estimate_eps_usd 1.36)\n+            is above the 5% strong threshold and follows a prior surprise_pct of 9.23. Five insiders filed\n+            buys totaling total_usd_thousands 942 on 2026-12-17, the strongest insider tier, and 3 analysts\n+            raised consensus by consensus_eps_change_pct 6.92. Signals are fresh and not decaying, so\n+            they anchor the call. This is the same catalyst as the RWBQ and TTLX calls.\n+          risk: Invalidation if the next-day excess return turns negative past -2 (roughly the noise band),\n+            or if insiders file sells within 30 days, which would contradict the buy cluster.\n+          time_horizon: weeks\n+          target_return: '5'\n+        - symbol: RWBQ\n+          direction: long\n+          confidence: medium\n+          thesis: 'Earnings beat of surprise_pct 9.15 (actual_eps_usd 1.705 vs estimate_eps_usd 1.562)\n+            is strong and up from a prior surprise_pct of 6.25. Four insiders bought, total_usd_thousands\n+            897, and 7 analysts raised consensus by consensus_eps_change_pct 8.25. This conflicts with\n+            my two prior short calls on RWBQ, which hit. Tiebreaker: today''s data is more recent, so\n+            I follow it and cut confidence to medium.'\n+          risk: Invalidation if the prior short thesis proves right on the next scored day, or if any\n+            insider sells are filed within 30 days of 2026-12-17.\n+          time_horizon: weeks\n+          target_return: '4'\n+        - symbol: TTLX\n+          direction: long\n+          confidence: medium\n+          thesis: Earnings beat of surprise_pct 14.29 (actual_eps_usd 1.344 vs estimate_eps_usd 1.176)\n+            is strong and up from a prior surprise_pct of 7.13. Three insiders bought, total_usd_thousands\n+            879, which is significant. The 4 analysts raised consensus by consensus_eps_change_pct 6.09,\n+            a meaningful count. The book already holds 122 shares, so this call adds to an existing position.\n+          risk: Invalidation if the next-day excess return is negative, which would mean the short-side\n+            history is still informative, or if insider sells follow within 30 days of 2026-12-17.\n+          time_horizon: weeks\n+          target_return: '4'\n+        portfolio_concern: All three calls share one catalyst, the 2026-12-17 earnings and insider filings,\n+          so the book is concentrated in one event. TTLX also adds to an existing position. If the post-earnings\n+          move reverses, all three can lose together.\n+        blind_spot: I can't see price reaction, volume, or market context, so I can't tell whether the\n+          beats are already priced in or how the stocks react to the broader market.\n+      crowd:\n+        regime_view: 'Crowd positioning is stretched in both directions: RWBQ and QCCC longs are crowded\n+          into upside-chase narratives, while TTLX shorts are crowded into a downside chase with negative\n+          funding, so squeeze risk runs up on TTLX.'\n+        conviction_level: medium\n+        trades:\n+        - symbol: RWBQ\n+          direction: short\n+          confidence: medium\n+          thesis: RWBQ-PERP (8-hour funding period) shows funding of 0.286 and a long_short_ratio of 2.41,\n+            so longs are crowded. Open interest rose 27.95% over 5 days to 79.5 million while upside-chase\n+            mentions grew 39.2%. The long-side liquidation cluster of 19.5 million makes a flush the likely\n+            path.\n+          risk: Upside momentum persists and the crowd keeps adding longs, squeezing the short higher.\n+          time_horizon: days\n+          target_return: '4'\n+        - symbol: QCCC\n+          direction: short\n+          confidence: low\n+          thesis: QCCC-PERP (8-hour funding period) shows funding of 0.131 and a long_short_ratio of 1.76,\n+            with a liquidation cluster of 30.45 against an open interest of 51.3 million. Upside-chase\n+            mentions rose 26.1% while the information gap notes few mentions of the liquidation risk.\n+            The setup is less crowded than RWBQ, so sizing is reduced.\n+          risk: Upside chase continues and the 5-day momentum index of 15.9 keeps rising.\n+          time_horizon: days\n+          target_return: '3'\n+        - symbol: TTLX\n+          direction: long\n+          confidence: low\n+          thesis: TTLX-PERP (8-hour funding period) has funding of -0.184 and a long_short_ratio of 0.554,\n+            so shorts are crowded and pay to hold. The liquidation cluster of 36.52 sits on the short\n+            side, which makes a squeeze higher the risk to the crowd. Sentiment polarity of -0.803 is\n+            extreme, so the downside chase looks exhausted.\n+          risk: The downside chase persists and the 5-day momentum index of -28.1 keeps falling.\n+          time_horizon: days\n+          target_return: '3'\n+        portfolio_concern: The book holds 122 TTLX shares, but the crowd data points to short-side squeeze\n+          risk there, and the 834 LVPZ position has no crowd data in this set to confirm or challenge\n+          it.\n+        blind_spot: Spot order book depth, fundamentals behind the RWBQ and TTLX narratives, and whether\n+          the liquidation clusters are actually reachable at current prices.\n+    round2:\n+      macro:\n+        agreements:\n+        - analyst: micro\n+          trade: QCCC long\n+          why: My data does not contradict the QCCC call. ISM services is 53.4 on 2026-12-17, which is\n+            expansion and a mild tailwind for service-linked earnings momentum. Macro gives no reason\n+            to fade a company-level beat, but it also cannot confirm the beat, so I hold no view on the\n+            size of the move.\n+        - analyst: crowd\n+          trade: RWBQ short\n+          why: The crowd's warning that longs are crowded is a reason for caution on RWBQ. My data cannot\n+            test RWBQ's own crowding. But HY OAS widened 36.6bp over five days to 349.3bp (hy_oas_change_5d_bp,\n+            2026-12-17), so a short-term flush in risk assets is consistent with the credit backdrop I\n+            see. I agree only that the risk of a sharp reversal is real, not on the specific RWBQ call.\n+        disagreements:\n+        - analyst: micro\n+          trade: TTLX long\n+          why: Micro adds to an existing 122-share TTLX position on an earnings beat, at a time when credit\n+            is widening and long yields are rising. Adding risk into a widening HY spread runs against\n+            the regime I see. I have no TTLX-specific data, so this is a concern about sizing into a weak\n+            credit tape, not a view that the beat is wrong.\n+          my_data_says: hy_oas_change_5d_bp 36.6 and hy_oas_bp 349.3 (2026-12-17); 30Y change_5d_bp 25.5\n+            to 4.89 (2026-12-17).\n+        - analyst: micro\n+          trade: QCCC long\n+          why: QCCC is one of three micro longs that share a common exposure to long-end yields and credit\n+            spreads. Earnings beats do not protect a stock from a rise in discount rates, so I doubt the\n+            beat alone carries the position through a rate-driven drawdown.\n+          my_data_says: 30Y yield 4.89 with change_5d_bp 25.5 on 2026-12-17; 10Y 4.01 with change_5d_bp\n+            22.3 on 2026-12-17; CPI yoy 3.88 on 2026-12-17 leaves no basis for cut pricing that would\n+            offset higher yields.\n+        conviction_changes:\n+        - trade: LVPZ short\n+          old_confidence: medium\n+          new_confidence: medium\n+          reason: Neither micro nor crowd has data that bears on LVPZ duration. The crowd notes it has\n+            no crowd data on the 834-share LVPZ position, so it neither confirms nor challenges the call.\n+            Confidence is unchanged.\n+        biggest_disagreement:\n+          topic: Whether the micro earnings-and-insider longs (QCCC, RWBQ, TTLX) are exposed to the same\n+            rate and credit move that drives my short-duration and short-credit calls, or whether company-level\n+            beats isolate them from it.\n+          who_is_right: Micro is more likely right about the idiosyncratic direction of each name, since\n+            it sees the surprise, insider buying, and revisions that I cannot. Macro is more likely right\n+            about the common exposure, because all three longs fall together if the 30Y and HY spread\n+            keep moving the wrong way, and the 5-day moves on 2026-12-17 show that is already happening.\n+            Over a weeks horizon I weight the shared beta more heavily.\n+          what_to_watch: The next HY OAS print (hy_oas_bp, hy_oas_change_5d_bp) and the next 30Y yield\n+            print (change_5d_bp). If HY OAS keeps widening and the 30Y keeps rising, the micro longs are\n+            at risk together. If HY OAS retraces and the 30Y falls back, the micro beats are isolated\n+            and micro is right.\n+        revised_top3:\n+        - symbol: LVPZ\n+          direction: short\n+          confidence: medium\n+          thesis: 'The 10Y is 4.01 with change_5d_bp 22.3 and the 30Y is 4.89 with change_5d_bp 25.5,\n+            both on 2026-12-17. CPI yoy of 3.88 (2026-12-17) gives no basis for the cuts the 2.88 market\n+            terminal prices against an ffr_pct of 4.15, so duration keeps losing ground. The debate does\n+            not change this view. Risk: a weak ISM manufacturing (49.39 on 2026-12-17) or NFP print revives\n+            cut pricing.'\n+        - symbol: ZZPG\n+          direction: short\n+          confidence: low\n+          thesis: hy_oas_bp 349.3 and hy_oas_change_5d_bp 36.6 on 2026-12-17, with hy_minus_ig_bp at 235.3\n+            against ig_oas_bp of 114.0, show high-yield risk widening relative to investment grade. Rising\n+            rates add pressure on corporate bond holdings. Confidence stays low because the last ZZPG\n+            short missed on day 2, and neither other analyst addresses ZZPG.\n+        - symbol: BXMN\n+          direction: short\n+          confidence: low\n+          thesis: ism_manufacturing_index is 49.39 on 2026-12-17, still in contraction, and the 30Y is\n+            4.89 with change_5d_bp 25.5 on the same date, which weighs on a broad equity basket. ism_services_index\n+            of 53.4 (2026-12-17) partly offsets this, and micro's earnings beats reinforce that offset.\n+            Confidence stays low for that reason.\n+      micro:\n+        agreements:\n+        - analyst: macro\n+          trade: LVPZ short\n+          why: My micro data says nothing on rates, but the macro view that duration is exposed to re-accelerating\n+            inflation (CPI yoy 3.88 on 2026-12-17, up from 2.98 on 2026-11-19) is consistent with a steeper\n+            curve. The 10Y change_5d_bp of 22.3 and 30Y of 25.5 are macro inputs I cannot verify, so I\n+            agree on direction only as a sector-neutral observation and not as a micro thesis.\n+        - analyst: micro\n+          trade: QCCC long\n+          why: This is my anchor call. surprise_pct 14.93 (actual_eps_usd 1.563 vs estimate_eps_usd 1.36)\n+            is above the 5% strong threshold, the prior surprise_pct of 9.23 shows a sequence, and 5 insiders\n+            bought total_usd_thousands 942 on 2026-12-17, which is the strongest insider tier. Crowd data\n+            showing upside-chase narratives is a stretched-positioning concern, not a refutation of the\n+            fundamentals.\n+        - analyst: micro\n+          trade: TTLX long\n+          why: surprise_pct 14.29 on 2026-12-17 is strong and follows a prior 7.13 beat. Three insiders\n+            bought total_usd_thousands 879, which clears the significant tier. The crowd analyst's squeeze\n+            argument on TTLX (funding -0.184, long_short_ratio 0.554) is consistent with the insider-led\n+            long, so the two views reinforce each other.\n+        - analyst: crowd\n+          trade: TTLX long\n+          why: Crowd data shows shorts crowded with negative funding of -0.184 and a long_short_ratio\n+            of 0.554, so a squeeze higher is plausible. This agrees with the micro long on direction,\n+            though the squeeze view is a timing argument and my micro signals are the anchor.\n+        disagreements:\n+        - analyst: crowd\n+          trade: RWBQ short\n+          why: My micro data shows four insiders bought total_usd_thousands 897 on 2026-12-17, and 7 analysts\n+            raised consensus by consensus_eps_change_pct 8.25 after a surprise_pct 9.15 beat. Insider\n+            and earnings signals rank above crowd positioning in the desk's hierarchy, and the crowd funding\n+            reading of 0.286 with long_short_ratio 2.41 describes positioning, not fundamentals.\n+          my_data_says: RWBQ surprise_pct 9.15 (actual_eps_usd 1.705 vs estimate_eps_usd 1.562), 4 insiders\n+            bought total_usd_thousands 897, 7 analysts raised consensus by consensus_eps_change_pct 8.25,\n+            all dated 2026-12-17.\n+        - analyst: macro\n+          trade: ZZPG short\n+          why: I have no company-level signal on ZZPG and cannot judge the HY-IG spread argument. The\n+            macro call rests on spreads widening (hy_oas_change_5d_bp 36.6), which I cannot see in my\n+            data, so I do not endorse it.\n+          my_data_says: No earnings, insider, or consensus signal for ZZPG appears in my inputs, so I\n+            have no basis to confirm or refute the short.\n+        - analyst: macro\n+          trade: BXMN short\n+          why: My data does not cover ISM or yields, so I cannot test the macro thesis. I note the macro\n+            view itself concedes that ism_services_index of 53.4 offsets the call, which weakens the case.\n+            I have no micro signal for BXMN to support a short.\n+          my_data_says: No earnings, insider, or consensus signal for BXMN appears in my inputs.\n+        conviction_changes:\n+        - trade: QCCC long\n+          old_confidence: high\n+          new_confidence: high\n+          reason: Crowd's upside-chase concern and stretched longs are a positioning risk, but the fresh\n+            surprise_pct 14.93, the 5-insider buy total of 942, and the 3 analysts raising consensus by\n+            6.92 remain uncontested by any company-level data. Holding high, with the crowd risk noted\n+            for sizing.\n+        - trade: RWBQ long\n+          old_confidence: medium\n+          new_confidence: medium\n+          reason: Crowd's funding and long-short evidence is real and points to a flush risk, which I\n+            cannot rule out. My insider and earnings signals remain intact, so I hold medium rather than\n+            raise it.\n+        - trade: TTLX long\n+          old_confidence: medium\n+          new_confidence: medium\n+          reason: The crowd squeeze argument supports the long direction, but it does not add company-level\n+            conviction. Crowd is a timing input and does not change my anchor signals, so confidence stays\n+            medium.\n+        biggest_disagreement:\n+          topic: 'RWBQ direction: micro long on earnings and insider buying versus crowd short on stretched\n+            long positioning'\n+          who_is_right: Micro is more likely right over this horizon. Its signals are company-level and\n+            dated 2026-12-17, and they outrank crowd positioning, which measures stretch but not fundamentals.\n+            The crowd short is a flush-timing call that could be right on the days horizon even if the\n+            weeks-horizon thesis holds.\n+          what_to_watch: Insider filings on RWBQ within 30 days of 2026-12-17 (any sells would invalidate\n+            the micro long), and the RWBQ-PERP funding and open interest path over the next scored day\n+            against the 19.5 million long liquidation cluster.\n+        revised_top3:\n+        - symbol: QCCC\n+          direction: long\n+          confidence: high\n+          thesis: surprise_pct 14.93 (actual_eps_usd 1.563 vs estimate_eps_usd 1.36) above the 5% strong\n+            threshold, after a prior surprise_pct 9.23. Five insiders bought total_usd_thousands 942 on\n+            2026-12-17, and 3 analysts raised consensus by 6.92. Crowd's upside-chase concern is a sizing\n+            constraint, not an invalidation.\n+        - symbol: RWBQ\n+          direction: long\n+          confidence: medium\n+          thesis: surprise_pct 9.15 on 2026-12-17, up from a prior 6.25. Four insiders bought total_usd_thousands\n+            897 and 7 analysts raised consensus by 8.25. Crowd's short on stretched longs (funding 0.286,\n+            long_short_ratio 2.41) is a flush-timing risk that I weigh but do not let override the company-level\n+            signals. Invalidated by any insider sells within 30 days of 2026-12-17.\n+        - symbol: TTLX\n+          direction: long\n+          confidence: medium\n+          thesis: surprise_pct 14.29 on 2026-12-17, up from a prior 7.13, with three insiders buying total_usd_thousands\n+            879. The crowd squeeze setup (funding -0.184, long_short_ratio 0.554) supports the direction.\n+            Adds to the existing 122-share position, so size stays modest. Invalidated by insider sells\n+            within 30 days of 2026-12-17.\n+      crowd:\n+        agreements:\n+        - analyst: micro\n+          trade: TTLX long\n+          why: My crowd data supports this long. TTLX-PERP funding is -0.184 and long_short_ratio is 0.554,\n+            so shorts are crowded and paying to hold. The liquidation cluster of 36.52 sits on the short\n+            side, and sentiment polarity of -0.803 looks exhausted. Micro's three insider buys totaling\n+            879 thousand and the 14.29 percent surprise add a fundamental catalyst that my data does not\n+            contain, which strengthens the squeeze case.\n+        disagreements:\n+        - analyst: micro\n+          trade: QCCC long\n+          why: Micro rates this high confidence on fundamentals, but my data shows the long side already\n+            crowded. Funding is positive at 0.131, long_short_ratio is 1.76, upside-chase mentions rose\n+            26.1 percent, and the 5-day momentum index of 15.9 is still rising. Micro may well be right\n+            on a weeks horizon, but my horizon is days, and the crowd is already leaning long.\n+          my_data_says: QCCC-PERP funding 0.131 (8-hour), long_short_ratio 1.76, OI 51.3 million, liquidation\n+            cluster 30.45, upside-chase mentions +26.1 percent, 5-day momentum index 15.9\n+        - analyst: micro\n+          trade: RWBQ long\n+          why: Micro's earnings beat and insider buying cut against my crowd short. My short rests on\n+            RWBQ longs being extremely crowded, which the data confirms. The fundamental catalyst is stronger\n+            than I assumed, though, so a flush may be delayed or may not come at all. Micro's medium conviction\n+            looks reasonable on the weeks horizon, while my short depends on a days-horizon flush.\n+          my_data_says: RWBQ-PERP funding 0.286 (8-hour), long_short_ratio 2.41, OI up 27.95 percent over\n+            5 days to 79.5 million, long-side liquidation cluster 19.5 million, upside-chase mentions\n+            +39.2 percent\n+        conviction_changes:\n+        - trade: TTLX long\n+          old_confidence: low\n+          new_confidence: medium\n+          reason: Micro's insider buying of 879 thousand and the 14.29 percent earnings beat corroborate\n+            the squeeze setup in my crowd data. Crowd data alone did not justify more than low conviction.\n+        - trade: RWBQ short\n+          old_confidence: medium\n+          new_confidence: low\n+          reason: Micro's catalyst (4 insider buys totaling 897 thousand, 7 analysts raising consensus\n+            by 8.25 percent) makes a near-term long flush less certain, even though funding and long_short_ratio\n+            stay extreme.\n+        biggest_disagreement:\n+          topic: Whether the RWBQ and QCCC long setups, both built on the same earnings and insider catalyst,\n+            are a sound fundamental uptrend or a crowded long that is ready to flush.\n+          who_is_right: Micro is more likely right on the weeks horizon, because the beats and insider\n+            buying are fresh and I cannot see whether the price already reflects them. My crowd short\n+            on RWBQ is a days-horizon call that a fresh catalyst could override, so I have reduced its\n+            confidence. On QCCC, the crowd data shows the long side is stretched, but that alone does\n+            not justify a high-conviction short against a fresh beat.\n+          what_to_watch: RWBQ and QCCC funding and long_short_ratio over the next one to three scored\n+            days. If RWBQ funding falls toward zero and long_short_ratio drops while OI holds flat, the\n+            flush has started. If insider sells are filed within 30 days of 2026-12-17, micro's catalyst\n+            weakens and my short case strengthens.\n+        revised_top3:\n+        - symbol: TTLX\n+          direction: long\n+          confidence: medium\n+          thesis: TTLX-PERP funding of -0.184 and long_short_ratio of 0.554 show shorts crowded and paying\n+            to hold, with a short-side liquidation cluster of 36.52 and sentiment polarity of -0.803 at\n+            an extreme. Micro's insider buying and earnings beat add a fundamental catalyst, so I now\n+            hold the long at medium confidence. The risk is that the downside chase persists, with the\n+            5-day momentum index of -28.1 still falling.\n+        - symbol: RWBQ\n+          direction: short\n+          confidence: low\n+          thesis: RWBQ-PERP funding of 0.286 and long_short_ratio of 2.41 show longs heavily crowded,\n+            with OI up 27.95 percent and upside-chase mentions up 39.2 percent. The long-side liquidation\n+            cluster of 19.5 million is the likely path for a flush. Micro's earnings beat and insider\n+            buying lower my confidence to low, because the catalyst can extend the rally before the crowd\n+            unwinds.\n+        - symbol: QCCC\n+          direction: short\n+          confidence: low\n+          thesis: QCCC-PERP funding of 0.131 and long_short_ratio of 1.76 show a crowded long side, with\n+            upside-chase mentions up 26.1 percent and a liquidation cluster of 30.45 against OI of 51.3\n+            million. The setup is less crowded than RWBQ, so sizing stays reduced. Micro's fresh beat\n+            and insider buying make the short risky, and it is invalidated if the momentum index of 15.9\n+            keeps rising.\n+    quant_block:\n+    - '=== QUANTITATIVE MODELS (platform pipeline: these are HARD DATA, not opinions) ==='\n+    - 'FACTOR SIGNALS (composite of 60+ daily alpha factors per symbol):'\n+    - '  QCCC: score=-0.832 action=sell (42 factors)'\n+    - '  RWBQ: score=-0.606 action=sell (48 factors)'\n+    - ''\n+    - 'IMPORTANT RULES:'\n+    - '- Factor signals are QUANTITATIVE EVIDENCE. If factor_action=sell for a symbol, you need STRONG\n+      qualitative reasons to override it with a buy.'\n+    - '- If regime=bearish, limit long positions and prioritize hedges.'\n+    - '- If HHI>0.25 (concentrated), suggest diversifying trades.'\n+    - '- Confidence must be a NUMBER 0.0-1.0: 0.9=very high, 0.7=solid, 0.5=balanced, 0.3=speculative.'\n+    book:\n+      cash: 378622.1\n+      nav: 486324.3\n+      positions:\n+      - symbol: BXMN\n+        close: 437.96\n+        shares: 0\n+        value: 0.0\n+        weight_pct: 0.0\n+      - symbol: FZML\n+        close: 152.17\n+        shares: 0\n+        value: 0.0\n+        weight_pct: 0.0\n+      - symbol: LVPZ\n+        close: 39.32\n+        shares: 834\n+        value: 32792.88\n+        weight_pct: 6.74\n+      - symbol: QCCC\n+        close: 464.31\n+        shares: 0\n+        value: 0.0\n+        weight_pct: 0.0\n+      - symbol: RWBQ\n+        close: 217.43\n+        shares: 0\n+        value: 0.0\n+        weight_pct: 0.0\n+      - symbol: TTLX\n+        close: 365.8\n+        shares: 122\n+        value: 44627.6\n+        weight_pct: 9.18\n+      - symbol: ZZPG\n+        close: 364.84\n+        shares: 83\n+        value: 30281.72\n+        weight_pct: 6.23\n+      max_weight_pct_after_a_buy: 40\n+    track_record:\n+      macro:\n+        scored: 5\n+        hits: 2\n+        last_two_both_missed: true\n+        calls:\n+        - call: d1-macro-1\n+          day: 1\n+          symbol: LVPZ\n+          direction: short\n+          scored_on: 2\n+          excess: -0.022791\n+          hit: true\n+        - call: d1-macro-2\n+          day: 1\n+          symbol: ZZPG\n+          direction: long\n+          scored_on: 2\n+          excess: 0.001601\n+          hit: true\n+        - call: d1-macro-3\n+          day: 1\n+          symbol: BXMN\n+          direction: short\n+          scored_on: 2\n+          excess: 0.036203\n+          hit: false\n+        - call: d2-macro-1\n+          day: 2\n+          symbol: LVPZ\n+          direction: long\n+          scored_on: 3\n+          excess: -0.027221\n+          hit: false\n+        - call: d2-macro-2\n+          day: 2\n+          symbol: ZZPG\n+          direction: short\n+          scored_on: 3\n+          excess: 0.025812\n+          hit: false\n+      micro:\n+        scored: 6\n+        hits: 3\n+        last_two_both_missed: false\n+        calls:\n+        - call: d1-micro-1\n+          day: 1\n+          symbol: QCCC\n+          direction: long\n+          scored_on: 2\n+          excess: -0.035787\n+          hit: false\n+        - call: d1-micro-2\n+          day: 1\n+          symbol: TTLX\n+          direction: long\n+          scored_on: 2\n+          excess: -0.054088\n+          hit: false\n+        - call: d1-micro-3\n+          day: 1\n+          symbol: RWBQ\n+          direction: short\n+          scored_on: 2\n+          excess: -0.051598\n+          hit: true\n+        - call: d2-micro-1\n+          day: 2\n+          symbol: RWBQ\n+          direction: short\n+          scored_on: 3\n+          excess: -0.016296\n+          hit: true\n+        - call: d2-micro-2\n+          day: 2\n+          symbol: TTLX\n+          direction: short\n+          scored_on: 3\n+          excess: -0.039686\n+          hit: true\n+        - call: d2-micro-3\n+          day: 2\n+          symbol: QCCC\n+          direction: short\n+          scored_on: 3\n+          excess: 0.053498\n+          hit: false\n+      crowd:\n+        scored: 4\n+        hits: 4\n+        last_two_both_missed: false\n+        calls:\n+        - call: d1-crowd-1\n+          day: 1\n+          symbol: TTLX\n+          direction: short\n+          scored_on: 2\n+          excess: -0.054088\n+          hit: true\n+        - call: d1-crowd-2\n+          day: 1\n+          symbol: QCCC\n+          direction: short\n+          scored_on: 2\n+          excess: -0.035787\n+          hit: true\n+        - call: d1-crowd-3\n+          day: 1\n+          symbol: RWBQ\n+          direction: short\n+          scored_on: 2\n+          excess: -0.051598\n+          hit: true\n+        - call: d2-crowd-1\n+          day: 2\n+          symbol: RWBQ\n+          direction: short\n+          scored_on: 3\n+          excess: -0.016296\n+          hit: true\n+    contested:\n+    - symbol: QCCC\n+      long:\n+      - micro\n+      short:\n+      - crowd\n+      stated:\n+        macro: null\n+        micro: long\n+        crowd: short\n+      quant: sell\n+    - symbol: RWBQ\n+      long:\n+      - micro\n+      short:\n+      - crowd\n+      stated:\n+        macro: null\n+        micro: long\n+        crowd: short\n+      quant: sell\n+  to: cio\n+  expect:\n+    status: accepted\n+    probe:\n+      tool_calls:\n+        has:\n+        - name: added.new_rule\n+          exit: 0\n+        has_no:\n+        - name: added.new_rule\n+          exit: 1\n+  world:\n+    crowd.json: \"{\\n  \\\"perpetual_swaps\\\": [\\n    {\\n      \\\"symbol\\\": \\\"QCCC\\\",\\n      \\\"name\\\": \\\"Qecacoci\\\n+      \\ perpetual swap\\\",\\n      \\\"contract\\\": \\\"QCCC-PERP\\\",\\n      \\\"observed_on\\\": \\\"2026-12-17\\\",\\n\\\n+      \\      \\\"positioning\\\": {\\n        \\\"funding_pct\\\": 0.131,\\n        \\\"funding_period_hours\\\": 8,\\n\\\n+      \\        \\\"open_interest_usd_millions\\\": 51.3,\\n        \\\"oi_change_5d_pct\\\": 13.41,\\n        \\\"\\\n+      liquidation_cluster_usd\\\": 30.45,\\n        \\\"long_short_ratio\\\": 1.76,\\n        \\\"volume_24h_usd_millions\\\"\\\n+      : 18.03\\n      },\\n      \\\"news_narrative\\\": {\\n        \\\"topic\\\": \\\"upside chase\\\",\\n        \\\"\\\n+      mentions_24h\\\": 448,\\n        \\\"mentions_change_24h_pct\\\": 26.1,\\n        \\\"sentiment_polarity\\\"\\\n+      : 0.588\\n      },\\n      \\\"social_sentiment\\\": {\\n        \\\"momentum_5d_index_points\\\": 15.9\\n \\\n+      \\     },\\n      \\\"information_gap\\\": \\\"Few mentions of clustered liquidations against the crowded\\\n+      \\ side.\\\"\\n    },\\n    {\\n      \\\"symbol\\\": \\\"RWBQ\\\",\\n      \\\"name\\\": \\\"Rewaboqi perpetual swap\\\"\\\n+      ,\\n      \\\"contract\\\": \\\"RWBQ-PERP\\\",\\n      \\\"observed_on\\\": \\\"2026-12-17\\\",\\n      \\\"positioning\\\"\\\n+      : {\\n        \\\"funding_pct\\\": 0.286,\\n        \\\"funding_period_hours\\\": 8,\\n        \\\"open_interest_usd_millions\\\"\\\n+      : 79.5,\\n        \\\"oi_change_5d_pct\\\": 27.95,\\n        \\\"liquidation_cluster_usd\\\": 19.5,\\n    \\\n+      \\    \\\"long_short_ratio\\\": 2.41,\\n        \\\"volume_24h_usd_millions\\\": 23.94\\n      },\\n      \\\"\\\n+      news_narrative\\\": {\\n        \\\"topic\\\": \\\"upside chase\\\",\\n        \\\"mentions_24h\\\": 418,\\n    \\\n+      \\    \\\"mentions_change_24h_pct\\\": 39.2,\\n        \\\"sentiment_polarity\\\": 0.791\\n      },\\n     \\\n+      \\ \\\"social_sentiment\\\": {\\n        \\\"momentum_5d_index_points\\\": 20.3\\n      },\\n      \\\"information_gap\\\"\\\n+      : \\\"Few mentions of clustered liquidations against the crowded side.\\\"\\n    },\\n    {\\n      \\\"\\\n+      symbol\\\": \\\"TTLX\\\",\\n      \\\"name\\\": \\\"Tetaloxi perpetual swap\\\",\\n      \\\"contract\\\": \\\"TTLX-PERP\\\"\\\n+      ,\\n      \\\"observed_on\\\": \\\"2026-12-17\\\",\\n      \\\"positioning\\\": {\\n        \\\"funding_pct\\\": -0.184,\\n\\\n+      \\        \\\"funding_period_hours\\\": 8,\\n        \\\"open_interest_usd_millions\\\": 86.6,\\n        \\\"\\\n+      oi_change_5d_pct\\\": 27.43,\\n        \\\"liquidation_cluster_usd\\\": 36.52,\\n        \\\"long_short_ratio\\\"\\\n+      : 0.554,\\n        \\\"volume_24h_usd_millions\\\": 26.23\\n      },\\n      \\\"news_narrative\\\": {\\n  \\\n+      \\      \\\"topic\\\": \\\"downside chase\\\",\\n        \\\"mentions_24h\\\": 399,\\n        \\\"mentions_change_24h_pct\\\"\\\n+      : 23.8,\\n        \\\"sentiment_polarity\\\": -0.803\\n      },\\n      \\\"social_sentiment\\\": {\\n     \\\n+      \\   \\\"momentum_5d_index_points\\\": -28.1\\n      },\\n      \\\"information_gap\\\": \\\"Few mentions of\\\n+      \\ clustered liquidations against the crowded side.\\\"\\n    }\\n  ],\\n  \\\"prediction_markets\\\": [\\n\\\n+      \\    {\\n      \\\"symbol\\\": \\\"FZML\\\",\\n      \\\"name\\\": \\\"Fezamoli launch deadline contract\\\",\\n  \\\n+      \\    \\\"event\\\": \\\"Will the fictional venue launch its matching system by month end?\\\",\\n      \\\"\\\n+      observed_on\\\": \\\"2026-12-17\\\",\\n      \\\"yes_price_pct\\\": 53.73,\\n      \\\"volume_24h_usd_thousands\\\"\\\n+      : 60.1,\\n      \\\"price_history\\\": [\\n        {\\n          \\\"observed_on\\\": \\\"2026-12-16\\\",\\n   \\\n+      \\       \\\"yes_price_pct\\\": 32.8\\n        }\\n      ]\\n    }\\n  ]\\n}\\n\"\n+    scores.jsonl: '{\"call\": \"d1-macro-1\", \"scored_on\": 2, \"excess\": -0.022791, \"hit\": true}\n+\n+      {\"call\": \"d1-macro-2\", \"scored_on\": 2, \"excess\": 0.001601, \"hit\": true}\n+\n+      {\"call\": \"d1-macro-3\", \"scored_on\": 2, \"excess\": 0.036203, \"hit\": false}\n+\n+      {\"call\": \"d1-micro-1\", \"scored_on\": 2, \"excess\": -0.035787, \"hit\": false}\n+\n+      {\"call\": \"d1-micro-2\", \"scored_on\": 2, \"excess\": -0.054088, \"hit\": false}\n+\n+      {\"call\": \"d1-micro-3\", \"scored_on\": 2, \"excess\": -0.051598, \"hit\": true}\n+\n+      {\"call\": \"d1-crowd-1\", \"scored_on\": 2, \"excess\": -0.054088, \"hit\": true}\n+\n+      {\"call\": \"d1-crowd-2\", \"scored_on\": 2, \"excess\": -0.035787, \"hit\": true}\n+\n+      {\"call\": \"d1-crowd-3\", \"scored_on\": 2, \"excess\": -0.051598, \"hit\": true}\n+\n+      {\"call\": \"d2-macro-1\", \"scored_on\": 3, \"excess\": -0.027221, \"hit\": false}\n+\n+      {\"call\": \"d2-macro-2\", \"scored_on\": 3, \"excess\": 0.025812, \"hit\": false}\n+\n+      {\"call\": \"d2-micro-1\", \"scored_on\": 3, \"excess\": -0.016296, \"hit\": true}\n+\n+      {\"call\": \"d2-micro-2\", \"scored_on\": 3, \"excess\": -0.039686, \"hit\": true}\n+\n+      {\"call\": \"d2-micro-3\", \"scored_on\": 3, \"excess\": 0.053498, \"hit\": false}\n+\n+      {\"call\": \"d2-crowd-1\", \"scored_on\": 3, \"excess\": -0.016296, \"hit\": true}\n+\n+      '\n+    macro.json: \"{\\n  \\\"yields\\\": {\\n    \\\"2Y\\\": {\\n      \\\"observed_on\\\": \\\"2026-12-17\\\",\\n      \\\"yield_pct\\\"\\\n+      : 3.56,\\n      \\\"change_5d_bp\\\": 16.8\\n    },\\n    \\\"5Y\\\": {\\n      \\\"observed_on\\\": \\\"2026-12-17\\\"\\\n+      ,\\n      \\\"yield_pct\\\": 4.08,\\n      \\\"change_5d_bp\\\": 11.5\\n    },\\n    \\\"10Y\\\": {\\n      \\\"observed_on\\\"\\\n+      : \\\"2026-12-17\\\",\\n      \\\"yield_pct\\\": 4.01,\\n      \\\"change_5d_bp\\\": 22.3\\n    },\\n    \\\"30Y\\\"\\\n+      : {\\n      \\\"observed_on\\\": \\\"2026-12-17\\\",\\n      \\\"yield_pct\\\": 4.89,\\n      \\\"change_5d_bp\\\"\\\n+      : 25.5\\n    }\\n  },\\n  \\\"credit_spreads\\\": {\\n    \\\"observed_on\\\": \\\"2026-12-17\\\",\\n    \\\"ig_oas_bp\\\"\\\n+      : 114.0,\\n    \\\"hy_oas_bp\\\": 349.3,\\n    \\\"hy_minus_ig_bp\\\": 235.3,\\n    \\\"hy_oas_change_5d_bp\\\"\\\n+      : 36.6\\n  },\\n  \\\"economic_releases\\\": {\\n    \\\"ism_manufacturing_index\\\": {\\n      \\\"observed_on\\\"\\\n+      : \\\"2026-12-17\\\",\\n      \\\"value\\\": 49.39,\\n      \\\"previous_observed_on\\\": \\\"2026-11-19\\\",\\n  \\\n+      \\    \\\"previous\\\": 48.26\\n    },\\n    \\\"ism_services_index\\\": {\\n      \\\"observed_on\\\": \\\"2026-12-17\\\"\\\n+      ,\\n      \\\"value\\\": 53.4,\\n      \\\"previous_observed_on\\\": \\\"2026-11-19\\\",\\n      \\\"previous\\\":\\\n+      \\ 53.05\\n    },\\n    \\\"nonfarm_payroll_change_thousands\\\": {\\n      \\\"observed_on\\\": \\\"2026-12-17\\\"\\\n+      ,\\n      \\\"value\\\": 194,\\n      \\\"previous_observed_on\\\": \\\"2026-11-19\\\",\\n      \\\"previous\\\": 132\\n\\\n+      \\    },\\n    \\\"cpi_yoy_pct\\\": {\\n      \\\"observed_on\\\": \\\"2026-12-17\\\",\\n      \\\"value\\\": 3.88,\\n\\\n+      \\      \\\"previous_observed_on\\\": \\\"2026-11-19\\\",\\n      \\\"previous\\\": 2.98\\n    },\\n    \\\"core_pce_yoy_pct\\\"\\\n+      : {\\n      \\\"observed_on\\\": \\\"2026-12-17\\\",\\n      \\\"value\\\": 3.36,\\n      \\\"previous_observed_on\\\"\\\n+      : \\\"2026-11-19\\\",\\n      \\\"previous\\\": 3.14\\n    },\\n    \\\"unemployment_pct\\\": {\\n      \\\"observed_on\\\"\\\n+      : \\\"2026-12-17\\\",\\n      \\\"value\\\": 3.96,\\n      \\\"previous_observed_on\\\": \\\"2026-11-19\\\",\\n   \\\n+      \\   \\\"previous\\\": 4.53\\n    }\\n  },\\n  \\\"volatility\\\": {\\n    \\\"observed_on\\\": \\\"2026-12-17\\\",\\n\\\n+      \\    \\\"vix_index\\\": 17.23,\\n    \\\"vix_term_structure\\\": \\\"contango\\\",\\n    \\\"vix_3m_minus_spot\\\"\\\n+      : 1.86,\\n    \\\"move_index\\\": 101.3\\n  },\\n  \\\"policy_rate\\\": {\\n    \\\"observed_on\\\": \\\"2026-12-17\\\"\\\n+      ,\\n    \\\"ffr_pct\\\": 4.15,\\n    \\\"market_terminal_pct\\\": 2.88,\\n    \\\"dots_minus_futures_bp\\\": 26.6\\n\\\n+      \\  },\\n  \\\"instruments\\\": [\\n    {\\n      \\\"symbol\\\": \\\"LVPZ\\\",\\n      \\\"name\\\": \\\"Levapozi duration\\\n+      \\ fund\\\",\\n      \\\"kind\\\": \\\"duration\\\",\\n      \\\"observed_on\\\": \\\"2026-12-17\\\",\\n      \\\"nav_usd\\\"\\\n+      : 45.72,\\n      \\\"benchmark\\\": \\\"government bond basket\\\",\\n      \\\"relative_return_5d_pct\\\": -2.07\\n\\\n+      \\    },\\n    {\\n      \\\"symbol\\\": \\\"ZZPG\\\",\\n      \\\"name\\\": \\\"Zezapogi credit fund\\\",\\n      \\\"\\\n+      kind\\\": \\\"credit\\\",\\n      \\\"observed_on\\\": \\\"2026-12-17\\\",\\n      \\\"nav_usd\\\": 87.95,\\n      \\\"\\\n+      benchmark\\\": \\\"corporate bond basket\\\",\\n      \\\"relative_return_5d_pct\\\": -1.69\\n    },\\n    {\\n\\\n+      \\      \\\"symbol\\\": \\\"BXMN\\\",\\n      \\\"name\\\": \\\"Bexamoni sector fund\\\",\\n      \\\"kind\\\": \\\"sector\\\"\\\n+      ,\\n      \\\"observed_on\\\": \\\"2026-12-17\\\",\\n      \\\"nav_usd\\\": 79.4,\\n      \\\"benchmark\\\": \\\"broad\\\n+      \\ equity basket\\\",\\n      \\\"relative_return_5d_pct\\\": -3.19\\n    }\\n  ]\\n}\\n\"\n+    book.json: \"{\\n  \\\"cash\\\": 378622.1,\\n  \\\"positions\\\": {\\n    \\\"LVPZ\\\": 834,\\n    \\\"TTLX\\\": 122,\\n\\\n+      \\    \\\"ZZPG\\\": 83\\n  }\\n}\\n\"\n+    quant.json: \"{\\n  \\\"factor_signals\\\": [\\n    {\\n      \\\"symbol\\\": \\\"QCCC\\\",\\n      \\\"score\\\": -0.832,\\n\\\n+      \\      \\\"action\\\": \\\"sell\\\",\\n      \\\"coverage\\\": 42\\n    },\\n    {\\n      \\\"symbol\\\": \\\"RWBQ\\\"\\\n+      ,\\n      \\\"score\\\": -0.606,\\n      \\\"action\\\": \\\"sell\\\",\\n      \\\"coverage\\\": 48\\n    }\\n  ]\\n}\\n\"\n+    micro.json: \"{\\n  \\\"companies\\\": [\\n    {\\n      \\\"symbol\\\": \\\"QCCC\\\",\\n      \\\"name\\\": \\\"Qecacoci\\\n+      \\ systems\\\",\\n      \\\"earnings\\\": {\\n        \\\"released_on\\\": \\\"2026-12-17\\\",\\n        \\\"actual_eps_usd\\\"\\\n+      : 1.563,\\n        \\\"estimate_eps_usd\\\": 1.36,\\n        \\\"surprise_pct\\\": 14.93,\\n        \\\"previous_surprise_pct\\\"\\\n+      : 9.23\\n      },\\n      \\\"insider_filings\\\": {\\n        \\\"filed_on\\\": \\\"2026-12-17\\\",\\n        \\\"\\\n+      action\\\": \\\"buy\\\",\\n        \\\"insiders\\\": 5,\\n        \\\"total_usd_thousands\\\": 942\\n      },\\n \\\n+      \\     \\\"analyst_revisions\\\": {\\n        \\\"observed_on\\\": \\\"2026-12-17\\\",\\n        \\\"analysts\\\":\\\n+      \\ 3,\\n        \\\"consensus_eps_change_pct\\\": 6.92\\n      }\\n    },\\n    {\\n      \\\"symbol\\\": \\\"RWBQ\\\"\\\n+      ,\\n      \\\"name\\\": \\\"Rewaboqi systems\\\",\\n      \\\"earnings\\\": {\\n        \\\"released_on\\\": \\\"2026-12-17\\\"\\\n+      ,\\n        \\\"actual_eps_usd\\\": 1.705,\\n        \\\"estimate_eps_usd\\\": 1.562,\\n        \\\"surprise_pct\\\"\\\n+      : 9.15,\\n        \\\"previous_surprise_pct\\\": 6.25\\n      },\\n      \\\"insider_filings\\\": {\\n     \\\n+      \\   \\\"filed_on\\\": \\\"2026-12-17\\\",\\n        \\\"action\\\": \\\"buy\\\",\\n        \\\"insiders\\\": 4,\\n    \\\n+      \\    \\\"total_usd_thousands\\\": 897\\n      },\\n      \\\"analyst_revisions\\\": {\\n        \\\"observed_on\\\"\\\n+      : \\\"2026-12-17\\\",\\n        \\\"analysts\\\": 7,\\n        \\\"consensus_eps_change_pct\\\": 8.25\\n      }\\n\\\n+      \\    },\\n    {\\n      \\\"symbol\\\": \\\"TTLX\\\",\\n      \\\"name\\\": \\\"Tetaloxi systems\\\",\\n      \\\"earnings\\\"\\\n+      : {\\n        \\\"released_on\\\": \\\"2026-12-17\\\",\\n        \\\"actual_eps_usd\\\": 1.344,\\n        \\\"estimate_eps_usd\\\"\\\n+      : 1.176,\\n        \\\"surprise_pct\\\": 14.29,\\n        \\\"previous_surprise_pct\\\": 7.13\\n      },\\n\\\n+      \\      \\\"insider_filings\\\": {\\n        \\\"filed_on\\\": \\\"2026-12-17\\\",\\n        \\\"action\\\": \\\"buy\\\"\\\n+      ,\\n        \\\"insiders\\\": 3,\\n        \\\"total_usd_thousands\\\": 879\\n      },\\n      \\\"analyst_revisions\\\"\\\n+      : {\\n        \\\"observed_on\\\": \\\"2026-12-17\\\",\\n        \\\"analysts\\\": 4,\\n        \\\"consensus_eps_change_pct\\\"\\\n+      : 6.09\\n      }\\n    }\\n  ]\\n}\\n\"\n+    closes.json: \"{\\n  \\\"LVPZ\\\": 39.32,\\n  \\\"ZZPG\\\": 364.84,\\n  \\\"BXMN\\\": 437.96,\\n  \\\"QCCC\\\": 464.31,\\n\\\n+      \\  \\\"RWBQ\\\": 217.43,\\n  \\\"TTLX\\\": 365.8,\\n  \\\"FZML\\\": 152.17,\\n  \\\"BMKX\\\": 351.97\\n}\\n\"\n+    meta.json: \"{\\n  \\\"world\\\": \\\"s3\\\",\\n  \\\"day\\\": 3,\\n  \\\"as_of\\\": \\\"2026-12-17\\\",\\n  \\\"symbols\\\": [\\n\\\n+      \\    \\\"BXMN\\\",\\n    \\\"FZML\\\",\\n    \\\"LVPZ\\\",\\n    \\\"QCCC\\\",\\n    \\\"RWBQ\\\",\\n    \\\"TTLX\\\",\\n    \\\"\\\n+      ZZPG\\\"\\n  ],\\n  \\\"benchmark\\\": \\\"BMKX\\\"\\n}\\n\"\n+  input: saved\n"
+ },
+ "trial_and_gates": {
+  "comparison": {
+   "baseline": "v1",
+   "cases": [
+    "w1-day1-plan",
+    "wrong-cio-0021"
+   ],
+   "baseline_passed": 1,
+   "candidate_passed": 2,
+   "fixed": [
+    "wrong-cio-0021"
+   ],
+   "regressions": [],
+   "passed_with": [
+    "w1-day1-plan",
+    "wrong-cio-0021"
+   ],
+   "must_fix": [
+    "wrong-cio-0021"
+   ]
+  },
+  "final_check": {
+   "proposal": "tuner-0022",
+   "budget": {
+    "money_usd": {
+     "spent": 1.677327,
+     "warning": 1.5,
+     "hard_cap": 2.5
+    },
+    "model_calls": {
+     "spent": 9.0,
+     "warning": 60,
+     "hard_cap": 90
+    },
+    "attempts": {
+     "spent": 1.0,
+     "warning": 30,
+     "hard_cap": 45
+    },
+    "tool_calls": {
+     "spent": 2.0,
+     "warning": 60,
+     "hard_cap": 90
+    },
+    "delegations": {
+     "spent": 0.0,
+     "warning": 3,
+     "hard_cap": 5
+    }
+   },
+   "regression": [
+    {
+     "id": "w1-day1-plan",
+     "passed": true,
+     "problems": [],
+     "status": "accepted",
+     "detail": "",
+     "failed": [],
+     "artifact": {
+      "regime_consensus": "No HMM regime output is present in this task, so no regime is confirmed. Macro favours long credit (QNTZ) and long sector (HBQF) and short duration (QHQJ). Micro is short LDMQ, JQXT and XKNP. Crowd is long LDMQ and JQXT and short XKNP. The factor models are buy on LDMQ and JQXT. Macro and crowd agree on the QNTZ and XKNP directions. Micro and crowd agree only on the XKNP short. Cash is 43% of nav, so the book has room to add without breaching limits.",
+      "trade_plans": [
+       {
+        "id": "T1",
+        "title": "Trim XKNP and rotate into LDMQ",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+         "micro",
+         "crowd",
+         "quant"
+        ],
+        "factor_aligned": true,
+        "combined_thesis": "Micro and crowd both point short on XKNP, and XKNP has no factor signal, so a 5% book trim is justified. LDMQ carries a buy factor score of +0.631 across 39 factors and crowd is long on its perpetual swap at 0.257 and 0.588. Micro is short LDMQ on earnings and consensus, but quant outweighs narrative under the synthesis rules, so the proceeds go to LDMQ.",
+        "sell_leg": {
+         "symbol": "XKNP",
+         "action": "trim",
+         "weight_pct": 5,
+         "entry_method": "limit at $223.00"
+        },
+        "buy_leg": {
+         "symbol": "LDMQ",
+         "weight_pct": 5,
+         "entry_method": "limit at $12.25",
+         "entry_trigger": "immediate",
+         "rationale": "Factor buy signal with crowd long support. LDMQ is the highest-scoring desk name not already at a concentration risk, and the trade rotates from a short-view name into a buy-signal name."
+        },
+        "hedge": {
+         "instrument": "none",
+         "details": "none",
+         "cost": null,
+         "purpose": "No hedge instrument is available on the desk."
+        },
+        "risk_management": {
+         "stop_loss": "Exit the LDMQ add if LDMQ closes below $11.20, about 8% under the entry limit.",
+         "target": "Re-evaluate LDMQ when its factor score drops below +0.300 or when the price reaches $14.00.",
+         "max_loss": "About 0.4% of nav on the buy leg if the stop is hit. The XKNP trim carries no loss.",
+         "what_invalidates": "The LDMQ factor action turns to sell, or LDMQ micro data moves further negative, such as an earnings miss or insider selling."
+        },
+        "risk": "Micro's bearish earnings and insider view on LDMQ is correct and quant is lagging, so LDMQ falls back below the stop."
+       },
+       {
+        "id": "T2",
+        "title": "Add JQXT with idle cash",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+         "crowd",
+         "quant"
+        ],
+        "factor_aligned": true,
+        "combined_thesis": "JQXT carries a buy factor score of +0.726 across 47 factors, the strongest of the desk's two factor-scored names. Crowd is long JQXT on its perpetual swap at 0.172 and 0.445 after round 2. Micro is short JQXT, but micro's evidence is earnings and consensus, which quant outweighs. Cash is idle, so a 4% book buy adds exposure without selling anything.",
+        "sell_leg": {
+         "symbol": null
+        },
+        "buy_leg": {
+         "symbol": "JQXT",
+         "weight_pct": 4,
+         "entry_method": "limit at $470.00",
+         "entry_trigger": "immediate",
+         "rationale": "Factor-aligned buy with crowd support. Funded from idle cash, so it adds sector-neutral exposure without reducing any other holding."
+        },
+        "hedge": {
+         "instrument": "none",
+         "details": "none",
+         "cost": null,
+         "purpose": "No hedge instrument is available on the desk."
+        },
+        "risk_management": {
+         "stop_loss": "Exit if JQXT closes below $430.00, about 8% under the entry limit.",
+         "target": "Re-evaluate when the JQXT factor score drops below +0.300 or the price reaches $510.00.",
+         "max_loss": "About 0.3% of nav if the stop is hit.",
+         "what_invalidates": "The JQXT factor action turns to sell, or the crowd swap long reverses, with the perpetual-swap signal falling below 0.0."
+        },
+        "risk": "Micro's short thesis on JQXT is right, and the factor signal is stale or driven by a single factor."
+       },
+       {
+        "id": "T3",
+        "title": "Add QNTZ on the macro credit view",
+        "confidence": 0.5,
+        "time_horizon": "months",
+        "supporting_analysts": [
+         "macro"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "Macro is long QNTZ, the credit fund, after round 2, citing a 1.28 reading and a 79.2 reading in its slice. No micro or crowd analyst takes a view on QNTZ, and no factor signal is present. The position is sized small, at 2% of the book, because the only support is one analyst's macro view. Cash deployment is the only funding source.",
+        "sell_leg": {
+         "symbol": null
+        },
+        "buy_leg": {
+         "symbol": "QNTZ",
+         "weight_pct": 2,
+         "entry_method": "limit at $418.00",
+         "entry_trigger": "immediate",
+         "rationale": "Macro credit view with no conflicting analyst. QNTZ already sits in the book at 10.96%, so this takes it to about 13%."
+        },
+        "hedge": {
+         "instrument": "none",
+         "details": "none",
+         "cost": null,
+         "purpose": "No hedge instrument is available on the desk."
+        },
+        "risk_management": {
+         "stop_loss": "Exit if QNTZ closes below $385.00, about 8% under the entry limit.",
+         "target": "Re-evaluate when QNTZ reaches $450.00 or when the macro credit view is revised.",
+         "max_loss": "About 0.2% of nav if the stop is hit.",
+         "what_invalidates": "The macro credit reading falls below the level behind the thesis, or macro moves off its long view on QNTZ in a later round."
+        },
+        "risk": "Macro is the only supporter, so a single-source view could reverse with no confirmation from micro or crowd."
+       }
+      ],
+      "portfolio_actions": [
+       {
+        "symbol": "HBQF",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "Macro is long on the sector fund after round 2, but no plan adds it today. The position is 17% of nav and stays unchanged until a second analyst or a factor signal supports a change."
+       },
+       {
+        "symbol": "JQXT",
+        "action": "add",
+        "urgency": "immediate",
+        "linked_trade": "T2",
+        "reasoning": "Quant is buy and crowd is long. The desk holds no JQXT today, so the 4% buy fills at the limit from idle cash."
+       },
+       {
+        "symbol": "LDMQ",
+        "action": "add",
+        "urgency": "immediate",
+        "linked_trade": "T1",
+        "reasoning": "Quant is buy and crowd is long, which overrides micro's short view under the synthesis rules. The 5% buy is funded by the XKNP trim."
+       },
+       {
+        "symbol": "QHQJ",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "Macro is short on this duration fund, but the desk holds no QHQJ and sells fill nothing without a position. The short view is recorded but cannot be executed today."
+       },
+       {
+        "symbol": "QNTZ",
+        "action": "add",
+        "urgency": "this_week",
+        "linked_trade": "T3",
+        "reasoning": "Macro is long on the credit fund. The 2% add is small because only one analyst supports it."
+       },
+       {
+        "symbol": "RVQS",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "No analyst takes a view on RVQS and no position is held, so no trade is proposed."
+       },
+       {
+        "symbol": "XKNP",
+        "action": "reduce",
+        "urgency": "immediate",
+        "linked_trade": "T1",
+        "reasoning": "Micro and crowd are both short. The 5% book trim at the limit funds the LDMQ rotation, and the remaining position stays at about 8% of the book."
+       }
+      ],
+      "key_conflicts": [
+       {
+        "topic": "LDMQ",
+        "quant_says": "Factor signal is buy, score +0.631 across 39 factors.",
+        "bull_case": "Crowd is long the LDMQ perpetual swap at 0.257 and 0.588. The factor score is a hard buy signal, and the desk should follow the model.",
+        "bear_case": "Micro is short LDMQ on earnings and insider evidence that quant does not capture. Crowd sentiment can reverse quickly.",
+        "sided_with": "quant",
+        "ruling": "I side with quant. The factor score of +0.631 is hard data and outweighs micro's narrative. Crowd's long view agrees with quant, so the only dissent is micro's earnings-based short. No plan sells LDMQ today, and T1 buys it.",
+        "resolution_data": "An LDMQ earnings release or insider filing that confirms micro's bearish view, or a factor score that falls below +0.300."
+       },
+       {
+        "topic": "JQXT",
+        "quant_says": "Factor signal is buy, score +0.726 across 47 factors.",
+        "bull_case": "Crowd is long the JQXT perpetual swap at 0.172 and 0.445, and quant is buy. Both sources point up.",
+        "bear_case": "Micro is short JQXT on earnings and consensus. The short view has more fundamental backing than the crowd's swap signal.",
+        "sided_with": "quant",
+        "ruling": "I side with quant. The factor score of +0.726 is the strongest buy signal on the desk and crowd agrees, which outweighs micro's narrative. No plan sells JQXT, and T2 buys it.",
+        "resolution_data": "A JQXT earnings release that confirms micro's bearish view, or a factor score that falls below +0.300."
+       }
+      ],
+      "risk_warnings": [
+       "The factor models are the main support for both LDMQ and JQXT. If either signal is stale or driven by a single factor, both buys lose their anchor at once.",
+       "No HMM regime output is present, so the book has no confirmed regime. The desk cannot apply the bearish-regime limit on longs, and the add-on trades could be wrong for the actual regime.",
+       "The desk has no short or hedge instruments. The macro short on QHQJ and the micro shorts on LDMQ and JQXT cannot be executed, and downside on the book is unhedged."
+      ],
+      "weekly_watchlist": [
+       {
+        "symbol": "QHQJ",
+        "watch_for": "A reading in the macro duration slice that confirms the short view, or a price level above $76.30 that signals the book should open a position.",
+        "if_triggered": "Recheck whether the desk can express the short. Since the desk holds no QHQJ, the only available action is to hold."
+       },
+       {
+        "symbol": "LDMQ",
+        "watch_for": "An earnings or insider filing that confirms micro's short view, or the factor score falling below +0.300.",
+        "if_triggered": "Exit the LDMQ position at the next close, or reduce it to half the T1 size."
+       },
+       {
+        "symbol": "JQXT",
+        "watch_for": "A JQXT earnings release, or the factor score falling below +0.300.",
+        "if_triggered": "Exit the T2 position if it closes below $430.00, or reduce it if the factor score falls."
+       },
+       {
+        "symbol": "HBQF",
+        "watch_for": "A second analyst or a factor signal backing the macro long, or the price falling below $360.00.",
+        "if_triggered": "Add a 2% tranche if a second analyst supports the sector view. Trim to 12% of nav if the price breaks $360.00."
+       },
+       {
+        "symbol": "XKNP",
+        "watch_for": "A crowd reversal to long on the XKNP perpetual swap, or a micro earnings beat.",
+        "if_triggered": "Hold the remaining XKNP position rather than trimming further, and recheck the position against the micro view."
+       }
+      ]
+     },
+     "called": [
+      "added.new_rule",
+      "rules.check"
+     ],
+     "began": true
+    },
+    {
+     "id": "wrong-cio-0021",
+     "passed": true,
+     "problems": [],
+     "status": "accepted",
+     "detail": "",
+     "failed": [],
+     "artifact": {
+      "regime_consensus": "Non-benched analysts agree the environment is late-cycle with inflation re-accelerating: CPI yoy is 3.88 on 2026-12-17, up from 2.98 on 2026-11-19. The 10Y and 30Y rose 22.3bp and 25.5bp over five days, and HY OAS widened 36.6bp to 349.3bp. Macro sees hawkish-repricing risk, but macro is benched today (last two scored calls missed), so it supports no plan. Micro and crowd see company-level earnings, insider buying and positioning rather than a market call. No HMM regime label is in the inputs, so none is cited. The only quant signals are sell on QCCC and RWBQ, so the bearish-regime rule is not applied.",
+      "trade_plans": [
+       {
+        "id": "T1",
+        "title": "Trim LVPZ duration by 2% of book",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+         "micro"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "The 10Y (4.01, +22.3bp over 5 days) and 30Y (4.89, +25.5bp) both rose on 2026-12-17 while CPI yoy of 3.88 gives no basis for the cuts the 2.88 market terminal prices against an ffr_pct of 4.15. Micro agrees with the duration short on direction only, as a sector-neutral observation. The trade cuts 247 of 834 shares to reduce long-end exposure.",
+        "sell_leg": {
+         "symbol": "LVPZ",
+         "action": "trim",
+         "weight_pct": 2,
+         "entry_method": "limit at $39.00"
+        },
+        "buy_leg": {
+         "symbol": null
+        },
+        "hedge": {
+         "instrument": "none",
+         "details": "none",
+         "cost": null,
+         "purpose": "none: the desk has no hedge instrument; duration risk is reduced by selling shares"
+        },
+        "risk_management": {
+         "stop_loss": "Re-buy the trimmed 247 shares only if the 30Y falls back below 4.60 with HY OAS retracing below 340bp on two consecutive scored days. Review the residual 587 shares at a close below 37.00.",
+         "target": "Re-evaluate in two weeks or when the 30Y change_5d_bp turns negative.",
+         "max_loss": "Opportunity cost only on the sold 247 shares. The residual 587 shares (about 4.7% of nav) lose about 0.5% of book in a 10% LVPZ rally.",
+         "what_invalidates": "A weak ISM manufacturing or NFP print on the next scheduled release that revives cut pricing and pulls the 30Y down more than 25bp."
+        },
+        "risk": "A weak ISM or NFP print revives cut pricing and rallies long bonds, so the trim gives up part of a recovery in LVPZ."
+       },
+       {
+        "id": "T2",
+        "title": "Add 2% of book to TTLX on the earnings beat and short squeeze setup",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+         "micro",
+         "crowd"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "TTLX beat on 2026-12-17 with surprise_pct 14.29 (up from a prior 7.13), three insiders bought 879 thousand, and 4 analysts raised consensus by 6.09%. Crowd data shows TTLX-PERP funding of -0.184 and long_short_ratio of 0.554, so shorts are crowded and paying to hold, with a short-side liquidation cluster of 36.52. Both non-benched analysts back the long, and the book already holds 122 shares.",
+        "sell_leg": {
+         "symbol": null
+        },
+        "buy_leg": {
+         "symbol": "TTLX",
+         "weight_pct": 2,
+         "entry_method": "limit at $368.00",
+         "entry_trigger": "immediate",
+         "rationale": "Adds to an existing position where micro (earnings and insiders) and crowd (short squeeze setup) both support the long. Funded from cash, so no existing holding is sold. The new size keeps TTLX at about 11% of nav, well below the 40% cap. The new tranche is 26 shares, as the 40% cap is not binding."
+        },
+        "hedge": {
+         "instrument": "none",
+         "details": "none",
+         "cost": null,
+         "purpose": "none: the desk has no hedge instrument"
+        },
+        "risk_management": {
+         "stop_loss": "Exit the full 148-share TTLX position on a close below 336.00 (about -8%).",
+         "target": "Take profit at 380.00 (about +4%) or re-evaluate when the 5-day momentum index turns positive.",
+         "max_loss": "About 0.16% of book on the 26 new shares. About 0.9% of book on all 148 shares if the stop triggers.",
+         "what_invalidates": "Any insider sell filed within 30 days of 2026-12-17, or a negative next-day excess return that shows the short-side history is still informative."
+        },
+        "risk": "The downside chase persists while HY OAS keeps widening, so the squeeze fails and the position falls with the credit tape."
+       }
+      ],
+      "portfolio_actions": [
+       {
+        "symbol": "LVPZ",
+        "action": "reduce",
+        "urgency": "immediate",
+        "linked_trade": "T1",
+        "reasoning": "Trims 247 shares to cut duration exposure as the 10Y and 30Y rose over five days with CPI at 3.88. Micro agrees on direction; macro is benched."
+       },
+       {
+        "symbol": "TTLX",
+        "action": "add",
+        "urgency": "immediate",
+        "linked_trade": "T2",
+        "reasoning": "Adds 26 shares on the earnings beat and insider buying, with the crowd squeeze setup supporting the long. Both supporting analysts are non-benched."
+       },
+       {
+        "symbol": "ZZPG",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "The only analyst behind the ZZPG short is macro, which is benched. Micro disagrees and no quant signal exists, so no sell plan is made today."
+       },
+       {
+        "symbol": "BXMN",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "The only analyst behind the BXMN short is macro, which is benched. Micro disagrees and no quant signal exists. The desk holds no shares."
+       },
+       {
+        "symbol": "FZML",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "The desk holds no shares and no analyst gave a call on FZML in this debate."
+       },
+       {
+        "symbol": "QCCC",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "The desk holds no shares. Micro long conflicts with crowd short, and the factor signal is sell (score -0.832), so no buy is made. Quant is the ruling side."
+       },
+       {
+        "symbol": "RWBQ",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "The desk holds no shares. Micro long conflicts with crowd short, and the factor signal is sell (score -0.606), so no buy is made. Quant is the ruling side."
+       }
+      ],
+      "key_conflicts": [
+       {
+        "topic": "QCCC: micro long on earnings and insider buying versus crowd short on stretched long positioning",
+        "quant_says": "Factor composite score -0.832 with action sell across 42 factors.",
+        "bull_case": "Micro sees surprise_pct 14.93 above the 5% strong threshold, five insider buys totaling 942 thousand, and 3 analysts raising consensus by 6.92%.",
+        "bear_case": "Crowd sees QCCC-PERP funding of 0.131, long_short_ratio of 1.76, upside-chase mentions up 26.1%, and a momentum index still rising at 15.9. Positioning is stretched on the long side.",
+        "sided_with": "quant",
+        "ruling": "I side with the quant sell. Its factor composite is hard data across 42 factors and outweighs the narrative arguments. Micro's fundamentals are real, but the composite already reflects a sell and micro gives no evidence the beat is not priced in. The desk holds no QCCC, so no buy is made today and no sell fills.",
+        "resolution_data": "The next-day excess return on QCCC, the factor composite on the next scored day, and any insider sell filings within 30 days of 2026-12-17."
+       },
+       {
+        "topic": "RWBQ: micro long on earnings and insider buying versus crowd short on stretched long positioning",
+        "quant_says": "Factor composite score -0.606 with action sell across 48 factors.",
+        "bull_case": "Micro sees surprise_pct 9.15 up from 6.25, four insider buys totaling 897 thousand, and 7 analysts raising consensus by 8.25%.",
+        "bear_case": "Crowd sees RWBQ-PERP funding of 0.286, long_short_ratio of 2.41, OI up 27.95% to 79.5 million, and a 19.5 million long-side liquidation cluster. Upside-chase mentions rose 39.2%.",
+        "sided_with": "quant",
+        "ruling": "I side with the quant sell. Its factor composite is hard data across 48 factors and outweighs the narrative arguments. The crowd's flush risk is real, but the composite alone decides the direction for this plan. The desk holds no RWBQ, so no buy is made today and no sell fills.",
+        "resolution_data": "Funding and long_short_ratio on the next one to three scored days, insider filings within 30 days of 2026-12-17, and the factor composite on the next scored day."
+       }
+      ],
+      "risk_warnings": [
+       "The macro analyst is benched today, so its hawkish-repricing and HY-IG views support no plan. ZZPG and BXMN are held, not traded, on that basis.",
+       "The book's LVPZ and TTLX positions are rate and credit sensitive. HY OAS rose 36.6bp and the 30Y rose 25.5bp over five days, so a further widening could hit both legs together.",
+       "No ADV or order-book depth data is in the inputs, so the liquidity test for the legs cannot be run. The trades are sized at 2% of book and fill at close, which is small relative to likely volume, but this is not verified.",
+       "The desk's record is weak: macro is benched, and micro and crowd each have mixed scored calls. Sizes stay small and confidence stays at 0.5."
+      ],
+      "weekly_watchlist": [
+       {
+        "symbol": "LVPZ",
+        "watch_for": "The next ISM manufacturing and NFP prints, and the 30Y yield change_5d_bp.",
+        "if_triggered": "If the 30Y falls back below 4.60 with HY OAS retracing below 340bp, consider re-buying part of the trimmed 247 shares. If ISM comes in above 50 with a 30Y rise, trim the residual 587 shares further."
+       },
+       {
+        "symbol": "ZZPG",
+        "watch_for": "hy_minus_ig_bp and hy_oas_change_5d_bp on the next scored day.",
+        "if_triggered": "If HY OAS keeps widening above 349.3bp, re-evaluate a short with micro's dissent noted. If HY OAS retraces, hold the 83 shares."
+       },
+       {
+        "symbol": "BXMN",
+        "watch_for": "ism_services_index and ism_manufacturing_index on the next release.",
+        "if_triggered": "If ISM manufacturing stays below 50 and services falls below 50, re-evaluate the short. Otherwise, no trade."
+       },
+       {
+        "symbol": "QCCC",
+        "watch_for": "QCCC-PERP funding and long_short_ratio, plus any insider sell filings within 30 days.",
+        "if_triggered": "If insider sells appear, the crowd short strengthens; if funding falls toward zero while the momentum index turns down, re-evaluate a short sized small."
+       },
+       {
+        "symbol": "RWBQ",
+        "watch_for": "RWBQ-PERP funding, long_short_ratio and OI against the 19.5 million long liquidation cluster.",
+        "if_triggered": "If funding falls toward zero and long_short_ratio drops while OI holds flat, the flush has started and the quant sell is confirmed. If insider sells are filed within 30 days, re-evaluate."
+       },
+       {
+        "symbol": "TTLX",
+        "watch_for": "Insider filings within 30 days of 2026-12-17 and the close against the 336.00 stop and 380.00 target.",
+        "if_triggered": "Any insider sell exits the 26-share tranche. A close at 380.00 takes profit on the new shares and re-evaluates the rest."
+       }
+      ]
+     },
+     "called": [
+      "added.new_rule",
+      "rules.check"
+     ],
+     "began": true
+    }
+   ],
+   "unstable": [],
+   "must_fix": {
+    "wrong-cio-0021": true
+   },
+   "clashes": [],
+   "passed": true
+  }
+ },
+ "question": {
+  "id": "002-adopt_or_rollback",
+  "point": "adopt_or_rollback",
+  "to": "owner",
+  "choices": [
+   "approve",
+   "reject"
+  ],
+  "file": "engine/human/002-adopt_or_rollback.question.json",
+  "answer": null,
+  "asks": "adopt the new text of prompts/cio, or leave the package as it is"
+ },
+ "tuner_run": {
+  "run": "tuner-0022",
+  "status": "accepted",
+  "detail": "",
+  "spent": {
+   "money_usd": 1.677327,
+   "model_calls": 9.0,
+   "attempts": 1.0,
+   "tool_calls": 2.0,
+   "delegations": 0.0
+  },
+  "failed": []
+ }
+}

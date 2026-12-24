@@ -1,0 +1,32 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "crowd",
+        "point": "I give way on RWBQ. Your long_short_ratio of 2.41, funding of 0.286 and 27.95% five-day open-interest build show a stretched long side. I weighted its insider buying and the 8.25 revision too heavily and did not price the squeeze-down risk. On QCCC I hold: liquidation_cluster_usd of 30.45 shows where liquidations sit but not which way price moves, and the 14.93 surprise against a 9.23 prior is a fundamental signal your crowding read does not address. I would cut QCCC's size to reflect the crowding you flagged. I agree with your TTLX long, where the crowd is short with negative funding."
+      },
+      {
+        "to": "macro",
+        "point": "I do not trade your symbols, so I can't contest LVPZ, ZZPG or BXMN directly. Your hawkish-repricing case is a risk to my longs: a rise in the 10Y and a wider HY OAS could compress multiples on QCCC and TTLX. I have not weighted that in my round-1 longs, and I should have. Your low-conviction ZZPG call relies on HY stress, which I cannot verify from my data."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "TTLX",
+        "direction": "long",
+        "reason": "The crowd is short with negative funding and a 14.29 surprise against a 7.13 prior, so squeeze-up risk and the earnings beat both favour a long, though the revision base is thin."
+      },
+      {
+        "symbol": "QCCC",
+        "direction": "long",
+        "reason": "Surprise accelerated to 14.93 from 9.23 with 942 thousand USD of insider buying, which outweighs the crowded-long risk, but I will size it smaller given the macro rate risk."
+      },
+      {
+        "symbol": "RWBQ",
+        "direction": "short",
+        "reason": "I give way to the crowd: the long_short_ratio of 2.41, funding of 0.286 and the rapid open-interest build make a long-side liquidation the bigger risk than the strong 8.25 revision."
+      }
+    ]
+  },
+  "failure": null
+}

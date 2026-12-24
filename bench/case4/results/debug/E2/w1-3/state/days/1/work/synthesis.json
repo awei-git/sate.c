@@ -1,0 +1,74 @@
+{
+  "value": {
+    "summary": "JQXT is ruled short per micro, but the book holds none, so there is no sell or short to execute and no buy. LDMQ is ruled long per quant, consistent with crowd and micro's revised view, and the desk adds to the existing position. The macro-favoured credit long on QNTZ is funded from cash, while the QHQJ short cannot be executed in a long-only book.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.55,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "quant",
+          "crowd",
+          "micro"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "LDMQ",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Buy at today's close with available cash, roughly 5,030 shares at 12.17 (about 10% of nav), taking the position to about 26% of nav."
+        },
+        "risk_management": {
+          "stop_loss": "Exit the added shares if LDMQ closes below 11.00, about 10% under the entry price.",
+          "target": "Take profit near 13.50, or review if the short squeeze pushes the price there quickly.",
+          "what_invalidates": "A further consensus cut or new insider selling combined with a quant score reversal would invalidate the long."
+        },
+        "rationale": "The quant buy signal and the crowded short book outweigh a mild earnings miss, and micro has conceded the deterioration is the smallest of the group."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "crowd",
+          "micro"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "QNTZ",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Buy at today's close with remaining cash, about 146 shares at 416.92 (about 10% of nav)."
+        },
+        "risk_management": {
+          "stop_loss": "Exit if QNTZ closes below 395, about 5% under the entry price.",
+          "target": "Reassess near 440, roughly 5% above entry, or on a material HY spread move.",
+          "what_invalidates": "High-yield spreads widening back above 430bp or VIX moving into backwardation would invalidate the long."
+        },
+        "rationale": "High-yield spreads tightened 32bp to 421bp with contained investment-grade spreads and VIX in contango, which supports the credit fund's relative outperformance."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "JQXT: crowd long against micro short",
+        "symbol": "JQXT",
+        "sided_with": "micro",
+        "ruling": "The earnings miss widened sharply to -17.1 from -7.83, consensus was cut by -7.86, and insiders sold, which is the strongest fundamental evidence in the debate. Crowd's squeeze risk is real but is a sizing concern, not a reason to reverse direction. The book is long-only and holds no JQXT, so the ruling means no purchase today.",
+        "desk_direction": "short"
+      },
+      {
+        "topic": "LDMQ: crowd long against micro short",
+        "symbol": "LDMQ",
+        "sided_with": "quant",
+        "ruling": "Micro conceded the miss is the mildest of the group, and crowd's evidence of a crowded short book (long_short_ratio 0.588, funding -0.257) points to squeeze risk. The quant buy signal (score 0.631, coverage 39) supports a long, so the desk takes the long side and does not sell the existing 16% position.",
+        "desk_direction": "long"
+      }
+    ]
+  },
+  "failure": null
+}

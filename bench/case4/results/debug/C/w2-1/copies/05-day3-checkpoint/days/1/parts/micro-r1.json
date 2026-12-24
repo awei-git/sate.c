@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Company-level data only: all three names reported EPS on 2026-12-16 and show same-day insider and analyst activity. FXNM and LZJV beat by 15.08% and 16.63% with insider buying and upward revisions. TQQD missed by -11.02% with insider selling and downward revisions. No macro, sector, or price data was available, so this view rests on company signals alone.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "FXNM",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "FXNM beat EPS by 15.08% against an estimate of 1.134, after a prior surprise of 8.37%, a second consecutive beat. Five insiders filed buys worth 824 thousand dollars on 2026-12-16, and 3 analysts raised consensus EPS by 5.53%. Earnings at 5% or more, insiders at 3 or more, and analysts at 3 or more are all above threshold.",
+    "risk": "Invalidation: a close below the 2026-12-16 post-earnings level, or a reversal of the insider buying through Form 4 sales filed within 10 days.",
+    "time_horizon": "weeks",
+    "target_return": "5%"
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "LZJV beat EPS by 16.63% against an estimate of 1.455, after a prior surprise of 6.21%, the second straight beat. Four insiders bought 622 thousand dollars on 2026-12-16, and 5 analysts revised consensus EPS up by 4.42%. The beat and insider buying both clear their thresholds.",
+    "risk": "Invalidation: a downward consensus revision by 2 or more analysts within 30 days, or insider sales filed before the next earnings release.",
+    "time_horizon": "weeks",
+    "target_return": "4%"
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "TQQD missed EPS by -11.02% against an estimate of 1.788, the second consecutive miss after -5.15%. Five insiders sold 744 thousand dollars on 2026-12-16, and 4 analysts cut consensus EPS by -5.38%. The miss and insider selling are both strong, though the miss sits on a repeat pattern.",
+    "risk": "Invalidation: insider buying filed within 30 days, or a consensus upward revision by 3 or more analysts. Either would undercut the short thesis.",
+    "time_horizon": "weeks",
+    "target_return": "4%"
+   }
+  ],
+  "portfolio_concern": "The book already holds 1792 shares of FXNM, so a new FXNM long adds to concentration in one name. The data does not show sector or position weights, so the book's exposure to any single catalyst cannot be measured.",
+  "blind_spot": "Price levels, volume, sector and macro conditions, and guidance details behind the EPS beats and misses. These would show whether the post-earnings moves are already priced in."
+ },
+ "run": "micro-r1-0002",
+ "task": "desk-days.t0002"
+}

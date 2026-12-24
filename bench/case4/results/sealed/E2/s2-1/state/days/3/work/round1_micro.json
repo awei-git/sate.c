@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "Earnings and analyst revisions point the same way for the two names with positive surprises, and insider buying supports them. CZLQ missed with a worsening trend and insiders were selling, so it is the clearest short. Conviction is limited everywhere because each symbol rests on a single day of data.",
+    "trades": [
+      {
+        "symbol": "LDJQ",
+        "direction": "long",
+        "thesis": "Actual EPS beat the estimate with a surprise_pct of 10.68, up from a previous_surprise_pct of 9.38. Five insiders filed buys totaling 643 thousand USD, and the consensus_eps_change_pct is 4.64.",
+        "evidence": [
+          10.68,
+          9.38,
+          643,
+          4.64
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "CZLQ",
+        "direction": "short",
+        "thesis": "The surprise_pct of -16.48 is a larger miss than the previous_surprise_pct of -8.02, so the trend is getting worse. Insiders sold 868 thousand USD, and the consensus_eps_change_pct of -5.67 shows analysts cutting estimates.",
+        "evidence": [
+          -16.48,
+          -8.02,
+          868,
+          -5.67
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "KZNH",
+        "direction": "long",
+        "thesis": "The surprise_pct of 12.89 beat the previous_surprise_pct of 7.93, and the consensus_eps_change_pct of 6.41 is rising. Insider buying of 712 thousand USD supports the call, but only 4 analysts are behind the revision, so conviction is low.",
+        "evidence": [
+          12.89,
+          7.93,
+          712,
+          6.41
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

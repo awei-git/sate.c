@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "All three names show the same pattern: EPS beats that widened versus the prior quarter, insider buying, and upward analyst revisions. JQXT has the largest beat and the biggest jump in surprise, and my recent JQXT short missed, so I am reading that signal the other way. Conviction is strongest on JQXT and lower on XKNP, where the beat is smaller.",
+  "trades": [
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "thesis": "actual_eps_usd 1.401 against estimate_eps_usd 1.172 gives surprise_pct 19.54, up from previous_surprise_pct 9.08. Insiders bought with total_usd_thousands 675, and consensus_eps_change_pct 4.43 shows analysts raising estimates. My last JQXT short missed, so I'm taking the opposite side of that read.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "thesis": "surprise_pct 9.76 on actual_eps_usd 1.901 versus estimate_eps_usd 1.732, improved from previous_surprise_pct 5.57. Insider buying of total_usd_thousands 704 and consensus_eps_change_pct 9.09 point the same way.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "long",
+    "thesis": "actual_eps_usd 2.273 beat estimate_eps_usd 2.096 by surprise_pct 8.44, above previous_surprise_pct 5.22. Insiders bought total_usd_thousands 683 and consensus_eps_change_pct 8.27 shows upward revisions, though the beat is smaller than the other two names.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

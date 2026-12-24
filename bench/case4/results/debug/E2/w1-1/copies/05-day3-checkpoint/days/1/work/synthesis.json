@@ -1,0 +1,49 @@
+{
+  "value": {
+    "summary": "JQXT is ruled short in line with micro, but the book is long-only and holds no shares, so this produces no trade. LDMQ is ruled long in line with crowd and quant, and the plan adds 5% of NAV at today's close using available cash. The plan is sized modestly because the squeeze thesis rests on crowded positioning rather than fundamentals.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.4,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "crowd",
+          "quant",
+          "micro"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "LDMQ",
+          "weight_pct": 5,
+          "size": "5% of nav",
+          "entry_method": "Buy at today's close of 12.17, about 2,515 shares, using available cash."
+        },
+        "risk_management": {
+          "stop_loss": "Close below 11.00 (about -10%) on a daily close basis.",
+          "target": "13.50 (about +11%), where I would reassess whether the squeeze has run its course.",
+          "what_invalidates": "Funding turns clearly more negative with open interest still rising on the short side, or a further earnings or analyst cut that shows the miss is deepening rather than stabilizing."
+        },
+        "rationale": "Crowded short positioning with negative funding and a sizable liquidation cluster on the short side makes a squeeze higher plausible, and quant's buy score agrees."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "JQXT: crowd long against micro short",
+        "symbol": "JQXT",
+        "sided_with": "micro",
+        "ruling": "The earnings deterioration from -7.83 to -17.1, together with analyst cuts and insider selling, is the strongest fundamental evidence on the desk. The crowd squeeze risk is real, but crowd itself conceded that micro's earnings signal may dominate, and the quant buy is a single factor score without visible drivers. The book is long-only, so this short ruling means no buy and no position.",
+        "desk_direction": "short"
+      },
+      {
+        "topic": "LDMQ: crowd long against micro short",
+        "symbol": "LDMQ",
+        "sided_with": "crowd",
+        "ruling": "Shorts dominate with a 0.588 long/short ratio, funding at -0.257, and a 40.01 liquidation cluster on the crowded side, while micro's earnings miss is the weakest of its signals and it has already conceded the point. Quant's buy score of 0.631 supports the same direction. The existing 16% position stays, and I add a small amount.",
+        "desk_direction": "long"
+      }
+    ]
+  },
+  "failure": null
+}

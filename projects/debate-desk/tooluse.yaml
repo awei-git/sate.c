@@ -1,0 +1,35 @@
+tools:
+  # What an analyst reads of the world in round 1: its own slice and the book, never another slice.
+  - {name: macro.read, kind: read_file, paths: [macro.json, book.json], max_lines: 2000, timeout_s: 10}
+  - {name: micro.read, kind: read_file, paths: [micro.json, book.json], max_lines: 2000, timeout_s: 10}
+  - {name: crowd.read, kind: read_file, paths: [crowd.json, book.json], max_lines: 2000, timeout_s: 10}
+  # What the synthesizer reads of the world: the book, and the quantitative models block as the
+  # original printed it (tools/quant_block.py holds the original's own function).
+  - {name: book.read, kind: read_file, paths: [book.json], max_lines: 2000, timeout_s: 10}
+  - name: quant.block
+    kind: script
+    script: tools/quant_block.py
+    sha256: d5eeb0516e926d747ffd65775b2ec39144c530d9d6a0303dc28bb6c682072908
+    argv: [python3, "{script}"]
+    timeout_s: 20
+  # Accepted results of the rounds before, read from memory by name (<task id>.json).
+  - {name: round1.read, kind: memory_read, source: round1, timeout_s: 5}
+  - {name: round2.read, kind: memory_read, source: round2, timeout_s: 5}
+  # The chair's seven assignments. An analyst's run is a few short calls and one long one; the
+  # time limits are for three attempts of it.
+  - {name: ask.macro-r1, kind: delegate, agent: macro-r1, timeout_s: 1800}
+  - {name: ask.micro-r1, kind: delegate, agent: micro-r1, timeout_s: 1800}
+  - {name: ask.crowd-r1, kind: delegate, agent: crowd-r1, timeout_s: 1800}
+  - {name: ask.macro-r2, kind: delegate, agent: macro-r2, timeout_s: 1800}
+  - {name: ask.micro-r2, kind: delegate, agent: micro-r2, timeout_s: 1800}
+  - {name: ask.crowd-r2, kind: delegate, agent: crowd-r2, timeout_s: 1800}
+  - {name: ask.cio, kind: delegate, agent: cio, timeout_s: 3600}
+  # The oracle: rules 1 to 4 of the case, applied to one part or to the whole record. It runs
+  # only as the digest below says it is.
+  - name: rules.check
+    kind: script
+    script: oracles/rules.py
+    sha256: 0134d2af0e4f9b56c361121cb3444a8b9b4f132074244037d265a4767eaf2827
+    argv: [python3, "{script}", "{part}", "{role}"]
+    args: {part: "^(view|response|synthesis|record)$", role: "^(macro|micro|crowd|all)$"}
+    timeout_s: 30

@@ -1,0 +1,14 @@
+{
+ "view": {
+  "view": "Yields fell across the curve and the duration fund beat its benchmark, while high-yield spreads widened and unemployment jumped, so the data points to a rates rally with stress in credit. Inflation re-accelerated, though, and the shorts I made on ZZPG and BXMN missed recently, so I am standing aside on those two symbols.",
+  "trades": [
+   {
+    "symbol": "LVPZ",
+    "direction": "long",
+    "thesis": "The duration fund beat its government bond basket by 3.35 percent, and the 2Y yield at 3.66 dropped by -18.5 bp, so the rally is in duration. The policy rate of 4.02 sits well above the market terminal of 2.76, so the market is pricing far more easing than the dots. CPI rising to 3.81 is the main risk, which is why conviction is low.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

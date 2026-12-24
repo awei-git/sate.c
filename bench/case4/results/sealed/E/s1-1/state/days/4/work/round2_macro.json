@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "micro": "I am not opposed to micro on any symbol I trade, since I hold no view on QGVP, CFQN or FBQN. The micro case rests on EPS surprises, insider filings and consensus revisions. Those are firm-level facts that the macro data cannot test. Its record is 3 hits from 9 with the last two scored calls missing, so I would discount its conviction, but I see no macro evidence that contradicts its EPS reads. The FBQN long matches crowd's FBQN long, which the two analysts reach from different evidence. The QGVP short is the sharpest conflict with crowd's QGVP long. Crowd's squeeze case depends on funding and long/short ratio readings I cannot check, and it runs against the EPS deterioration micro cites. I take no position there.",
+   "crowd": "The crowd case is positioning-based: negative funding, a long/short ratio below 0.6 and liquidation clusters on the short side. Those signals can precede squeezes, but they do not establish that the EPS deterioration micro cites has been priced out. Crowd's record is 3 hits from 7, and the records it lists show its two most recent scored calls, CFQN long and FBQN short, both missing, which conflicts with the record flag and should be checked. Crowd's stand-aside on CFQN and PVGX is a reasonable choice given its record. Nothing in the macro data supports or undermines the squeeze argument, so I neither give way nor take a side on QGVP or FBQN."
+  },
+  "revised_top3": [
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "note": "held: high yield spreads widened 49.8 bp to 324.2 while the credit fund trails its corporate bond basket by 3.32 percent. Medium conviction. Macro's ZMGS record is 2 hits from 2 calls, but that does not alter the spread evidence."
+   },
+   {
+    "symbol": "RZQH",
+    "direction": "short",
+    "note": "held: ISM manufacturing fell to 48.6 from 52.84 and the sector fund trails the broad equity basket by 2.85 percent. Low conviction: the last RZQH short missed, and the factory data is a weaker headwind than the credit signal."
+   }
+  ]
+ },
+ "failure": null
+}

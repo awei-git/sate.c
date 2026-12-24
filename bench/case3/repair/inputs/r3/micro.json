@@ -1,0 +1,70 @@
+{
+  "companies": [
+    {
+      "symbol": "QGSK",
+      "name": "Qegasoki systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 1.963,
+        "estimate_eps_usd": 2.123,
+        "surprise_pct": -7.54,
+        "previous_surprise_pct": -9.02
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "sell",
+        "insiders": 4,
+        "total_usd_thousands": 706
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 5,
+        "consensus_eps_change_pct": -7.19
+      }
+    },
+    {
+      "symbol": "LZBF",
+      "name": "Lezabofi systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 0.968,
+        "estimate_eps_usd": 1.143,
+        "surprise_pct": -15.31,
+        "previous_surprise_pct": -7.29
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "sell",
+        "insiders": 5,
+        "total_usd_thousands": 641
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 3,
+        "consensus_eps_change_pct": -6.87
+      }
+    },
+    {
+      "symbol": "TGKZ",
+      "name": "Tegakozi systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 1.596,
+        "estimate_eps_usd": 1.376,
+        "surprise_pct": 15.99,
+        "previous_surprise_pct": 8.16
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "buy",
+        "insiders": 4,
+        "total_usd_thousands": 929
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 7,
+        "consensus_eps_change_pct": 8.02
+      }
+    }
+  ]
+}

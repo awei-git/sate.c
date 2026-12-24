@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "QCCC and TTLX both beat estimates, with surprises of 8.07 and 13.5 that improved on their previous readings, and both show insider buying and rising analyst consensus. RWBQ missed estimates again, with its surprise at -6.92 worsening from -5.59, alongside insider selling and a consensus EPS cut of -4.33.",
+  "trades": [
+   {
+    "symbol": "QCCC",
+    "direction": "long",
+    "thesis": "Earnings surprise of 8.07 improved on the previous 6.16, insiders bought for 899 in thousands of USD, and analyst consensus EPS rose 5.35.",
+    "conviction": "high"
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "long",
+    "thesis": "Largest beat in the group at 13.5, up from 7.73 previously, with insider buying of 615 in thousands of USD and consensus EPS up 4.34.",
+    "conviction": "high"
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "thesis": "Earnings missed at -6.92, worse than the previous -5.59, insiders sold 856 in thousands of USD, and analyst consensus EPS fell -4.33.",
+    "conviction": "medium"
+   }
+  ]
+ },
+ "failure": null
+}

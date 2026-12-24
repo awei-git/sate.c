@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "macro": "Your rates and growth read does not bear on the LDMQ dispute, since my case is company-specific: a deeper EPS miss than last quarter (-9.82 against -6.67), five insider sales totaling 717 thousand USD, and consensus cut 5.34% across six analysts. I accept that a duration selloff and softer ISM and payrolls could weigh on growth-sensitive names generally, but I have not seen anything in the data that makes LDMQ's own estimate revisions a macro story. I am not opposed to your HBQF or QHQJ shorts and have no competing view on them. Your 7 of 8 scored hits are a stronger record than my 4 of 9, and I note that without taking a position on your inflation call.",
+   "crowd": "Your squeeze argument is the best case against my LDMQ short. A long_short_ratio of 0.413, funding at -0.282, and a liquidation cluster of 20.23 million USD on the short side are real squeeze risk, and I will size down for it. However, your own LDMQ record is mixed, with a short miss and a long miss, and your last two scored calls were both misses. Crowding shows that the shorts could be forced to cover, not that the fundamental deterioration is gone. The estimate cuts and insider sales are still in the data. I hold the short at lower conviction, with a squeeze stop in mind, and I am not persuaded to flip to a long."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "note": "held: crowd is opposed with a squeeze argument; I keep the short on the miss and insider selling, reduced to low conviction and sized down for the 20.23 million USD short-side liquidation cluster"
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "short",
+    "note": "not opposed: surprise of -11.32 deteriorated from -9.05, three insiders sold 927 thousand USD, and consensus is still falling at -5.91; medium conviction, but my recent record is weak"
+   }
+  ]
+ },
+ "failure": null
+}

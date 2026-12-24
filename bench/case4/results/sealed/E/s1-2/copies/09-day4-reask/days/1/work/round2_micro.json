@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "The growth-scare backdrop you describe, with rising unemployment and a lower terminal rate, fits the estimate cuts and insider selling in my names, so I don't dispute it. It doesn't single out any of my three symbols, though. Your RZQH short rests on ISM and spread data while your own note concedes the sector fund is still ahead of its equity basket, so I won't add RZQH to the desk's calls. I have no data on ZBWV or ZMGS and take no position on either.",
+   "crowd": "On QGVP and CFQN, your long-side argument rests on short crowding, negative funding and liquidation clusters. Those describe squeeze risk to timing, not a reversal in the earnings data: both names still show larger EPS misses than their prior surprises, consensus cuts and insider sales. Your own sentiment readings are negative, which matches the thesis. I hold both shorts and accept the squeeze risk, which is why I'm not sizing them up. On FBQN, I agree with your short from the crowded-long side, and your medium conviction is consistent with my high conviction on the fundamentals. I have no basis to assess PVGX, so I take no position on it."
+  },
+  "revised_top3": [
+   {
+    "symbol": "FBQN",
+    "direction": "short",
+    "note": "Why it is here: the largest deterioration in the group, with surprise of -18.88 against a previous -8.94, consensus down 8.03 percent and insider sales of 837. The crowd's crowded-long positioning independently supports the short."
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "short",
+    "note": "held: surprise of -11.6 against a previous -8.88, consensus down 7.97 percent and insider sales of 869 thousand. The crowd's short-squeeze risk is real, with a liquidation cluster of 58.82, but it argues for timing and sizing rather than reversing the thesis."
+   },
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "note": "held: surprise worsened to -11.1 from -9.21, consensus down 6.34 percent and insider sales of 932 thousand. The crowd's short-squeeze argument is credible and lowers conviction, but it does not overturn the fundamental evidence."
+   }
+  ]
+ },
+ "failure": null
+}

@@ -1,0 +1,555 @@
+{
+  "state": "s1",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "regime_view": "Late cycle, conviction medium (about 0.55). Growth is slowing: ISM Manufacturing 49.97 on 2026-12-20 (previous 50.31 on 2026-11-22, stale), NFP +124k (previous 218k), unemployment 4.35% (previous 4.01%). Core inflation is firm: core PCE 3.05% (previous 2.46%), while headline CPI eased to 2.72% (previous 3.14%). Credit is still calm: HY OAS 390.7bp, down 51.5bp over 5 days to 2026-12-20. The curve is positive, with 2Y at 3.82% and 10Y at 4.22% on 2026-12-20 (2s10s about +40bp). Prior-period comparisons are about four weeks old and flagged as potentially stale.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "BKHX",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "HY OAS fell 51.5bp over 5 days to 390.7bp on 2026-12-20 and IG OAS is 84.3bp, so spreads are tightening while growth data softens. BKHX already shows +3.31% relative 5-day return on 2026-12-20, consistent with carry into tightening spreads.",
+          "risk": "ISM Manufacturing is below 50 (49.97 on 2026-12-20) and unemployment rose to 4.35%; a further deterioration could reverse the HY tightening and widen spreads.",
+          "time_horizon": "weeks",
+          "target_return": "2-3%"
+        },
+        {
+          "symbol": "TMJQ",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "The 10Y rose 28.9bp over 5 days to 4.22% on 2026-12-20 and core PCE re-accelerated to 3.05% (previous 2.46%, 2026-11-22). Dots minus futures is +32.4bp on 2026-12-20, so the market is pricing more easing than the Fed dots show, leaving room for yields to reprice higher.",
+          "risk": "Rising unemployment (4.35% vs 4.01%) and NFP slowing to +124k could pull yields lower and lift duration prices.",
+          "time_horizon": "weeks",
+          "target_return": "-2%"
+        },
+        {
+          "symbol": "NQNV",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "This is a partial hedge, not a directional call. ISM Manufacturing is below 50 (49.97, 2026-12-20), NFP slowed to +124k from 218k (2026-11-22), and unemployment rose to 4.35% from 4.01%. NQNV is 65.5% of the book, so trimming part of that exposure reduces concentration.",
+          "risk": "Equity momentum could continue regardless of macro softness; I have no equity or earnings data to test that.",
+          "time_horizon": "weeks",
+          "target_return": "-3%"
+        }
+      ],
+      "portfolio_concern": "NQNV is 65.5% of the book, and my macro data shows slowing growth, so the book is concentrated in a single sector exposure. TMJQ (16.2%) is exposed to a 10Y that rose 28.9bp over 5 days. VRXS (18.3%) has no macro data in my inputs, so I cannot assess it.",
+      "blind_spot": "Equity earnings, revisions, and breadth for NQNV; the holdings and mandate of VRXS; updated Core PCE and unemployment readings after 2026-11-22; and whether the 2026-12-20 HY tightening reflects new issuance, fund flows, or a real improvement in default expectations."
+    },
+    "micro": {
+      "regime_view": "The data covers only three companies (ZQNX, KMZH, VRXS), so this desk can make three trades, not five. All three reported Q4 earnings on 2026-12-20 with EPS beats of 10.32% to 13.93%, insider buying filed the same day, and consensus EPS revisions of +4.53% to +8.14% from 6 analysts each. The pattern is uniformly bullish, but it rests on a single observation date with no price or macro data visible, so it is a thin basis for a regime call. The three catalysts are company-specific earnings events, so no correlation flag is set, though the same-day timing is worth watching.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "ZQNX",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "EPS surprise of +13.47% on 2026-12-20 (actual 1.415 vs estimate 1.247), following a +6.18% beat last quarter, so two consecutive beats. Four insiders bought $627K in total, filed 2026-12-20, which meets the 3+ insider strongest tier. Six analysts raised consensus EPS by +8.14%, above the 3-analyst meaningful threshold. Signals are fresh (0 days old), not decaying, and not consensus-only.",
+          "risk": "Invalidated if any of the four insiders files a sale before 2027-01-19, if 2+ analysts cut EPS estimates within 30 days (by 2027-01-19), or if next-quarter guidance shows the 13.47% beat was one-time.",
+          "time_horizon": "weeks",
+          "target_return": "~8% (proxy: consensus EPS revision of +8.14%; not a price forecast)"
+        },
+        {
+          "symbol": "KMZH",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "EPS surprise of +10.32% on 2026-12-20 (actual 2.287 vs estimate 2.073), following a +9.01% beat last quarter, so two consecutive beats. Five insiders bought $628K in total, filed 2026-12-20, the largest insider count of the three and in the 3+ strongest tier. Six analysts raised consensus EPS by +7.04%, meaningful. Signals are fresh and not decaying.",
+          "risk": "Invalidated if any of the five insiders files a sale before 2027-01-19, if 3+ analysts cut EPS estimates within 30 days (by 2027-01-19), or if next-quarter guidance shows the beat was one-time.",
+          "time_horizon": "weeks",
+          "target_return": "~7% (proxy: consensus EPS revision of +7.04%; not a price forecast)"
+        },
+        {
+          "symbol": "VRXS",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "EPS surprise of +13.93% on 2026-12-20 (actual 1.644 vs estimate 1.443), following a +8.71% beat last quarter, so two consecutive beats. Three insiders bought $788K in total, filed 2026-12-20, the largest dollar total of the three and in the 3+ strongest tier. Six analysts raised consensus EPS by +4.53%, meaningful but the smallest revision of the three. VRXS is already 18.3% of the book, so the trade adds to concentration.",
+          "risk": "Invalidated if any of the three insiders files a sale before 2027-01-19, if 3+ analysts cut EPS estimates within 30 days (by 2027-01-19), or if adding the position takes VRXS above the book's concentration limit, which is not visible to this desk.",
+          "time_horizon": "weeks",
+          "target_return": "~4.5% (proxy: consensus EPS revision of +4.53%; not a price forecast)"
+        }
+      ],
+      "portfolio_concern": "NQNV is 65.5% of the book and has no micro data visible here, so the largest position cannot be assessed by this desk. VRXS at 18.3% is the only book name in the data, and a long add deepens concentration in a book already dominated by one holding.",
+      "blind_spot": "Price, valuation, and technical data for all names; NQNV's own earnings and insider activity; and whether the same-day insider filings across three unrelated names reflect a common event that is not visible in this data."
+    },
+    "crowd": {
+      "regime_view": "Leveraged and crowded: all three perpetual swaps show open interest up 19% to 28% over 5 days, with extreme funding (+0.136% and +0.181% per 8h on the long-crowded side, -0.287% per 8h on the short-crowded side). Long crowding sits in ZQNX and VRXS, short crowding in KMZH.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "VRXS",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "VRXS-PERP has the most crowded long in the data: long/short ratio 2.78, funding +0.181% per 8h (about 198% annualized), and OI up 28.24% over 5 days. Its 58.8M liquidation cluster is the largest of the three, and the information gap shows few mentions of clustered liquidations against the crowded side. The book holds 18.3% VRXS, so this short also hedges existing exposure.",
+          "risk": "The upside chase narrative (polarity 0.668, mentions up 18.9%) can keep squeezing shorts, and high funding can persist for a long time before it forces longs out.",
+          "time_horizon": "days",
+          "target_return": "5% to 15% downside, cascade-driven",
+          "instrument": "Perpetual swap, 8-hour funding period"
+        },
+        {
+          "symbol": "KMZH",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "KMZH-PERP is the crowded short: long/short ratio 0.332 and funding -0.287% per 8h (about -314% annualized), so shorts are paying longs at an extreme rate. The 24.8M liquidation cluster sits on the short side, so a bounce could force short covering. Against this, OI rose 25.64% during a downside chase (polarity -0.659, social momentum -18.8), meaning shorts are still adding.",
+          "risk": "The downside chase may continue, with OI still growing. Funding of -314% annualized can persist longer than a short-squeeze thesis can hold.",
+          "time_horizon": "days",
+          "target_return": "5% to 12% upside from a short squeeze",
+          "instrument": "Perpetual swap, 8-hour funding period"
+        },
+        {
+          "symbol": "ZQNX",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "ZQNX-PERP shows long crowding: long/short ratio 1.69, funding +0.136% per 8h (about 149% annualized), and OI up 19.42% over 5 days, with a 20.22M liquidation cluster on the long side. Mentions jumped 41.2% in 24h with polarity 0.718 on an upside chase narrative, which looks like late-stage froth. Confidence is low because social momentum (+14.5) is only moderately positive and crowding is milder than in VRXS.",
+          "risk": "A news-driven breakout can keep longs paying funding and push the price higher. Strong positive polarity (0.718) can sustain the trend.",
+          "time_horizon": "days",
+          "target_return": "3% to 8% downside",
+          "instrument": "Perpetual swap, 8-hour funding period"
+        },
+        {
+          "symbol": "NXWF",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "The launch-by-month-end contract is priced at 39.47% yes, up from 32.29% the day before, a 7.18-point move on only 54.3k in 24h volume. That is thin, and with a single prior price point the cause of the move is unknown. A short on yes (fading the move) assumes mean reversion that the data cannot confirm, so AVOID is a reasonable alternative.",
+          "risk": "Launch news before month end could push the contract toward 100. Thin liquidity makes exit costly.",
+          "time_horizon": "days",
+          "target_return": "Not quantifiable: the binary contract resolves to 0 or 100",
+          "instrument": "Prediction market contract, binary, resolves at month end"
+        }
+      ],
+      "portfolio_concern": "VRXS is 18.3% of the book and is the most crowded long in the data (long/short 2.78, funding +0.181% per 8h, 58.8M liquidation cluster). A cascade there would hit the book directly. The largest position, NQNV at 65.5%, has no crowd data, so its positioning risk cannot be checked.",
+      "blind_spot": "Only four instruments appear in the crowd data, so the requested top 5 cannot be fully met. NQNV (65.5% of book) and TMJQ (16.2%) have no positioning, news, or sentiment data, which leaves 81.7% of the book unobserved."
+    }
+  },
+  "round2": {
+    "macro": {
+      "agreements": [
+        {
+          "analyst": "crowd",
+          "trade": "VRXS short",
+          "why": "Macro data shows growth slowing: ISM Manufacturing 49.97 on 2026-12-20 and NFP +124k on 2026-12-20 (vs 218k on 2026-11-22). In this late-cycle setup, trimming crowded longs is reasonable, and a VRXS short also hedges the 18.3% book weight. I agree on direction as a hedge. I cannot verify the crowd positioning data, which is outside my inputs."
+        },
+        {
+          "analyst": "micro",
+          "trade": "ZQNX long",
+          "why": "HY OAS fell 51.5bp over 5 days to 390.7bp on 2026-12-20, and IG OAS is 84.3bp on 2026-12-20. Credit conditions are supportive of equity risk, so the macro view does not contradict this trade. I have no single-name data to confirm the earnings beat."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "VRXS long",
+          "why": "The late-cycle regime (confidence about 0.55) and the growth slowdown argue against adding risk. Micro also notes that adding to VRXS deepens concentration in a book where VRXS is already 18.3%. The high confidence rests on one observation date.",
+          "my_data_says": "ISM Manufacturing 49.97 on 2026-12-20 (below 50); unemployment 4.35% on 2026-12-20 vs 4.01% on 2026-11-22; NFP +124k on 2026-12-20 vs 218k on 2026-11-22."
+        },
+        {
+          "analyst": "micro",
+          "trade": "KMZH long",
+          "why": "The high-confidence KMZH long relies on single-date earnings and insider filings. Macro growth is deteriorating, which raises the risk that the earnings and insider signals do not carry through.",
+          "my_data_says": "ISM Manufacturing 49.97 on 2026-12-20; NFP decelerated to +124k on 2026-12-20 from 218k on 2026-11-22."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "KMZH long",
+          "why": "The crowd's own data shows OI rising 25.64% during a downside chase (polarity -0.659). A short squeeze needs a catalyst, and softening growth data makes a squeeze harder to sustain. I cannot check the price data needed to confirm a squeeze.",
+          "my_data_says": "ISM Manufacturing 49.97 on 2026-12-20 (below 50); unemployment 4.35% on 2026-12-20."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "BKHX long",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "Micro's and crowd's bullish equity signals do not change the credit thesis. HY OAS tightening is still the main driver, and the slowing ISM limits upside. No change."
+        },
+        {
+          "trade": "NQNV short",
+          "old_confidence": "low",
+          "new_confidence": "low",
+          "reason": "Micro's insider buying and earnings beats across names argue against a broad equity sell-off, which weakens the case for shorting NQNV. I keep the short only as a partial hedge against the 65.5% book concentration."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether to add equity risk (micro's high-confidence longs in VRXS, ZQNX, and KMZH) given slowing growth and a late-cycle regime (macro).",
+        "who_is_right": "Macro is more likely right on book-level sizing. ISM is below 50, NFP has slowed, and unemployment has risen. Micro's basis is one observation date with no price or macro data, as micro itself notes. Micro may still be right on single-name selection.",
+        "what_to_watch": "The next ISM Manufacturing print versus 50 (currently 49.97 on 2026-12-20), and whether HY OAS keeps falling from 390.7bp on 2026-12-20."
+      },
+      "revised_top3": [
+        {
+          "symbol": "BKHX",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "HY OAS of 390.7bp on 2026-12-20, down 51.5bp over 5 days, supports carry. Slowing ISM at 49.97 and unemployment at 4.35% cap the upside, so keep the position at medium conviction."
+        },
+        {
+          "symbol": "VRXS",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Slowing growth and the 18.3% book weight justify a hedge. Crowd data shows long crowding (long/short 2.78), which supports the short. Micro's long conflicts on sizing, so this is a hedge, not a directional view."
+        },
+        {
+          "symbol": "NQNV",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "A partial hedge against 65.5% book concentration with ISM at 49.97 and NFP slowing to +124k. No equity data is available to confirm, and micro's peer signals argue against it, so keep the size small."
+        }
+      ]
+    },
+    "micro": {
+      "agreements": [
+        {
+          "analyst": "crowd",
+          "trade": "KMZH long",
+          "why": "My data supports this: five insiders bought $628K, filed 2026-12-20, which is the 3+ insider strongest tier. EPS beat by +10.32% on 2026-12-20 after a +9.01% beat last quarter, and 6 analysts raised consensus by +7.04%. The crowd's short-squeeze reasoning is outside my data, but its long direction agrees with signals I can see."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "VRXS short",
+          "why": "My insider and earnings data point to a long. Three insiders bought $788K, filed 2026-12-20 (3+ tier, largest dollar total of the three). EPS beat by +13.93% after +8.71% last quarter. Six analysts raised consensus by +4.53%. The crowd's crowding read (long/short 2.78, funding +0.181% per 8h) is positioning data I cannot see. Under my rules, insider and earnings signals outrank consensus and sentiment-type inputs.",
+          "my_data_says": "3 insiders, $788K total, filed 2026-12-20, 3+ strongest tier; EPS surprise +13.93% (actual 1.644 vs estimate 1.443), prior quarter +8.71%; 6 analysts, consensus +4.53%. The crowd's horizon is days and mine is weeks, so both can be right on their own clocks."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "ZQNX short",
+          "why": "My data shows the strongest earnings-and-insider combination of the three names. EPS beat by +13.47% (actual 1.415 vs estimate 1.247) after +6.18% last quarter. Four insiders bought $627K, filed 2026-12-20. Six analysts raised consensus by +8.14%. The crowd's late-stage froth argument depends on social and open-interest data I cannot see. A short would go against both the insider and earnings signals I can observe.",
+          "my_data_says": "4 insiders, $627K total, filed 2026-12-20 (3+ tier); EPS surprise +13.47% vs +6.18% prior; consensus +8.14% from 6 analysts, above the 3-analyst meaningful threshold."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "VRXS long",
+          "old_confidence": "high",
+          "new_confidence": "medium",
+          "reason": "The insider and earnings anchor still supports long, so direction holds. The crowd independently flags VRXS as the most crowded long in its data, and the 18.3% book concentration is unresolved. Neither point is visible in my data, so I cannot test them. Because the crowd and I are contemporaneous (both 2026-12-20), the tiebreaker is larger dollar magnitude. The crowd gives no dollar figure I can verify, so my $788K insider total governs direction, but the unverified crowding risk justifies sizing down from high to medium."
+        },
+        {
+          "trade": "ZQNX long",
+          "old_confidence": "high",
+          "new_confidence": "high",
+          "reason": "The crowd's short view on ZQNX rests on positioning and sentiment data I cannot see, and it does not alter the insider or earnings signals. Conviction is unchanged."
+        },
+        {
+          "trade": "KMZH long",
+          "old_confidence": "high",
+          "new_confidence": "high",
+          "reason": "The crowd's long on KMZH agrees with my signals. Its squeeze thesis adds no new information on the micro side, so conviction is unchanged."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "VRXS direction over the next weeks: long on insider buying and earnings beat (micro) versus short on crowding and liquidation risk (crowd).",
+        "who_is_right": "Micro is more likely right on a weeks horizon. Insider buying of $788K from three insiders, filed the same day, and a +13.93% EPS beat are private-information signals, which I weight above positioning data. The crowd is likely right on a days horizon, where funding and liquidation cascades can drive price. The two views may both be correct on different clocks, but the crowd's short is a poor fit for a weeks-long trade.",
+        "what_to_watch": "Any sale filing by the three VRXS insiders before 2027-01-19 would undercut the micro long and support the crowd. Whether consensus revisions stay positive by 2027-01-19 also matters, as does whether VRXS open interest and funding unwind without a price break, which would confirm the crowd's cascade risk."
+      },
+      "revised_top3": [
+        {
+          "symbol": "ZQNX",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "EPS beat +13.47% on 2026-12-20 (second consecutive beat, prior +6.18%). Four insiders bought $627K, filed 2026-12-20 (3+ tier). Six analysts raised consensus +8.14%. The crowd's late-stage froth concern is outside my data and does not change the insider or earnings signals."
+        },
+        {
+          "symbol": "KMZH",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "EPS beat +10.32% on 2026-12-20 (second consecutive beat, prior +9.01%). Five insiders bought $628K, filed 2026-12-20 (3+ strongest tier). Six analysts raised consensus +7.04%. The crowd's short-squeeze case agrees in direction."
+        },
+        {
+          "symbol": "VRXS",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "EPS beat +13.93% on 2026-12-20 (second consecutive beat, prior +8.71%). Three insiders bought $788K, filed 2026-12-20 (3+ tier). Six analysts raised consensus +4.53%, the smallest revision of the three. Confidence is cut from high because the crowd's crowding warning and the 18.3% book concentration are unresolved, and I cannot test them with my data."
+        }
+      ]
+    },
+    "crowd": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "KMZH long",
+          "why": "My data shows KMZH as the crowded short: long/short 0.332, funding -0.287% per 8h (about -314% annualized), and a 24.8M liquidation cluster on the short side. Micro's catalysts (two consecutive EPS beats, the last at +10.32%, five insiders buying $628K filed 2026-12-20, and consensus EPS up +7.04%) are the kind of fundamental trigger that could force short covering. I agree on direction, though my own positioning data supports medium confidence rather than micro's high."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "VRXS long",
+          "why": "VRXS is the most crowded long in my data, and micro's high-confidence long adds to the most crowded side of the book. Micro's fundamentals are real (EPS beat +13.93%, three insiders buying $788K, revisions +4.53%), but they do not address positioning. Long/short is 2.78, funding is +0.181% per 8h (about 198% annualized), OI rose 28.24% over 5 days, and the 58.8M long-side liquidation cluster is the largest of the three names. Micro also acknowledges the add deepens concentration in an 18.3% position.",
+          "my_data_says": "VRXS long/short 2.78; funding +0.181% per 8h; OI +28.24% over 5 days; liquidation cluster 58.8M; social momentum positive and polarity 0.668 on an upside chase narrative."
+        },
+        {
+          "analyst": "micro",
+          "trade": "ZQNX long",
+          "why": "Micro's direction is supported by its earnings and insider data, but my positioning data shows ZQNX already crowded long. That makes a high-confidence, full-sized long vulnerable. The beat may already be priced into a long crowd. I would keep sizing reduced, not standard.",
+          "my_data_says": "ZQNX long/short 1.69; funding +0.136% per 8h (about 149% annualized); OI +19.42% over 5 days; 20.22M long-side liquidation cluster; mentions +41.2% in 24h with polarity 0.718."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "KMZH long",
+          "old_confidence": "medium",
+          "new_confidence": "high",
+          "reason": "Micro's fundamental catalysts (two consecutive beats, five insiders buying, six analysts raising EPS) give the crowded short a concrete trigger for a squeeze, which strengthens the positioning thesis."
+        },
+        {
+          "trade": "VRXS short",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "Micro's beat and insider buying provide a fundamental bid that could prolong the upside chase and keep funding high longer. The crowding signal still holds, but the timing risk is higher, so this is a lower-conviction short. The short also hedges the 18.3% book exposure, which argues for keeping it at reduced size."
+        },
+        {
+          "trade": "ZQNX short",
+          "old_confidence": "low",
+          "new_confidence": "low",
+          "reason": "Confidence is unchanged, but the thesis is weaker. Micro's two beats, $627K of insider buying, and +8.14% consensus revision argue against shorting. The long crowding in my data still stands, so I keep the position at low confidence and treat it as the weakest of my three trades."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "VRXS direction: earnings-driven long (micro) versus crowded-long cascade risk (crowd)",
+        "who_is_right": "Both are partly right on different horizons. Micro has the better fundamental information, and insider buying plus revisions support the stock over weeks. The crowd data has the better read on near-term risk: at 2.78 long/short and funding near 200% annualized, a high-confidence, full-sized long takes on cascade risk that micro's data does not measure. I lean toward the crowd on sizing and toward micro on direction, so a long should be sized small, not full.",
+        "what_to_watch": "Watch VRXS open interest and funding over the next 5 days. If OI keeps rising while price stalls, crowding is dominating and the short case strengthens. If funding falls and OI drops while price holds, the crowd is unwinding and micro's long gains. Also watch for any insider sale filing before 2027-01-19 and whether the 58.8M long liquidation cluster is tested."
+      },
+      "revised_top3": [
+        {
+          "symbol": "KMZH",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "Crowded short (long/short 0.332, funding -0.287% per 8h, 24.8M short-side liquidation cluster) with fresh fundamental catalysts: two consecutive EPS beats, five insiders buying $628K, and consensus EPS up +7.04%. Shorts are still adding (OI +25.64%), so the squeeze is a risk to them, not a certainty. Sized as a squeeze trade against a crowded short."
+        },
+        {
+          "symbol": "VRXS",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "VRXS is the most crowded long in the data (long/short 2.78, funding +0.181% per 8h, OI +28.24% over 5 days, 58.8M long liquidation cluster). Micro's beat and insider buying could keep the upside chase going, so timing risk is high. The short also partly hedges the 18.3% book exposure. Keep the position reduced."
+        },
+        {
+          "symbol": "ZQNX",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "ZQNX shows long crowding (long/short 1.69, funding +0.136% per 8h, OI +19.42%, 20.22M long liquidation cluster, polarity 0.718 on an upside chase). Micro's two beats and insider buying weaken the short case, so this is a low-conviction, reduced-size position. It is the least certain of the three trades and should be dropped if the next funding print turns negative."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "regime_consensus": "Analysts agree on a late-cycle backdrop with slowing growth and calm credit. ISM Manufacturing is 49.97 (below 50), NFP slowed to +124k from 218k, unemployment rose to 4.35%, and HY OAS fell 51.5bp to 390.7bp. The quant pipeline printed no regime field, so the HMM regime is not available to confirm this. Crowd data shows leveraged long crowding in VRXS and ZQNX and a crowded short in KMZH. Micro's single-name signals are uniformly positive, but they rest on one observation date (2026-12-20). The book's HHI is about 0.49 (NQNV 65.5%, VRXS 18.3%, TMJQ 16.2%), well above the 0.25 concentration threshold, so diversification is a priority.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "title": "Trim NQNV concentration and rotate into ZQNX",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "micro"
+        ],
+        "factor_aligned": true,
+        "combined_thesis": "Quant has ZQNX at buy (score +0.874, 58 factors) and the book's HHI is 0.49, which the quant rules flag as concentrated. NQNV is 65.5% of the book with no micro or crowd data, so its risk cannot be checked, while ZQNX shows two consecutive EPS beats (+13.47%, prior +6.18%), four insiders buying $627K filed 2026-12-20, and consensus revised +8.14%. Macro's slowing-growth view supports trimming the largest holding.",
+        "sell_leg": {
+          "symbol": "NQNV",
+          "action": "trim",
+          "size": "5% of position (about 3.3% of book)",
+          "entry_method": "scale out over 3 days"
+        },
+        "buy_leg": {
+          "symbol": "ZQNX",
+          "size": "3.0% of book full target; initial tranche 1.0% of book",
+          "entry_method": "scale in over 5 days",
+          "entry_trigger": "Tranche 1 immediate once the NQNV sale has started filling. Tranche 2 only if ZQNX-PERP funding stays below +0.2% per 8h and no ZQNX insider sale is filed.",
+          "rationale": "Quant buy signal (+0.874) and micro's fundamental catalysts. Crowd flags ZQNX long crowding (long/short 1.69), so size is held below a standard full position."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "No hedge. NQNV's concentration is reduced directly by the trim."
+        },
+        "risk_management": {
+          "stop_loss": "Exit the ZQNX position if ZQNX-PERP funding turns negative, or if any ZQNX insider files a sale before 2027-01-19. A price stop cannot be set because no prices are in the data; set it at fill.",
+          "target": "Re-evaluate on 2027-01-19. Consensus EPS revision of +8% is the proxy (not a price forecast).",
+          "max_loss": "About 0.45% of book, assuming a 15% drawdown on the 3.0% full position (the 15% level is an assumption; no price data).",
+          "what_invalidates": "Two or more analysts cut EPS estimates within 30 days, or next-quarter guidance shows the ZQNX beat was one-time."
+        },
+        "risk": "ZQNX is already crowded long, so a funding flip or long liquidation could reverse the position quickly. Sizing is held below standard for this reason."
+      },
+      {
+        "id": "T2",
+        "title": "Trim VRXS to reduce crowded long exposure",
+        "confidence": 0.7,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "macro",
+          "crowd"
+        ],
+        "factor_aligned": true,
+        "combined_thesis": "Quant has VRXS at sell (score -0.734, 41 factors), which overrides micro's high-confidence long. Crowd shows VRXS as the most crowded long (long/short 2.78, funding +0.181% per 8h, OI +28.24%, 58.8M long liquidation cluster). Macro's slowing growth also argues against adding risk. Micro's insider and beat signals are real, but they do not address positioning, and the 18.3% weight is already concentrated.",
+        "sell_leg": {
+          "symbol": "VRXS",
+          "action": "trim",
+          "size": "15% of position (about 2.7% of book)",
+          "entry_method": "scale out over 3 days"
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": "0% of book",
+          "entry_method": "market",
+          "entry_trigger": "immediate",
+          "rationale": "No replacement. Proceeds are held as cash, which lowers the book's concentration."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "The position trim itself reduces the cascade exposure. A perpetual short was not chosen because the venue and book instrument are not confirmed in the data."
+        },
+        "risk_management": {
+          "stop_loss": "Not applicable to a sale. Re-buy the trimmed VRXS only if OI falls and funding normalizes while price holds, and no VRXS insider sale is filed before 2027-01-19.",
+          "target": "Re-evaluate on 2027-01-19 or when VRXS funding returns below +0.05% per 8h.",
+          "max_loss": "No added loss from the trim. The residual 15.5% of book in VRXS keeps the cascade risk, and that residual is not hedged here.",
+          "what_invalidates": "VRXS OI and funding unwind while price holds, which would show the crowd's cascade case has passed, or VRXS quant signal flipping to buy."
+        },
+        "risk": "If micro's earnings-and-insider thesis plays out, the trim gives up upside on the remaining VRXS stake and on any short-squeeze."
+      },
+      {
+        "id": "T3",
+        "title": "Initiate small KMZH long on crowded-short squeeze",
+        "confidence": 0.4,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "KMZH is the crowded short (long/short 0.332, funding -0.287% per 8h, 24.8M short-side liquidation cluster). Micro shows two consecutive beats (+10.32%, prior +9.01%) and five insiders buying $628K filed 2026-12-20. Quant has no signal for KMZH, so the thesis rests on the crowd and micro data alone, and sizing is kept small.",
+        "sell_leg": {
+          "symbol": null,
+          "action": "exit",
+          "size": "0% of position",
+          "entry_method": "market"
+        },
+        "buy_leg": {
+          "symbol": "KMZH",
+          "size": "1.5% of book full target; initial tranche 0.5% of book",
+          "entry_method": "scale in over 5 days",
+          "entry_trigger": "Tranche 1 immediate, funded from cash. Remaining tranche only if KMZH funding stays negative and no KMZH insider sale is filed.",
+          "rationale": "Micro's fundamental catalysts plus crowd's short-squeeze setup. Macro's slowing growth is the main headwind, so a small size is used."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "No hedge. Position is small enough to keep total book risk limited."
+        },
+        "risk_management": {
+          "stop_loss": "Exit if any KMZH insider sale is filed before 2027-01-19, or if KMZH funding turns positive for two consecutive 8h periods, which would signal the squeeze has failed.",
+          "target": "Take profit or re-evaluate at 2027-01-19. Consensus EPS revision of +7% is the proxy (not a price forecast).",
+          "max_loss": "About 0.2% of book, assuming a 15% drawdown on the 1.5% full position (the 15% level is an assumption; no price data).",
+          "what_invalidates": "Two or more analysts cut EPS estimates within 30 days, or OI keeps rising with price falling, which shows shorts still adding and no squeeze."
+        },
+        "risk": "A continued downside chase, with shorts still adding (OI +25.64%) and macro growth deteriorating, could keep KMZH falling and extend funding payments against the long."
+      }
+    ],
+    "portfolio_actions": [
+      {
+        "symbol": "NQNV",
+        "action": "reduce",
+        "urgency": "immediate",
+        "linked_trade": "T1",
+        "reasoning": "65.5% of book with no micro or crowd data, and quant HHI concentration flag. Trim 5% of the position over 3 days."
+      },
+      {
+        "symbol": "VRXS",
+        "action": "reduce",
+        "urgency": "immediate",
+        "linked_trade": "T2",
+        "reasoning": "Quant sell (-0.734) and crowded long positioning. Trim 15% of the position over 3 days, holding proceeds as cash."
+      },
+      {
+        "symbol": "ZQNX",
+        "action": "add",
+        "urgency": "immediate",
+        "linked_trade": "T1",
+        "reasoning": "Quant buy (+0.874) and micro's beats and insider buying. Initial tranche 1.0% of book, full target 3.0%."
+      },
+      {
+        "symbol": "KMZH",
+        "action": "add",
+        "urgency": "this_week",
+        "linked_trade": "T3",
+        "reasoning": "Crowded short with micro's fundamental catalysts. Initial tranche 0.5% of book, full target 1.5%."
+      },
+      {
+        "symbol": "TMJQ",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "16.2% of book with a low-confidence macro short on rates. The 10Y rose to 4.22%, so review if yields keep rising. No trade is justified yet."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "VRXS direction over weeks: earnings-driven long (micro) versus crowded-long cascade risk and a quant sell (crowd, macro, quant)",
+        "quant_says": "VRXS factor score is -0.734 (sell, 41 factors), which requires strong qualitative reasons to override with a buy.",
+        "bull_case": "Micro: EPS beat +13.93% (prior +8.71%), three insiders buying $788K filed 2026-12-20, consensus revised +4.53%.",
+        "bear_case": "Crowd: long/short 2.78, funding +0.181% per 8h, OI +28.24%, 58.8M liquidation cluster. Macro: ISM below 50 and unemployment up, so adding risk is hard to justify.",
+        "sided_with": "quant",
+        "ruling": "Side with quant and crowd. The quant sell is hard data that outweighs micro's narrative-level long, and micro itself concedes the add deepens an 18.3% concentration. Micro's insider filings do not address positioning. Trim, do not add.",
+        "resolution_data": "VRXS OI and funding over the next 5 days. Any VRXS insider sale filing before 2027-01-19 would support the bear case. Quant factor action flipping to buy would reopen the bull case."
+      },
+      {
+        "topic": "ZQNX direction: fundamental long (micro, quant buy) versus long crowding (crowd)",
+        "quant_says": "ZQNX factor score is +0.874 (buy, 58 factors), supporting a long.",
+        "bull_case": "Two consecutive EPS beats (+13.47%), four insiders buying $627K, consensus revised +8.14%, all filed 2026-12-20.",
+        "bear_case": "Crowd: long/short 1.69, funding +0.136% per 8h, OI +19.42%, 20.22M long liquidation cluster, polarity 0.718 on an upside chase.",
+        "sided_with": "quant",
+        "ruling": "Side with the quant buy and micro's fundamentals on direction, but size below standard because crowd's long crowding is unresolved. Initial tranche 1.0%, full 3.0% only if funding stays contained.",
+        "resolution_data": "ZQNX funding and OI over the next 5 days. A funding flip to negative supports the long. Funding staying above +0.2% per 8h with rising OI supports the crowd's froth case and would cut the position."
+      },
+      {
+        "topic": "Book concentration: NQNV at 65.5% with no data from micro or crowd, and HHI of about 0.49",
+        "quant_says": "HHI is above 0.25 (concentrated), so the quant rules call for diversifying trades.",
+        "bull_case": "Macro's data shows slowing growth, and NQNV has no visible price, earnings, or positioning support in this desk's inputs, so it is not assessable as a core holding.",
+        "bear_case": "No analyst supplied NQNV-specific data showing a reason to sell, and micro's insider and beat signals suggest a broad equity sell-off is not underway.",
+        "sided_with": "quant",
+        "ruling": "Side with the quant concentration rule and trim 5% of the position. This is a sizing decision, not a view on NQNV's fundamentals, which this desk cannot observe.",
+        "resolution_data": "NQNV price, earnings, and insider data, which none of the three analysts had. Any of those would let the desk decide whether to trim further or hold."
+      }
+    ],
+    "risk_warnings": [
+      "No prices were provided, so all entries use scale-out or scale-in schedules with event-based stops. Price-level stops must be set at fill.",
+      "ADV is not in the data, so the ADV-versus-trade-size liquidity test cannot be run. Verify ADV before executing; if ADV is under 5x trade size, the scale-out windows need lengthening and a slippage budget is needed.",
+      "The quant pipeline printed no regime (HMM) field, so the regime call rests on analyst data alone.",
+      "NQNV at 65.5% has no visible micro or crowd data. A shock to NQNV would dominate the book regardless of the trades above.",
+      "Crowding in VRXS and ZQNX could unwind together through a funding or liquidation cascade. The VRXS trim is sized to reduce that, but ZQNX is still exposed to the same dynamic."
+    ],
+    "weekly_watchlist": [
+      {
+        "symbol": "VRXS",
+        "watch_for": "Any VRXS insider sale filing before 2027-01-19, and OI and funding over the next 5 days.",
+        "if_triggered": "Insider sale: exit the remaining VRXS position. OI and funding unwind with price holding: consider re-buying the trimmed 15% per T2."
+      },
+      {
+        "symbol": "ZQNX",
+        "watch_for": "ZQNX-PERP funding and any insider sale filing before 2027-01-19.",
+        "if_triggered": "Funding turns negative: fill tranche 2 per T1. Funding above +0.2% per 8h or an insider sale: exit the position per T1 stop."
+      },
+      {
+        "symbol": "KMZH",
+        "watch_for": "KMZH funding (currently -0.287% per 8h) and OI, plus any insider sale filing.",
+        "if_triggered": "Funding turns positive for two consecutive 8h periods or an insider sale is filed: exit per T3 stop. OI rising with price falling: do not fill tranche 2."
+      },
+      {
+        "symbol": "BKHX",
+        "watch_for": "HY OAS against 390.7bp, and whether it keeps tightening.",
+        "if_triggered": "HY OAS widening back above 390.7bp: revisit the macro long, which is not in the book, and do not initiate. Continued tightening with ISM above 50 on the next print: review a small initiation."
+      },
+      {
+        "symbol": "NQNV",
+        "watch_for": "Any price, earnings, or insider data for NQNV, which this desk lacks.",
+        "if_triggered": "Data showing a fundamental deterioration: extend the trim beyond 5%. Data showing support: hold the remaining position and stop adding trims."
+      }
+    ]
+  }
+}

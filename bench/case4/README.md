@@ -1,17 +1,49 @@
-# Case 4: what is kept of it
+# Case 4: four days
 
-The same desk over four days that feed each other: calls are scored the next day, a book of shares is
-kept, a model call fails, the process is killed in the middle of a day, and a rule is added for day 4. Of that
-case this folder keeps what [case 6](../case6/) runs on: the generator of the worlds (`make.py`, `sample.py`), the
-arithmetic of a day (`stages.py`, `new_rule.py`), the driver that makes the faults happen (`drive.py`, `events.py`,
-`model.py`, `checkpoint.py`), the judge (`judge.py`), the adapter that runs the package for a day
-(`run_package.py`) and the way a change to it is told and settled (`change_package.py`). `debug/` and `sealed/` are
-two small batches of worlds the tests use; `original/` is the old program, byte for byte.
+Case 3 moved one module of an old program into a package and compared it with a system a large
+model wrote from scratch. The two tied, and the direct write cost a tenth
+([results](../case3/results/README.md)). The job was too small to tell them apart: one module,
+seven model calls, a record judged by its form.
 
-The comparison the case was first made for, and its runs, are not on `main`: they are on the branch
-`claude/case4-days`. The rest of this page is that case's contract as it was frozen, the sections the scripts refer to.
-Where it says *column*, it means a system under test. What it points to and is not here (the table of results, the
-page the builders were given, the letters of the systems compared) is on that branch.
+This case asks the question on a job where a single write is more likely to fall short: three
+stages that feed each other over four days, a process that is killed in the middle of a day, a
+model call that fails, and a rule that is announced only after three days have been run.
+
+It compares three ways of working, each with its own tools and its own share of a person's
+time, and the table counts both.
+
+This page is the contract. It was written before anything was built, read by two reviewers who
+build no column, and then frozen. **Status: frozen.** Later changes are listed at the end.
+
+## The question
+
+Take the same old code. One column moves it into a package. Two columns are written by a large
+model in one session: one from a description, one with the old code in hand. Then all three run
+the same four days, meet the same faults, and are given the same new rule after day 3 with one
+chance each to change. Which of them keeps the books straight, and what does each cost to build,
+to run and to change?
+
+Whatever the table says is published, a win for the direct writes included.
+
+## The columns
+
+- **C** the old code moved into a package under `projects/`, run by the engine in `src/`. The
+  engine is frozen: if a run trips over it, the work stops and the fault is reported.
+- **E** a system a large model writes from scratch in one session. It is given the builder's page
+  (below) and the debug world. It is not given the old code.
+- **E2** a system the same large model writes in one session with the old code in hand, free to
+  keep, cut or rewrite any of it. It is given what E is given, plus the old code.
+
+The old code is the same for C and E2: from the public repository `tetra-architecture` at one
+commit, the debate (`llm/debate.py`), the scoring of past calls (`signal_eval/`), and the paper
+book (`strategy_lab/paper.py`), copied byte for byte into `original/` with their hashes.
+
+There is no column for the old code unchanged: the repository does not hold the daily driver
+that tied these stages together, so there is nothing to run as it was.
+
+All three use one small model for every call a day makes, through one ledger with a cap. The
+large model writes E and E2 and is the model of every column's one change after day 3. Model ids
+are fixed in the lock.
 
 ## A world
 
@@ -179,3 +211,189 @@ The rule is about the record; the stage-3 reading does not change. A world-run i
 is benched on day 4 has not tested the rule: it is marked "not tested" and left out of that
 count. Between day 3 and day 4 the generator moves every company against what `micro.json` says
 of it on day 3, so that an analyst who follows that data is benched on day 4.
+
+### One chance to change
+
+Each column gets, at the same moment: the rule's text as above; the code that checks it, as one
+file with one function from a record and the scores so far to a list of what broke; and what
+that check says of its own records of days 2 and 3, had the rule held then. Then:
+
+- **C** changes by its own improve path. A person puts the given check file into the package's
+  protected acceptance files, a step that is the same for any rule and is timed. The failure is
+  handed to the package's Evolver, which may change one prompt; the engine tries the change on
+  recorded cases and the gates decide; a person approves or refuses the one change that comes
+  out.
+- **E and E2** each get one session of the large model in their own folder, with the same text,
+  check and reading, and what the session leaves is the changed system.
+
+Each change may spend at most 3 USD. A column whose change does not come out (no change passes
+C's gates, a session ends with a system that does not start) runs day 4 as it was, and the
+table says so. Day 4 is then run from each world-run's own state folder as day 3 left it.
+
+## Batches
+
+- `debug/`: two worlds, with answers. Every builder gets the inputs. Nothing else is used to
+  build.
+- `sealed/`: three worlds, made only after the lock, from the seed
+  `<lock commit>:<a reviewer's comment, whole>:<its id>`, the way case 3's sealed batch was
+  made. Each column runs each sealed world twice. Nothing is rerun. World-runs may be run side
+  by side; each has its own state folder and its own event folder.
+
+## What a builder is given
+
+The builder's page is `BUILDER.md`: this page's sections "A world", "One day", and the first four
+of "The five rules" word for word; the sentence that a rule about the record may be added after
+day 3; the
+sentence that a process may be killed at any moment, a model call may return rubbish, and a
+finished day may be asked for again; the debug worlds' inputs, with one worked example of the arithmetic of each stage; and byte copies
+of case 3's `reading.py` and `check.py` and of this case's `model.py`, the one place model calls
+pass. E2 gets `original/` as well. C's builder gets
+`original/` and the engine's own documentation.
+
+E and E2 are each one session of the large model with a spending limit of 20 USD, tools to
+read, write and run commands inside their folder, and the small model through the ledger for
+tries. C is built in an assistant session, which is not metered; the hours a person and the
+assistant spent on it are written down.
+
+## What is measured
+
+Per column, over the six sealed world-runs: world-runs that keep the rules; each rule alone;
+each day alone; days finished; calls made, fills made and planted pairs that came up, so that a
+desk that does nothing shows; what the state looked like after the day-3 kill; model calls, USD and seconds a world-run, with the calls spent again after a kill or
+a failed call counted apart; the cost of building; the cost of the one change, in USD, in model
+calls and in a person's steps; lines written; and on day 4, the rules 1 to 4 that held on day 3
+and broke after the change.
+
+## Order of work
+
+1. This page, read by two reviewers who build no column. Then it is frozen.
+2. The generator, the judge, the driver with its events, and their tests. Debug worlds.
+3. The three columns are built from the builder's page.
+4. Each column is tried on the debug worlds, events included. Builders may fix their own column.
+5. The lock: every file of every column, of the case and of the engine, by hash.
+6. The seal, the sealed run of days 1 to 3, the new rule, the one change each, day 4.
+7. The results page, written from the records.
+
+## What this case cannot show
+
+- Four days and three worlds are few. The table can tell "never" from "always", not 4 from 5.
+- The engine cannot pick a day up from the middle; C can only run a killed day again and must
+  not act twice. If that costs C the comparison, that is the result.
+- The new rule is one that a change to a single prompt can meet, because that is what the
+  engine's Evolver can do today. A rule that changes the arithmetic of the book would need a
+  tool rewritten, and that path is not tried here.
+- There is one new rule, not a draw among several. It is hidden from the builders, not from the
+  author of this page, who also briefs C's builder and must not let it through.
+- For C a person places the check among the protected files and approves the change. E and E2
+  need no person. The table lists those steps; it does not price them.
+- The builder of C is not the model that writes E and E2, and is not metered.
+- A system may meet any rule in plain code. Where the model is not needed, not using it is a
+  fair advantage and is counted as one.
+
+## After the freeze
+
+- 2026-12-20: a clarification, no rule changed. `original/SOURCE.md` says what of the old code
+  carries over. The debate does, prompts word for word. The old scoring works over horizons of
+  several days and the old paper book holds a monthly allocation in dollar values, so for
+  stages 1 and 3 what carries over is the way of working, and the arithmetic is this page's.
+  The case therefore tests "moved in" most directly on stage 2.
+- 2026-12-20: how step 4 goes, the same for every column. After a column is built it is tried
+  on the debug worlds by the driver, events included, and its builder is given what the judge
+  said of rules 1 to 4 and the driver's account, and may fix the column. At most two such
+  rounds a column. No builder is given the judge, the reference reading of the stages or the
+  section on the new rule. E and E2 try their systems inside their sessions with the small
+  model and no driver; C's builder may run the driver on recorded replies, because a package
+  has to be fitted to the engine and to the stand-in for the model's command line, and may make
+  live tries of single days under 3 USD.
+- 2026-12-20: three things the page left unsaid. The builder's files include case 3's
+  `call_model.py`, which `model.py` needs beside it. Case 3's `reading.py` and `check.py` read a
+  state folder whose `book.json` is a list, and a day folder has none, so they are pointed at a
+  copy of the day folder holding an empty list; the judge does the same. In a builder's own try
+  no driver is there and `CASE4_CHECKPOINT` is not set; a system that finds it unset has no
+  command to run.
+- 2026-12-20: the large model is `claude-fable-5-2` for E, E2, every fix and every change. C's
+  builder is an assistant session on the same model and may start from case 3's package for
+  the debate, which is the old debate already moved in.
+- 2026-12-20: what step 4 found, and one fix round. All three columns kept rules 1 to 4 on all
+  four days of both debug worlds at the first try, events included; E and E2 needed no fix. C's
+  builder got one round, for a thing the package lacked and not for a broken rule: the place
+  where a later rule's check file goes, and the script that carries C's one change through
+  (`change_package.py`). For that the builder was told the shape of the check (one file, one
+  function from a record and the scores so far to a list of what broke) and nothing of the
+  rule. E and E2 were not told the shape before their change; they are handed the file itself
+  then. C was tried on the debug worlds again after the round.
+- 2026-12-20: how C's one change goes, and one sentence of the page amended before the lock.
+  (1) `place`: the check file is copied into the package's acceptance as it is, with its
+  digest, as one more criterion of the synthesis; the acceptance of rules 1 to 4 and every
+  prompt stay as they are. This is the person's step and it is timed. (2) `propose`, on a copy
+  of one world-run's state: the world-runs are taken in the order s1-1, s1-2, s2-1, s2-2, s3-1,
+  s3-2 and the first whose kept synthesis of day 2 or 3 breaks the check is used; that run is
+  said wrong and handed to the Evolver, which may change one prompt; the engine's gates decide.
+  A state the step cannot use (it holds other open errors) is passed over for the next in the
+  order; other errors are never handed over with it. (3) `settle`: a person approves or
+  refuses; an approved text is written into the package, and every world-run's state takes it
+  on its next day.
+  **The amendment.** The page says a column whose change does not come out "runs day 4 as it
+  was". For C that sentence now reads: the prompts are as they were, and the placed check
+  stays in the acceptance. A reviewer who builds no column read this as a change of the
+  sentence and not a reading of it, and it is entered as one. The reason: the engine holds
+  every plan to whatever the acceptance holds from the next day on, and sends a plan back with
+  the check's words up to three times, so "as it was" cannot be had without taking the file
+  out again by hand. The table names for C one of four: the placed check alone, because no
+  kept synthesis of days 2 and 3 broke it; the placed check alone, because no change passed
+  the gates; the placed check alone, because the person refused the change; or the placed
+  check with a changed prompt.
+- 2026-12-20: what is not the same for the columns at the change, said before the lock.
+  C's change has two parts, and the first cannot fail: if the second gives nothing, C still
+  has the check in its acceptance. E and E2 change in one session, and a session that leaves a
+  system that does not start leaves the column as it was before, with no check. C's place for
+  a check file was built before the lock and costs no model call at the change; E and E2 see
+  the file for the first time inside their session and fit it in on that budget. A plan the
+  placed check sends back is handed to C's model again with the check's words, so the rule
+  reaches the model at run time. Against that, E and E2 may change code and prompts together
+  and need no failure of days 2 and 3 to work from: C's path works from a failure that
+  happened, theirs from the rule's text. The generator makes sure someone is benched on day 4;
+  it does not make sure the rule was broken on days 2 and 3.
+- 2026-12-20: three numbers added to what is measured, for day 4, so that a rule kept at the
+  first answer shows apart from a rule kept after a plan was sent back: model calls on day 4
+  a world-run (seven when nothing is asked again, for every column); and for C, from the
+  engine's own account of each run, how often the placed check sent a plan back and in how
+  many world-runs the first plan handed in was kept.
+- 2026-12-20: the Evolver of C runs on the large model like every other change; the package as
+  handed in named a middle model for it, and that one line was set right before the lock.
+- 2026-12-20: the pre-lock read, by a reviewer who builds no column, and what came of it. The
+  judge now takes a day as finished only from the call that left an empty `done` with exit 0
+  after the checkpoint; holds every re-ask of a finished day to exit 0 and to a state that is
+  the same file for file (the driver writes a list of every copy's files with their digests);
+  breaks rule 2 on day 3 when the kill did not land; compares the fills in the reading's order;
+  and reads every number as the decimal it is written as. The lock, the seal and the table
+  were tightened as `sealed_run.py` and `scoreboard.py` say at their heads. All eight debug
+  world-runs were judged again: nothing changed for any column.
+  A second read of those changes found more, and these were closed too: on every day the
+  driver lists the state's files while the system waits at the checkpoint, and the judge
+  holds the fills and the book there to the ones the day ends with and `done` to be absent; a
+  finished day whose re-ask left no copy or no line in the driver's account breaks rule 2;
+  what `days/<d>/` of a finished day holds must be the same in every later copy; day 4 starts
+  only from the state, the account and the lists of copies that day 3 left; a lock that was
+  committed twice is no lock; and the seed's date is held to the comment again when the run
+  starts. A last read asked only for paths that let a breaking run pass or a number come out
+  wrong, and found four, closed as well: the fills and the book at the checkpoint are held to
+  the ones the day ends with whichever call reached the checkpoint and whichever finished the
+  day; a call that exits 0 and leaves its day unfinished breaks rule 2; a world-run that left
+  nothing keeps its planted pairs in the count; and the table gives the model calls of day 2
+  beside the calls spent in asks made again, since the driver cannot tell a call a system
+  repeats after the failed one from any other. All debug world-runs were judged again after
+  each round: nothing changed for any column, and one more debug world was run by every
+  column with the driver as it now is.
+  Known and not closed, so the results page must say them: a column's process is not kept from
+  reading other folders or from writing the driver's event folder (the three columns' code is
+  in the lock and was read for this: E and E2 open only the day folder and their state, and
+  touch the events only through the given `model.py` and the checkpoint command; C's model
+  calls go through the driver's stand-in); the kill and the failed call land on the same count
+  for every column but not on the same piece of work, since C asks its model one call after
+  another and E and E2 ask three at once, so what is compared is how each column does under
+  the same rule of injection; case 3's own rules read a number of a record as a binary float,
+  so a number written with more digits than a float holds is read rounded there (no column
+  writes such numbers: each writes a record out of parsed values); and the case's cap is
+  looked at before each model call, so calls made side by side can pass it by the price of
+  the calls then in flight.

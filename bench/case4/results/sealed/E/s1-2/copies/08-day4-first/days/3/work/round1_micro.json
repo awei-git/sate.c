@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "All three names reported on 2026-12-17. QGVP and CFQN beat estimates with insider buying and upward analyst revisions, while FBQN missed with insider selling and downward revisions. The strongest read is CFQN, and I'm keeping conviction low on QGVP and FBQN because my recent long and short calls on those symbols missed.",
+  "trades": [
+   {
+    "symbol": "CFQN",
+    "direction": "long",
+    "thesis": "EPS beat estimates with surprise_pct 12.21, up from previous_surprise_pct 9.45. Insiders bought for total_usd_thousands 632, and consensus_eps_change_pct rose 6.83. Earnings, insider buying and revisions all point the same way.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "QGVP",
+    "direction": "long",
+    "thesis": "surprise_pct 16.78 is a larger beat than previous_surprise_pct 8.84, and consensus_eps_change_pct rose 7.69. Insiders bought for total_usd_thousands 621. My recent QGVP longs missed, so I'm sizing this at low conviction.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "short",
+    "thesis": "EPS missed with surprise_pct -10.51, worse than previous_surprise_pct -9.15. Insiders sold for total_usd_thousands 753, and consensus_eps_change_pct fell -8.88. My recent FBQN short also missed, so I'm sizing this at low conviction.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

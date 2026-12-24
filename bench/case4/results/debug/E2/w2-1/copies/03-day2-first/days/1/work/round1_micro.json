@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "Two of the three names beat estimates on earnings with insiders buying, and the third missed with insiders selling. I lean long on the beats and short on the miss, with the strongest conviction on the miss because its surprise has worsened from the prior quarter. Analyst revisions point the same way in all three names.",
+    "trades": [
+      {
+        "symbol": "FXNM",
+        "direction": "long",
+        "thesis": "Earnings beat with a surprise of 15.08 that improved on the previous surprise of 8.37, and five insiders filed buys totaling 824 thousand USD. Analysts raised consensus EPS by 5.53 across 3 analysts, so the signals agree, though a single day is a noisy horizon.",
+        "evidence": [
+          15.08,
+          8.37,
+          824,
+          5.53
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "TQQD",
+        "direction": "short",
+        "thesis": "Earnings missed with a surprise of -11.02, worse than the previous -5.15, and five insiders filed sells totaling 744 thousand USD. Analysts cut consensus EPS by 5.38 across 4 analysts, so the miss is confirmed by revisions and insider selling.",
+        "evidence": [
+          -11.02,
+          -5.15,
+          744,
+          -5.38
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "LZJV",
+        "direction": "long",
+        "thesis": "Earnings beat with a surprise of 16.63, up from the previous 6.21, and four insiders filed buys totaling 622 thousand USD. Five analysts raised consensus EPS by 4.42, the strongest beat of the three, though the gain may already be priced in at the open.",
+        "evidence": [
+          16.63,
+          6.21,
+          622,
+          4.42
+        ],
+        "conviction": "medium"
+      }
+    ]
+  },
+  "failure": null
+}

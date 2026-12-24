@@ -1,0 +1,32 @@
+{
+ "view": {
+  "view": "Positioning is crowded toward the downside in LDMQ and JQXT, with negative funding, long_short_ratio below 1, and large liquidation_cluster_usd figures on the short side, so a squeeze is the bigger risk there. XKNP is crowded long with positive funding and a long_short_ratio of 2.02. RVQS yes_price_pct has risen from 38.67 to 53.88, but volume_24h_usd_thousands is thin. I fade the crowded side in the perpetuals and follow the price move in RVQS.",
+  "trades": [
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "thesis": "I fade the crowd here. long_short_ratio 0.588 and funding_pct -0.257 show shorts are crowded, news is a downside chase with sentiment_polarity -0.776, and liquidation_cluster_usd 40.01 sits against that crowded side, so a forced short covering can drive a squeeze.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "thesis": "I fade the crowded shorts. long_short_ratio 0.445 and funding_pct -0.172 show a one-sided short build, with oi_change_5d_pct 16.44 adding open interest. liquidation_cluster_usd 56.49 is the largest cluster in the set and sits against the shorts, which makes a squeeze the main risk for them.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "thesis": "I fade the crowded longs. long_short_ratio 2.02 and funding_pct 0.138 show longs paying to hold, oi_change_5d_pct 25.47 shows open interest still growing into the move, and the upside chase with sentiment_polarity 0.716 is already priced in the news. liquidation_cluster_usd 22.77 against the longs is smaller, so I hold this with less confidence.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "RVQS",
+    "direction": "long",
+    "thesis": "I follow the price move on the launch contract. yes_price_pct rose from 38.67 to 53.88 in a day, and volume_24h_usd_thousands 36.4 is thin, so the move could reverse if buying dries up.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

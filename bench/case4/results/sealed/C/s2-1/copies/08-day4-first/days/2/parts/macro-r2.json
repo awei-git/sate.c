@@ -1,0 +1,62 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "KZNH long",
+    "why": "My recovery read supports the growth backdrop behind a long: ISM Services rose to 52.57 (2026-12-16), unemployment fell to 3.89 (2026-12-16), and HY OAS tightened to 419.9 bp (2026-12-16). Macro cannot confirm KZNH's EPS beat or insider buying, so I agree on direction but not on size."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "KZNH long",
+    "why": "Recovery with tight credit (HY OAS 419.9 bp, 2026-12-16; HY down 31.9 bp over five days) makes a squeeze in a crowded short more plausible than in a stressed tape. I agree on direction only. The timing call is low-conviction, and macro gives no timing signal."
+   },
+   {
+    "analyst": "micro",
+    "trade": "LDJQ short",
+    "why": "The macro backdrop is benign: ISM Manufacturing 50.93 (2026-12-16) and the 2Y at 3.95 (2026-12-16) rising. A cyclical upturn does not cushion a name with two consecutive EPS misses. Rising front-end yields also raise refinancing costs for leveraged names. I agree the macro regime offers no reason to hold LDJQ against the micro signal."
+   },
+   {
+    "analyst": "micro",
+    "trade": "CZLQ short",
+    "why": "Same logic as LDJQ. Macro shows no sector or rate tailwind that would offset a persistent EPS miss (-7.56% then -7.61%, 2026-12-16). I agree on direction, though my data cannot test the earnings signal itself."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "LDJQ long",
+    "why": "The crowd's squeeze thesis treats LDJQ's short crowding as a reversal setup. Macro credit conditions are broadly risk-on (HY OAS 419.9 bp, 2026-12-16; HY down 31.9 bp over five days), but that tightening is market-wide and does not address the company-specific misses and insider selling the micro analyst reports.",
+    "my_data_says": "HY OAS fell to 419.9 bp (2026-12-16), a broad credit tailwind. It says nothing about LDJQ's earnings. Two consecutive misses (-8.15%, then -10.64%) and 3 insiders selling $945K (2026-12-16) are company-specific and outweigh a positioning-only squeeze with low conviction."
+   }
+  ],
+  "conviction_changes": [],
+  "biggest_disagreement": {
+   "topic": "Direction on LDJQ: micro is short on persistent EPS misses and insider selling, while crowd is long on a short squeeze.",
+   "who_is_right": "Micro. Its signals are concrete and recent: two consecutive misses in the same direction, 3 insiders selling $945K on 2026-12-16, and consensus cut -4.86% from 3 analysts. The crowd long rests on positioning alone, with low conviction and a days horizon, and macro credit tailwinds are market-wide rather than LDJQ-specific.",
+   "what_to_watch": "LDJQ's next EPS release, and any insider filings within 30 days of 2026-12-16. A beat of 2% or more or insider buying of $500K or more would weaken the micro short. Separately, whether price holds above the liquidation cluster of 33.68 USD would show whether the crowd squeeze is starting."
+  },
+  "revised_top3": [
+   {
+    "symbol": "XMDW",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "The 30Y at 4.29 (2026-12-16) rose sharply over five days, and ISM Manufacturing at 50.93 (2026-12-16) signals firming growth. The dots sit 28.8 bp above futures (2026-12-16), so the market may be too dovish. The book holds 47 XMDW shares, so this short is a hedge or reduction of duration exposure, not a new bet."
+   },
+   {
+    "symbol": "DGQJ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "DGQJ beat its corporate bond basket by 3.43% over five days to 2026-12-16 as HY OAS fell to 419.9 bp (2026-12-16). Unemployment at 3.89 (2026-12-16) supports spread compression. Core PCE at 2.87 (2026-12-16) caps a rate-cut-driven rally, and IG OAS at 106.0 (2026-12-16) limits further tightening."
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Micro's EPS beat (+10.24%, 2026-12-16), three insider buys of $969K, and seven analysts raising consensus by +8.69% are the core case. Crowd's squeeze setup adds timing support. Macro does not contradict the trade, with ISM Services at 52.57 (2026-12-16) supporting the growth backdrop. My own data cannot verify the single-name signals, so confidence is medium."
+   }
+  ]
+ },
+ "run": "macro-r2-0011",
+ "task": "desk-days.t0011"
+}

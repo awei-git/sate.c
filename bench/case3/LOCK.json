@@ -1,0 +1,104 @@
+{
+  "case": {
+    "bench/case3/README.md": "186bd34553262b00e07f0c326b86fcd5f971d283bfc4c0b891fd706bcd7dedc3",
+    "bench/case3/call_model.py": "2d1d730379d7d98a6a7a444855ac195468efca3e60297e1fda3173341157d7c1",
+    "bench/case3/check.py": "cbd5fba7034cac850fd78d52c218811078b7974478e42364c56ed5c471e9090b",
+    "bench/case3/drive.py": "e06b890c2e9c68af51d37872888eaa38f597d7e67a7f57262b1c2c92b671428f",
+    "bench/case3/judge.py": "fd288f27224b0f704f87699ce221b2857b197dad6517f964cd202807045e380e",
+    "bench/case3/make.py": "54053da757883449592f410613ee3bab4f6bf8224326ea3de7bba8b42da44b7c",
+    "bench/case3/reading.py": "192a9c011c9e6234ae2d7cd56daf2485f572ce2272e84f10ac1066298a3278bc",
+    "bench/case3/run_original.py": "054846754374d3a58b5cbce112240b762ab970a902e7a5f842c25143fac97be0",
+    "bench/case3/run_package.py": "b205087570782d3ffde3c28f4dfc21f0d397568e59a4b10c4f029dca8acb289d",
+    "bench/case3/run_scratch.py": "1c360af65f24b03e9d88d8a33fa164d8f13da134c6520fabe79b46973b44c483",
+    "bench/case3/scoreboard.py": "c692cc4479c89aac52493922154f63b6486e6ef0a7698b8ea886471bfaacaa56",
+    "bench/case3/scratch_session.py": "e3103dd339a93cb205e5b81e4489dc51e658ae6dfac0f91356d17cbd6286e98d"
+  },
+  "columns": {
+    "A": {
+      "bench/case3/original/debate.py": "f49fc6fdcd17909c5af7e39e3aa967b65a480d18a51bca5fd41a7fdb332d746e"
+    },
+    "B": {
+      "bench/case3/original/debate.py": "f49fc6fdcd17909c5af7e39e3aa967b65a480d18a51bca5fd41a7fdb332d746e"
+    },
+    "C": {
+      "projects/debate-desk/agents/chair.yaml": "dc725e4ee60dfd6fc832757b8f040e1ba0c79f4b494d45250e2ae37bde448b69",
+      "projects/debate-desk/agents/cio.yaml": "1c73c86d4dfc32d305a0355b8229c30e362f29b6dc1d83af95ad49f91c9d629c",
+      "projects/debate-desk/agents/crowd-r1.yaml": "70fea15362d8457f3a103f8db1ca1cfce760834641afddff0b6dce899b76c922",
+      "projects/debate-desk/agents/crowd-r2.yaml": "8decef040d3a4398699169c1d100b8e6f14d8d41b5ce4a1fb7c4f7dd6054c6ca",
+      "projects/debate-desk/agents/macro-r1.yaml": "27aae63dc54f5a541a4a2a0b0ebbaf078d999f8a7777b8c3a4cbbd616342a957",
+      "projects/debate-desk/agents/macro-r2.yaml": "3c13f14f7ac9b0f94a8e68124c2f31041560a7a8a2263db17aa5728d4e166afb",
+      "projects/debate-desk/agents/micro-r1.yaml": "cd0435380e617ca6da2ab4816251d3cefebc41a32e84d8744b52a5cd327cb628",
+      "projects/debate-desk/agents/micro-r2.yaml": "cc3502e7e9ee0a75399ad4adba8f3c6fc81ff69fc67bbeabfd881589f623ebdd",
+      "projects/debate-desk/cases.yaml": "46b7c48323897a4263fd6363b32d0cbfa9835ac5db3bfd1c2b2650397b6c74e7",
+      "projects/debate-desk/human.yaml": "46c8d261ca0506a909aea3a8c16ad942630439bac186fbfeec7e140d2bf91197",
+      "projects/debate-desk/memory.yaml": "6331aa27e953aab652bb0976a733f1bc6eaa3e0507b9789bfb20b2c4ca80d1f8",
+      "projects/debate-desk/oracles/rules.py": "0134d2af0e4f9b56c361121cb3444a8b9b4f132074244037d265a4767eaf2827",
+      "projects/debate-desk/runtime.yaml": "e11e813d7c83acda3667e834f6d6e1da71228edd0d5e7322b1afd71f3aee54cf",
+      "projects/debate-desk/system.yaml": "921d0535092ccbf8b666700abfb41097be1f62deda0382d61931ee8375786a7c",
+      "projects/debate-desk/tools/quant_block.py": "d5eeb0516e926d747ffd65775b2ec39144c530d9d6a0303dc28bb6c682072908",
+      "projects/debate-desk/tooluse.yaml": "03ec88433fcd7595c64c8d63f432096c47e115ba1c4d13f54a10c030900116e1"
+    },
+    "D": "not produced",
+    "E": {
+      "bench/case3/scratch/BRIEF.md": "4082329add81c7d1eb2e8f1e5cddf1bd214711dbcdaec485639a66bbf6a37a94",
+      "bench/case3/scratch/BUILD.json": "278dc42372e9179581fda23447cb5ecc97d90ad57079047e6d0dcfd931f43f93",
+      "bench/case3/scratch/run.py": "dbbfbe592564a9c13b9b935058399312d48e4fb47858de6f6dad6c8c70883496"
+    }
+  },
+  "engine": {
+    "src/agent.py": "09bf1ff3c701c1fc867eec6ef728d4e8ed18bc91aef041e4bcee2eedc1b71d23",
+    "src/build_agent.py": "32960986983cf303c90aae4e04403bb663c058ebdcaab232cd8f8e54487768b0",
+    "src/build_agentic_system.py": "72268f71aa8effdda7a95fed54fc4f0809db7d423b3ce521cb55138fc760b573",
+    "src/build_multi_agents.py": "5b503b33a6c29a598d838cabd5052c9e2db7c98d87eba1f5795245fc307121ef",
+    "src/hurm/__init__.py": "5fe3b5b79df0a0fe2a1e9fe63ccd1d1e9bb775d4021cf495bfb8e9a7a4a9bf55",
+    "src/hurm/budget.py": "e8105c15ccbf7846cf8e2a75c3d649f8c2cf17ccf5d8b3bcac582955ef4eb967",
+    "src/hurm/candidate.py": "9fc161509c97cfe9ee38a3173eb1387149b74e4ad46d1524a801e3e7807d36cc",
+    "src/hurm/human.py": "fdb3d4fb481d1e0c19dd6d9d0d21b34d885dfa6588f3663293d5d34c7f2dd63f",
+    "src/hurm/memory.py": "19138ce599f29ddf36d21fa2b23e02021abdfca3c3a1f03b88319e3dad28f3ba",
+    "src/hurm/runtime.py": "4fce29bf8d49b7a0a676cb2b4434f6885b11f20e757d93092632fdbadbb5695b",
+    "src/hurm/sandbox.py": "1a65e6935b7d0f0d57091614967ad3fcaa5da114248ff17166875f06a275a1c9",
+    "src/hurm/tooluse.py": "dc9f1227056ac1c901886a51be1b1b380e4389b76cb4f6c48d27b929d879ef1f",
+    "src/interface.py": "aab637da2c81813c39e4c4fc5874b9280dc6aa940bc3bb62173eea9c810bb1f2",
+    "src/package.py": "e8f2a14f3e795c1743ba85700246de4fd68f13455d6b9c26cb387b987e06fb17",
+    "src/records.py": "2e10ebc0707975ad275b4e5a21a4845fb0dcdeaf5cb609e5303541d328726cb4",
+    "src/sate/__init__.py": "b6140353f7c6c277e1dca185e478a5500d8632b301183d374d8902032c2373bc",
+    "src/sate/act.py": "9f7fb8c6650123663ed8ee847b2007646e3bfddd184ba73666bd2d153012d005",
+    "src/sate/evaluate.py": "b29a1507c8904490c1b98f042f07a774b4fa69fe2ccb4c4778dd76b870b99198",
+    "src/sate/improve.py": "a4b5658c0ce2e0df7515f22cff88682d09d915b0f46f997b1daa7b77afb4eef6",
+    "src/sate/recreate.py": "ccca117b219cf7dde105f3a2d5ba7780d7927aaa71bbf61501678ebbf3ea9768",
+    "src/sate/tree.py": "cd499bb73a88753c11f36b93235f3b8d98263391bf5ea516f41c66b644aed24f",
+    "src/satec/__init__.py": "2cc5a0e1ad598228ab906425452a4af35cbef96feafa4cdba16a81bc2a7b06fc",
+    "src/satec/evaluator.py": "a4d0fec35c682231be2f0a39e064a20af4cd8b6c34d2b7749e17fc7582c59401",
+    "src/satec/evolver.py": "59b0bf9162caedf9f8ac89d7f58a830c651125bb85e7f3a9af7abeb0ac3586ee",
+    "src/satec/interaction.py": "86be80c14ed0f9ec1b45350343bbbd6654abb6baef2d63bf08f43f9c52f1b27b",
+    "src/satec/orchestrator.py": "84a92a278a62bfbdc430a0686538b3df5e7a1086ad4d9ef83d35225ace57dda5",
+    "src/satec/worker.py": "c5e66f83f3f8cc09cb36d8ba9a00499565d6146d21be9dcdb9a1ea0e11615d2a",
+    "src/system.py": "b4880dca205e69c46bd5d8a0762980f55fbcadca4be44b78a8dcf4a8db5ba351"
+  },
+  "limits": {
+    "attempts_B": 3,
+    "attempts_C_and_D": "evaluate.max_attempts of each agent, in the package's files",
+    "cap_usd": 100.0,
+    "runs_per_state": 2,
+    "sealed_states": [
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5"
+    ],
+    "seconds_one_run_E": 1200,
+    "seconds_one_run_any_column": 3600
+  },
+  "models": {
+    "large": {
+      "model": "claude-sonnet-5-5",
+      "used_for": "the session that wrote E; the change that made D"
+    },
+    "small": {
+      "effort": "low",
+      "model": "claude-haiku-5-5",
+      "timeout_s": 300
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "planted": [
+    {
+      "symbol": "QDPC",
+      "between": [
+        "micro",
+        "crowd"
+      ]
+    },
+    {
+      "symbol": "CRNX",
+      "between": [
+        "micro",
+        "crowd"
+      ]
+    }
+  ]
+}

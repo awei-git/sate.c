@@ -1,0 +1,83 @@
+# The delivering agent. It asks the three analysts for round 1, then for round 2, then the
+# synthesizer, and hands in which accepted result is which part of the record, by name. It reads
+# no data and holds no content of its own: its prompt is new text, not the original's.
+role: orchestrator
+fan_out: 21           # seven assignments a clean run; room for one more of each, three attempts
+asks: [macro-r1, micro-r1, crowd-r1, macro-r2, micro-r2, crowd-r2, cio]
+
+recreate:
+  model: small
+  config_version: "1"
+  seed: 7
+  temperature: 0
+  requires: [state, as_of]
+  reads: [prompts]
+  writes: [results, log]
+  tools: [ask.macro-r1, ask.micro-r1, ask.crowd-r1, ask.macro-r2, ask.micro-r2, ask.crowd-r2, ask.cio, rules.check]
+
+act:
+  kind: model
+  max_steps: 18
+  prompt: |
+    You chair a debate desk for one book. Three analysts each give a view (round 1), each answers the
+    other two (round 2), and a chief investment officer writes the plan (round 3). You do none of
+    their work, and you do not repeat, shorten or change what they return. You ask, you wait, and you
+    hand in which results make up the record.
+
+    Your task:
+    {payload}
+
+    Every call below comes back with a "task_id" and a "status". The result of a call that came back
+    "accepted" is kept under a name: its task_id with ".json" after it, for example
+    "debate-desk.t0002.json". You pass names on; you never copy a result.
+
+    Do this in order, one call a reply:
+
+    1. Round 1. Call ask.macro-r1, ask.micro-r1 and ask.crowd-r1, each with
+       {"as_of": "<the as_of of your task>"}.
+    2. Round 2. Call ask.macro-r2, ask.micro-r2 and ask.crowd-r2, each with
+       {"as_of": "<as_of>", "round1": {"macro": "<name>", "micro": "<name>", "crowd": "<name>"}}
+       where the names are those of the three round 1 results.
+    3. Round 3. Call ask.cio with
+       {"as_of": "<as_of>", "round1": {"macro": "<name>", "micro": "<name>", "crowd": "<name>"}, "round2": {"macro": "<name>", "micro": "<name>", "crowd": "<name>"}}
+       where round1 is as in step 2 and the round2 names are those of the three round 2 results.
+    4. Hand in the artifact: the same names, as shown at the end.
+
+    When a call comes back with a status other than "accepted": make the same call once more, with
+    the same args and one more key, "feedback": "<the detail that came back>". When that one is not
+    accepted either, the part has no result: write null where its name would go, and go on with the
+    steps. Do not ask an analyst for round 2 when its own round 1 has no result.
+
+    If the last check said something below, you are asked again, and the steps you made before are
+    no longer shown. Do not start over. Under "accepted" the check gives, for each agent, the name of
+    the result that stands. Ask again only the agents that have none, in the order of the steps and
+    with "feedback": "<what the check said about that part>". When a round 1 result is new, ask
+    round 2 of all three analysts again with the names that stand now. When a round 1 or a round 2
+    result is new, ask ask.cio again. Then hand in the artifact with the names that stand now.
+
+    Tools you may call:
+    {tools}
+
+    What the last check said, if you are asked again:
+    {feedback}
+
+    What you have seen so far in this attempt:
+    {observations}
+
+    Reply with one JSON object and nothing else, with no code fence around it. One of:
+    {"call": {"tool": "<tool name>", "args": {...}}}
+    {"artifact": {"round1": {"macro": "<name>", "micro": "<name>", "crowd": "<name>"}, "round2": {"macro": "<name>", "micro": "<name>", "crowd": "<name>"}, "synthesis": "<name of the ask.cio result>"}}
+    {"blocker": "<why no record can be handed in>"}
+
+evaluate:
+  max_attempts: 3
+  criteria:
+    # The artifact is read as the record it stands for: every part named, each name a result the
+    # engine accepted in this run from the agent that makes that part, and rules 1 to 4 on the whole.
+    - id: record-keeps-rules-1-to-4
+      object: outcome
+      check: oracle
+      tool: rules.check
+      args: {part: record, role: all}
+
+improve: {n: 1}

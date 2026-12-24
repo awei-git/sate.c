@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "Yields have risen sharply while high-yield spreads have tightened, a mix of firmer labor data and softer services activity. That points to pressure on duration and support for credit, with the equity signal less clear.",
+  "trades": [
+   {
+    "symbol": "GTHQ",
+    "direction": "short",
+    "thesis": "The 10-year yield rose to 4.51 with a 29.6 bp change over the period, and GTHQ trails its government bond basket by -1.41 percent over the same window, so duration is losing ground as yields climb.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "RLQM",
+    "direction": "long",
+    "thesis": "High-yield OAS fell 52.3 bp and investment-grade OAS sits at 104.8 bp, so spreads are tightening, and RLQM has beaten its corporate bond basket by 1.36 percent.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

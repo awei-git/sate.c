@@ -1,0 +1,120 @@
+{
+ "task_id": "desk-days.t0013",
+ "agent": "crowd-r2",
+ "run_id": "crowd-r2-0013",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "CFQN long",
+    "why": "My crowd data shows CFQN as short-crowded, which is fuel for a squeeze. Micro's same-day beat (surprise_pct 10.75 against 1.702 estimate) and four insider buys (total_usd_thousands 634) give the squeeze a fundamental reason to start. My own CFQN long on day 1 missed, so this is a change of view on new data rather than a repeat."
+   },
+   {
+    "analyst": "macro",
+    "trade": "ZMGS short",
+    "why": "This is a regime-level agreement only. My data shows crypto perp leverage is one-sided and fragile, with liquidation cascades more likely than trend continuation. That is consistent with macro's credit-stress read (HY OAS 406.1, up 23.8bp over 5 days). I have no ZMGS-specific data, so I do not endorse the position size or the book conflict macro raised."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "QGVP long",
+    "why": "Micro's earnings and insider case is sound, but it ignores positioning. The crowd is already one-sided long at long_short_ratio 2.78, with open interest up 22.03% over 5 days and a 31.03 million liquidation cluster on the long side. A long entered into that crowd carries squeeze-reversal risk in the near term.",
+    "my_data_says": "long_short_ratio 2.78, funding_pct 0.193, oi_change_5d_pct 22.03, liquidation_cluster_usd 31.03, news mentions up 35.6% on an upside-chase narrative"
+   },
+   {
+    "analyst": "micro",
+    "trade": "FBQN long",
+    "why": "Micro's beat (surprise_pct 10.41) and the largest insider dollar total (943) are real, but FBQN's perp is crowded long at long_short_ratio 2.63 with funding_pct 0.206 and a 39.8 million long-side liquidation cluster. Micro cannot see these, and they point to a short-term pullback risk even if the weeks-horizon fundamentals hold.",
+    "my_data_says": "long_short_ratio 2.63, funding_pct 0.206, liquidation_cluster_usd 39.8, mentions_24h 421, sentiment_polarity 0.757"
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "QGVP short",
+    "old_confidence": "medium",
+    "new_confidence": "low",
+    "reason": "Micro's data (earnings surprise of 11.45, four insider buys totaling 792, six analysts raising consensus by 8.28) gives a fundamental reason the crowd could keep buying. My short is a days-horizon crowd call, and that case is weaker against the weeks-horizon catalyst. I am also flipping the QGVP entry in revised_top3 to long."
+   },
+   {
+    "trade": "FBQN short",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro's insider and earnings evidence is stronger than my crowd evidence over weeks, but the positioning risk on a days horizon is unchanged. I keep the short as a small tactical test and do not add size."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "QGVP and FBQN direction: micro's weeks-horizon long on earnings and insider buying against my days-horizon short on one-sided perp crowding.",
+   "who_is_right": "Both can be right on different horizons. Micro is more likely right over weeks, because the earnings beats, upward analyst revisions and insider buys are concrete and recent. My crowd data is more likely right over days, because a 2.78 long_short_ratio with 22% OI growth and a 31.03 million liquidation cluster makes a flush more likely than a clean trend. I therefore size my view down and treat micro's long as the stronger medium-term call.",
+   "what_to_watch": "Whether the 31.03 million QGVP liquidation cluster (and the 39.8 million FBQN cluster) gets tested and absorbed, and whether funding and long_short_ratio fall back toward 1 while analyst consensus keeps rising. Insider sale filings by the buyers would be the fundamental invalidator."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QGVP",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "Switched from short. The same-day beat (surprise_pct 11.45), four insider buys (792) and six analyst upgrades (+8.28%) outweigh my crowd signal over weeks. The crowd is still one-sided long (long_short_ratio 2.78, OI +22.03% over 5 days, 31.03 million liquidation cluster), so the position stays small and I expect a possible flush before the fundamental case plays out."
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "Switched from my day-1 position view. The crowd is short-heavy, so a squeeze is possible, and micro's beat (surprise_pct 10.75) and four insider buys (634) give that squeeze a catalyst. My day-1 CFQN long missed, so confidence stays low and sizing reduced."
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Held as a days-horizon tactical test, not a view against micro's weeks-horizon long. The perp is crowded long (long_short_ratio 2.63, funding_pct 0.206, 39.8 million long-side liquidation cluster) and positive polarity (0.757) with 421 mentions could keep the crowd buying into that cluster. My own day-1 FBQN short missed, so size remains small."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.004154,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 22.76777696609497,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "ff82394140d92d64",
+    "outcome": "ok",
+    "elapsed_s": 0.05463385581970215,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "795a1b9a8bb7a470",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

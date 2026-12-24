@@ -1,0 +1,32 @@
+{
+ "view": {
+  "view": "Crowded positioning looks stretched on RWBQ, where the long/short ratio and a large liquidation cluster on the long side point to downside squeeze risk. QCCC and TTLX are crowded short with negative funding. My last QCCC long missed, so I am reading that setup the other way and following the downside chase. FZML's yes price has risen since the prior observation.",
+  "trades": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "thesis": "Long/short ratio of 1.93 with funding_pct 0.214 shows the crowd is heavily long, and liquidation_cluster_usd of 55.77 sits against that side. My prior RWBQ long missed, so I fade the upside chase.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "thesis": "Long/short ratio of 0.557 and funding_pct of -0.188 show a crowded short with a downside chase in the news. My last TTLX short hit, so the reading is holding up, but the crowd is already short and the edge is thin.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "thesis": "Long/short ratio of 0.414 and funding_pct of -0.196 show a crowded short with a downside chase. My prior QCCC long missed, so I read this setup the other way and follow the crowd rather than fading it.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "FZML",
+    "direction": "long",
+    "thesis": "The yes price moved from 37.88 to 44.43 since the prior observation, and my last FZML long hit. The move is recent and the market is still pricing the launch below certainty, so I lean long with modest confidence.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

@@ -1,0 +1,79 @@
+{
+ "task_id": "desk-days.t0024",
+ "agent": "crowd-r1",
+ "run_id": "crowd-r1-0024",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Crowd positioning is split by symbol. JQXT and LDMQ show downside chases with long_short_ratio below 1 and negative funding, so the crowded side is short and squeeze-prone. XKNP shows an upside chase with a long_short_ratio of 2.34 and positive funding of 0.197, so the crowded side is long and exposed to a flush.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "XKNP's long_short_ratio of 2.34 and funding_pct of 0.197 show longs are crowded and paying to hold. The liquidation_cluster_usd of 36.87 sits on that crowded long side, and oi_change_5d_pct of 24.33 shows leverage still building. Sizing is reduced because the trade is crowded against a momentum narrative.",
+    "risk": "A continued upside chase, with sentiment_polarity of 0.638 and mentions_change_24h_pct of 41.6, could push price through the long liquidation cluster and trigger a short squeeze.",
+    "time_horizon": "days",
+    "target_return": "8"
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "JQXT's long_short_ratio of 0.408 and funding_pct of -0.229 show shorts crowded and paying longs. The liquidation_cluster_usd of 25.09 is on that short side, so a squeeze is the likely path. The downside chase narrative, with sentiment_polarity of -0.819, is extended and is the reason confidence stays low.",
+    "risk": "The downside chase may continue, and mentions_24h of 415 with momentum_5d of -14.9 suggests selling pressure has not yet exhausted.",
+    "time_horizon": "days",
+    "target_return": "5"
+   }
+  ],
+  "portfolio_concern": "The book holds 9070 LDMQ, which is far larger than any other position. LDMQ shows a downside chase with sentiment_polarity of -0.865 and a liquidation_cluster_usd of 20.23 against the crowded short side, so the largest holding carries both squeeze and continuation risk. Concentration in one symbol is the main concern.",
+  "blind_spot": "I cannot see spot flows, order book depth, or fundamentals, so I cannot tell whether the crowded positioning is being absorbed or whether the liquidation clusters will actually be reached. I also cannot see the RVQS launch outcome, which is a single prediction contract with a price_history of only one prior point."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.002899,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 13.38754391670227,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "93d6798dc77f6b1e",
+    "outcome": "ok",
+    "elapsed_s": 0.07311415672302246,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "dd35bb8260aa8ae1",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

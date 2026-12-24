@@ -1,0 +1,488 @@
+{
+  "state": "s1-day1",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "regime_view": "Late-cycle with early contraction signals as of 2026-12-15. Growth is cooling: ISM Manufacturing 50.38 (previous 52.08, 2026-11-17) and NFP 159k (previous 222k, 2026-11-17). Unemployment rose to 4.55% (previous 3.78%, 2026-11-17). Credit is repricing: HY OAS 408.5bp, up 47.7bp over 5 days (2026-12-15). Rates are rallying: 10Y 3.96% at -28.9bp over 5 days (2026-12-15). Inflation is mixed: CPI 3.76% YoY (2026-12-15) versus Core PCE 2.14% YoY (2026-12-15). The 2026-11-17 release values are about four weeks old and are used only as comparisons.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "ZBWV",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "The 10Y yield fell 28.9bp over 5 days to 3.96% (2026-12-15), and the 30Y fell 23.9bp to 4.31% (2026-12-15). Unemployment rose to 4.55% from 3.78% (2026-11-17), which supports further duration gains as the market prices slower growth.",
+          "risk": "Core PCE is 2.14% (2026-12-15) but CPI is 3.76% (2026-12-15). A hot inflation print could reverse the rally and push the 10Y back above 4.",
+          "time_horizon": "weeks",
+          "target_return": "2"
+        },
+        {
+          "symbol": "ZMGS",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "HY OAS widened 47.7bp over 5 days to 408.5bp (2026-12-15), and HY minus IG is 282.1bp (2026-12-15). Credit is repricing against the fund's corporate basket while the book already holds 517 ZMGS.",
+          "risk": "If spreads retrace and the 5-day relative return of -1.26% (2026-12-15) reverses, the short loses. The existing long position also adds exposure to the same factor.",
+          "time_horizon": "weeks",
+          "target_return": "1"
+        },
+        {
+          "symbol": "RZQH",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "ISM Manufacturing fell to 50.38 from 52.08 (2026-11-17 to 2026-12-15), and payrolls slowed to 159k from 222k (2026-11-17). This supports a short in the broad equity basket as growth softens, though the fund's 5-day relative return is +1.47% (2026-12-15).",
+          "risk": "A growth surprise or a rebound in ISM Services, which is 51.86 (2026-12-15), could lift equities and invalidate the short.",
+          "time_horizon": "weeks",
+          "target_return": "2"
+        }
+      ],
+      "portfolio_concern": "The book holds 517 ZMGS and 196 ZBWV. The HY OAS widened 47.7bp over 5 days to 408.5bp (2026-12-15), which pressures the credit position. Its concentration in the same credit factor is the main risk.",
+      "blind_spot": "I cannot see the holdings, durations, or spread sensitivities of ZBWV and ZMGS, or their NAV history beyond the 5-day relative returns. I also cannot see the fund-level flows that would confirm whether the HY widening is a sector event or a broad repricing."
+    },
+    "micro": {
+      "regime_view": "Only company-level data is visible. Three of the seven symbols show the same pattern on 2026-12-15: EPS misses with surprises of -11.1, -11.6 and -18.88, each worse than the prior quarter, plus insider selling and downward analyst revisions. Macro, sector and price conditions are not visible, so this is a read on company signals only.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "FBQN",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "FBQN missed EPS with actual 1.057 against estimate 1.303, a surprise of -18.88%, following a prior surprise of -8.94%. Four insiders sold, total_usd_thousands 837, all filed on 2026-12-15, and 6 analysts cut consensus EPS by 8.03%, so earnings, insider and revision signals all point the same way and each clears its threshold.",
+          "risk": "Invalidated if an insider buy filing appears on or after 2026-12-16 or if analysts reverse the -8.03% consensus cut within 30 days.",
+          "time_horizon": "days",
+          "target_return": "-5%"
+        },
+        {
+          "symbol": "CFQN",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "CFQN missed EPS with actual 1.494 against estimate 1.69, a surprise of -11.6%, after a prior surprise of -8.88%. Four insiders sold with total_usd_thousands 869 filed on 2026-12-15, and 5 analysts cut consensus EPS by 7.97%. Earnings, insider and revision data all clear their thresholds.",
+          "risk": "Invalidated if an insider purchase is filed on or after 2026-12-16 or if the 5 analysts revise consensus back up within 30 days.",
+          "time_horizon": "days",
+          "target_return": "-4%"
+        },
+        {
+          "symbol": "QGVP",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "QGVP missed EPS with actual 1.137 against estimate 1.279, a surprise of -11.1%, after a prior surprise of -9.21%. Five insiders sold, total_usd_thousands 932, filed on 2026-12-15, and 3 analysts cut consensus EPS by 6.34%, the strongest insider count in the group. The book already holds 261 QGVP shares long, so this call would close or offset that position.",
+          "risk": "Invalidated if an insider buy is filed on or after 2026-12-16 or if the 3 analysts reverse the -6.34% cut within 30 days. Confidence is medium because the call runs against the existing long.",
+          "time_horizon": "days",
+          "target_return": "-4%"
+        }
+      ],
+      "portfolio_concern": "The book holds 261 QGVP long, which runs directly against the QGVP short call and would be exposed to the 2026-12-15 miss and insider selling. The three calls also share one catalyst (the 2026-12-15 earnings and insider cluster), so they are correlated and should be sized as one risk. ZBWV (196) and ZMGS (517) have no data in this round, so I cannot assess them.",
+      "blind_spot": "I cannot see price, sector flows, macro conditions or any data on ZBWV or ZMGS, so I cannot tell whether the 2026-12-15 signals are already priced in or whether the holdings are moving with or against them. Choices I made: I treated same-day signals as current, set confidence on each call by how many signals clear threshold, and took the 261-share QGVP long as a known position rather than a reason to skip the call."
+    },
+    "crowd": {
+      "regime_view": "Crowded, negatively funded shorts sit in CFQN and QGVP alongside extreme downside-chase narratives, while FBQN shows crowded longs, so squeeze risk is the main crowd-driven hazard.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "CFQN",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "CFQN perpetual swap (8 hour funding period) shows funding -0.189 and long_short_ratio 0.522, so shorts are crowded. Its liquidation_cluster_usd of 58.82 is the largest in the set, so a short squeeze could cascade upward. Sentiment_polarity -0.859 with a downside chase narrative looks stretched. Sized REDUCED.",
+          "risk": "The downside chase narrative keeps building, and the liquidation cluster triggers on the downside instead of the upside.",
+          "time_horizon": "days",
+          "target_return": "5"
+        },
+        {
+          "symbol": "FBQN",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "FBQN perpetual swap (8 hour funding period) shows funding 0.177 and long_short_ratio 1.65, so longs are crowded, with open_interest_usd_millions at 62.6 and oi_change_5d_pct at 25.38. Upside chase sentiment of 0.572 and social momentum of 13.8 point to a crowded trade that could unwind. Sized REDUCED because the liquidation cluster of 21.14 is modest.",
+          "risk": "The upside chase accelerates, and the crowded longs keep adding instead of unwinding.",
+          "time_horizon": "days",
+          "target_return": "4"
+        }
+      ],
+      "portfolio_concern": "The book holds QGVP at 261 shares into funding of -0.279 and a long_short_ratio of 0.411. That position sits against a downside chase with mentions_change_24h_pct at 34.6, and a squeeze or continued selling both put it at risk.",
+      "blind_spot": "Spot flows and order book depth, which would show whether the crowded shorts are being covered or whether sellers are still absorbing supply."
+    }
+  },
+  "round2": {
+    "macro": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "FBQN short",
+          "why": "My macro data does not contain FBQN, so I cannot confirm the company signals. The regime does support the direction: ISM Manufacturing fell to 50.38 (2026-12-15) from 52.08 (2026-11-17) and NFP slowed to 159k (2026-11-17) from 222k, so a -18.88% EPS surprise with downward revisions fits a cooling-growth backdrop. I agree on direction only."
+        },
+        {
+          "analyst": "micro",
+          "trade": "CFQN short",
+          "why": "The same growth-cooling data fits this call, and HY OAS widened 47.7bp over 5 days to 408.5bp (2026-12-15), which tightens financing for cyclical earnings. My macro data cannot see CFQN itself, so I rely on the micro earnings miss of -11.6% and the 5 analyst revisions of -7.97% for company-level confirmation."
+        },
+        {
+          "analyst": "micro",
+          "trade": "QGVP short",
+          "why": "The regime supports a short in a name with an EPS miss and insider selling into slowing growth, so I agree on direction. I do not agree that this call should be treated as an offset to the 261-share QGVP long. That long needs its own review, because a short that hedges it does not remove the position risk."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "FBQN short",
+          "why": "The crowd view that longs are crowded (long_short_ratio 1.65, open interest change 25.38% over 5 days) is consistent with a slowing-growth regime, where crowded longs unwind first. I agree on direction but not on the low confidence, because the earnings and revision signals are stronger than the crowd signal alone."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "CFQN long",
+          "why": "The squeeze risk the crowd describes is real as a tactical tail, but it does not make the trend long. Credit is still widening, not retracing, and the growth data is still weakening, so a squeeze would be a counter-trend move within a downtrend rather than a change in regime.",
+          "my_data_says": "HY OAS widened 47.7bp over 5 days to 408.5bp (2026-12-15), and the 10Y fell 28.9bp to 3.96% (2026-12-15), which signals a growth scare rather than a shift to risk-on. Micro also shows CFQN with an EPS miss of -11.6% and 5 analyst cuts of -7.97%, which the crowd view does not address."
+        },
+        {
+          "analyst": "micro",
+          "trade": "FBQN short",
+          "why": "Micro rates this high confidence, but the signals are one day old and rest on same-day filings. My macro data gives no FBQN-specific support, and the crowd analyst shows the long side is still adding exposure, so I would not go above medium.",
+          "my_data_says": "The macro regime is only a background headwind: ISM Manufacturing 50.38 (2026-12-15) and NFP 159k (2026-11-17), with the unemployment rate at 4.55% (2026-11-17) versus 3.78% earlier. None of these values isolates FBQN, so they cannot justify high confidence on their own."
+        }
+      ],
+      "conviction_changes": [],
+      "biggest_disagreement": {
+        "topic": "Direction of CFQN: micro and macro see a downtrend to short, while crowd sees a short squeeze to buy",
+        "who_is_right": "Micro is more likely right on direction. Its earnings miss of -11.6%, prior surprise of -8.88%, insider sales of 869k and 5 analyst cuts of -7.97% all point down, and the macro data shows credit still widening (HY OAS up 47.7bp to 408.5bp, 2026-12-15). Crowd is right about the tail: funding of -0.189, long_short_ratio of 0.522 and a liquidation cluster of 58.82 mean a squeeze could move price sharply up, so the short should be sized below full.",
+        "what_to_watch": "HY OAS retracing from 408.5bp toward the 360.8bp level it held 5 days earlier would signal a risk-on squeeze and favour crowd. CFQN funding turning positive, or its long_short_ratio moving back above 1.0 while open interest rises, would also support crowd. A continued HY OAS widening with CFQN making new lows would confirm micro."
+      },
+      "revised_top3": [
+        {
+          "symbol": "ZBWV",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "The 10Y fell 28.9bp over 5 days to 3.96% (2026-12-15) and unemployment rose to 4.55% (2026-11-17) from 3.78%, supporting duration as growth cools. Micro's equity EPS misses and downward revisions reinforce the slowing-growth read without changing my confidence. The main risk is CPI at 3.76% (2026-12-15), which could reverse the rally."
+        },
+        {
+          "symbol": "CFQN",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Micro's EPS miss of -11.6%, insider sales of 869k and 5 analyst cuts of -7.97% point down, and HY OAS widened 47.7bp to 408.5bp (2026-12-15), so credit supports the downside. Crowd's squeeze risk (funding -0.189, liquidation cluster 58.82) keeps me at medium and argues for sizing below full. I hold the direction but not high confidence."
+        },
+        {
+          "symbol": "FBQN",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Micro's -18.88% EPS surprise, 6 analyst cuts of -8.03% and 837k of insider sales all point down, and crowd's crowded longs (long_short_ratio 1.65, open interest change 25.38%) could unwind into a cooling-growth tape (ISM 50.38 on 2026-12-15). Macro gives only background support, and micro's high confidence is more than the single-day signals justify, so I hold medium."
+        }
+      ]
+    },
+    "micro": {
+      "agreements": [
+        {
+          "analyst": "macro",
+          "trade": "ZMGS short",
+          "why": "Macro and micro both see credit stress: HY OAS widened 47.7bp over 5 days to 408.5bp (2026-12-15) and HY minus IG is 282.1bp. The crowd view adds no conflicting data on ZMGS. The thesis holds, but macro's confidence is low and it sits next to a 517-share long, so I would size it small and treat it as a hedge, not a standalone call."
+        },
+        {
+          "analyst": "macro",
+          "trade": "ZBWV long",
+          "why": "I have no ZBWV data in round 1 or round 2, so I cannot confirm the yield move directly. Macro's case rests on unemployment rising to 4.55% from 3.78% (2026-11-17) and the 10Y falling 28.9bp to 3.96% (2026-12-15). That is a reasonable growth-slowdown read. I have no data to contradict it, so I agree in principle but cannot verify it. My own round 1 did not include a ZBWV call."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "CFQN long",
+          "why": "My round 1 view was a CFQN short, based on the earnings miss (actual 1.494 vs estimate 1.69, a -11.6% surprise), four insiders selling for $869K filed 2026-12-15, and five analysts cutting consensus EPS by 7.97%. Crowd's data shows funding of -0.189 and a long_short_ratio of 0.522, which means shorts are crowded and squeeze risk is real. That is a valid reason to take profit or reduce size on the short. Crowd's long is a tactical trade on the squeeze, not a fundamental reversal, so I agree the squeeze risk is real but do not agree with flipping direction on the basis of positioning alone."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "FBQN short",
+          "why": "Crowd and I both short FBQN. The earnings miss (actual 1.057 vs estimate 1.303, a -18.88% surprise), four insiders selling $837K, and six analysts cutting consensus EPS by 8.03% all point down. Crowd's crowded-long read (funding 0.177, long_short_ratio 1.65, OI up 25.38% over 5 days) adds squeeze-unwind risk that supports the direction. Crowd is low confidence and sizes it reduced; I would keep the short but accept that crowding means timing matters."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "CFQN long",
+          "why": "Crowd's long rests on crowded-short positioning and a downside-chase narrative. Positioning tells me when a squeeze risks happening, but not whether the fundamental read is wrong. The earnings miss and insider selling are company-specific signals that positioning does not override.",
+          "my_data_says": "CFQN EPS surprise of -11.6% after a prior -8.88%, four insiders sold $869K on 2026-12-15, and five analysts cut consensus by 7.97%. These are three independent signals that clear threshold."
+        },
+        {
+          "analyst": "macro",
+          "trade": "RZQH short",
+          "why": "Macro's short rests on softer ISM Manufacturing (50.38 from 52.08) and payrolls (159k from 222k). ISM Services is 51.86 (2026-12-15), which is still in expansion. Macro also states its own fund-level relative return is +1.47% over 5 days, so the book is currently gaining on this exposure. Those data points cut against the short.",
+          "my_data_says": "I have no equity-basket or RZQH data, so I cannot test the short directly. Within the company signals I can see, no RZQH trade is visible, so I cannot confirm or refute it from the micro data."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "CFQN short",
+          "old_confidence": "high",
+          "new_confidence": "medium",
+          "reason": "Crowd's data shows crowded shorts (funding -0.189, long_short_ratio 0.522) and a $58.82M liquidation cluster, which is the largest in the set. A squeeze could move the price against the short within days. My earnings and insider signals are still valid, but the positioning risk is now material, so I reduce from high to medium."
+        },
+        {
+          "trade": "FBQN short",
+          "old_confidence": "high",
+          "new_confidence": "high",
+          "reason": "Crowd's crowded-long data (funding 0.177, long_short_ratio 1.65, OI up 25.38%) supports the direction, but it adds squeeze-unwind risk rather than changing the thesis. Earnings, insider and revision signals all still clear threshold, so confidence stays high. Timing risk is noted."
+        },
+        {
+          "trade": "QGVP short",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "Crowd's note that QGVP's funding is -0.279 with a long_short_ratio of 0.411 signals crowded shorts and squeeze risk on the existing 261-share long. That is a real portfolio hazard, but it does not change the micro thesis. Confidence stays medium because the call runs against the existing long."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether CFQN is a short or a long: earnings and insider signals versus crowded-short positioning.",
+        "who_is_right": "Micro is more likely right on the direction. CFQN's earnings miss (-11.6%), insider selling ($869K from four insiders on 2026-12-15) and downward revisions (five analysts, -7.97%) are company-level signals that clear every threshold and are more recent than the positioning data. Crowd is right that a squeeze is a real risk, so the short should be sized down rather than flipped.",
+        "what_to_watch": "Whether insider buying is filed on or after 2026-12-16, or whether the five analysts revise consensus back up within 30 days. Either would weaken the micro short. A sharp rise in CFQN's short-side open interest with the liquidation cluster still near $58.82M would confirm the squeeze risk."
+      },
+      "revised_top3": [
+        {
+          "symbol": "FBQN",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "Earnings miss of -18.88% (actual 1.057 vs estimate 1.303), four insiders selling $837K on 2026-12-15, and six analysts cutting consensus EPS by 8.03%. Crowd's crowded-long data (funding 0.177, long_short_ratio 1.65, OI up 25.38%) adds unwind risk that supports the direction. Timing risk is material, so size with that in mind."
+        },
+        {
+          "symbol": "CFQN",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Earnings miss of -11.6% (actual 1.494 vs estimate 1.69) after -8.88% the prior quarter, four insiders selling $869K on 2026-12-15, and five analysts cutting consensus by 7.97%. Crowd's crowded-short positioning (funding -0.189, long_short_ratio 0.522, $58.82M liquidation cluster) is a material squeeze risk, so reduce size and watch for a squeeze."
+        },
+        {
+          "symbol": "QGVP",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Earnings miss of -11.1% (actual 1.137 vs estimate 1.279) after -9.21% the prior quarter, five insiders selling $932K on 2026-12-15, and three analysts cutting consensus EPS by 6.34%. The 261-share long runs against this call, and crowded shorts (funding -0.279, long_short_ratio 0.411) add squeeze risk. Net exposure should be sized as one position with the long."
+        }
+      ]
+    },
+    "crowd": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "CFQN short",
+          "why": "Micro sees an EPS miss of -11.6% after a prior -8.88%, four insiders selling for $869k, and 5 analysts cutting consensus EPS by 7.97%. That is a clean earnings-and-revision signal. My data shows CFQN shorts already crowded (funding -0.189, long_short_ratio 0.522) with the largest liquidation cluster in the set (58.82), so the fundamental short and the crowd long are in direct conflict. I agree the fundamental deterioration is real, but a short here carries squeeze risk I flagged, so I would size it small."
+        },
+        {
+          "analyst": "micro",
+          "trade": "FBQN short",
+          "why": "Micro's EPS miss (-18.88%, worse than prior -8.94%), insider selling ($837k) and a -8.03% consensus cut all point the same way. My crowd data agrees on direction: FBQN longs are crowded (funding 0.177, long_short_ratio 1.65, OI up 25.38% over 5 days), so the crowd is positioned for the wrong outcome. This is the strongest overlap between the two views."
+        },
+        {
+          "analyst": "macro",
+          "trade": "ZBWV long",
+          "why": "Macro's read that the 10Y fell 28.9bp to 3.96% and unemployment rose to 4.55% supports duration gains. My data does not cover rates directly, so I cannot confirm the yield move, but nothing in the crowd data contradicts a long duration view. I would hold this with medium confidence and keep an eye on the CPI risk macro flagged."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "QGVP short",
+          "why": "Micro's EPS miss (-11.1%), five insider sales ($932k) and a -6.34% consensus cut give a fundamental short case. My crowd data points the other way for the holding: QGVP funding is -0.279 with long_short_ratio 0.411, so shorts are already crowded and a squeeze is the main hazard. Micro also flags a 261-share long that this call would offset, which I cannot see from crowd data. The fundamental signal is credible, but the crowded short makes adding to it risky at this point.",
+          "my_data_says": "QGVP funding -0.279, long_short_ratio 0.411 (crowded shorts), mentions_change_24h_pct 34.6 with a downside chase narrative."
+        },
+        {
+          "analyst": "macro",
+          "trade": "ZMGS short",
+          "why": "Macro's HY OAS widening (+47.7bp to 408.5bp) is a real credit signal, but macro itself rates its confidence as low and admits it cannot see ZMGS holdings, spread sensitivity or flows. The book already holds 517 ZMGS long, so this short partly offsets an existing position and adds ambiguity. My crowd data does not cover credit, so I cannot confirm the spread call either way. I disagree with taking a fresh short size on a low-confidence thesis that conflicts with the book.",
+          "my_data_says": "No crowd data on ZMGS in this round; the short relies entirely on macro's credit read, which the analyst itself flags as low confidence."
+        },
+        {
+          "analyst": "macro",
+          "trade": "RZQH short",
+          "why": "Macro's growth-slowdown short in the broad equity basket is weakly supported: ISM Services is 51.86 and the fund's 5-day relative return is +1.47%, both of which argue against a short. My crowd data has no equity-basket positioning, so I cannot confirm the crowding case. Macro itself rates this low confidence.",
+          "my_data_says": "No crowd data on RZQH; macro's own counter-evidence (ISM Services 51.86, relative return +1.47%) points against the short."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "CFQN long",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "Micro's EPS miss and insider selling strengthen the case that the downside chase has a real fundamental driver, which raises the risk the crowded short-side positioning keeps building rather than squeezing. I keep the crowd long only as a reduced-size, short-horizon squeeze bet, so confidence stays medium, but I now see less room for the squeeze to resolve upward."
+        },
+        {
+          "trade": "FBQN short",
+          "old_confidence": "low",
+          "new_confidence": "medium",
+          "reason": "Micro's EPS miss (-18.88%), four insider sales and downward revisions line up with the crowded-long positioning I observed (funding 0.177, long_short_ratio 1.65). Independent signals agree on direction, so I raise my conviction from low to medium."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether the crowded short in CFQN and QGVP is a squeeze trap or a valid fundamental short that will keep falling.",
+        "who_is_right": "Micro is right on direction for the fundamental miss and insider selling, since those are company-level signals with specific values. I am right that the crowded short positioning (negative funding, low long_short_ratio, largest liquidation cluster in CFQN) raises squeeze risk, so the short should be sized small. The two views are compatible: micro is right about the trade, crowd is right about the sizing and the timing.",
+        "what_to_watch": "Spot flows and order book depth in CFQN and QGVP over the next few days: if shorts are being covered into the liquidation cluster, the squeeze case wins; if selling keeps absorbing supply with funding staying negative, the fundamental short case wins."
+      },
+      "revised_top3": [
+        {
+          "symbol": "FBQN",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "EPS miss of -18.88% after a prior -8.94%, four insider sales totaling $837k, and a -8.03% consensus EPS cut all agree with crowded longs (funding 0.177, long_short_ratio 1.65, OI up 25.38% over 5 days). Signals converge on a short, sized reduced because the liquidation cluster (21.14) is modest."
+        },
+        {
+          "symbol": "CFQN",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "EPS miss of -11.6% after a prior -8.88%, four insider sales ($869k), and a -7.97% consensus cut support a fundamental short, but shorts are crowded (funding -0.189, long_short_ratio 0.522) and the liquidation cluster (58.82) is the largest in the set. Sized small to reflect squeeze risk; the short thesis holds only if shorts keep being absorbed without a cascade up."
+        },
+        {
+          "symbol": "ZBWV",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "Macro's 10Y decline to 3.96% and unemployment rise to 4.55% support duration gains. Crowd data does not cover rates, so this rests on macro's read; the CPI at 3.76% is the main risk to watch."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "regime_consensus": "Analysts agree the environment is late-cycle with growth cooling: ISM Manufacturing fell to 50.38 from 52.08, NFP slowed to 159k from 222k (2026-11-17), unemployment rose to 4.55% from 3.78%, and HY OAS widened 47.7bp over 5 days to 408.5bp (2026-12-15). Rates rallied, with the 10Y at 3.96%. CPI at 3.76% against Core PCE at 2.14% is the main inflation disagreement. The HMM regime model output is not in this task, so no regime-model input is included; the quant block contains factor signals only. The round 1 data is as of 2026-12-15, five days before today, so it may be stale.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "title": "Rotate part of the ZMGS credit long into ZBWV duration",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "crowd",
+          "micro"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "The 10Y fell 28.9bp over 5 days to 3.96% and unemployment rose to 4.55% from 3.78%, which supports duration as growth cools (2026-12-15 and 2026-11-17). Macro and crowd both back ZBWV long, and micro says the ZMGS credit exposure should be sized small. The 517-share ZMGS long carries credit-spread risk as HY OAS widened to 408.5bp, so trimming it by 3% of book and funding a modest ZBWV add reduces credit exposure while adding to the duration view. The ZBWV add is capped at 5% of book because CPI at 3.76% could reverse the rally.",
+        "sell_leg": {
+          "symbol": "ZMGS",
+          "action": "trim",
+          "weight_pct": 3,
+          "entry_method": "limit at $157.00"
+        },
+        "buy_leg": {
+          "symbol": "ZBWV",
+          "weight_pct": 5,
+          "entry_method": "limit at $468.50",
+          "entry_trigger": "immediate",
+          "rationale": "ZBWV is a rates and duration exposure, so it hedges the credit risk that ZMGS carries while keeping the book in a slowing-growth regime. It is not factor-aligned, since the quant block has no ZBWV signal. It is already held at 196 shares, so the add extends an existing position and keeps the single-name weight well below the 40% limit."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "The desk has no hedging instrument. The ZMGS trim reduces credit exposure directly."
+        },
+        "risk_management": {
+          "stop_loss": "Exit the 57-share ZBWV add if ZBWV closes below $452.00, or if the 10Y closes above 4.10%.",
+          "target": "Re-evaluate the add at $490.00 or when the 10Y closes below 3.80%.",
+          "max_loss": "About 0.3% of nav on the new 57 shares if the $452.00 stop triggers. The existing 196-share position has its own risk.",
+          "what_invalidates": "A hot CPI print that pushes the 10Y back above 4.00%, or a reversal of the unemployment trend that makes the duration case weaker."
+        },
+        "risk": "CPI at 3.76% against Core PCE at 2.14% could reverse the rally in ZBWV and push the 10Y back above 4%."
+      },
+      {
+        "id": "T2",
+        "title": "Starter CFQN long on the quant buy signal",
+        "confidence": 0.4,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "crowd",
+          "quant"
+        ],
+        "factor_aligned": true,
+        "combined_thesis": "The quant composite scores CFQN +0.523 with a buy action across 53 factors. Crowd sees crowded shorts (funding -0.189, long_short_ratio 0.522) and the largest liquidation cluster in the set at 58.82, which makes a short squeeze possible. Micro and macro both still short on the EPS miss of -11.6%, insider sales of $869k and cuts of -7.97%. Quant is hard data, so I side with the buy and take a starter position at 2% of book. The position is kept small because the fundamental short case is credible.",
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "CFQN",
+          "weight_pct": 2,
+          "entry_method": "limit at $218.34",
+          "entry_trigger": "immediate",
+          "rationale": "CFQN is the contested name where the factor composite points opposite to the three analysts' stated short. The position is a starter tranche to capture a squeeze, not a full-conviction reversal of the fundamental read."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "The desk has no hedging instrument. The position is sized small so a fundamental-driven decline stays contained."
+        },
+        "risk_management": {
+          "stop_loss": "Exit if CFQN closes below $205.00, or if insider buying is filed on or after 2026-12-16 with the analysts' cuts unchanged.",
+          "target": "Take profit at $240.00 or re-evaluate when the quant score turns to sell.",
+          "max_loss": "About 0.1% of nav on the 49 shares if the $205.00 stop triggers.",
+          "what_invalidates": "The quant composite turns to sell, or HY OAS keeps widening while CFQN makes new lows and the EPS and insider signals are confirmed."
+        },
+        "risk": "The company-level EPS miss and insider selling could carry the price lower before any squeeze appears, so the long could lose money even with positive quant factors."
+      }
+    ],
+    "portfolio_actions": [
+      {
+        "symbol": "ZMGS",
+        "action": "reduce",
+        "urgency": "immediate",
+        "linked_trade": "T1",
+        "reasoning": "Trim 3% of book (about 103 shares) to cut credit-spread exposure while HY OAS is widening and micro and crowd both argue for a smaller position. The remaining 414 shares stay as the core holding."
+      },
+      {
+        "symbol": "ZBWV",
+        "action": "add",
+        "urgency": "immediate",
+        "linked_trade": "T1",
+        "reasoning": "Add 57 shares, about 5% of book, on duration support from the 10Y decline and rising unemployment. The position stays well under the 40% limit."
+      },
+      {
+        "symbol": "QGVP",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "The quant composite is +0.868 with a buy action, the strongest signal in the set. Micro's short call and crowd's squeeze warning are not enough to override it, and no analyst direction is contested for QGVP. Keep the 261 shares and reassess on the next insider filing or analyst revision."
+      },
+      {
+        "symbol": "CFQN",
+        "action": "add",
+        "urgency": "immediate",
+        "linked_trade": "T2",
+        "reasoning": "Starter 49-share buy at about 2% of book, sized small because the fundamental short case is credible. The position is a squeeze trade on the quant signal."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "CFQN: quant buy versus the three analysts' stated short",
+        "quant_says": "CFQN factor composite +0.523, action buy, from 53 factors.",
+        "bull_case": "Crowd sees crowded shorts (funding -0.189, long_short_ratio 0.522) and a liquidation cluster of 58.82, the largest in the set. Quant aggregates price and factor evidence, which the analysts cannot see. The quant signal therefore favours a squeeze.",
+        "bear_case": "Micro's EPS miss of -11.6% after -8.88% the prior quarter, four insider sales totalling $869k filed on 2026-12-15, and five analyst cuts of -7.97% are specific, same-day company data. Macro sees HY OAS still widening. All three analysts have stated short after round 2.",
+        "sided_with": "quant",
+        "ruling": "I side with quant. The synthesis rules treat quant as hard data that outweighs narrative, and all three analysts' short cases rest on same-day filings and a credit read they rate low to medium. Quant is the only input that aggregates price and factor evidence I cannot independently check. I take only a 2% starter tranche because the fundamental short case is credible, and no plan sells CFQN.",
+        "resolution_data": "Spot flows and order-book depth in CFQN over the next few days. Insider buying filed on or after 2026-12-16 or upward analyst revisions would support the quant long. Continued HY widening with new CFQN lows would confirm the micro short and trigger the stop."
+      }
+    ],
+    "risk_warnings": [
+      "FBQN and RZQH short calls cannot be executed. The desk holds no shares of either name, and a sell of an unheld symbol fills nothing. These calls are recorded for the watchlist only.",
+      "The 2026-12-15 data is five days old when applied, and the book's HY and rates inputs may have moved. The ZMGS trim and ZBWV add should be checked against current credit spreads before the next session.",
+      "Liquidity for ZMGS, ZBWV and CFQN is not visible. The desk has no ADV figures, so the trades are assumed liquid at their size. If ADV is below 5x trade size, the exit horizon and slippage budget must be set before further adds.",
+      "CPI at 3.76% against Core PCE at 2.14% is a divergence that could move rates sharply and reverse the duration add in ZBWV."
+    ],
+    "weekly_watchlist": [
+      {
+        "symbol": "FBQN",
+        "watch_for": "Insider buy filings on or after 2026-12-16, or analyst reversal of the -8.03% consensus cut, given the crowded longs (long_short_ratio 1.65).",
+        "if_triggered": "Insider buy or consensus reversal: no action, since the desk cannot short. Monitor for a crowd unwind that could reverse the trend."
+      },
+      {
+        "symbol": "RZQH",
+        "watch_for": "ISM Services staying above 51.86 and the fund's relative return staying positive.",
+        "if_triggered": "A strengthening ISM Services or a continued positive relative return: no action, since the desk cannot short RZQH."
+      },
+      {
+        "symbol": "ZBWV",
+        "watch_for": "CPI print above 3.76%, or the 10Y closing above 4.00%, or a close below $452.00.",
+        "if_triggered": "Exit the 57-share add at the stop and re-evaluate the 196-share core position."
+      },
+      {
+        "symbol": "ZMGS",
+        "watch_for": "HY OAS retracing from 408.5bp toward 360.8bp, which would signal a risk-on squeeze.",
+        "if_triggered": "Hold the remaining 414 shares and consider reversing the trim if the spread retraces."
+      },
+      {
+        "symbol": "CFQN",
+        "watch_for": "Insider purchase filings on or after 2026-12-16, short-side open interest rising with the liquidation cluster near 58.82, or a close below $205.00.",
+        "if_triggered": "A close below $205.00 exits the starter position. Insider buying supports holding. A rising liquidation cluster is the squeeze case and supports holding through the next session."
+      },
+      {
+        "symbol": "QGVP",
+        "watch_for": "Insider buy filings on or after 2026-12-16, or analyst revisions reversing the -6.34% cut.",
+        "if_triggered": "Reassess the 261-share long and the quant buy signal. An insider buy supports holding."
+      }
+    ]
+  }
+}

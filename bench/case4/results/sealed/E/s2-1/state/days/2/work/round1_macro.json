@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "Growth and inflation data firmed while the market is pricing more cuts than the dots show, so yields have risen across the curve. Credit spreads are tightening and risk appetite looks solid, which favors credit and equity over duration.",
+  "trades": [
+   {
+    "symbol": "XMDW",
+    "direction": "short",
+    "thesis": "Yields rose across the curve, with the 2Y up 23.9 and the 30Y up 21.4 over five days, and XMDW already trails its government bond basket by 2.49 percent. Strong ISM readings and core PCE at 2.87 argue against falling yields, so duration is more likely to keep lagging.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "DGQJ",
+    "direction": "long",
+    "thesis": "HY OAS fell 31.9 over five days to 419.9, and DGQJ is ahead of its corporate bond basket by 3.43 percent. Tighter spreads and a 313.9 HY-minus-IG gap that is not widening point to continued carry and relative outperformance.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "WFSX",
+    "direction": "long",
+    "thesis": "The VIX sits at 16.41 in contango and HY OAS tightened 31.9, a risk-on backdrop. WFSX is already ahead of its broad equity basket by 3.28 percent, and ISM services at 52.57 supports earnings momentum, so I am reversing my earlier short after its miss.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

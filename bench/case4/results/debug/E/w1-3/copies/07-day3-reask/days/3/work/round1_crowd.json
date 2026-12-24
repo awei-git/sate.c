@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "Positioning is most lopsided in JQXT, where the long-short ratio of 2.22 and positive funding of 0.272 show a crowded long side, with 44.68 of liquidations clustered against it. LDMQ and XKNP are crowded short with downside-chase narratives, but my recent calls on those names have mostly missed, so I am standing aside there. RVQS has moved from 33.27 to 47.94 on its launch-deadline market, which I read as momentum rather than a strong edge.",
+  "trades": [
+   {
+    "symbol": "JQXT",
+    "direction": "short",
+    "thesis": "Crowding is extreme: long_short_ratio 2.22 with funding_pct 0.272 means longs are paying to hold a crowded position, and liquidation_cluster_usd 44.68 sits against that side. I am fading the upside chase, though my recent long calls here missed, so conviction is low.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "RVQS",
+    "direction": "long",
+    "thesis": "The yes price rose from 33.27 to 47.94 in one day, and the market is still building interest, so I follow the move. This is a momentum read on a single prediction market and carries low conviction.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

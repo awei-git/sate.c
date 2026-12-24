@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "Yields fell sharply and high-yield spreads tightened, while inflation ticked up with core PCE at 2.98 and the ISM manufacturing index in contraction at 48.8. The market terminal sits well below the dots-minus-futures gap, so a hawkish repricing of duration is a real risk, and the VIX at 27.21 keeps the tone defensive.",
+  "trades": [
+   {
+    "symbol": "QHQJ",
+    "direction": "short",
+    "thesis": "Duration has rallied hard, with the fund's relative return at 3.25 after a 28.3 bp drop in the 10Y. Core PCE rose to 2.98 and the market is pricing cuts well below the dots, so the rally looks vulnerable to a hawkish repricing. NAV of 33.88 gives no support for further gains.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "QNTZ",
+    "direction": "long",
+    "thesis": "Credit spreads are tightening, with high-yield OAS down 20.7 bp and the fund's relative return at 1.44. Improving spread momentum supports the credit basket despite elevated volatility. NAV of 54.7 reflects the recent move, and the last long here missed, so size is limited.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "HBQF",
+    "direction": "short",
+    "thesis": "The sector fund is lagging its broad equity benchmark with a relative return of -2.73, even as yields fall and spreads tighten. Underperformance with NAV at 51.33 points to weak relative leadership. A rate-driven rally is not lifting this sector, so the short is a relative-value call.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

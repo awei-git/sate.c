@@ -1,0 +1,126 @@
+{
+ "task_id": "desk-days.t0006",
+ "agent": "crowd-r2",
+ "run_id": "crowd-r2-0006",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "JQXT short",
+    "why": "Crowd data shows JQXT-PERP already crowded short (long_short_ratio 0.445, funding -0.172), with a downside chase (momentum_5d -21.6, sentiment -0.762). Micro's earnings miss and insider selling support a continued downtrend. I agree on the direction, but my squeeze thesis is short-horizon and does not overturn the weeks-horizon fundamental signal."
+   },
+   {
+    "analyst": "micro",
+    "trade": "XKNP short",
+    "why": "Crowd data shows XKNP-PERP crowded long (long_short_ratio 2.02, funding 0.138, OI up 25.47% over 5 days, momentum_5d +22.3). Micro's EPS miss of -11.67%, insider sales, and consensus cut all point the same way. Crowded longs with a fundamental miss make a short the stronger trade."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "JQXT short",
+    "why": "A high-confidence short treats the crowd's squeeze setup as irrelevant. My data shows the crowd is already short-heavy with negative funding, and the liquidation cluster ($56.49M) sits on that short side. A short-covering rally can run for days even if the weeks-horizon fundamental trend stays negative.",
+    "my_data_says": "long_short_ratio 0.445, funding_pct -0.172 (8h), liquidation_cluster_usd 56.49 on the short side, momentum_5d_index_points -21.6, sentiment_polarity -0.762"
+   },
+   {
+    "analyst": "micro",
+    "trade": "LDMQ short",
+    "why": "Micro is right that the fundamentals are negative, but the trade runs against the crowd's squeeze setup. LDMQ-PERP is crowded short with OI rising while the price falls, which creates short-covering fuel on a days horizon. A short here joins the most crowded side of the book's largest position.",
+    "my_data_says": "long_short_ratio 0.588, oi_change_5d_pct +17.67, funding_pct -0.257, liquidation_cluster_usd 40.01 on the short side, sentiment_polarity -0.776"
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "JQXT long",
+    "old_confidence": "medium",
+    "new_confidence": "low",
+    "reason": "Micro's high-confidence earnings miss (-17.1%, second straight) and insider sales of $927K weaken the case for a squeeze. Without a reversal catalyst, the downside momentum is still running. I keep the long only as a short-horizon squeeze bet."
+   },
+   {
+    "trade": "LDMQ long",
+    "old_confidence": "medium",
+    "new_confidence": "low",
+    "reason": "Micro's EPS miss (-8.13%), $807K insider selling, and -5.43% consensus cut are hard negatives against a long. The crowd squeeze setup remains, but it is weaker than the fundamental signal, and the book's 8050-share long is already the largest exposure."
+   },
+   {
+    "trade": "XKNP short",
+    "old_confidence": "medium",
+    "new_confidence": "high",
+    "reason": "Micro's earnings miss, insider selling, and consensus cuts agree with the crowd fade on a crowded-long, funding-positive perpetual. Two independent signals now point the same way."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether JQXT and LDMQ are short-covering squeeze candidates (crowd) or weeks-horizon sells on negative earnings and insider selling (micro)",
+   "who_is_right": "Micro is more likely right on direction over weeks, because its evidence is hard fundamental data (earnings misses, insider filings, consensus cuts). The crowd is more likely right about a short-term bounce from crowded shorts over days. The two horizons are different, so both can hold at once. I keep my long positions at low confidence and weight micro's view for the weeks horizon.",
+   "what_to_watch": "Whether the crowded short side unwinds: a rise in JQXT-PERP and LDMQ-PERP funding toward zero or positive, a drop in OI with a rising price, and whether the insider sales were scheduled plan sales (which would weaken micro's signal)."
+  },
+  "revised_top3": [
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "XKNP-PERP is crowded long (long_short_ratio 2.02, funding 0.138, OI +25.47% over 5 days, momentum +22.3). Micro's -11.67% EPS miss, $862K insider selling, and -8.91% consensus cut confirm the fade. Two independent sources agree."
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "JQXT-PERP is crowded short with negative funding (-0.172) and a liquidation cluster of $56.49M on the short side. This is a days-horizon squeeze bet only. Micro's high-confidence earnings miss and insider selling argue against holding it beyond days, so size is minimal."
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "LDMQ-PERP is crowded short (long_short_ratio 0.588, OI +17.67%, funding -0.257) with a $40.01M short-side liquidation cluster. Micro's fundamental negatives make this a short-horizon squeeze trade only. The book's existing 8050-share long already carries the exposure, so I would not add to it."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.004478,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 25.28835892677307,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "f94189220220baf0",
+    "outcome": "ok",
+    "elapsed_s": 0.06413793563842773,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "e132ab57d4a20f77",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

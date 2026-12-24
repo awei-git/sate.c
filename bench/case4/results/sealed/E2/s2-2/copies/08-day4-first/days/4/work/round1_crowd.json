@@ -1,0 +1,55 @@
+{
+  "value": {
+    "view": "Crowd positioning in LDJQ and CZLQ is heavily one-sided on the long side, with long_short_ratio of 2.71 and 2.27 and large funding, so squeeze risk is elevated. KZNH shows the mirror image, a crowded short with long_short_ratio of 0.432 and funding of -0.214. ZMLQ has moved sharply higher in the prediction market, from 37.41 to 61.95, which is a chase rather than a settled fundamental read.",
+    "trades": [
+      {
+        "symbol": "LDJQ",
+        "direction": "short",
+        "thesis": "Long crowding is extreme: long_short_ratio 2.71 with funding_pct 0.229 and oi_change_5d_pct 28.31, while the upside-chase narrative carries mentions_24h 391 and sentiment_polarity 0.531. The data flags liquidation_cluster_usd 56.27 against the crowded side, so a squeeze down is the more likely path to a lag versus the benchmark.",
+        "evidence": [
+          "long_short_ratio 2.71",
+          "funding_pct 0.229",
+          "liquidation_cluster_usd 56.27",
+          "oi_change_5d_pct 28.31"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "CZLQ",
+        "direction": "short",
+        "thesis": "CZLQ carries the largest open interest at open_interest_usd_millions 81.7 and a long_short_ratio of 2.27 with funding_pct 0.249, and sentiment_polarity 0.733 is the most euphoric reading in the set. Mentions_change_24h_pct has slowed to 17.7 from the other names, which suggests the chase is maturing, but the crowding remains.",
+        "evidence": [
+          "long_short_ratio 2.27",
+          "funding_pct 0.249",
+          "sentiment_polarity 0.733",
+          "open_interest_usd_millions 81.7"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "KZNH",
+        "direction": "long",
+        "thesis": "Short crowding is one-sided: long_short_ratio 0.432 with funding_pct -0.214 and momentum_5d_index_points -20.7, and the downside chase has mentions_change_24h_pct 40.5. A liquidation_cluster_usd of 51.45 on the short side means a short squeeze is the likelier way to lag the benchmark.",
+        "evidence": [
+          "long_short_ratio 0.432",
+          "funding_pct -0.214",
+          "liquidation_cluster_usd 51.45",
+          "momentum_5d_index_points -20.7"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "ZMLQ",
+        "direction": "short",
+        "thesis": "The yes_price_pct moved to 61.95 from 37.41 in one day on volume_24h_usd_thousands 68.3, a thin market that has already repriced hard on the launch hope. Without new information on the matching system, a pullback toward the prior level is more likely than further gains, though the signal is weak.",
+        "evidence": [
+          "yes_price_pct 61.95",
+          "volume_24h_usd_thousands 68.3",
+          "yes_price_pct 37.41"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

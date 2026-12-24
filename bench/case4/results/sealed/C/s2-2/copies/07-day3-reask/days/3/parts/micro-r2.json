@@ -1,0 +1,71 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "macro",
+    "trade": "WFSX short",
+    "why": "My data does not cover WFSX or the sector, so this is only weak corroboration. CZLQ missed EPS by -16.48% on 2026-12-17 and seven analysts cut consensus by -5.67%, which is consistent with earnings pressure building in the late-cycle setting macro describes. I hold this at low weight and do not anchor on it."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "KZNH short",
+    "why": "I agree with the crowd analyst's reversal-risk warning on sizing, though not the direction. Funding of 0.186 per 8h and a 44.36 USD million liquidation cluster are real short-term risks that my weeks-horizon long does not account for. I can corroborate that KZNH is crowded, but my fundamental signals still point long."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "KZNH short",
+    "why": "The crowd short rests on crowding and funding, which are sentiment and positioning signals. My data shows a 12.89% EPS beat on 2026-12-17 (actual 1.506 vs estimate 1.334), following a prior beat of 7.93%. Five insiders bought for 712 thousand USD the same day, and four analysts raised consensus by 6.41%. Insider and earnings signals are private and more recent, so under our weighting they outrank crowd positioning for a multi-week horizon.",
+    "my_data_says": "KZNH EPS surprise +12.89% (2026-12-17); five insider buys totaling 712 thousand USD (2026-12-17); four analysts raised consensus by 6.41%; prior beat +7.93%."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "LDJQ short",
+    "why": "The crowd short targets a liquidation cascade on a name where my data shows the strongest signals in the set. LDJQ beat EPS by 10.68% (1.99 vs 1.798) on 2026-12-17, following a prior beat of 9.38%. Five insiders bought 643 thousand USD the same day, and seven analysts raised consensus EPS by 4.64%. The crowd analyst's own note says its last long call on LDJQ missed, so a short built on crowding is weaker than the earnings and insider evidence I have.",
+    "my_data_says": "LDJQ EPS surprise +10.68% (2026-12-17); prior beat +9.38%; five insider buys totaling 643 thousand USD (2026-12-17); seven analysts raised consensus EPS by 4.64%."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "LDJQ long",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "The crowd analyst's liquidation cluster of 50.2 USD million against 57.1 USD million OI, with funding at 0.187 per 8h, is a real risk to a concentrated position. I cannot see order book depth or spot flows to test whether the cluster is reachable. The earnings and insider thesis is unchanged, but the book holds 1364 shares, so I lower confidence to medium for sizing. The thesis still stands."
+   },
+   {
+    "trade": "KZNH long",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "Crowd data shows KZNH at long_short_ratio 2.76, funding 0.186 per 8h and OI up 23.95% over 5 days, which raises near-term reversal risk. My own data also shows the analyst count at 4, close to the 3-analyst minimum, so one downgrade before 2026-12-31 would make the consensus signal inconclusive. The earnings and insider signals remain strong, so I keep the long direction at medium."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Direction on KZNH: micro long on earnings and insider signals versus crowd short on positioning and liquidation risk",
+   "who_is_right": "Micro is more likely right for a weeks-horizon call. The crowd analyst's short targets a days-horizon flush, and that can happen even if the fundamental trend is intact. My signals are private and recent (2026-12-17), so they outrank crowd positioning. The crowd call is still valid as a short-term hedge or sizing input.",
+   "what_to_watch": "Whether KZNH funding stays above 0.18 per 8h while OI keeps rising, and whether price holds above its 2026-12-17 earnings-day close. A close below that level, or an analyst downgrade filed before 2026-12-31, would weaken the long thesis and favour the crowd short."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "EPS beat of 10.68% (1.99 vs 1.798) on 2026-12-17, prior beat of 9.38%, five insider buys totaling 643 thousand USD the same day, and seven analysts raised consensus by 4.64%. Confidence cut from high to medium because crowd data shows funding near 0.19 per 8h and a 50.2 USD million liquidation cluster on a 1364-share position. Watch for a reversal in the consensus upgrade or insider selling filed after 2026-12-20."
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "EPS beat of 12.89% (1.506 vs 1.334) on 2026-12-17, prior beat of 7.93%, five insider buys totaling 712 thousand USD, and four analysts raised consensus by 6.41%. Confidence cut from high to medium because the analyst count sits at 4, near the 3-analyst minimum, and crowd positioning is stretched at long_short_ratio 2.76. Invalidation: a close below the 2026-12-17 earnings-day price or a downgrade before 2026-12-31."
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS miss of -16.48% (1.201 vs 1.438) on 2026-12-17, the second straight miss after -8.02%. Three insiders sold 868 thousand USD and seven analysts cut consensus by -5.67%. Confidence held at medium because the earlier CZLQ short on day 2 missed. The book holds 75 shares, so size stays small. Invalidation: a new insider purchase or upward analyst revision filed before 2026-12-31."
+   }
+  ]
+ },
+ "run": "micro-r2-0019",
+ "task": "desk-days.t0019"
+}

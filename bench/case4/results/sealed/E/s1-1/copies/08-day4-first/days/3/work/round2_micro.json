@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "",
+   "crowd": ""
+  },
+  "revised_top3": [
+   {
+    "symbol": "QGVP",
+    "direction": "long",
+    "note": "Not opposed. Held at medium conviction: 16.78 surprise above the prior 8.84, insider buying of 621 thousand and consensus up 7.69 percent. Crowd stands aside here, so there is no conflict."
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "long",
+    "note": "Held against crowd's short. Beat of 12.21, insider buying of 632 thousand and consensus up 6.83 percent outweigh crowding alone, though the long-side liquidation cluster is a live risk. Medium conviction, and a reassessment if the cluster is tested."
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "short",
+    "note": "Held against crowd's long. Miss of -10.51, insider selling of 753 thousand and consensus down 8.88 percent are the fundamental case; the squeeze argument rests on positioning from a crowd with a weak record. Low conviction."
+   }
+  ]
+ },
+ "failure": null
+}

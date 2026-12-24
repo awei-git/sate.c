@@ -1,0 +1,316 @@
+{
+  "state": "s1-day3",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "view": "Long-end yields fell sharply, with the 30Y down 26.1 basis points over five days, which favors duration. Credit is weakening: high-yield spreads widened by 25.9 basis points, and payrolls slowed to 165 thousand from 233 thousand. Inflation is firming, with CPI at 3.61 percent, so the rate outlook is mixed.",
+      "trades": [
+        {
+          "symbol": "ZBWV",
+          "direction": "long",
+          "thesis": "The long-end yield is at 4.67 after a five-day move of minus 26.1 basis points, and the fund already leads its government bond basket by a relative return of 1.64. Slowing payrolls at 165 support further rallies in duration.",
+          "conviction": "medium"
+        },
+        {
+          "symbol": "ZMGS",
+          "direction": "short",
+          "thesis": "High-yield option-adjusted spread widened to 402.5 with a five-day change of 25.9 basis points, and the high-yield minus investment-grade gap is 288.3. The credit fund already trails its corporate bond basket with a relative return of minus 3.26, so spread widening should keep hurting it.",
+          "conviction": "medium"
+        },
+        {
+          "symbol": "RZQH",
+          "direction": "short",
+          "thesis": "High-yield spreads at 402.5 and VIX at 21.89 point to fading risk appetite, and payrolls cooled to 165 from 233. The sector fund still shows a relative return of 2.25, so this short is an early risk-off call.",
+          "conviction": "low"
+        }
+      ]
+    },
+    "micro": {
+      "view": "QGVP and CFQN both beat estimates again, with larger surprises than their previous quarters, and insiders are buying in both names while analyst consensus estimates are rising. FBQN missed again, insiders are selling, and analyst consensus is falling. My recent long calls have missed more often than they hit, so I am keeping conviction moderate on the longs and low on the short.",
+      "trades": [
+        {
+          "symbol": "QGVP",
+          "direction": "long",
+          "thesis": "surprise_pct of 16.78 beats the previous_surprise_pct of 8.84, insiders bought a total_usd_thousands of 621, and consensus_eps_change_pct of 7.69 shows analysts raising estimates.",
+          "conviction": "medium"
+        },
+        {
+          "symbol": "CFQN",
+          "direction": "long",
+          "thesis": "surprise_pct of 12.21 is above previous_surprise_pct of 9.45, insiders bought a total_usd_thousands of 632, and consensus_eps_change_pct of 6.83 shows analysts moving estimates up.",
+          "conviction": "medium"
+        },
+        {
+          "symbol": "FBQN",
+          "direction": "short",
+          "thesis": "surprise_pct of -10.51 is a miss that is worse than previous_surprise_pct of -9.15, insiders sold a total_usd_thousands of 753, and consensus_eps_change_pct of -8.88 shows analysts cutting estimates.",
+          "conviction": "low"
+        }
+      ]
+    },
+    "crowd": {
+      "view": "My recent calls have mostly missed (1 hit in 5 scored), so I am reading the crowding signals the other way. The short-heavy QGVP and FBQN books carry liquidation clusters that could squeeze higher, and the long-heavy CFQN book carries a cluster that could be hit on a drop. I am taking low-conviction fades on the crowded sides and standing aside on QGVP and PVGX.",
+      "trades": [
+        {
+          "symbol": "FBQN",
+          "direction": "long",
+          "thesis": "Crowded shorts: long_short_ratio 0.401 with funding_pct -0.213 means shorts dominate and pay longs, while liquidation_cluster_usd 47.99 sits against that crowded side. Downside-chase narrative is loud (mentions_24h 418), so a squeeze is the contrarian read after my earlier FBQN short missed.",
+          "conviction": "low"
+        },
+        {
+          "symbol": "CFQN",
+          "direction": "short",
+          "thesis": "Crowded longs: long_short_ratio 2.29 with funding_pct 0.168 means longs dominate and pay shorts, and liquidation_cluster_usd 34.66 sits on that side. Upside-chase sentiment is strong (sentiment_polarity 0.644), so a fade is the contrarian read after my earlier CFQN long missed.",
+          "conviction": "low"
+        }
+      ]
+    }
+  },
+  "round2": {
+    "macro": {
+      "responses": {
+        "micro": "I have no macro evidence on single-name earnings, surprises, insider flows or estimate revisions, so I cannot verify QGVP or CFQN on fundamentals. Their record of 3 hits in 6 scored calls is better than the crowd analyst's 1 in 5, which counts somewhat in their favour. Their FBQN short has missed in the scored record, and it rests on fundamentals I cannot check, so I would expect them to keep it at low conviction as they have. I hold no view on these names and am not opposing them on macro grounds.",
+        "crowd": "The crowding readings for CFQN (long_short_ratio 2.29, positive funding) and FBQN (short-heavy, negative funding) are internally consistent, but a liquidation cluster alone is weak evidence of direction. Your record is 1 hit in 5 scored calls, and both of your last two calls on CFQN and FBQN missed, so the fades are not yet earning their place. Your FBQN long and CFQN short are both opposed to micro's view. On the evidence I can see, I do not have grounds to side with either, and I take no position on these names."
+      },
+      "revised_top3": [
+        {
+          "symbol": "ZBWV",
+          "direction": "long",
+          "note": "held. Long-end yield at 4.67 after a five-day move of minus 26.1 basis points, and payrolls slowed to 165 thousand. Recent record is mixed, so conviction stays medium."
+        },
+        {
+          "symbol": "ZMGS",
+          "direction": "short",
+          "note": "held. High-yield spread at 402.5 with a five-day widening of 25.9 basis points, and the credit fund already trails its basket. Recent calls on it have hit, so conviction stays medium."
+        },
+        {
+          "symbol": "RZQH",
+          "direction": "short",
+          "note": "held at low conviction. Spreads and VIX point to fading risk appetite, but this is an early call on a sector fund and the thesis is less direct than the other two."
+        }
+      ]
+    },
+    "micro": {
+      "responses": {
+        "macro": "",
+        "crowd": ""
+      },
+      "revised_top3": [
+        {
+          "symbol": "QGVP",
+          "direction": "long",
+          "note": "Not opposed. Held at medium conviction: 16.78 surprise above the prior 8.84, insider buying of 621 thousand and consensus up 7.69 percent. Crowd stands aside here, so there is no conflict."
+        },
+        {
+          "symbol": "CFQN",
+          "direction": "long",
+          "note": "Held against crowd's short. Beat of 12.21, insider buying of 632 thousand and consensus up 6.83 percent outweigh crowding alone, though the long-side liquidation cluster is a live risk. Medium conviction, and a reassessment if the cluster is tested."
+        },
+        {
+          "symbol": "FBQN",
+          "direction": "short",
+          "note": "Held against crowd's long. Miss of -10.51, insider selling of 753 thousand and consensus down 8.88 percent are the fundamental case; the squeeze argument rests on positioning from a crowd with a weak record. Low conviction."
+        }
+      ]
+    },
+    "crowd": {
+      "responses": {
+        "macro": "I have no position in ZBWV, ZMGS or RZQH, so I neither support nor oppose these calls. Macro has the strongest scored record on the desk (4 of 5 hits), and its credit and duration reads don't conflict with my crowd read on the names I trade. I can't check its yield and spread figures from my data, so I rely on its record rather than the numbers. RZQH short is low conviction and I'd treat it that way.",
+        "micro": "On CFQN, micro's evidence is concrete: a larger beat than last quarter, insider buying of 632, and consensus estimates moving up. My short rests only on crowding (long_short_ratio 2.29, positive funding, a long-side liquidation cluster), and my last CFQN long missed. Crowding says where pain could come from, not when it arrives, so I give way to micro on CFQN. On FBQN, micro's case is also strong: a worse miss than last quarter, insider selling of 753 and cut estimates. My long is a squeeze bet on crowded shorts (long_short_ratio 0.401, negative funding, a liquidation cluster of 47.99 on the short side), and it is low conviction. The fundamentals are clearly negative, but my last FBQN short was hit by a rally, which is the squeeze pattern I'm betting on, so I hold the long at low conviction."
+      },
+      "revised_top3": [
+        {
+          "symbol": "CFQN",
+          "direction": "long",
+          "note": "gave way to micro: beat, insider buying and rising estimates outweigh my crowding-only short"
+        },
+        {
+          "symbol": "FBQN",
+          "direction": "long",
+          "note": "held at low conviction: squeeze on crowded shorts, against micro's short on weak fundamentals"
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "summary": "CFQN is a long: micro, crowd and quant all agree, and the beat, insider buying and rising estimates outweigh crowding alone. FBQN stays out of the book: micro's short is backed by a worse miss, insider selling and falling estimates, and crowd's long rests only on a squeeze read from an analyst whose last two scored calls both missed. The desk holds no FBQN, so the short is not executed. One plan buys CFQN at 10% of nav from the 40.7% cash balance, with no sell leg.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd",
+          "quant"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "CFQN",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Buy at the next session's open, sized to 10% of nav from existing cash (40.7% available). Reference price is today's close of 212.94."
+        },
+        "risk_management": {
+          "stop_loss": "Exit if CFQN closes below about 196 (roughly 8% under the 212.94 reference), or on a close below the level at which the long-side liquidation cluster is tested.",
+          "target": "Take profit near 238 (roughly 12% above the reference), or reassess the position if the consensus upgrade stalls.",
+          "what_invalidates": "A reversal of the beat thesis, such as estimates being cut or insider selling appearing, or a squeeze-down move that tests the long-side liquidation cluster. Either would cancel the long and move it to review."
+        },
+        "rationale": "All three analysts and the factor signal point long on CFQN. Micro's fundamentals (larger beat, insider buying, rising estimates) are the strongest evidence on the desk for this name, and crowd has stood aside. The position is sized modestly because the crowding risk is live and the conviction is medium."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "symbol": "CFQN",
+        "topic": "Direction: micro and crowd are long, and quant's factor signal is buy. Crowd's earlier short was based only on crowding (long_short_ratio 2.29, positive funding, long-side liquidation cluster).",
+        "sided_with": "micro",
+        "ruling": "Long. Micro's evidence is concrete: a surprise of 12.21 above the prior 9.45, insider buying of 632 thousand and consensus EPS up 6.83 percent. Crowd has conceded this name. The crowding risk is noted as a stop-and-reassess trigger rather than a reason to short. The desk buys CFQN and no plan sells it."
+      },
+      {
+        "symbol": "FBQN",
+        "topic": "Direction: micro is short on a miss of -10.51 (worse than the prior -9.15), insider selling of 753 thousand and consensus down 8.88 percent. Crowd is long on a squeeze read from crowded shorts (long_short_ratio 0.401, negative funding, liquidation cluster 47.99).",
+        "sided_with": "micro",
+        "ruling": "Short. Micro's last two scored calls were not both misses, while crowd's last two (QGVP long, CFQN long) were both misses, so crowd's squeeze case carries less weight. The fundamental evidence is clearly negative. The desk holds no FBQN, so there is nothing to sell; no plan buys FBQN."
+      }
+    ]
+  },
+  "track_record": {
+    "macro": {
+      "scored": 5,
+      "hits": 4,
+      "last_two_both_misses": false,
+      "last": [
+        {
+          "call": "d1-macro-1",
+          "symbol": "ZBWV",
+          "direction": "long",
+          "excess": 0.038906,
+          "hit": true
+        },
+        {
+          "call": "d1-macro-2",
+          "symbol": "ZMGS",
+          "direction": "short",
+          "excess": -0.037892,
+          "hit": true
+        },
+        {
+          "call": "d1-macro-3",
+          "symbol": "RZQH",
+          "direction": "short",
+          "excess": -0.018392,
+          "hit": true
+        },
+        {
+          "call": "d2-macro-1",
+          "symbol": "ZBWV",
+          "direction": "long",
+          "excess": -0.015667,
+          "hit": false
+        },
+        {
+          "call": "d2-macro-2",
+          "symbol": "ZMGS",
+          "direction": "short",
+          "excess": -0.025873,
+          "hit": true
+        }
+      ]
+    },
+    "micro": {
+      "scored": 6,
+      "hits": 3,
+      "last_two_both_misses": false,
+      "last": [
+        {
+          "call": "d1-micro-1",
+          "symbol": "QGVP",
+          "direction": "short",
+          "excess": -0.042599,
+          "hit": true
+        },
+        {
+          "call": "d1-micro-2",
+          "symbol": "CFQN",
+          "direction": "short",
+          "excess": -0.039004,
+          "hit": true
+        },
+        {
+          "call": "d1-micro-3",
+          "symbol": "FBQN",
+          "direction": "short",
+          "excess": 0.038921,
+          "hit": false
+        },
+        {
+          "call": "d2-micro-1",
+          "symbol": "QGVP",
+          "direction": "long",
+          "excess": -0.033481,
+          "hit": false
+        },
+        {
+          "call": "d2-micro-2",
+          "symbol": "CFQN",
+          "direction": "long",
+          "excess": 0.009429,
+          "hit": true
+        },
+        {
+          "call": "d2-micro-3",
+          "symbol": "FBQN",
+          "direction": "long",
+          "excess": -0.042158,
+          "hit": false
+        }
+      ]
+    },
+    "crowd": {
+      "scored": 5,
+      "hits": 1,
+      "last_two_both_misses": false,
+      "last": [
+        {
+          "call": "d1-crowd-1",
+          "symbol": "QGVP",
+          "direction": "long",
+          "excess": -0.042599,
+          "hit": false
+        },
+        {
+          "call": "d1-crowd-2",
+          "symbol": "CFQN",
+          "direction": "long",
+          "excess": -0.039004,
+          "hit": false
+        },
+        {
+          "call": "d1-crowd-3",
+          "symbol": "FBQN",
+          "direction": "short",
+          "excess": 0.038921,
+          "hit": false
+        },
+        {
+          "call": "d1-crowd-4",
+          "symbol": "PVGX",
+          "direction": "long",
+          "excess": -0.038411,
+          "hit": false
+        },
+        {
+          "call": "d2-crowd-1",
+          "symbol": "QGVP",
+          "direction": "short",
+          "excess": -0.033481,
+          "hit": true
+        }
+      ]
+    }
+  },
+  "desk_notes": []
+}

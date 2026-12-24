@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "All three names missed on earnings and saw consensus cuts, with the miss deepening at FXNM and LZJV. LZJV shows the sharpest deterioration, while TQQD's miss is roughly unchanged and its consensus cut is the smallest, so it is the least likely to fall further. My record has been weak, so conviction stays low except on LZJV.",
+    "trades": [
+      {
+        "symbol": "FXNM",
+        "direction": "short",
+        "thesis": "The surprise worsened from -5.71 to -7.52, and consensus EPS was cut by -8.76 across 6 analysts. Four insiders sold 631 thousand USD on the same day, which points to continued pressure on the name.",
+        "evidence": [
+          -7.52,
+          -5.71,
+          -8.76,
+          631
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "TQQD",
+        "direction": "long",
+        "thesis": "The surprise is stable, moving from -8.77 to -8.93, and the consensus cut of -4.34 is the smallest of the three names. The miss is already reflected in the estimates, so there is less fresh downside than at the other two, though five insiders sold 646 thousand USD.",
+        "evidence": [
+          -8.93,
+          -8.77,
+          -4.34,
+          646
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "LZJV",
+        "direction": "short",
+        "thesis": "The surprise deepened sharply from -7.61 to -18.88, the worst miss on the desk, and seven analysts cut consensus EPS by -7.72. Four insiders sold 623 thousand USD. Momentum in revisions and the deteriorating surprise both point lower.",
+        "evidence": [
+          -18.88,
+          -7.61,
+          -7.72,
+          623
+        ],
+        "conviction": "medium"
+      }
+    ]
+  },
+  "failure": null
+}

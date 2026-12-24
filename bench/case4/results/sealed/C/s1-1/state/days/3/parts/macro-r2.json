@@ -1,0 +1,81 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "QGVP long",
+    "why": "The micro call rests on an earnings beat of 16.78% (EPS 1.51 vs 1.293) and five insider buys on 2026-12-17. My macro view has no read on single names, so I cannot contradict it. Its main risk is the shared 2026-12-17 catalyst with CFQN, which I also cannot test. I agree on direction but hold it at medium, since macro gives no support for a sector-wide earnings read."
+   },
+   {
+    "analyst": "micro",
+    "trade": "CFQN long",
+    "why": "Same earnings and insider signal as QGVP (12.21% beat, four insider buys totalling 632 thousand USD, 2026-12-17). Macro offers no contrary evidence on this name. I agree with the direction, but the crowd view (long_short_ratio 2.29, funding 0.168) shows the long side is crowded, so I would not size it up."
+   },
+   {
+    "analyst": "micro",
+    "trade": "FBQN short",
+    "why": "Two consecutive EPS misses (-10.51% and -9.15%), four insider sells totalling 753 thousand USD, and consensus cut 8.88% on 2026-12-17. The micro analyst's own record on FBQN is 0 for 2, which weakens it, but the signal set is internally consistent. I agree on direction and note the medium confidence stated."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "CFQN short",
+    "why": "My macro data does not speak to CFQN directly, but the crowd signal is consistent with a crowded long: long_short_ratio 2.29, funding 0.168, liquidation cluster 34.66 on the long side (observed 2026-12-17 per crowd input). A crowded long with a rising open interest is the setup where a flush is more likely. I agree on direction, with a short horizon."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "CFQN long",
+    "why": "Micro treats the earnings beat as a clean upside signal, but the crowd data shows the long side already holds a large cluster. Macro adds that credit is weakening (HY OAS 402.5 bp, up 25.9 bp over five days, observed 2026-12-17), which raises the risk of a risk-off unwind hitting crowded longs first.",
+    "my_data_says": "HY OAS 402.5 bp, up 25.9 bp over five days (observed 2026-12-17); HY minus IG gap 288.3 bp (observed 2026-12-17); ISM Services 50.21 (released 2026-12-17)."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "PVGX long",
+    "why": "Crowd calls a 47.52% yes price on a launch-deadline contract a long on momentum. My macro data cannot assess a single venue's launch. A contract resolving to zero on a missed deadline is a binary bet I cannot back from macro, and thin volume (41.5 thousand USD) makes the move fragile.",
+    "my_data_says": "No macro input on PVGX. Macro regime is late cycle at medium confidence, with CPI rising to 3.61 (released 2026-12-17), which argues against adding speculative risk assets."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "ZMGS short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Micro gives no data on ZMGS, so no new evidence arrived. The crowd view offers no ZMGS data either. Conviction stays medium on macro grounds alone. Its portfolio conflict with the 271 share holding remains open."
+   },
+   {
+    "trade": "ZBWV long",
+    "old_confidence": "medium",
+    "new_confidence": "low",
+    "reason": "Neither the micro nor the crowd view has data on ZBWV, so they add nothing. The one thing that shifted is my own reading of CPI rising to 3.61 (released 2026-12-17), a risk I already listed. Given the 2026-12-17 CPI print and the portfolio exposure of 253 shares, I lower conviction to low."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether the CFQN long (micro) survives a crowded long positioning and weakening credit (crowd and macro).",
+   "who_is_right": "The crowd analyst is more likely right on near-term direction. Its data shows a crowded long with a 2.29 ratio and a liquidation cluster of 34.66, both observed 2026-12-17. Micro's earnings signal is real but is priced into a crowded position. Macro supports the crowd's view that credit weakness, HY OAS 402.5 bp, raises unwind risk. The earnings signal may still be right over weeks, so this is a timing disagreement.",
+   "what_to_watch": "Whether CFQN open interest rises further with funding above 0.168 while HY OAS keeps widening past 402.5 bp; that combination would confirm the crowd view. A rebound in HY OAS back below its prior level would favour the micro long."
+  },
+  "revised_top3": [
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "HY OAS widened to 402.5 bp, up 25.9 bp over five days (observed 2026-12-17), with relative return -3.26 pct. Credit weakness is the main macro signal. No company or crowd data is available for ZMGS, so the call is macro only. Portfolio holds 271 shares, so this short conflicts with the position and should be hedged or reduced."
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "The crowd signal shows a crowded long (long_short_ratio 2.29, funding 0.168, liquidation cluster 34.66, all observed 2026-12-17). Micro's earnings beat of 12.21% is real but is priced into a crowded long with weakening credit (HY OAS 402.5 bp). A short at medium confidence offsets the 152 share long rather than adding exposure. I would revisit if the cluster is cleared without a squeeze."
+   },
+   {
+    "symbol": "ZBWV",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "Macro still sees yields falling (10Y 4.24, down 16.2 bp over five days; 30Y 4.67, down 26.1 bp; payrolls 165 thousand, all observed or released 2026-12-17), with relative return 1.64 pct. Confidence drops to low because CPI rose to 3.61 (released 2026-12-17) and could reverse the rally on a hot print. Position is 253 shares."
+   }
+  ]
+ },
+ "run": "macro-r2-0018",
+ "task": "desk-days.t0018"
+}

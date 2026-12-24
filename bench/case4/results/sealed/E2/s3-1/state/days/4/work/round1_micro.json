@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "The desk's three names split cleanly: QCCC and RWBQ both missed badly with insider selling and downward revisions, while TTLX beat with insider buying and upward revisions. I lean short on the two misses and long on the beat, but a one-day horizon after same-day releases leaves room for noise, so conviction stays low to medium.",
+    "trades": [
+      {
+        "symbol": "QCCC",
+        "direction": "short",
+        "thesis": "Surprise_pct of -13.04 is a deep miss, and the prior surprise of -9.04 shows the miss is deepening rather than one-off. Insiders are selling for 883 thousand USD, and consensus EPS was revised by -6.67, so the signals point the same way.",
+        "evidence": [
+          -13.04,
+          -9.04,
+          883,
+          -6.67
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "RWBQ",
+        "direction": "short",
+        "thesis": "Surprise_pct of -13.29 is the worst miss on the desk, and it follows a prior surprise of -5.75, so the trend is worsening. Insiders sold for 801 thousand USD and consensus was revised by -7.31 across 7 analysts, which is the broadest downgrade in the set.",
+        "evidence": [
+          -13.29,
+          -5.75,
+          801,
+          -7.31
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "TTLX",
+        "direction": "long",
+        "thesis": "Surprise_pct of 8.73 is a beat that improves on the prior 6.45, and insiders are buying for 719 thousand USD. Consensus EPS was revised up by 8.99, so estimates are rising alongside the beat, which supports a long for the next day.",
+        "evidence": [
+          8.73,
+          6.45,
+          719,
+          8.99
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

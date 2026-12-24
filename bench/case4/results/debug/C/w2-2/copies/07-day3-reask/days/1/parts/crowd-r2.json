@@ -1,0 +1,88 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "FXNM long",
+    "why": "Micro's EPS beat (+15.08%) with five insider buys ($824K) and upward revisions is a strong fundamental setup. My crowd data shows FXNM shorts crowded (long_short_ratio 0.469, funding -0.163) with a liquidation cluster of 57.96 on the short side, so the earnings catalyst plus crowd positioning point the same way and a squeeze is plausible."
+   },
+   {
+    "analyst": "micro",
+    "trade": "TQQD short",
+    "why": "Micro's EPS miss (-11.02%), five insider sales ($744K) and downward revisions line up with the downside-chase narrative I see (mentions +33.5% in 24h). However, my data shows TQQD already crowded short (long_short_ratio 0.407), so the short is directionally supported but late-stage."
+   },
+   {
+    "analyst": "micro",
+    "trade": "LZJV long",
+    "why": "Micro's largest surprise in the set (+16.63%) and four insider buys corroborate a long, but my data shows LZJV heavily crowded long (long_short_ratio 2.65, funding +0.121, OI up 20.22% in 5 days). The fundamental case is valid; the crowd case argues against adding size here."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "LZJV short",
+    "why": "This is my own call, so I note the disagreement with myself only in the sense that the macro and micro views do not address crowding. Macro does not cover LZJV at all, and micro's long is high confidence on fundamentals alone. Neither addresses the 2.65 long_short_ratio cascade risk I see.",
+    "my_data_says": "long_short_ratio 2.65, funding_pct 0.121, oi_change_5d_pct 20.22, liquidation_cluster_usd 49.83 on the long side"
+   },
+   {
+    "analyst": "macro",
+    "trade": "WXTH long",
+    "why": "Macro's low-confidence long is a hedge against its credit short, and it is not supported by my data for WXTH, which I cannot see. Macro's own blind spot concedes it cannot see single-name flows behind WXTH. I have no WXTH crowd data, so I neither confirm nor refute it, but the call rests on an ISM read rather than WXTH-specific evidence.",
+    "my_data_says": "No WXTH perpetual or narrative data in my feed; cannot assess"
+   },
+   {
+    "analyst": "macro",
+    "trade": "GTHQ short",
+    "why": "Macro's front-end yield short is a rates view I cannot test with crowd data. I disagree with the sizing implied by holding a 692-share long while shorting it on macro grounds, since the desk is simultaneously long GTHQ. This is an internal portfolio conflict, not a data contradiction.",
+    "my_data_says": "No GTHQ perpetual data in my feed; the conflict is with the desk's own 692-share long position"
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "FXNM long",
+    "old_confidence": "low",
+    "new_confidence": "medium",
+    "reason": "Micro's high-confidence earnings beat and insider buying (five buys, $824K) corroborate a squeeze thesis; crowd shorts are still crowded, so I raise conviction but keep it below high because the downside-chase narrative is still building (mentions +16.7%)."
+   },
+   {
+    "trade": "LZJV short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Micro's fundamental long does not address crowding; the cascade risk from long_short_ratio 2.65 is unchanged, but I hold medium since the upside-chase narrative is still accelerating."
+   },
+   {
+    "trade": "TQQD long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro's high-confidence miss and insider selling add to the negative picture and make a squeeze harder to see, so I hold low; my TQQD long remains a contrarian bet against a strong trend (momentum_5d -24.9)."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether LZJV should be long (micro) or short (crowd)",
+   "who_is_right": "Micro is right on fundamentals: the largest EPS beat in the set, four insider buys, and five upward revisions are strong. Crowd is right on positioning: a 2.65 long_short_ratio with funding +0.121 and OI up 20.22% in 5 days carries a cascade risk that fundamentals do not offset in the near term. On a days horizon, crowding risk likely dominates, so I lean crowd, but micro's thesis is the stronger long-term case.",
+   "what_to_watch": "LZJV funding_pct and long_short_ratio on the next 8h funding print, and whether the liquidation_cluster_usd on the long side is tested; a drop in long_short_ratio toward 1.0 with no price break would resolve in micro's favor on the crowd side."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LZJV",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Crowd data shows a 2.65 long_short_ratio and funding +0.121 with OI up 20.22% in 5 days, so longs are crowded and a cascade is plausible if the upside-chase narrative fades (sentiment 0.576). Micro's earnings beat and insider buying are real but do not offset near-term crowding risk on a days horizon."
+   },
+   {
+    "symbol": "FXNM",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Crowd shorts are crowded (long_short_ratio 0.469, funding -0.163, liquidation cluster 57.96 on the short side), and micro's EPS beat with five insider buys ($824K) provides a fundamental catalyst for a squeeze. The downside-chase narrative (mentions +16.7%) is the risk, so size below standard."
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "Crowd short is crowded (long_short_ratio 0.407, funding -0.119, mentions +33.5%), so a squeeze is possible, but micro's EPS miss and five insider sales point the other way and momentum is strongly negative (-24.9). Low conviction; this is a contrarian bet with thin volume (19.39M) and should be sized small."
+   }
+  ]
+ },
+ "run": "crowd-r2-0006",
+ "task": "desk-days.t0006"
+}

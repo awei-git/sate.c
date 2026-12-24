@@ -1,0 +1,71 @@
+{
+  "value": {
+    "summary": "TTLX goes to micro's short: its EPS surprise deteriorated sharply, insiders sold, and consensus revisions point down, which outweighs the crowd's contrarian long and the quant buy signal. QCCC goes to the quant sell: both micro and crowd flipped to long on a squeeze thesis, but neither has a strong record and the fundamental miss is roughly unchanged, so the squeeze timing is uncertain. Both plans are sells only, which keeps cash high given the low conviction across the desk.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "TTLX",
+          "weight_pct": 13,
+          "size": "13% of nav",
+          "entry_method": "Market-on-close sell of about 13% of NAV (roughly 165 of 170 held shares) at today's close"
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "Re-evaluate if TTLX closes above the pre-trade price by more than 8% on a sustained basis, which would signal a snapback to close the remaining 1.4% position",
+          "target": "Exit the remaining holding on a further 10% decline or on a catalyst that confirms the earnings downgrade",
+          "what_invalidates": "A guidance raise, a reversal in consensus revisions, or evidence that the insider sales were routine or pre-scheduled would invalidate the short thesis"
+        },
+        "rationale": "Sharp EPS deterioration, insider selling, and downward revisions support trimming the position almost fully, despite the crowd's contrarian long and the quant buy."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.45,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "quant"
+        ],
+        "sell_leg": {
+          "symbol": "QCCC",
+          "weight_pct": 4,
+          "size": "4% of nav",
+          "entry_method": "Market-on-close sell of about 4% of NAV (roughly 44 of 53 held shares) at today's close"
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "Re-evaluate if QCCC rises more than 10% above the pre-trade close, which would indicate the squeeze the crowd expects is underway",
+          "target": "Trim the remaining position on a further 5% decline or when the quant score turns neutral",
+          "what_invalidates": "A sharp squeeze higher on news-driven volume, or a quant signal flip to buy, would invalidate the sell and argue for holding the remainder"
+        },
+        "rationale": "The quant sell signal is strong on broad coverage, while the analysts' squeeze case is timing-dependent and both have weak records, so trimming the existing position is the disciplined response."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "TTLX: crowd long against micro short",
+        "symbol": "TTLX",
+        "sided_with": "micro",
+        "ruling": "Surprise deteriorated from -6.01 to -14.75, consensus revisions are -6.25, and insiders sold $898K, a clear fundamental deterioration. Micro's record is 1 of 3, but this is a company-specific setup with multiple confirming signals. Crowd's long is low conviction and runs against 5-day momentum of -13.9, and the quant buy is not supported by the fundamental trend, so I take the short and reduce the existing 13.4% position.",
+        "desk_direction": "short"
+      },
+      {
+        "topic": "QCCC: crowd long against micro short",
+        "symbol": "QCCC",
+        "sided_with": "quant",
+        "ruling": "The quant sell score of -0.729 on 44 coverage is a systematic signal with broader coverage than either analyst's view. Micro and crowd both flipped to long, but micro's record is 1 of 3, crowd's is 1 of 4, and the squeeze case rests on timing the crowd's short positioning, which neither analyst can time. The miss is only marginally worse, so I side with the quant sell and trim the 4.8% position.",
+        "desk_direction": "short"
+      }
+    ]
+  },
+  "failure": null
+}

@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Company-level read only. Two same-day earnings misses (QCCC -13.04%, RWBQ -13.29%) come with same-day insider sell clusters and downward consensus revisions, so the signals agree on the downside. TTLX shows the reverse: an 8.73% beat, a 5-insider buy totalling 719, and a 8.99% upward consensus revision. Conviction is medium overall.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "RWBQ missed by -13.29% against a prior surprise of -5.75%, a strong miss with two consecutive misses. Four insiders sold 801 (thousand USD) on 2026-12-18, a significant cluster, and 7 analysts cut consensus EPS by -7.31%, which is meaningful. Earnings, insider, and consensus signals all point the same way on the same day. My two earlier RWBQ shorts scored as hits.",
+    "risk": "A rebound or positive guidance reversal after the miss. Invalidation: a daily close above the 2026-12-18 close on any day within the next 5 days, or a filing showing insider buying in the same window.",
+    "time_horizon": "weeks",
+    "target_return": "-5%"
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "QCCC missed by -13.04% after a prior miss of -9.04%, a strong miss with two consecutive misses. Four insiders sold 883 (thousand USD) on 2026-12-18, and 3 analysts cut consensus by -6.67%, which meets the threshold. My d2 QCCC short scored a miss, and the d3 QCCC long also missed, so I keep size modest.",
+    "risk": "Invalidation: a daily close above the 2026-12-18 close, or a new analyst upgrade from any of the 3 covering analysts within 5 days. Either would weaken the thesis.",
+    "time_horizon": "weeks",
+    "target_return": "-5%"
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "TTLX beat by 8.73% after a prior beat of 6.45%, two consecutive beats above the 5% strong threshold. Five insiders bought 719 (thousand USD) on 2026-12-18, the strongest insider signal under the thresholds, and consensus rose 8.99% across 3 analysts. My earlier TTLX long calls missed, so I size this as medium and not high, and I add to the existing 94-share position only if the thesis holds.",
+    "risk": "Invalidation: a daily close below the 2026-12-18 close, or any insider sale filing from the 5 buyers within 30 days (by 2027-01-17). Either would undercut the buying signal.",
+    "time_horizon": "weeks",
+    "target_return": "5%"
+   }
+  ],
+  "portfolio_concern": "The book has 94 shares of TTLX, which is the only long I can see, and I have no data on ZZPG's 70 shares. Adding TTLX raises long exposure to a name whose earlier long calls missed, while the two shorts depend on the same same-day earnings-and-insider pattern.",
+  "blind_spot": "I cannot see price action, sector flows, or ZZPG's earnings, insider, or analyst data. I also cannot see whether the same-day misses at QCCC and RWBQ already reflect in the price."
+ },
+ "run": "micro-r1-0023",
+ "task": "desk-days.t0023"
+}

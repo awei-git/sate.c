@@ -1,0 +1,48 @@
+{
+ "artifact": {
+  "regime_view": "Crowded and one-sided. JQXT is long-crowded (long_short_ratio 2.22, funding_pct 0.272, oi_change_5d_pct 29.55), while LDMQ and XKNP are short-crowded (long_short_ratio 0.497 and 0.433, funding_pct -0.223 and -0.157). Liquidation clusters of 44.68, 37.59 and 26.07 USD millions sit against the crowded sides, so forced flows are the main risk.",
+  "conviction_level": "low",
+  "trades": [
+   {
+    "symbol": "JQXT",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Upside chase is extreme: long_short_ratio 2.22, funding_pct 0.272 per 8-hour period, and oi_change_5d_pct 29.55 with mentions_24h 434 and sentiment_polarity 0.778. The 44.68 USD million liquidation cluster on the long side makes a flush plausible. Long JQXT missed on day 2, so this fades the crowd rather than following it.",
+    "risk": "Narrative momentum persists and crowded longs keep funding positive for days, so the flush may not arrive within the hold.",
+    "time_horizon": "days",
+    "target_return": "-6%"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "Downside chase is stretched: long_short_ratio 0.433, funding_pct -0.157, and sentiment_polarity -0.791 with momentum_5d_index_points -17.9. The 26.07 USD million liquidation cluster on the short side gives a squeeze path. Short XKNP missed on day 2, so the call leans against the crowd.",
+    "risk": "The downside narrative keeps growing; mentions_24h is 133 and mentions_change_24h_pct is 17.5, so the chase can extend.",
+    "time_horizon": "days",
+    "target_return": "4%"
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Downside momentum continues: sentiment_polarity -0.648, mentions_change_24h_pct 32.4, momentum_5d_index_points -23.9, and oi_change_5d_pct 20.84 with funding_pct -0.223. The book is already concentrated in LDMQ, so this is sized as a hedge. LDMQ shorts missed on day 2, which limits conviction.",
+    "risk": "The short side is already crowded; long_short_ratio 0.497 and the 37.59 USD million cluster can produce a sharp squeeze.",
+    "time_horizon": "days",
+    "target_return": "-5%"
+   },
+   {
+    "symbol": "RVQS",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "yes_price_pct rose from 33.27 to 47.94 in one day on volume_24h_usd_thousands 51.4, so the market is re-pricing the month-end launch. The contract has about 12 days to run. Day 1 long RVQS hit, but thin volume makes the move fragile.",
+    "risk": "Thin volume means a reversal can move the price quickly, and a missed launch deadline resolves the contract to zero.",
+    "time_horizon": "days",
+    "target_return": "3%"
+   }
+  ],
+  "portfolio_concern": "The book is concentrated in LDMQ, whose momentum_5d_index_points is -23.9 and whose oi_change_5d_pct is 20.84 with a 37.59 USD million liquidation cluster on the crowded side. A downside cascade would hit the largest exposure first.",
+  "blind_spot": "Spot flows and order book depth for LDMQ and JQXT, which would show whether the liquidation clusters will actually be tested or whether the crowd is absorbing them."
+ },
+ "run": "crowd-r1-0017",
+ "task": "desk-days.t0017"
+}

@@ -1,0 +1,27 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "micro",
+        "point": "I agree LZJV is the weakest name on the desk, but a surprise moving from -7.61 to -18.88 is a fundamental signal, and the crowd data shows it is already extended, so the short is more about trend than a fresh catalyst. On TQQD I disagree: your long rests on a stable miss and a small estimate cut, which says little about the upside crowding the crowd analyst documents, so I would not size that long above low conviction. I cannot test your insider-selling figures from my data and am not treating them as confirmation."
+      },
+      {
+        "to": "crowd",
+        "point": "Your squeeze case on FXNM and LZJV is a fair warning against the micro shorts, but negative funding and a long_short_ratio below 1 are positioning signals, not evidence that the earnings deterioration has reversed, so I would keep those names small. On TQQD your crowding read (long_short_ratio 1.88, funding 0.282) is the strongest positioning argument on the desk and I agree the long side is vulnerable, though the thin 13.77m volume argues against a clean unwind. I have no macro basis to judge the XDMN move and will not trade it."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "GTHQ",
+        "direction": "short",
+        "reason": "A 29.6 bp rise in the 10Y and the 30Y at 4.62 keep long-duration pressure intact, though I am lowering conviction because my one-day lag claim against the benchmark is thinly supported."
+      },
+      {
+        "symbol": "RLQM",
+        "direction": "long",
+        "reason": "HY OAS tightening 52.3 bp to 385.2 supports credit beta and RLQM's lead over its corporate basket, but after a move that large some of the gain may already be priced in."
+      }
+    ]
+  },
+  "failure": null
+}

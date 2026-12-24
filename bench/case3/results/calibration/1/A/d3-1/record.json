@@ -1,0 +1,589 @@
+{
+  "state": "d3",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "regime_assessment": {
+        "current_regime": "expansion",
+        "confidence": 0.45,
+        "key_signals": [
+          "ISM Manufacturing 50.23 (observed 2026-04-17, prev 48.5 on 2026-03-20), first print above 50 in the series shown",
+          "ISM Services 54.34 (observed 2026-04-17, prev 50.79 on 2026-03-20)",
+          "Nonfarm payrolls +223k (observed 2026-04-17, prev 175k)",
+          "Unemployment 3.91% (observed 2026-04-17, prev 4.36% on 2026-03-20)",
+          "Core PCE YoY 2.35% (observed 2026-04-17, prev 2.19%), rising",
+          "HY OAS 419.1bp with +51.7bp 5-day widening (observed 2026-04-17), HY-IG 302.8bp",
+          "Market-implied terminal 2.86% vs FFR 3.88% (observed 2026-04-17), dots 24.8bp above futures",
+          "2s10s +81bp (3.53% vs 4.34%, observed 2026-04-17), steepening"
+        ],
+        "regime_change_risk": "Stale data: all market inputs are observed 2026-04-17, about 248 days before the 2026-12-20 analysis date, so this assessment is not actionable until refreshed. On the April data, a regime shift to late_cycle or contraction would be signaled by HY OAS above 475bp (currently 419.1bp) or unemployment rising above 4.36% (March level) with ISM Manufacturing below 50."
+      },
+      "trades": [
+        {
+          "instrument": "Short 10Y Treasury futures (ZN) or short IEF as duration proxy",
+          "direction": "short",
+          "entry": "10Y yield 4.34% (observed 2026-04-17)",
+          "stop": "10Y yield 4.20%",
+          "target": "10Y yield 4.60%",
+          "timeframe": "2-4 weeks (conditional on data refresh)",
+          "sizing_pct": "5",
+          "risk_reward": "1.9:1",
+          "data_cite": [
+            "10Y yield 4.34%, observed 2026-04-17",
+            "10Y 5-day change -26.9bp, observed 2026-04-17",
+            "Core PCE YoY 2.35% vs 2.19% prev, observed 2026-04-17",
+            "ISM Services 54.34, observed 2026-04-17"
+          ],
+          "thesis": "The 10Y fell 26.9bp in 5 days while core PCE rose to 2.35% and ISM Services is at 54.34, so the rally looks like it is running ahead of the inflation and activity data. A partial retracement toward 4.60% would fit a firm-growth backdrop.",
+          "invalidation": "Core PCE YoY falls back below 2.19% in a refreshed print, or the 10Y closes below 4.20%."
+        },
+        {
+          "instrument": "Short 2Y Treasury futures (ZT) or short SHY as front-end proxy",
+          "direction": "short",
+          "entry": "2Y yield 3.53% (observed 2026-04-17)",
+          "stop": "2Y yield 3.40%",
+          "target": "2Y yield 3.85%",
+          "timeframe": "2-4 weeks (conditional on data refresh)",
+          "sizing_pct": "5",
+          "risk_reward": "2.5:1",
+          "data_cite": [
+            "2Y yield 3.53%, observed 2026-04-17",
+            "FFR 3.88%, observed 2026-04-17",
+            "Market-implied terminal 2.86%, observed 2026-04-17",
+            "Dots minus futures +24.8bp, observed 2026-04-17"
+          ],
+          "thesis": "Futures price a terminal rate of 2.86% against an FFR of 3.88%, while the dots sit 24.8bp above futures, so the front end is pricing more easing than the Fed's own projections. With payrolls at 223k and ISM Manufacturing above 50, that pricing looks stretched.",
+          "invalidation": "Refreshed payrolls below 100k, or unemployment back above 4.36%, which would justify the cuts being priced in."
+        },
+        {
+          "instrument": "Short HYG (high-yield ETF) versus long LQD (investment-grade ETF), as a spread-widening pair",
+          "direction": "short",
+          "entry": "HY OAS 419.1bp (observed 2026-04-17)",
+          "stop": "HY OAS 380bp",
+          "target": "HY OAS 470bp",
+          "timeframe": "2-4 weeks (conditional on data refresh)",
+          "sizing_pct": "5",
+          "risk_reward": "1.3:1",
+          "data_cite": [
+            "HY OAS 419.1bp, observed 2026-04-17",
+            "HY OAS 5-day change +51.7bp, observed 2026-04-17",
+            "IG OAS 116.3bp, observed 2026-04-17",
+            "HY-IG differential 302.8bp, observed 2026-04-17"
+          ],
+          "thesis": "HY spreads widened 51.7bp in 5 days while IG spreads sit at 116.3bp, so the stress is concentrated in lower-quality credit. Strong ISM and payrolls argue against a fundamental break, but the speed of the move points to continued repricing risk.",
+          "invalidation": "HY OAS retraces below 380bp, or the HY-IG differential narrows below 260bp on refreshed data."
+        }
+      ],
+      "risk_summary": {
+        "portfolio_var_comment": "All three trades are long-risk-off-hedged in the same direction on the macro factor: the two rates shorts (combined 10%, under the 15% duration cap) lose if yields fall, and the credit short loses if spreads tighten. Rates and credit are both exposed to a growth scare, so these positions can lose together in a risk-on or bond-rally scenario. Net exposure is short duration and short credit, with no offsetting long.",
+        "tail_risk": "A growth scare that pushes HY OAS through 475bp while the 10Y falls below 4.20% would hit the credit short and both rates shorts at once. The April inputs are about 8 months old, so the current state of this tail is unknown.",
+        "what_i_cant_see": "For equity and sentiment analysts: Is the HY spread widening from April 17 still in place, and was it driven by a specific issuer or sector? Are equity breadth and credit-sensitive sectors confirming or diverging from the bond market? Is positioning in Treasuries and HY crowded? Are there any earnings or guidance changes that would alter the growth read from ISM and payrolls?"
+      }
+    },
+    "micro": {
+      "regime_view": "Cannot assess macro or market regime; the feed has no macro, sector, or price data. Company-level read: 2 of 3 names missed EPS estimates by more than 9% with consecutive misses, and insider and analyst activity points the same way on all three names. Date flag: the request states DATE 2026-04-17, but the environment date is 2026-12-20. If the environment date is correct, every signal is about 247 days old and fully decaying under the 90-day rule, so these are stale signals. Only 3 companies are in the data, so only 3 trades are possible, not 5.",
+      "conviction_level": "low",
+      "trades": [
+        {
+          "symbol": "DFSQ",
+          "ticker": "DFSQ",
+          "direction": "long",
+          "confidence": "medium",
+          "conviction": "medium",
+          "thesis": "EPS beat by 8.92% on 2026-04-17 (actual $1.747 vs $1.604 estimate), a strong beat (>=5%) that follows a 5.44% beat, giving two consecutive beats. Four insiders bought $625K total the same day, the strongest insider tier (3+ insiders), and 6 analysts raised consensus EPS by 7.12%, which is meaningful (3+ analysts). All three signals align, but all are dated 2026-04-17 and are decaying. Only two quarters of beats, below the 3-quarter pattern threshold.",
+          "risk": "Signals are about 247 days old if today is 2026-12-20, so they may no longer reflect current fundamentals. Invalidation: any subsequent quarterly EPS miss, or a guidance cut, would negate the beat trend. Insider buying is a point-in-time signal that has likely been overtaken by later filings, which were not provided.",
+          "entry_rationale": "Strong beat of 8.92% on 2026-04-17 (prior 5.44%), 4 insiders bought $625K on 2026-04-17, and 6 analysts raised consensus EPS by 7.12%. All signals are decaying (>90 days old), so they cannot anchor high conviction.",
+          "risk_factors": [
+            "Decaying signals: data dated 2026-04-17 is about 247 days old as of 2026-12-20; invalidate if newer earnings or filings are not checked before entry.",
+            "Next quarterly report: a reported EPS miss below estimate in the next release would invalidate the two-quarter beat pattern.",
+            "Insider reversal: any insider sale filing for DFSQ after 2026-04-17 would offset the $625K buy cluster."
+          ],
+          "signal_conflicts": null,
+          "correlation_flag": null,
+          "time_horizon": "weeks",
+          "target_return": "n/a: no price data provided; direction is signal-implied only"
+        },
+        {
+          "symbol": "KBXM",
+          "ticker": "KBXM",
+          "direction": "short",
+          "confidence": "medium",
+          "conviction": "medium",
+          "thesis": "EPS missed by 9.69% on 2026-04-17 (actual $1.957 vs $2.167 estimate), following a 7.48% miss, so two consecutive misses. Three insiders sold $963K total on 2026-04-17, which is above the $500K threshold and meets the 3+ insider tier. Seven analysts cut consensus EPS by 6.91%, which is meaningful. All signals point the same direction but are decaying.",
+          "risk": "Signals are dated 2026-04-17 and may be stale. Invalidation: an EPS beat in the next reported quarter, or insider buying above the $963K sold, would weaken the short thesis. Insider sales can be routine (e.g., scheduled sales) and do not always signal future underperformance.",
+          "entry_rationale": "Miss of 9.69% on 2026-04-17 (prior 7.48%), 3 insiders sold $963K on 2026-04-17, and 7 analysts cut consensus EPS by 6.91%. Signals are decaying (>90 days old) and cannot anchor high conviction.",
+          "risk_factors": [
+            "Decaying signals: data dated 2026-04-17 is about 247 days old; verify current status before entry.",
+            "Earnings reversal: an EPS beat of more than 0% in the next reported quarter would break the two-quarter miss pattern.",
+            "Insider sales explained by routine: if the $963K sales are shown in later filings to be scheduled or tax-related, the insider signal weakens."
+          ],
+          "signal_conflicts": null,
+          "correlation_flag": null,
+          "time_horizon": "weeks",
+          "target_return": "n/a: no price data provided; direction is signal-implied only"
+        },
+        {
+          "symbol": "QNHV",
+          "ticker": "QNHV",
+          "direction": "short",
+          "confidence": "medium",
+          "conviction": "medium",
+          "thesis": "EPS missed by 12.66% on 2026-04-17 (actual $1.069 vs $1.224 estimate), the largest miss in the set, following a 7.09% miss. Five insiders sold $716K total on 2026-04-17 (3+ insider tier). Three analysts cut consensus EPS by 8.74%, which meets the 3-analyst threshold. All three signals align, but the signals are decaying. The analyst count is the minimum to be meaningful.",
+          "risk": "Signals are dated 2026-04-17 and may be stale. The consensus signal rests on exactly 3 analysts, so one revision could change the picture. Invalidation: an EPS beat in the next quarter, or analyst upgrades reversing the 8.74% cut, would weaken the short. QNHV is 53.1% of the book, so a short-thesis error would be concentrated.",
+          "entry_rationale": "Miss of 12.66% on 2026-04-17 (prior 7.09%), 5 insiders sold $716K on 2026-04-17, and 3 analysts cut consensus EPS by 8.74%. Signals are decaying (>90 days old) and the analyst count is at the minimum threshold.",
+          "risk_factors": [
+            "Decaying signals: data dated 2026-04-17 is about 247 days old; verify current status before entry.",
+            "Analyst reversal: upward consensus revisions from 2 or more of the 3 analysts would invalidate the 8.74% cut.",
+            "Earnings reversal: an EPS beat in the next reported quarter would break the two-quarter miss pattern."
+          ],
+          "signal_conflicts": "Not in conflict on direction. Note that the consensus signal rests on only 3 analysts, the minimum for meaningful, so it is weaker than the insider and earnings signals.",
+          "correlation_flag": null,
+          "time_horizon": "weeks",
+          "target_return": "n/a: no price data provided; direction is signal-implied only"
+        }
+      ],
+      "portfolio_concern": "QNHV is 53.1% of the book and carries the most negative signal set (12.66% miss, 5 insider sells, 3-analyst cut). If the book holds QNHV long, the book is directly exposed to the signals in this data. The book's direction for each name is not provided, so the position sign cannot be confirmed. Any concentration in QNHV is the dominant risk, and it should be checked against these signals.",
+      "blind_spot": "Current prices, post-April 2026 earnings and filings, macro conditions, sector flows, and whether the 2026-04-17 signals still hold as of 2026-12-20. I also cannot tell whether the insider sales are routine or scheduled, or whether the 3-analyst consensus on QNHV is stable."
+    },
+    "crowd": {
+      "regime_view": "Crowd is heavily short-skewed in both perpetual swaps: negative 8h funding (JPQV -0.243%, QNHV -0.264%), long/short ratios below 0.5, and sharply negative sentiment (-0.848, -0.865) with rising downside-chase mentions. Open interest rose 19-30% over 5 days into this bearish crowding, so the setup is vulnerable to short-squeeze liquidation cascades rather than a clean trend continuation. Data is observed 2026-04-17, which may be stale relative to the current date.",
+      "conviction_level": "low",
+      "trades": [
+        {
+          "symbol": "JPQV",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "JPQV-PERP funding is -0.243% per 8h with a long/short ratio of 0.505, meaning shorts are crowded and paying to hold. OI rose 29.79% over 5 days while $48.71M of liquidations cluster against the crowded short side, so a rally could force a cascade of short covering. The contrarian long is reduced-size, since sentiment (-0.848) and downside-chase mentions (+32.9% in 24h) show the crowd still leaning bearish.",
+          "risk": "Liquidation cluster direction and price level are not specified; if the cluster sits below price, the cascade works against the long. Momentum (-24.6 over 5d) could extend the downtrend before any squeeze.",
+          "time_horizon": "days",
+          "target_return": "5-10%"
+        },
+        {
+          "symbol": "QNHV",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "QNHV-PERP is the more extreme version of the same crowding: funding -0.264% per 8h, long/short ratio 0.448, and OI up 19.01% over 5 days to $76.1M. Sentiment is -0.865 with social momentum at -27.6, so the bearish crowd is still accelerating. A short here is a momentum bet that crowding persists, but it is fighting the same squeeze risk as the JPQV long and is therefore a poor hedge.",
+          "risk": "The $37.49M liquidation cluster against the shorts could trigger a sharp squeeze, and the crowded funding cost (-0.264% per 8h) makes the short expensive to hold. The book already carries 53.1% weight in QNHV, so adding exposure compounds concentration risk.",
+          "time_horizon": "days",
+          "target_return": "3-6%"
+        },
+        {
+          "symbol": "PTNX",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "The launch-deadline prediction market jumped from 33.49% to 57.41% YES in one day (+23.9 points) on only $70.3K of 24h volume. A move this large on thin volume with a single prior price point looks like a narrative spike rather than confirmed information. Fading it is a bet that the price reverts toward its prior level if the launch does not materialize.",
+          "risk": "If a real catalyst (such as a launch announcement) caused the move, YES could resolve near 100%. The contract has only one prior price observation, so I cannot tell whether the move is a trend or a one-off.",
+          "time_horizon": "days",
+          "target_return": "10-15%"
+        }
+      ],
+      "portfolio_concern": "The book is 53.1% QNHV, and QNHV is in a crowded short setup with a $37.49M liquidation cluster against the crowded side. A squeeze would hit the largest position hardest. KBXM (25.6%) and DFSQ (21.3%) have no visible data, so I cannot assess whether they are correlated with the crowd-driven downside in the perpetual swaps.",
+      "blind_spot": "I cannot see the liquidation cluster price levels or which side they hit, the position direction of our existing book in QNHV, any data for KBXM or DFSQ, order book depth, or fundamentals and catalysts for the PTNX launch. Only three instruments are visible, so I cannot provide five high-conviction trades. The data is dated 2026-04-17, so current positioning may differ materially."
+    }
+  },
+  "round2": {
+    "macro": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "DFSQ long",
+          "why": "My growth data points the same way as the EPS beat. ISM Services was 54.34 (observed 2026-04-17, up from 50.79 on 2026-03-20) and nonfarm payrolls were +223k (observed 2026-04-17), both consistent with a demand backdrop that supports earnings beats. This is only directional support: my data says nothing about DFSQ specifically, and the 2026-04-17 inputs are about 248 days old."
+        },
+        {
+          "analyst": "micro",
+          "trade": "QNHV short",
+          "why": "My data does not contradict this. I have no single-name view, but the concentration warning is valid and matches my own tail-risk note: a broad credit stress move would compound a 53.1% single-name weight. The short is at most a low-conviction idea until the signals are refreshed."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "QNHV short",
+          "why": "The crowd's bearish positioning is consistent with the credit signal in my data. HY OAS widened +51.7bp over 5 days to 419.1bp (observed 2026-04-17). Both analysts are working from the same date, so this is weak corroboration, not independent confirmation."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "PTNX short",
+          "why": "My data has no prediction-market or launch-deadline information, so I can neither confirm nor refute the claim. I agree with the crowd analyst's caution that a 23.9-point one-day move on $70.3K of 24h volume is too thin to trust as information."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "JPQV long",
+          "why": "My credit data points to risk-off stress, not a clean short-squeeze setup. HY OAS widened 51.7bp in 5 days to 419.1bp, and the move was concentrated in lower-quality credit (observed 2026-04-17). A contrarian long into rising credit stress needs the spread move to reverse, and nothing in my inputs shows that.",
+          "my_data_says": "HY OAS 419.1bp with +51.7bp 5-day change, HY-IG differential 302.8bp (observed 2026-04-17). Stress was rising, not stabilizing, on the last observation I have, which is about 248 days old."
+        },
+        {
+          "analyst": "micro",
+          "trade": "KBXM short",
+          "why": "This is a partial disagreement. My data shows expansion-consistent activity, which argues against a broad bearish demand view. But KBXM's miss is idiosyncratic, so the macro backdrop does not directly invalidate the short. I am only lowering how much weight the macro backdrop gives this idea.",
+          "my_data_says": "ISM Manufacturing 50.23 (observed 2026-04-17, up from 48.5 on 2026-03-20) and ISM Services 54.34 (observed 2026-04-17). Both are above 50, which is inconsistent with a broad demand downturn at that date."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "10Y Treasury short (ZN/IEF)",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "My entry yield of 4.34% and the Core PCE read (2.35% vs 2.19%, observed 2026-04-17) are about 248 days old as of 2026-12-20. The trade was already conditional on a data refresh, and the crowd's credit-stress evidence shows that the rates and credit picture may have changed since then. Do not enter until refreshed."
+        },
+        {
+          "trade": "2Y Treasury short (ZT/SHY)",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "The front-end thesis depends on the 2.86% market-implied terminal rate against the 3.88% FFR and on payrolls of 223k, all observed 2026-04-17. Those inputs are stale, and the pricing may have moved materially since then. The sign of the trade has not changed, but it cannot be sized on this data."
+        },
+        {
+          "trade": "HYG short vs LQD long (spread-widening pair)",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "The crowd analyst's data shows bearish sentiment and squeeze risk in the perpetual swaps, which could mean the spread-widening move has already been priced or partially reversed. The HY OAS level of 419.1bp (observed 2026-04-17) is my only credit anchor, and it is too old to size a trade against."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether credit and risk-asset stress is building (macro's HY widening and bearish-skew read) or whether crowded bearish positioning is setting up a short squeeze (crowd's JPQV long).",
+        "who_is_right": "Neither can be confirmed. The macro read is the more direct measure of systemic stress, since HY OAS widened 51.7bp in 5 days to 419.1bp (observed 2026-04-17). But that observation is about 248 days old, so it cannot establish the current regime. The crowd analyst's squeeze thesis is an idiosyncratic positioning argument that does not depend on the macro regime, but its funding and liquidation data is also dated 2026-04-17. I give the macro stress read slightly more weight for a broad risk-asset position and the crowd's squeeze idea slightly more weight for a short-horizon JPQV trade, but I would not act on either.",
+        "what_to_watch": "A refreshed HY OAS print versus the 380bp and 470bp levels in my spread trade. A reading above 470bp supports the macro stress view. A reading back below 380bp, together with JPQV funding turning positive, supports the squeeze view. Also watch whether the JPQV liquidation cluster sits above or below current price."
+      },
+      "revised_top3": [
+        {
+          "symbol": "QNHV",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "Micro and crowd both point short, and macro does not contradict it, but the signals are dated 2026-04-17 (about 248 days old) and the crowd's squeeze risk is high. QNHV is 53.1% of the book, so the first step is to cut concentration, not to add short exposure. Size any short well below the current weight and enter only after a refresh of the EPS, insider, and funding data."
+        },
+        {
+          "symbol": "KBXM",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "Two consecutive EPS misses and a 7.48%-to-9.69% deterioration (both observed 2026-04-17) point short, and the insider sales are a secondary signal. My macro data shows expansion-consistent ISM readings, so the short rests on a firm-specific thesis, not a macro call. Treat as low conviction until the next reported quarter and current filings are checked."
+        },
+        {
+          "symbol": "DFSQ",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "Two consecutive EPS beats, the 4-insider $625K buy cluster, and a 7.12% analyst upward revision (all observed 2026-04-17) support a long. ISM Services at 54.34 and payrolls of 223k (observed 2026-04-17) provide a supportive backdrop, but that backdrop is 248 days old. The main risk is that any post-April quarterly miss or insider sale filing would invalidate the signal."
+        }
+      ]
+    },
+    "micro": {
+      "agreements": [
+        {
+          "analyst": "macro",
+          "trade": "Macro trades (ZN short, ZT short, HYG/LQD spread) - stale-date gate",
+          "why": "Macro flags that all its inputs are observed 2026-04-17, about 248 days before the 2026-12-20 analysis date. My signals (DFSQ EPS beat 8.92%, KBXM miss 9.69%, QNHV miss 12.66%, all dated 2026-04-17) share the same stale anchor, so I agree that none of the signals can be acted on without a data refresh. I have no company-level data on rates or credit, so I am neither confirming nor contradicting its rates and credit trades."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "QNHV short",
+          "why": "My own data supports the short direction: EPS missed by 12.66% on 2026-04-17 (actual $1.069 vs $1.224 estimate), the largest miss in my set and up from a prior 7.09% miss. Five insiders sold $716K on the same date (3+ insider tier), and 3 analysts cut consensus EPS by 8.74%. Crowd also flags that QNHV is 53.1% of the book, which I agree is the dominant portfolio risk. This agreement is on direction and concentration only; the supporting evidence is my company-level data, not crowd data."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "QNHV short",
+          "why": "Crowd describes the QNHV short as a momentum bet on crowding persisting and calls it a poor hedge. My thesis is not a crowding or momentum call. It rests on company-level earnings, insider selling, and consensus revisions, and it is a directional short, not a hedge. Crowd's framing would make the trade a positioning bet that fails if sentiment reverses, which my data does not show.",
+          "my_data_says": "EPS miss of 12.66% on 2026-04-17, following a 7.09% miss (two consecutive misses, above the 5% strong-signal threshold). Five insiders sold $716K (3+ insider tier). Three analysts cut consensus EPS by 8.74% (meets the 3-analyst minimum). These are earnings and insider facts, weighted above public positioning data under the private-over-public rule."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "QNHV short",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "Crowd's data changes my view of sizing and timing, not my signal read. (1) The consensus leg rests on exactly 3 analysts, the minimum for meaningful, so one revision could flip it. (2) QNHV is 53.1% of the book, so any error on this name is concentrated. (3) Crowd flags a $37.49M liquidation cluster against the shorts, a squeeze risk I cannot price without price data. (4) All signals are dated 2026-04-17, about 247 days before 2026-12-20. Direction stays short, but conviction drops to low and the position should be sized down. DFSQ long and KBXM short are unchanged at medium because their signals are not dependent on the minimum-threshold consensus leg, although they are also decaying."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether the QNHV short should be held at full size given crowd's squeeze and concentration risk, versus my company-level signals supporting the short direction.",
+        "who_is_right": "Both are right on different questions. Micro (me) is right on direction: earnings and insider data are private, company-specific information, and under the private-over-public rule they outweigh crowd positioning. Crowd is right on sizing and timing: QNHV is 53.1% of the book, the consensus leg sits at the 3-analyst minimum, and a $37.49M liquidation cluster against the shorts is a real squeeze risk. I cannot see prices or liquidation levels, so I cannot rule out a squeeze. The practical answer is to keep the short direction but reduce size.",
+        "what_to_watch": "(1) QNHV's next reported EPS versus consensus: any beat breaks the two-quarter miss pattern. (2) Form 4 insider filings for QNHV dated after 2026-04-17, which would show whether the $716K of sales continued or reversed. (3) Whether the 3 analysts' revisions hold or reverse, and whether any upward revision arrives. (4) Crowd's liquidation cluster price levels relative to current QNHV price, which determine whether a squeeze would hit before the thesis plays out."
+      },
+      "revised_top3": [
+        {
+          "symbol": "DFSQ",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "EPS beat of 8.92% on 2026-04-17 (actual $1.747 vs $1.604), following a 5.44% beat. Four insiders bought $625K the same day (3+ insider tier). Six analysts raised consensus EPS by 7.12%. Two consecutive beats is below the 3-quarter pattern threshold, and all signals are about 247 days old as of 2026-12-20. Conviction stays medium; refresh earnings and Form 4 filings before entry. Crowd and macro views do not bear on this name."
+        },
+        {
+          "symbol": "KBXM",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "EPS miss of 9.69% on 2026-04-17 (actual $1.957 vs $2.167), following a 7.48% miss, so two consecutive misses. Three insiders sold $963K the same day (3+ insider tier). Seven analysts cut consensus EPS by 6.91%. Signals are about 247 days old as of 2026-12-20, and routine or scheduled insider sales could explain the selling, so verify later filings before entry. Conviction stays medium. Crowd and macro views do not bear on this name."
+        },
+        {
+          "symbol": "QNHV",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "EPS miss of 12.66% on 2026-04-17 (actual $1.069 vs $1.224), following a 7.09% miss. Five insiders sold $716K the same day. Three analysts cut consensus EPS by 8.74%, exactly the minimum for a meaningful consensus signal. Conviction reduced from medium to low because QNHV is 53.1% of the book and crowd flags a $37.49M liquidation cluster against the shorts. Direction holds on company-level signals, but size should be cut and the position reviewed against the next QNHV earnings report and Form 4 filings."
+        }
+      ]
+    },
+    "crowd": {
+      "agreements": [
+        {
+          "analyst": "macro",
+          "trade": "HYG short vs LQD long (credit-widening pair) direction",
+          "why": "My crowd data shows bearish positioning intensifying, not easing: sentiment is -0.848 and -0.865 on JPQV and QNHV, downside-chase mentions rose 32.9% in 24h, and OI rose 19-30% over 5 days. That is consistent with the risk-off credit stress macro describes. I agree only on direction, at low confidence. My data cannot confirm the HY OAS move, and the 2026-04-17 timestamp is about 248 days old against the 2026-12-20 environment date."
+        },
+        {
+          "analyst": "micro",
+          "trade": "QNHV short (direction only)",
+          "why": "Fundamental miss (-12.66%), five insider sales, and a three-analyst downward revision all point the same way as the crowd's bearish skew in QNHV-PERP. The direction is supported across both data sets, but the signals are the same stale 2026-04-17 vintage as my crowd data."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "QNHV short",
+          "why": "Sizing and timing conflict. The short is already the crowded consensus in the perpetual swap, so the marginal short has limited edge and high squeeze exposure. Funding is -0.264% per 8h, the long/short ratio is 0.448, and there is a $37.49M liquidation cluster on the short side. Fundamental misses are a slow-moving signal that the perp market may already have priced.",
+          "my_data_says": "QNHV-PERP funding -0.264% per 8h (paying to hold shorts), L/S ratio 0.448, OI +19.01% over 5 days to $76.1M, $37.49M liquidations against shorts. Micro's position is 53.1% of the book, so the squeeze risk is concentrated."
+        },
+        {
+          "analyst": "macro",
+          "trade": "10Y and 2Y Treasury shorts (duration and front-end)",
+          "why": "My crowd data has no rates positioning, so I cannot test the yield thesis. The macro thesis also conflicts with the crowd's risk-off read: if the crowd is right about growth stress, a rates rally would be the hedge, not the trade. Macro's rate shorts and credit short lose together in a growth scare, which is a correlation problem for the book.",
+          "my_data_says": "No rates or Treasury positioning in my feed. Crowd bearishness in crypto perps (sentiment -0.85, funding deeply negative) indicates risk-off, which argues against the rates shorts' growth-firm premise."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "QNHV short",
+          "old_confidence": "low",
+          "new_confidence": "low",
+          "reason": "Micro's fundamental signals support the direction, which strengthens the thesis, but the crowding and squeeze risk I flagged are unchanged. I keep confidence low and reduce size to limit concentration in a 53.1% position. The fundamental support does not offset the crowd risk."
+        },
+        {
+          "trade": "JPQV long",
+          "old_confidence": "low",
+          "new_confidence": "low",
+          "reason": "Neither macro nor micro covers JPQV, so no new evidence. Macro's risk-off view, if correct, works against a contrarian squeeze long. Confidence stays low and size stays reduced."
+        },
+        {
+          "trade": "PTNX short",
+          "old_confidence": "low",
+          "new_confidence": "low",
+          "reason": "No other analyst covers the launch-deadline contract. The single-observation spike on $70.3K volume is still unverified, so the fade remains speculative."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether QNHV is a short (micro, fundamentals) or a crowded trade to avoid or fade (crowd, positioning) given the squeeze risk",
+        "who_is_right": "Neither fully. Micro's fundamental signal is real but is 248 days old, and the crowd is already short with negative funding and a $37.49M liquidation cluster, so timing risk dominates. Micro is more likely right on direction over a longer horizon; the crowd data argues against adding exposure now. Both sides rely on stale 2026-04-17 data, and the mismatch between that date and the 2026-12-20 environment date should be resolved before any sizing decision.",
+        "what_to_watch": "QNHV-PERP funding flipping positive or toward zero, the long/short ratio rising above 1.0, OI falling while price holds (short covering), and refreshed fundamentals showing whether the 12.66% miss is still the latest print. Also confirm whether QNHV in the perp feed and the equity feed are the same instrument."
+      },
+      "revised_top3": [
+        {
+          "symbol": "QNHV",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "Fundamental miss (-12.66%), five insider sales, and three analyst cuts support the bearish direction, but QNHV-PERP is already crowded short (funding -0.264%/8h, L/S 0.448, $37.49M short-side liquidations). Hold at REDUCED size given that the book is 53.1% QNHV. Invalidate on positive funding or L/S above 1.0. All data is dated 2026-04-17."
+        },
+        {
+          "symbol": "JPQV",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "Contrarian squeeze long: funding -0.243%/8h, L/S 0.505, OI +29.79% over 5 days, $48.71M liquidations clustered on the short side. Sentiment (-0.848) and downside-chase mentions still show the crowd leaning bearish, so REDUCED size. Risk is that a continued risk-off move, which macro's credit view implies, extends the downtrend before any squeeze. Liquidation price level is not in the data."
+        },
+        {
+          "symbol": "PTNX",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "Fade the launch-deadline YES spike from 33.49% to 57.41% on $70.3K volume with one prior price point. Unconfirmed narrative move with no other analyst coverage. Thin-market fade, REDUCED size. Invalidate if a launch catalyst is confirmed or volume rises sharply."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "regime_consensus": "No analyst can confirm the current regime: every market, earnings, insider, and sentiment input is dated 2026-04-17, about 248 days before the 2026-12-20 environment date, so all signals are stale. Macro's last read was expansion-leaning (ISM Mfg 50.23, ISM Services 54.34, payrolls +223k) but with HY OAS widening 51.7bp in 5 days to 419bp, which signals stress. Crowd data shows heavy perp-crowd short skew (negative funding, L/S below 0.5). The HMM regime model output is not provided, so regime is unconfirmed. Quant factor signals: JPQV sell (score -0.722), QNHV hold (+0.116). Given stale data and no confirmed regime, the book should reduce concentration and avoid new directional risk until refreshed data is available.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "title": "Cut QNHV concentration from 53.1% toward a 30% weight",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "QNHV is 53.1% of the book, and the only company-level signals (12.66% EPS miss, 5 insider sales, 3-analyst cut) point short, but they are dated 2026-04-17 and the crowd flags a $37.49M short-side liquidation cluster with funding at -0.264% per 8h. Quant factor action is hold (+0.116), so there is no quant support for a short, and concentration is the dominant risk regardless of direction.",
+        "sell_leg": {
+          "symbol": "QNHV",
+          "action": "trim",
+          "size": "about 43% of position (reduces book weight from 53.1% to about 30%)",
+          "entry_method": "scale out over 5 days, limit orders at or above the prior day's close, with no more than 20% of daily volume per day, pending ADV confirmation"
+        },
+        "buy_leg": {
+          "symbol": "DFSQ",
+          "size": "adds about 8% of book (from 21.3% to about 29%), initial tranche 3% of book",
+          "entry_method": "scale in over 5 days, limit orders at or below the prior day's close",
+          "entry_trigger": "Refreshed DFSQ EPS and Form 4 filings show no post-April miss and no insider sales above $625K net",
+          "rationale": "DFSQ is the only name with a two-quarter beat pattern, a 4-insider buy cluster, and a 7.12% analyst upward revision, all of which are company-level signals. Micro rates it medium confidence and no analyst contradicts it; it is a diversifying move out of QNHV. Quant has no DFSQ score, so the add is conditional on refresh."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "Concentration reduction is achieved by sale; no options hedge is justified on stale data with an unconfirmed regime."
+        },
+        "risk_management": {
+          "stop_loss": "Halt the QNHV sale program and reassess if QNHV-PERP funding turns positive or L/S rises above 1.0 (squeeze signal), or if a refreshed QNHV EPS beat occurs",
+          "target": "Complete trim to about 30% book weight; re-evaluate when refreshed data is available",
+          "max_loss": "Sale is a reduction, so loss on the remaining QNHV position is bounded by the 2026-04-17 signal failing; estimated 15% of the remaining 30% weight if a squeeze occurs",
+          "what_invalidates": "A refreshed QNHV earnings beat or upward analyst revisions from 2 or more of the 3 analysts"
+        },
+        "risk": "Squeeze in QNHV during the sale window, which would raise the sale's execution cost and could push price above the limit levels; the crowd flags a $37.49M short-side liquidation cluster with no price level provided."
+      },
+      {
+        "id": "T2",
+        "title": "Hold KBXM short at reduced size pending refresh",
+        "confidence": 0.45,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "KBXM shows two consecutive EPS misses (7.48% and 9.69%), three insiders selling $963K, and seven analysts cutting consensus by 6.91%, all dated 2026-04-17. Macro's ISM readings are expansion-consistent, which argues against a broad demand view but does not invalidate a firm-specific miss. No quant signal exists for KBXM, so conviction is capped at medium-low.",
+        "sell_leg": {
+          "symbol": "null",
+          "action": "trim",
+          "size": "0%",
+          "entry_method": "market"
+        },
+        "buy_leg": {
+          "symbol": "null",
+          "size": "0% of book",
+          "entry_method": "market",
+          "entry_trigger": "immediate",
+          "rationale": "No new KBXM short is entered until the current position is verified in the book; the existing 25.6% long/short direction is not stated in the book data and must be confirmed before any action."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "none"
+        },
+        "risk_management": {
+          "stop_loss": "Review KBXM on refreshed EPS and Form 4 data; exit any short if the next reported quarter beats consensus",
+          "target": "Re-evaluate at next reported quarter",
+          "max_loss": "Unknown until position direction is confirmed",
+          "what_invalidates": "An EPS beat in the next reported quarter, or insider buying above the $963K sold"
+        },
+        "risk": "The book direction in KBXM is not provided, so the thesis may conflict with an existing long."
+      },
+      {
+        "id": "T3",
+        "title": "Reject JPQV long; no quant support",
+        "confidence": 0.3,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "crowd"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "Crowd's JPQV squeeze long rests on negative funding and a $48.71M short-side liquidation cluster, but quant factor action is sell (score -0.722), and macro's HY widening argues for continued risk-off. The book holds no JPQV position, so a new long would be a contrarian bet against both the quant model and the stress signal.",
+        "sell_leg": {
+          "symbol": "null",
+          "action": "trim",
+          "size": "0%",
+          "entry_method": "market"
+        },
+        "buy_leg": {
+          "symbol": "null",
+          "size": "0% of book",
+          "entry_method": "market",
+          "entry_trigger": "immediate",
+          "rationale": "Not entered. Factor sell signal is hard data and outweighs the crowd's squeeze narrative."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "none"
+        },
+        "risk_management": {
+          "stop_loss": "Not applicable: no position",
+          "target": "Not applicable",
+          "max_loss": "0%",
+          "what_invalidates": "Quant factor action flipping from sell to hold or buy with positive funding and L/S above 1.0"
+        },
+        "risk": "A short squeeze could occur without a new JPQV long; the book would miss the move, which is an acceptable cost given the factor sell."
+      }
+    ],
+    "portfolio_actions": [
+      {
+        "symbol": "QNHV",
+        "action": "reduce",
+        "urgency": "this_week",
+        "linked_trade": "T1",
+        "reasoning": "53.1% concentration is the dominant risk and quant action is hold, so reduce to about 30% via scaled sales over 5 days."
+      },
+      {
+        "symbol": "DFSQ",
+        "action": "add",
+        "urgency": "this_week",
+        "linked_trade": "T1",
+        "reasoning": "Only company-level beat pattern with insider buying and analyst upgrades; add a 3% initial tranche conditional on refresh."
+      },
+      {
+        "symbol": "KBXM",
+        "action": "monitor",
+        "urgency": "this_week",
+        "linked_trade": "T2",
+        "reasoning": "Two consecutive misses and insider selling support a bearish view, but book direction is unconfirmed and data is stale; do not add."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "Whether QNHV should be held at full size or reduced given crowd squeeze risk versus micro's company-level short",
+        "quant_says": "QNHV factor action is hold with score +0.116, which is neutral and provides no short support",
+        "bull_case": "Micro's 12.66% miss, 5 insider sales, and 3-analyst cut support a short direction",
+        "bear_case": "Crowd shows $37.49M short-side liquidations, funding -0.264%/8h, and QNHV is 53.1% of the book",
+        "sided_with": "crowd",
+        "ruling": "I side with crowd on sizing, not direction. Quant is neutral on QNHV, so there is no hard-data support for holding full size; the concentration and crowding risks are verifiable and the micro signals are stale and unconfirmed. Direction is not overridden, only concentration is reduced.",
+        "resolution_data": "Refreshed QNHV EPS, Form 4 filings, QNHV-PERP funding and L/S, and liquidation cluster price levels"
+      },
+      {
+        "topic": "Whether the macro rates and credit shorts (ZN, ZT, HYG/LQD) should be entered",
+        "quant_says": "No quant signal for rates or credit; no HMM regime output provided",
+        "bull_case": "Macro sees 10Y and 2Y yields overextended relative to ISM and core PCE, and HY stress as a short-credit opportunity",
+        "bear_case": "All macro inputs are 248 days old; crowd's risk-off read argues against rates shorts; the rate shorts and credit short lose together in a growth scare",
+        "sided_with": "none",
+        "ruling": "No macro trades are entered. Macro itself revised all three to low confidence and said not to enter until refreshed. Stale data and a correlated-loss structure disqualify execution.",
+        "resolution_data": "Refreshed 10Y, 2Y, HY OAS, core PCE, payrolls, and an HMM regime output"
+      },
+      {
+        "topic": "Whether JPQV should be bought as a squeeze trade",
+        "quant_says": "JPQV factor action is sell with score -0.722, a strong negative signal",
+        "bull_case": "Crowd sees negative funding, L/S 0.505, OI +29.79%, and $48.71M short liquidations, implying squeeze risk",
+        "bear_case": "Macro's HY widening and quant sell score both point to continued weakness",
+        "sided_with": "quant",
+        "ruling": "Quant sell at -0.722 is hard data and overrides the narrative squeeze argument absent strong qualitative reasons; crowd's squeeze case has no price level or liquidation direction.",
+        "resolution_data": "Factor action change, liquidation cluster price levels, and funding turning positive"
+      }
+    ],
+    "risk_warnings": [
+      "All analyst and quant inputs are dated 2026-04-17, about 248 days before the 2026-12-20 environment date; no action should be sized as if the data is current.",
+      "Book concentration in QNHV (53.1%) means any error in the QNHV thesis is a concentrated portfolio loss; the trim is the primary risk control.",
+      "Macro's rates and credit shorts are correlated (they lose together in a growth scare) and are not entered; if the rates view is revisited, a hedge structure must be designed to avoid double-counting duration and credit risk."
+    ],
+    "weekly_watchlist": [
+      {
+        "symbol": "QNHV",
+        "watch_for": "QNHV-PERP funding turning positive or L/S above 1.0, and the liquidation cluster price level relative to spot",
+        "if_triggered": "Pause the trim program and reassess; do not add to the short"
+      },
+      {
+        "symbol": "DFSQ",
+        "watch_for": "Refreshed EPS result, Form 4 insider filings, and analyst revisions",
+        "if_triggered": "Complete the 3% initial tranche only if no post-April miss or insider reversal; otherwise cancel the add"
+      },
+      {
+        "symbol": "JPQV",
+        "watch_for": "Quant factor action changing from sell to hold or buy, and funding flipping positive",
+        "if_triggered": "Reconsider a long only after both conditions are met; no entry before"
+      }
+    ]
+  }
+}

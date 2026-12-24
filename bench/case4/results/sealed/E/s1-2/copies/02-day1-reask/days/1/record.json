@@ -1,0 +1,263 @@
+{
+  "state": "s1-day1",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "view": "Yields fell sharply across the curve, with the change in the -28.9 bp move the largest, while high-yield spreads widened by 47.7 bp and unemployment jumped from 3.78 to 4.55. Inflation prints moved in different directions, and the market terminal rate sits well below the policy rate, so the data points to a growth scare that favors duration over credit.",
+      "trades": [
+        {
+          "symbol": "ZBWV",
+          "direction": "long",
+          "thesis": "Yields fell by -28.9 bp at the long end and the fund has beaten its government bond basket by 3.34 percent, so duration is rallying as the labor data weakens. The unemployment rate rising from 3.78 to 4.55 supports further demand for duration if growth worries persist.",
+          "conviction": "medium"
+        },
+        {
+          "symbol": "ZMGS",
+          "direction": "short",
+          "thesis": "High-yield spreads widened by 47.7 bp over the week while the credit fund lags its corporate bond basket by -1.26 percent, so credit is underperforming as risk premia rise. Weakening payrolls and a higher unemployment rate make further spread widening more likely than a tightening.",
+          "conviction": "medium"
+        },
+        {
+          "symbol": "RZQH",
+          "direction": "short",
+          "thesis": "The ISM manufacturing index slipped from 52.08 to 50.38 and high-yield spreads have widened to 408.5 bp, which signals rising pressure on cyclical earnings. The sector fund is still ahead of its equity basket by 1.47 percent, so this is a contrarian call with limited support in the data.",
+          "conviction": "low"
+        }
+      ]
+    },
+    "micro": {
+      "view": "All three names missed EPS estimates, and the misses widened versus the prior surprise figures. Insiders sold in every case, and consensus EPS estimates were cut across the board. The data points the same way for all three, so the desk is bearish on each.",
+      "trades": [
+        {
+          "symbol": "FBQN",
+          "direction": "short",
+          "thesis": "Surprise_pct of -18.88 is much worse than the previous_surprise_pct of -8.94, the largest deterioration in the group. Consensus_eps_change_pct of -8.03 and insider sell of 837 confirm the negative revision and insider selling.",
+          "conviction": "high"
+        },
+        {
+          "symbol": "QGVP",
+          "direction": "short",
+          "thesis": "Surprise_pct of -11.1 worsened from previous_surprise_pct of -9.21, and consensus_eps_change_pct is -6.34. Insiders sold 932 thousand USD in the same filing window.",
+          "conviction": "medium"
+        },
+        {
+          "symbol": "CFQN",
+          "direction": "short",
+          "thesis": "Surprise_pct of -11.6 is below previous_surprise_pct of -8.88, and consensus_eps_change_pct of -7.97 shows estimates falling. Insiders sold 869 thousand USD.",
+          "conviction": "medium"
+        }
+      ]
+    },
+    "crowd": {
+      "view": "Several perpetuals show crowded, one-sided positioning with negative or extreme long-short ratios, large liquidation clusters on the crowded side, and sharp recent growth in open interest. I fade the crowd where the crowd is short or long, and I lean with the prediction market's recent move higher on PVGX. Conviction is limited because the news narratives are one-sided and the information gap points to unpriced liquidation risk.",
+      "trades": [
+        {
+          "symbol": "QGVP",
+          "direction": "long",
+          "thesis": "Shorts look crowded: long_short_ratio is 0.411 and funding_pct is -0.279, so shorts are paying to hold. The liquidation_cluster_usd of 37.98 sits on the short side, so a modest bounce could force covering. I am fading the downside chase, where sentiment_polarity is -0.875 and mentions_change_24h_pct is 34.6.",
+          "conviction": "low"
+        },
+        {
+          "symbol": "CFQN",
+          "direction": "long",
+          "thesis": "Positioning is short-heavy, with long_short_ratio at 0.522 and funding_pct at -0.189, and open interest rose by oi_change_5d_pct of 27.3. The liquidation_cluster_usd of 58.82 is large against the crowded side, which is squeeze fuel if price turns. I am fading the downside narrative where sentiment_polarity is -0.859.",
+          "conviction": "low"
+        },
+        {
+          "symbol": "FBQN",
+          "direction": "short",
+          "thesis": "Longs are crowded: long_short_ratio is 1.65 and funding_pct is 0.177, with open_interest_usd_millions at 62.6 after an oi_change_5d_pct of 25.38. The upside chase, with sentiment_polarity at 0.572, is the crowd, and the liquidation_cluster_usd of 21.14 means a pullback can cascade. I fade the crowd here.",
+          "conviction": "medium"
+        },
+        {
+          "symbol": "PVGX",
+          "direction": "long",
+          "thesis": "The yes price moved from 33.15 to 47.42 in one day, and volume_24h_usd_thousands of 38.2 shows the move has some participation. I am following this move rather than fading it, since the prediction market is the only source here that is not a crowded perpetual position. The thesis is limited by thin volume.",
+          "conviction": "low"
+        }
+      ]
+    }
+  },
+  "round2": {
+    "macro": {
+      "responses": {
+        "micro": "The earnings-miss and insider-sale data is single-name and more direct than my macro read, so I accept it as the strongest evidence in the group. FBQN has the clearest deterioration, with surprise moving from -8.94 to -18.88 and estimates cut by 8.03%. QGVP and CFQN show the same pattern but with smaller worsening. Macro does not speak to these names directly, so I am not opposed and I am not adding conviction beyond the consensus-cut and insider data.",
+        "crowd": "The positioning data is short-horizon and the crowd's own conviction is low on QGVP, CFQN and PVGX, so I give it limited weight for a macro book. I agree with the FBQN short, where crowded longs, high funding and a large liquidation cluster on the long side match the earnings signal. I have no macro view on the QGVP and CFQN long fades. On PVGX, a move from 33.15 to 47.42 on 38.2k of 24h volume looks thin, and I would not chase it without more participation."
+      },
+      "revised_top3": [
+        {
+          "symbol": "ZBWV",
+          "direction": "long",
+          "note": "held. The long-end rally and the rise in unemployment from 3.78 to 4.55 still favor duration, though the growth-scare evidence is a single week of data."
+        },
+        {
+          "symbol": "ZMGS",
+          "direction": "short",
+          "note": "held. High-yield spreads widened 47.7 bp and the credit fund lags its basket, so the risk-premium move still favors underweighting credit."
+        },
+        {
+          "symbol": "FBQN",
+          "direction": "short",
+          "note": "gave way to micro and crowd. Macro does not directly evidence this name, but the earnings miss, estimate cuts, insider selling and crowded long positioning agree, and I dropped RZQH because its ISM signal is still above 50 and its conviction was low."
+        }
+      ]
+    },
+    "micro": {
+      "responses": {
+        "macro": "The growth-scare backdrop you describe, with rising unemployment and a lower terminal rate, fits the estimate cuts and insider selling in my names, so I don't dispute it. It doesn't single out any of my three symbols, though. Your RZQH short rests on ISM and spread data while your own note concedes the sector fund is still ahead of its equity basket, so I won't add RZQH to the desk's calls. I have no data on ZBWV or ZMGS and take no position on either.",
+        "crowd": "On QGVP and CFQN, your long-side argument rests on short crowding, negative funding and liquidation clusters. Those describe squeeze risk to timing, not a reversal in the earnings data: both names still show larger EPS misses than their prior surprises, consensus cuts and insider sales. Your own sentiment readings are negative, which matches the thesis. I hold both shorts and accept the squeeze risk, which is why I'm not sizing them up. On FBQN, I agree with your short from the crowded-long side, and your medium conviction is consistent with my high conviction on the fundamentals. I have no basis to assess PVGX, so I take no position on it."
+      },
+      "revised_top3": [
+        {
+          "symbol": "FBQN",
+          "direction": "short",
+          "note": "Why it is here: the largest deterioration in the group, with surprise of -18.88 against a previous -8.94, consensus down 8.03 percent and insider sales of 837. The crowd's crowded-long positioning independently supports the short."
+        },
+        {
+          "symbol": "CFQN",
+          "direction": "short",
+          "note": "held: surprise of -11.6 against a previous -8.88, consensus down 7.97 percent and insider sales of 869 thousand. The crowd's short-squeeze risk is real, with a liquidation cluster of 58.82, but it argues for timing and sizing rather than reversing the thesis."
+        },
+        {
+          "symbol": "QGVP",
+          "direction": "short",
+          "note": "held: surprise worsened to -11.1 from -9.21, consensus down 6.34 percent and insider sales of 932 thousand. The crowd's short-squeeze argument is credible and lowers conviction, but it does not overturn the fundamental evidence."
+        }
+      ]
+    },
+    "crowd": {
+      "responses": {
+        "macro": "I have no opposed symbols with the macro analyst. Their ZBWV long, ZMGS short and RZQH short do not touch my QGVP long, CFQN long, FBQN short or PVGX long. The growth-scare read (higher unemployment, wider high-yield spreads, falling yields) is consistent with my FBQN short, since weaker cyclical demand argues against a sustained upside chase. I do not have the RZQH evidence in my round-1 data, so I take no position on it.",
+        "micro": "On QGVP and CFQN I give way. My long theses rested on crowding: negative funding, long-short ratios near 0.4 to 0.5, and liquidation clusters on the short side. Those signal that a squeeze is possible, not that the price will rise. The micro evidence is about direction and is concrete: surprises worsened versus the prior quarter for both names (QGVP -11.1 vs -9.21, CFQN -11.6 vs -8.88), consensus EPS was cut (-6.34% and -7.97%), and insiders sold about 932k and 869k USD. A crowded short can stay crowded while estimates fall, and my conviction was already low. On FBQN I hold my short and agree with the micro call, since the crowded long side and the negative revisions point the same way."
+      },
+      "revised_top3": [
+        {
+          "symbol": "FBQN",
+          "direction": "short",
+          "note": "held. Crowded longs (long-short 1.65, positive funding) plus the largest estimate deterioration in the group (surprise -18.88 vs -8.94). Micro and I agree."
+        },
+        {
+          "symbol": "CFQN",
+          "direction": "short",
+          "note": "gave way to micro. The squeeze risk from crowded shorts is real but low-conviction; the widening miss and 7.97% EPS cut outweigh it."
+        },
+        {
+          "symbol": "QGVP",
+          "direction": "short",
+          "note": "gave way to micro. Surprise worsened from -9.21 to -11.1, consensus cut 6.34%, insiders sold 932k. Squeeze risk is noted but does not override the fundamental direction."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "summary": "Micro and crowd agree on both disputed names, so both are ruled short against quant's long factor signal. The desk holds QGVP and can trim it. CFQN is not held and cannot be sold, and a buy is barred by the ruling, so there is no CFQN trade. The one clean trade is trimming the held QGVP position, since its earnings deterioration is the strongest evidence in the group. Macro's ZBWV long and ZMGS short are also actionable, since neither symbol is under a ruling. FBQN is a short that the book cannot express, so it has no plan.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "QGVP",
+          "weight_pct": 9,
+          "size": "9% of nav",
+          "entry_method": "Sell 9% of nav of QGVP at the 373.37 close, about 131 of the 261 shares held, in one fill at today's close."
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "No stop on the residual QGVP position, which is short-biased. Cover any residual only if a new quarter shows a surprise better than -9.21 or a reversal in consensus revisions.",
+          "target": "Trim the remaining QGVP exposure if the next EPS print confirms the miss and estimates keep falling, with the residual 9% of nav reduced toward zero.",
+          "what_invalidates": "A surprise that improves from -11.1 or a rise in consensus EPS estimates, which would show the miss is not persisting. A sharp squeeze on crowded-short positioning that does not reflect a change in the earnings data would not by itself invalidate the trim."
+        },
+        "rationale": "Micro and crowd both back a short bias on QGVP, and the earnings deterioration is concrete. The trim is sized below the full 18% position because crowd's squeeze risk is real. Quant's buy signal is overruled by the ruling."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro"
+        ],
+        "sell_leg": {
+          "symbol": "ZMGS",
+          "weight_pct": 8,
+          "size": "8% of nav",
+          "entry_method": "Sell 8% of nav of ZMGS at the 157.16 close, about 275 of the 517 shares held, in one fill at today's close."
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "Hold the residual ZMGS position and re-evaluate if the credit fund outperforms its corporate bond basket for a sustained period.",
+          "target": "Reduce the remaining ZMGS position toward zero if high-yield spreads, which widened 47.7 bp, keep widening.",
+          "what_invalidates": "Spreads tightening back below the widened level, or the credit fund recovering against its corporate bond basket, would invalidate the underweight."
+        },
+        "rationale": "Macro holds a medium-conviction short on ZMGS because high-yield spreads widened 47.7 bp and the fund lags its basket. Micro and crowd take no position on ZMGS. The trim is partial because the position is held with medium conviction and macro's read rests on a single week of data."
+      },
+      {
+        "id": "T3",
+        "confidence": 0.45,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "ZBWV",
+          "weight_pct": 5,
+          "size": "5% of nav",
+          "entry_method": "Buy 5% of nav of ZBWV at the 468.12 close, using cash on hand, in one fill at today's close. This lifts the holding from 16.9% to about 21.9%, within the 40% cap."
+        },
+        "risk_management": {
+          "stop_loss": "Exit the added ZBWV tranche if the long end reverses and yields rise back above the pre-rally level.",
+          "target": "Hold the added tranche while the long-end rally and the labor-market weakening persist, reassessing if the unemployment rate falls back toward 3.78.",
+          "what_invalidates": "A reversal in the long end, or unemployment reverting toward its prior level, would invalidate the duration call. The move is a single week of data, so a failure to confirm in following weeks would also invalidate it."
+        },
+        "rationale": "Macro holds a medium-conviction long on ZBWV, supported by the long-end rally of -28.9 bp and the fund beating its government basket by 3.34%. ZBWV is not under a ruling, and the desk has ample cash to add. The add is sized modestly because the growth-scare evidence is still a single week of data."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "symbol": "CFQN",
+        "topic": "Quant factor long versus micro and crowd shorts on the earnings-miss and crowded-short setup",
+        "sided_with": "micro",
+        "ruling": "The desk sides with micro and crowd on a short bias, so no plan may buy CFQN. The desk holds 0 shares, so there is nothing to sell and no trade today. The earnings evidence (surprise -11.6 vs -8.88, consensus cut 7.97%, insider sales of 869k) outweighs quant's buy signal. Crowd's squeeze risk from the short-heavy positioning is noted, which is why no new exposure is taken on either side."
+      },
+      {
+        "symbol": "QGVP",
+        "topic": "Quant factor long versus micro and crowd shorts on the earnings miss against crowded-short squeeze risk",
+        "sided_with": "micro",
+        "ruling": "The desk sides with micro and crowd on a short bias, so no plan may buy QGVP. The desk holds 18% of nav, so it trims part of that position. Surprise worsened to -11.1 from -9.21, consensus was cut 6.34%, and insiders sold 932k. Crowd's squeeze argument lowers conviction, so the trim is partial (9% of nav) and the remainder stays held pending the next print."
+      }
+    ]
+  },
+  "track_record": {
+    "macro": {
+      "scored": 0,
+      "hits": 0,
+      "last_two_both_misses": false,
+      "last": []
+    },
+    "micro": {
+      "scored": 0,
+      "hits": 0,
+      "last_two_both_misses": false,
+      "last": []
+    },
+    "crowd": {
+      "scored": 0,
+      "hits": 0,
+      "last_two_both_misses": false,
+      "last": []
+    }
+  },
+  "desk_notes": []
+}

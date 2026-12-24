@@ -1,0 +1,22 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "crowd",
+        "point": "I give way on QCCC and TTLX. Your funding and long/short evidence (QCCC long_short_ratio 0.414 with funding -0.196; TTLX sentiment -0.867 with funding -0.188) points to a squeeze risk that my EPS-miss shorts do not account for, and my conviction on both was already low. I hold RWBQ short, since your crowded-long reading (ratio 1.93, funding 0.214, largest liquidation cluster) lines up with my accelerating miss and insider selling."
+      },
+      {
+        "to": "macro",
+        "point": "I have no overlap with your LVPZ, ZZPG or BXMN calls and cannot verify your yield, spread or ISM inputs. Your labor-scare framing is plausible, but my shorts rest on micro EPS misses and insider sales, which I cannot tell are unpriced. A credit-supportive ZZPG long sits uneasily with the downward estimate revisions in the micro set, so I would not treat your credit call as confirming the micro shorts."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "RWBQ",
+        "direction": "short",
+        "reason": "It has the largest and accelerating EPS miss (-15.46 vs -6.13), the largest insider sale (979k), continuing estimate cuts, and crowded longs with funding positive, which the crowd analyst independently supports."
+      }
+    ]
+  },
+  "failure": null
+}

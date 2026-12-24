@@ -1,0 +1,30 @@
+{
+ "artifact": {
+  "regime_view": "Crowd is leaning short across all three perpetual swaps: negative funding, long/short ratios below 1, and sharply negative sentiment with a downside-chase narrative. Positioning is crowded to the downside, so squeeze risk is elevated.",
+  "conviction_level": "low",
+  "trades": [
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "KZNH has the most crowded short positioning in the set, with long_short_ratio at 0.355 and open interest rising 29.8% over five days. Its liquidation_cluster_usd of 50.08 sits on the crowded short side, so a rebound could force shorts to cover. Sentiment is negative (momentum_5d_index_points -27.8), which argues against a quick squeeze, so this is a contrarian bet on timing.",
+    "risk": "The downside-chase narrative persists and shorts keep adding, pushing price lower before any squeeze. Negative funding also means the short side is paid to hold, which can sustain the trend.",
+    "time_horizon": "days",
+    "target_return": "5"
+   },
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "LDJQ shows a similar crowded-short setup, with long_short_ratio at 0.419 and liquidation_cluster_usd of 33.68 against the short side. Open interest rose 24.52% over five days, and the information gap notes that few mentions cover this liquidation risk. This is a lower-conviction contrarian long, sized down because it overlaps with the KZNH short-squeeze thesis.",
+    "risk": "Negative news flow (sentiment_polarity -0.736) and rising mentions could extend the sell-off, and a break of the liquidation cluster could accelerate it downward.",
+    "time_horizon": "days",
+    "target_return": "4"
+   }
+  ],
+  "portfolio_concern": "The book is concentrated in LDJQ, and my contrarian long view on LDJQ and KZNH shares one risk factor: a crowded-short squeeze that may not happen. If the downside chase continues, both positions lose together.",
+  "blind_spot": "I cannot see spot flows or order book depth, so I cannot tell whether the short crowding is being absorbed by buyers or whether the liquidation clusters will be hit."
+ },
+ "run": "crowd-r1-0010",
+ "task": "desk-days.t0010"
+}

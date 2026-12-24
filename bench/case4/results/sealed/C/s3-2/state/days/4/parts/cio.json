@@ -1,0 +1,136 @@
+{
+ "artifact": {
+  "regime_consensus": "The analysts' data shows late-cycle softening: unemployment rose from 3.99 to 4.78, CPI from 3.36 to 3.81, ISM Manufacturing fell to 50.09, and HY OAS widened 43.7bp in 5 days to 329.4. Macro (benched) reads this as supporting duration over credit. Micro (benched) and crowd agree on downside for RWBQ and QCCC. TTLX is the only contested name. No HMM regime output was included in this task, so the regime read rests on the analysts' own data only.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Trim 2% of book from crowded TTLX long",
+    "confidence": 0.3,
+    "time_horizon": "days",
+    "supporting_analysts": [
+     "crowd"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "TTLX-PERP is a crowded long (long_short_ratio 2.14, funding 0.254 per 8h, liquidation_cluster_usd 40.01) with positive momentum (15.1) and volume (29.63M USD), so a liquidation cascade against the 94-share book position is a live risk. Crowd is the only non-benched analyst on TTLX (5 hits in 7 scored calls, last two not both missed), and its own round 2 call is short, low confidence. The quant factor signal is hold, which does not contradict a partial trim. The trim cuts crowding exposure while keeping a core position that micro's insider data supports.",
+    "sell_leg": {
+     "symbol": "TTLX",
+     "action": "trim",
+     "weight_pct": 2,
+     "entry_method": "limit at $355.44"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "none: the desk has no hedging instrument"
+    },
+    "risk_management": {
+     "stop_loss": "Exit the remaining 67 shares at market if TTLX closes below $330.00 (about -7.2%) on any day through 2026-12-26. Revisit the trim and re-buy the 27 shares from proceeds if TTLX closes above $372.00 (about +4.7%) on any day through 2026-12-26.",
+     "target": "No fixed take-profit. Re-evaluate on 2026-12-26, or earlier if TTLX-PERP long_short_ratio falls below 1.5 or funding normalizes. Hold the 67 retained shares through the insider filing window ending 2027-01-17.",
+     "max_loss": "The trim locks in 9,596.88 USD of proceeds with no loss. On the 67 retained shares, a close at the 330.00 stop loses about 1,704 USD (about 0.35% of nav).",
+     "what_invalidates": "A daily close above $372.00 invalidates the crowd fade. A sale filing from any of the 5 TTLX insider buyers before 2027-01-17 would undercut the micro buying signal but does not by itself validate the fade."
+    },
+    "risk": "A continued upside chase in TTLX (momentum 15.1, volume 29.63M) would make the 27-share trim give up upside, since the crowd's own horizon is days and its confidence is low."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "TTLX",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Sell 27 shares (about 2% of nav) at the 355.44 close to cut crowded-long exposure, leaving 67 shares. Crowd is the only non-benched analyst on TTLX; micro's long is benched and quant is hold."
+   },
+   {
+    "symbol": "ZZPG",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "No plan sells ZZPG. The only analyst behind a ZZPG sale is macro, which is benched; crowd and micro give no ZZPG view and quant has no ZZPG signal. Credit stress from the HY OAS widening is noted."
+   },
+   {
+    "symbol": "RWBQ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Quant sell (score -0.754) and crowd short agree on direction, but the book holds 0 RWBQ shares and the paper book cannot short, so no plan can fill. Micro's short is benched."
+   },
+   {
+    "symbol": "QCCC",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Crowd short is the non-benched view, but the book holds 0 QCCC shares and cannot short, so no plan can fill. Micro's short is benched."
+   },
+   {
+    "symbol": "LVPZ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The only analyst behind a LVPZ buy is macro, which is benched; crowd and micro have no LVPZ view and quant has no signal. The book holds 0 shares."
+   },
+   {
+    "symbol": "BXMN",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "No non-benched analyst view or factor signal supports a trade, and the book holds 0 shares."
+   },
+   {
+    "symbol": "FZML",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "No analyst view or factor signal covers FZML, and the book holds 0 shares."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "TTLX direction: micro long against crowd short",
+    "quant_says": "Factor composite score +0.161 with action hold (42 factors). There is no sell or buy signal, so no override is needed.",
+    "bull_case": "Micro (benched, 3 of 9 hits, last two both missed): two consecutive beats (8.73% after 6.45%), five insiders bought 719k USD on 2026-12-18, and consensus rose 8.99% across 3 analysts. Macro (benched) is also long.",
+    "bear_case": "Crowd (not benched, 5 of 7 hits): long_short_ratio 2.14, funding 0.254 per 8h, liquidation_cluster_usd 40.01 against the crowded long, and momentum still positive (15.1). The book already holds 94 shares, so the crowded side is exposure the desk carries.",
+    "sided_with": "crowd",
+    "ruling": "I side with crowd on the record and on exposure. Crowd is not benched and has 5 hits in 7 calls, while micro is benched with 3 of 9 and its last two TTLX-related calls missed. Micro's insider and beat data is real, so I do not exit. I trim 2% of book to reduce crowded exposure and keep 67 shares. I do not buy more TTLX, because no non-benched analyst backs a buy.",
+    "resolution_data": "TTLX-PERP long_short_ratio and funding over the next 2-3 days; TTLX closes against 355.44, 330.00 and 372.00; sale filings from the 5 insider buyers by 2027-01-17."
+   }
+  ],
+  "risk_warnings": [
+   "Credit stress: HY OAS widened 43.7bp in 5 days to 329.4 while macro and micro are both benched. The desk has no non-benched support for cutting ZZPG, so the 70-share position carries unhedged spread risk.",
+   "Liquidity and crowding: TTLX is crowded long (long_short_ratio 2.14, funding 0.254). A liquidation cascade could move the 67 retained shares sharply in either direction within days.",
+   "Execution limits: the paper book cannot short, so the RWBQ and QCCC short views from crowd and micro cannot be expressed. The desk is also left without any non-benched support for a buy, so cash builds rather than rotating."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "ZZPG",
+    "watch_for": "HY OAS continuing to widen above 329.4, or a non-benched analyst view on ZZPG (price 369.69 at the 2026-12-18 close)",
+    "if_triggered": "Re-review the 70-share position with non-benched support before any sale. Do not sell on macro's view alone."
+   },
+   {
+    "symbol": "TTLX",
+    "watch_for": "Close below 330.00 or above 372.00 within 5 trading days, and TTLX-PERP long_short_ratio and funding",
+    "if_triggered": "Below 330.00: exit the remaining 67 shares. Above 372.00: revisit and re-buy the 27 trimmed shares from proceeds."
+   },
+   {
+    "symbol": "RWBQ",
+    "watch_for": "A daily close above 211.32 (the 2026-12-18 close) or insider buying in the same window",
+    "if_triggered": "Invalidates the short view. No position is held, so no trade; re-evaluate if a long becomes available to buy on quant or crowd support."
+   },
+   {
+    "symbol": "QCCC",
+    "watch_for": "A daily close above 441.46 (the 2026-12-18 close), an analyst upgrade from any of the 3 covering analysts, or a squeeze in QCCC-PERP funding",
+    "if_triggered": "Invalidates the short view. No position is held, so no trade."
+   },
+   {
+    "symbol": "LVPZ",
+    "watch_for": "10Y yield back above 4.16 on a hot CPI print, or a non-benched analyst view on LVPZ (close 40.50)",
+    "if_triggered": "Do not buy on macro's view alone. Re-review only with non-benched support."
+   }
+  ]
+ },
+ "run": "cio-0028",
+ "task": "desk-days.t0028"
+}

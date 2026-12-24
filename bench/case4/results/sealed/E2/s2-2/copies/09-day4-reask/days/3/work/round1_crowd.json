@@ -1,0 +1,55 @@
+{
+  "value": {
+    "view": "All three perpetual swaps show the same crowded upside chase, with long-short ratios well above one and large liquidation clusters on the long side, so the risk is a flush lower rather than continuation. The Zemaloqi deadline contract has jumped sharply and is priced as near-coin-flip, so I see little edge there and lean short with low conviction. My calls are short on all four names, with conviction strongest where the crowding is most extreme.",
+    "trades": [
+      {
+        "symbol": "KZNH",
+        "direction": "short",
+        "thesis": "The most crowded book in the set: long_short_ratio is 2.76 against a liquidation_cluster_usd of 44.36 on the crowded side, with funding_pct at 0.186 and oi_change_5d_pct at 23.95 showing leverage built up fast. Mentions rose 37.4 percent in 24 hours on a upside chase narrative, which is the setup where a squeeze in the other direction tends to start.",
+        "evidence": [
+          2.76,
+          44.36,
+          0.186,
+          23.95
+        ],
+        "conviction": "high"
+      },
+      {
+        "symbol": "CZLQ",
+        "direction": "short",
+        "thesis": "Sentiment_polarity of 0.848 is the most one-sided reading in the set, and liquidation_cluster_usd of 54.21 is the largest cluster, both against the crowded longs. With long_short_ratio at 1.78 and oi_change_5d_pct at 23.53 on only open_interest_usd_millions of 18.4, a thin book with heavy long positioning is vulnerable to a sharp reversal.",
+        "evidence": [
+          0.848,
+          54.21,
+          1.78,
+          23.53
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "LDJQ",
+        "direction": "short",
+        "thesis": "Long_short_ratio of 1.72 and funding_pct of 0.187 show longs paying up to stay in the trade, and liquidation_cluster_usd of 50.2 sits on that same crowded side. Mentions_change_24h_pct of 23.7 with sentiment_polarity of 0.589 suggests the narrative is still building, so the squeeze may come later than the other two names.",
+        "evidence": [
+          1.72,
+          0.187,
+          50.2,
+          23.7
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "ZMLQ",
+        "direction": "short",
+        "thesis": "The yes_price_pct jumped from 36.74 to 63.75 in one day on only volume_24h_usd_thousands of 55.8, so the move looks momentum-driven and thinly traded. Launch deadlines frequently slip, and the information_gap for this market is unresolved, so I lean toward the yes side being overpriced, but with little conviction.",
+        "evidence": [
+          63.75,
+          36.74,
+          55.8
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "Positioning is lopsided in all three perpetual swaps. TQQD is crowded long (long_short_ratio 1.88, funding_pct 0.282, liquidation_cluster_usd 56.36) and FXNM and LZJV are crowded short with negative funding, so I am fading the chases. XDMN has no crowded positioning in the data, so I stand aside there. My recent record is mixed, so I am keeping conviction low to medium.",
+  "trades": [
+   {
+    "symbol": "TQQD",
+    "direction": "short",
+    "thesis": "Crowded long: long_short_ratio 1.88 with funding_pct 0.282 and liquidation_cluster_usd 56.36 on the long side, while the upside chase has sentiment_polarity 0.809. Fading the chase leaves the large long liquidation cluster exposed if price turns.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "FXNM",
+    "direction": "long",
+    "thesis": "Crowded short: long_short_ratio 0.482 and funding_pct -0.175 with liquidation_cluster_usd 25.91 against the shorts, and the downside chase has sentiment_polarity -0.585. Fading the chase makes a squeeze possible, but my last FXNM long missed, so conviction is low.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "long",
+    "thesis": "Crowded short: long_short_ratio 0.384 and funding_pct -0.211 with liquidation_cluster_usd 27.17, while sentiment_polarity -0.643 shows a downside chase. The data is consistent with a short squeeze, but my last LZJV short missed, so conviction is low.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

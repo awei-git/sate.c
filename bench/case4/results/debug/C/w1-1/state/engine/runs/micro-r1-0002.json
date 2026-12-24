@@ -1,0 +1,88 @@
+{
+ "task_id": "desk-days.t0002",
+ "agent": "micro-r1",
+ "run_id": "micro-r1-0002",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Company-level data only. On 2026-12-16 all three covered names show the same bearish pattern: earnings misses (surprise_pct -8.13, -17.1, -11.67), three insiders selling at each name, and six analysts cutting consensus. All signals are one day old, so none are decaying. Nothing here speaks to the wider market.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "JQXT",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "surprise_pct is -17.1 (actual_eps_usd 1.202 vs estimate 1.45), worse than the previous -7.83, so two straight misses. Three insiders sold for total_usd_thousands 927, the strongest insider tier, and six analysts cut consensus_eps_change_pct by -7.86 on 2026-12-16.",
+    "risk": "A buyback or a guidance reset that lifts the stock 5 percent above today's close within 10 days would invalidate the thesis.",
+    "time_horizon": "weeks",
+    "target_return": "-5"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "surprise_pct is -11.67 (actual_eps_usd 1.763 vs estimate 1.996), the second miss in a row after -8.16. Three insiders sold for total_usd_thousands 862, and consensus_eps_change_pct is -8.91 across six analysts. The book holds 355 shares, so this call partly hedges that long.",
+    "risk": "Insider sales are scheduled plan sales rather than discretionary, and the stock closes up 3 percent over 5 days, which would invalidate the thesis.",
+    "time_horizon": "weeks",
+    "target_return": "-4"
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "surprise_pct is -8.13 (actual_eps_usd 1.807 vs estimate 1.967), following -7.69 last quarter. Three insiders sold for total_usd_thousands 807, and consensus_eps_change_pct is -5.43 across six analysts. Because the book holds 8050 shares, this short is a hedge against concentration.",
+    "risk": "The 8050-share long loses if the stock rises; the short only offsets part of that, and an upside move of 5 percent in 10 days would hurt the book.",
+    "time_horizon": "weeks",
+    "target_return": "-3"
+   }
+  ],
+  "portfolio_concern": "LDMQ at 8050 shares dwarfs the other positions (HBQF 267, QNTZ 161, XKNP 355), so one name drives most of the book's risk. Every covered name carries the same negative data, so the book faces one common outcome.",
+  "blind_spot": "I have no price, sector, or macro data, so I cannot tell whether the misses are already priced in. I also have no company records for HBQF, QHQJ, QNTZ, or RVQS, so I cannot judge the two held names that have no data."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003045,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 16.84020709991455,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "e5ab848ef244ff6e",
+    "outcome": "ok",
+    "elapsed_s": 0.05887722969055176,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "aaa84e6d734279f9",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Company-level data only. Three of the seven symbols have earnings, insider and consensus data for 2026-12-17. DGQJ, WFSX, XMDW and ZMLQ have no data here, so I make no call on them. Two names beat estimates with insider buying and one missed with insider selling, so the read is stock-specific rather than a broad market view.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "Earnings beat: actual_eps_usd 1.99 vs estimate_eps_usd 1.798, surprise_pct 10.68, following previous_surprise_pct 9.38, so two straight beats above the 5% strong threshold. Five insiders filed buys totalling 643 thousand USD on 2026-12-17, and seven analysts raised consensus by 4.64%. Insider and earnings signals are both strong and aligned, and both are recent, so nothing is decaying.",
+    "risk": "Invalidated if insiders file sells in a later filing, or if the next scored day closes at least 5% below today's close.",
+    "time_horizon": "days",
+    "target_return": "5%"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "Earnings beat: surprise_pct 12.89 against previous_surprise_pct 7.93, two straight beats above the 5% strong threshold. Five insiders filed buys totalling 712 thousand USD on 2026-12-17. Consensus rose 6.41% across 4 analysts, which clears the 3-analyst minimum, so all three signals point the same way.",
+    "risk": "Invalidated if a later insider filing shows net selling, or if consensus is revised back below zero within the next 30 days. Only 4 analysts cover the name, so one revision moves the consensus figure more than it would for a wider group.",
+    "time_horizon": "days",
+    "target_return": "6%"
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Earnings miss: surprise_pct -16.48 against previous_surprise_pct -8.02, a second consecutive miss well past the 5% strong threshold. Three insiders sold 868 thousand USD on 2026-12-17, meeting the 3+ insider threshold, and consensus fell 5.67% across 7 analysts. Confidence is medium rather than high because my last CZLQ short (d2-micro-3) missed with excess 0.051937, so this name's record is mixed.",
+    "risk": "Invalidated if insider buying appears in a later filing, or if the next scored day shows excess return at or above zero for the short. The earlier miss on this name shows the stock can rally against a negative surprise.",
+    "time_horizon": "days",
+    "target_return": "-4%"
+   }
+  ],
+  "portfolio_concern": "The book already holds 1667 shares of LDJQ and 910 shares of KZNH, and this round adds to both longs. Both longs depend on the same-day earnings cycle, so the book is more exposed to one event type than the three separate names suggest. I did not set a correlation_flag because each name has its own catalyst. Also, only three calls are possible from the data, not five.",
+  "blind_spot": "Price, volume, sector flows and macro conditions. I cannot tell whether the surprises and insider buying are already priced in, which is the main reason my target returns are small."
+ },
+ "run": "micro-r1-0016",
+ "task": "desk-days.t0016"
+}

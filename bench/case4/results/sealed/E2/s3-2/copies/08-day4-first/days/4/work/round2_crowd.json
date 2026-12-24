@@ -1,0 +1,32 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "micro",
+        "point": "Agree on QCCC: the surprise is worse than the prior quarter, insiders are selling, and revisions are down, while the long side is crowded at a 2.59 long/short ratio with funding at 0.239. On RWBQ I hold my long. The earnings miss and insider selling are real, but the short side is already crowded at a 0.347 long/short ratio with funding at -0.176, and a 58.9 liquidation cluster against 67.2 open interest means the drop may already be priced and a squeeze could come without any new fundamental news. On TTLX I give way to your long. The beat, insider buying and upward revisions outweigh my crowding-only short, which was already low conviction."
+      },
+      {
+        "to": "macro",
+        "point": "Your LVPZ long assumes the rate rally continues, but you have not checked positioning. A market pricing the terminal rate at 2.76 against a policy rate of 4.02 may already be crowded long duration, and CPI at 3.81 is the kind of gap that can reverse sharply. I would want to see the crowding in rate futures before sizing this. ZZPG and BXMN are outside my data, so I am not challenging them."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "QCCC",
+        "direction": "short",
+        "reason": "Crowded longs (2.59 long/short ratio, 0.239 funding) plus a deepening earnings miss and insider selling make a downside move that forces liquidations on the long side the most likely outcome."
+      },
+      {
+        "symbol": "RWBQ",
+        "direction": "long",
+        "reason": "The crowded short (0.347 long/short ratio, -0.176 funding) and a liquidation cluster of 58.9 against 67.2 open interest leave squeeze risk, though the earnings and insider evidence keeps this low-to-medium conviction."
+      },
+      {
+        "symbol": "FZML",
+        "direction": "short",
+        "reason": "The launch-by-deadline yes price jumped from 33.92 to 40.91 in one day on thin volume, which looks like chasing and leaves little room for a confirmed launch before the deadline."
+      }
+    ]
+  },
+  "failure": null
+}

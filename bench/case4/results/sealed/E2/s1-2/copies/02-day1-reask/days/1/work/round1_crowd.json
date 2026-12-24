@@ -1,0 +1,58 @@
+{
+  "value": {
+    "view": "Two of the three perpetual swaps show a one-sided crowd, with shorts dominating QGVP and CFQN and longs dominating FBQN, so I lean toward squeeze trades against the crowded side. PVGX has risen sharply in one day on thin volume, which makes its move look more like chasing than settled information. Conviction is low overall because my data contains no price path confirming any squeeze has started.",
+    "trades": [
+      {
+        "symbol": "QGVP",
+        "direction": "long",
+        "thesis": "Shorts are crowded: long_short_ratio is 0.411 and funding_pct is -0.279, so shorts are paying to hold. The liquidation_cluster_usd of 37.98 sits on the crowded short side, and sentiment_polarity of -0.875 with mentions_change_24h_pct of 34.6 looks like late downside chasing. A short squeeze is possible, but the negative momentum_5d_index_points of -19.5 argues against it, so I hold a long only at low conviction.",
+        "evidence": [
+          "long_short_ratio 0.411",
+          "funding_pct -0.279",
+          "liquidation_cluster_usd 37.98",
+          "sentiment_polarity -0.875",
+          "mentions_change_24h_pct 34.6"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "CFQN",
+        "direction": "long",
+        "thesis": "Shorts are crowded but less extreme than in QGVP: long_short_ratio is 0.522 and funding_pct is -0.189. The liquidation_cluster_usd of 58.82 is the largest in my set, so a squeeze would force many shorts to cover. The downside chase is visible in mentions_change_24h_pct of 38.1 and sentiment_polarity of -0.859, which supports a contrarian long, though the oi_change_5d_pct of 27.3 shows new positions still building.",
+        "evidence": [
+          "long_short_ratio 0.522",
+          "funding_pct -0.189",
+          "liquidation_cluster_usd 58.82",
+          "mentions_change_24h_pct 38.1",
+          "sentiment_polarity -0.859"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "FBQN",
+        "direction": "short",
+        "thesis": "Longs are crowded: long_short_ratio is 1.65 and funding_pct is 0.177, so longs are paying to hold. The upside chase is visible in sentiment_polarity of 0.572 and mentions_change_24h_pct of 31.8, while open interest rose by oi_change_5d_pct of 25.38. The liquidation_cluster_usd of 21.14 is smaller than the other swaps, which limits the squeeze size, but the one-sided positioning still points to downside risk.",
+        "evidence": [
+          "long_short_ratio 1.65",
+          "funding_pct 0.177",
+          "oi_change_5d_pct 25.38",
+          "sentiment_polarity 0.572",
+          "liquidation_cluster_usd 21.14"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "PVGX",
+        "direction": "short",
+        "thesis": "The yes_price_pct rose from 33.15 to 47.42 in a single observed day, a move that looks like chasing rather than new information. Volume_24h_usd_thousands of 38.2 is thin for a move of that size, and the launch has to happen by month end, which leaves little time to confirm. My data has no evidence of the matching system's readiness, so I lean toward the price giving back some of the gain at low conviction.",
+        "evidence": [
+          "yes_price_pct 47.42",
+          "yes_price_pct 33.15",
+          "volume_24h_usd_thousands 38.2"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

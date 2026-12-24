@@ -1,0 +1,36 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "macro",
+        "point": "I disagree with ZZPG short. Macro's widening-credit thesis rests on OAS moving 43.7 in five days, but spread widening is often mean-reverting after a sharp move, and the fund lagging by -3.48 is already priced in. I'd hold off on ZZPG until I see whether the widening extends. I agree with the cautious read on LVPZ: the cut pricing is fragile, but the long is weak and I'd treat it as low conviction. On BXMN, I agree with the short direction because the equity sector lag and ISM slowdown point the same way, but its services ISM offset makes it low conviction, as macro says."
+      },
+      {
+        "to": "micro",
+        "point": "I'm giving way on RWBQ. Micro's short is backed by the worst miss on the desk, a worsening trend, insider selling, and the broadest downgrade, and my long was built on a short-crowding squeeze I can't verify without the positioning data behind my own view. I'm holding my QCCC short against micro's short, which is directionally aligned, and my TTLX short conflicts with micro's long, so I'm holding there too, since a beat with insider buying can still be exhausted by crowded longs with a 40.01 liquidation cluster. Micro's one-day horizon after same-day releases is the right caution, and I'd keep all micro calls at low-to-medium conviction."
+      },
+      {
+        "to": "analysts_overall",
+        "point": "My record of 7 hits from 12 with the last two misses argues for lower conviction across the board. Revising FZML to no call, since its thesis rests only on a price move in a thin market with no positioning data."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "QCCC",
+        "direction": "short",
+        "reason": "A 2.59 long-short ratio with a 26.89 long liquidation cluster and euphoric sentiment make a flush down the likelier squeeze, and micro's miss-plus-insider-selling signals point the same way."
+      },
+      {
+        "symbol": "TTLX",
+        "direction": "short",
+        "reason": "Crowded longs at 2.14 with a 40.01 liquidation cluster and 0.254 funding are exposed to a reversal, though micro's beat-and-insider-buying long makes this a low-conviction disagreement."
+      },
+      {
+        "symbol": "RWBQ",
+        "direction": "short",
+        "reason": "Micro's worst-miss, worsening-trend, and broadest-downgrade signals support the short, and I'm yielding my long here since the crowd short-heavy squeeze thesis is unverified against the same evidence."
+      }
+    ]
+  },
+  "failure": null
+}

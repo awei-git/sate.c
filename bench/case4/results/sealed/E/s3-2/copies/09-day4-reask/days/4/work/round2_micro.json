@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "I hold no position on LVPZ, so we are not opposed there. Your growth-slowdown read is reasonable, but your last two scored calls missed (ZZPG short, BXMN short), and CPI at 3.81 against 3.36 cuts against the duration thesis you rely on. I would want the yield move to hold before leaning on it, but I have no evidence that contradicts it.",
+   "crowd": "On TTLX I was long and you were short, and your case is stronger than my round-1 view allowed. Your long_short_ratio of 2.14, funding of 0.254 and the 40.01 long-side liquidation cluster show a crowded long that could unwind against my position. The scored record also shows two TTLX shorts hitting. My earnings beat and insider buying are real, but my long was low conviction and rested on fundamentals the crowd data partly offsets, so I give way. On QCCC and RWBQ we agree on the short side."
+  },
+  "revised_top3": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "note": "held. The EPS miss deepened to -13.29 from -5.75, consensus was cut by -7.31, insiders sold, and the crowd agrees. The 58.9 liquidation cluster is a squeeze risk, so size it modestly."
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "note": "gave way from my long. The crowd's crowded-long evidence and the two scored TTLX short hits outweigh my low-conviction beat and insider-buying case."
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "note": "held. The surprise of -13.04 is worse than the previous -9.04, insiders sold and consensus was cut. Conviction stays low because the last QCCC short missed and the crowd is also short."
+   }
+  ]
+ },
+ "failure": null
+}

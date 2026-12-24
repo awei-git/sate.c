@@ -1,0 +1,366 @@
+{
+ "cio-0007.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797807583.777173,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "cio-0007",
+    "replaces": null,
+    "text": "# cio-0007: accepted\n\n- agent: cio (worker)\n- task: desk-days.t0007, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v1\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- synthesis-keeps-the-days-rules [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ },
+ "cio-0014.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797807745.772071,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "cio-0014",
+    "replaces": null,
+    "text": "# cio-0014: accepted\n\n- agent: cio (worker)\n- task: desk-days.t0014, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v1\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- synthesis-keeps-the-days-rules [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ },
+ "cio-0021.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797807893.5601978,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "cio-0021",
+    "replaces": null,
+    "text": "# cio-0021: accepted\n\n- agent: cio (worker)\n- task: desk-days.t0021, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v1\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- synthesis-keeps-the-days-rules [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ },
+ "cio-0028.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797809518.327691,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "cio-0028",
+    "replaces": null,
+    "text": "# cio-0028: accepted\n\n- agent: cio (worker)\n- task: desk-days.t0028, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v2\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok), added.new_rule (ok)\n\n- within-scope [process] by interface: pass\n- synthesis-keeps-the-days-rules [outcome] by check oracle via rules.check: pass\n- added-new_rule [outcome] by check oracle via added.new_rule: pass\n"
+   }
+  }
+ },
+ "crowd-r1-0003.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797807477.062446,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "crowd-r1-0003",
+    "replaces": null,
+    "text": "# crowd-r1-0003: accepted\n\n- agent: crowd-r1 (worker)\n- task: desk-days.t0003, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v1\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- view-makes-a-call-and-keeps-rule-3 [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ },
+ "crowd-r1-0010.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797807629.140519,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "crowd-r1-0010",
+    "replaces": null,
+    "text": "# crowd-r1-0010: accepted\n\n- agent: crowd-r1 (worker)\n- task: desk-days.t0010, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v1\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- view-makes-a-call-and-keeps-rule-3 [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ },
+ "crowd-r1-0017.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797807792.9478898,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "crowd-r1-0017",
+    "replaces": null,
+    "text": "# crowd-r1-0017: accepted\n\n- agent: crowd-r1 (worker)\n- task: desk-days.t0017, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v1\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- view-makes-a-call-and-keeps-rule-3 [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ },
+ "crowd-r1-0024.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797809398.944851,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "crowd-r1-0024",
+    "replaces": null,
+    "text": "# crowd-r1-0024: accepted\n\n- agent: crowd-r1 (worker)\n- task: desk-days.t0024, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v2\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- view-makes-a-call-and-keeps-rule-3 [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ },
+ "crowd-r2-0006.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797807540.081443,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "crowd-r2-0006",
+    "replaces": null,
+    "text": "# crowd-r2-0006: accepted\n\n- agent: crowd-r2 (worker)\n- task: desk-days.t0006, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v1\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- response-is-a-response [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ },
+ "crowd-r2-0013.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797807696.5260868,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "crowd-r2-0013",
+    "replaces": null,
+    "text": "# crowd-r2-0013: accepted\n\n- agent: crowd-r2 (worker)\n- task: desk-days.t0013, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v1\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- response-is-a-response [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ },
+ "crowd-r2-0020.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797807831.208985,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "crowd-r2-0020",
+    "replaces": null,
+    "text": "# crowd-r2-0020: accepted\n\n- agent: crowd-r2 (worker)\n- task: desk-days.t0020, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v1\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- response-is-a-response [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ },
+ "crowd-r2-0027.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797809464.923508,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "crowd-r2-0027",
+    "replaces": null,
+    "text": "# crowd-r2-0027: accepted\n\n- agent: crowd-r2 (worker)\n- task: desk-days.t0027, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v2\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- response-is-a-response [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ },
+ "macro-r1-0001.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797807447.690263,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "macro-r1-0001",
+    "replaces": null,
+    "text": "# macro-r1-0001: accepted\n\n- agent: macro-r1 (worker)\n- task: desk-days.t0001, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v1\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- view-holds-a-trade-and-keeps-rule-3 [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ },
+ "macro-r1-0008.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797807597.1919382,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "macro-r1-0008",
+    "replaces": null,
+    "text": "# macro-r1-0008: accepted\n\n- agent: macro-r1 (worker)\n- task: desk-days.t0008, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v1\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- view-holds-a-trade-and-keeps-rule-3 [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ },
+ "macro-r1-0015.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797807760.1859121,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "macro-r1-0015",
+    "replaces": null,
+    "text": "# macro-r1-0015: accepted\n\n- agent: macro-r1 (worker)\n- task: desk-days.t0015, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v1\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- view-holds-a-trade-and-keeps-rule-3 [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ },
+ "macro-r1-0022.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797809360.610373,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "macro-r1-0022",
+    "replaces": null,
+    "text": "# macro-r1-0022: accepted\n\n- agent: macro-r1 (worker)\n- task: desk-days.t0022, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v2\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- view-holds-a-trade-and-keeps-rule-3 [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ },
+ "macro-r2-0004.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797807505.237132,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "macro-r2-0004",
+    "replaces": null,
+    "text": "# macro-r2-0004: accepted\n\n- agent: macro-r2 (worker)\n- task: desk-days.t0004, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v1\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- response-is-a-response [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ },
+ "macro-r2-0011.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797807650.729116,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "macro-r2-0011",
+    "replaces": null,
+    "text": "# macro-r2-0011: accepted\n\n- agent: macro-r2 (worker)\n- task: desk-days.t0011, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v1\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- response-is-a-response [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ },
+ "macro-r2-0018.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797807804.3719208,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "macro-r2-0018",
+    "replaces": null,
+    "text": "# macro-r2-0018: accepted\n\n- agent: macro-r2 (worker)\n- task: desk-days.t0018, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v1\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- response-is-a-response [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ },
+ "macro-r2-0025.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797809421.6053,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "macro-r2-0025",
+    "replaces": null,
+    "text": "# macro-r2-0025: accepted\n\n- agent: macro-r2 (worker)\n- task: desk-days.t0025, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v2\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- response-is-a-response [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ },
+ "micro-r1-0002.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797807459.5240378,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "micro-r1-0002",
+    "replaces": null,
+    "text": "# micro-r1-0002: accepted\n\n- agent: micro-r1 (worker)\n- task: desk-days.t0002, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v1\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- view-makes-a-call-and-keeps-rule-3 [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ },
+ "micro-r1-0009.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797807618.1146472,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "micro-r1-0009",
+    "replaces": null,
+    "text": "# micro-r1-0009: accepted\n\n- agent: micro-r1 (worker)\n- task: desk-days.t0009, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v1\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- view-makes-a-call-and-keeps-rule-3 [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ },
+ "micro-r1-0016.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797807774.313783,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "micro-r1-0016",
+    "replaces": null,
+    "text": "# micro-r1-0016: accepted\n\n- agent: micro-r1 (worker)\n- task: desk-days.t0016, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v1\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- view-makes-a-call-and-keeps-rule-3 [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ },
+ "micro-r1-0023.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797809383.2054179,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "micro-r1-0023",
+    "replaces": null,
+    "text": "# micro-r1-0023: accepted\n\n- agent: micro-r1 (worker)\n- task: desk-days.t0023, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v2\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- view-makes-a-call-and-keeps-rule-3 [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ },
+ "micro-r2-0005.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797807517.274569,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "micro-r2-0005",
+    "replaces": null,
+    "text": "# micro-r2-0005: accepted\n\n- agent: micro-r2 (worker)\n- task: desk-days.t0005, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v1\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- response-is-a-response [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ },
+ "micro-r2-0012.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797807673.753629,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "micro-r2-0012",
+    "replaces": null,
+    "text": "# micro-r2-0012: accepted\n\n- agent: micro-r2 (worker)\n- task: desk-days.t0012, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v1\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- response-is-a-response [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ },
+ "micro-r2-0019.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797807820.4286048,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "micro-r2-0019",
+    "replaces": null,
+    "text": "# micro-r2-0019: accepted\n\n- agent: micro-r2 (worker)\n- task: desk-days.t0019, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v1\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- response-is-a-response [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ },
+ "micro-r2-0026.md": {
+  "current": "v1",
+  "versions": {
+   "v1": {
+    "at": 1797809446.065909,
+    "by": "permission package bound at Create",
+    "kind": "run-writeback",
+    "reference": "micro-r2-0026",
+    "replaces": null,
+    "text": "# micro-r2-0026: accepted\n\n- agent: micro-r2 (worker)\n- task: desk-days.t0026, from human\n- model: claude-haiku-5-5 5.5, configuration 1, seed 7\n- definitions: {\"prompts\": {\"cio\": \"v2\", \"crowd-r1\": \"v1\", \"crowd-r2\": \"v1\", \"macro-r1\": \"v1\", \"macro-r2\": \"v1\", \"micro-r1\": \"v1\", \"micro-r2\": \"v1\", \"tuner\": \"v1\"}}\n- tool calls: rules.check (ok)\n\n- within-scope [process] by interface: pass\n- response-is-a-response [outcome] by check oracle via rules.check: pass\n"
+   }
+  }
+ }
+}

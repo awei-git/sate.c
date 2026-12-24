@@ -1,0 +1,226 @@
+{
+ "task_id": "desk-days.t0014",
+ "agent": "cio",
+ "run_id": "cio-0014",
+ "status": "accepted",
+ "artifact": {
+  "regime_consensus": "Macro reads a recovery: ISM Manufacturing 50.93, ISM Services 52.57, unemployment 3.89, HY OAS 419.9 bp and IG OAS 106.0, with a flat curve (2Y 3.95, 10Y 3.92). Micro sees a split: LDJQ and CZLQ weakening on persistent EPS misses and insider selling, KZNH strengthening on a beat and insider buying. Crowd is short-leaning across the perpetuals, with negative funding and long/short ratios below 1. No HMM regime output was supplied, and the quant block gives factor scores only (LDJQ buy +0.654, CZLQ buy +0.588) with no regime label. Consensus: growth is firming and credit is benign. That supports adding to KZNH and a modest credit rotation into DGQJ, and trimming duration in XMDW. It does not support adding to LDJQ or CZLQ.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Add KZNH on earnings beat and insider buying",
+    "confidence": 0.7,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "micro",
+     "crowd",
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "KZNH beat EPS by +10.24% on 2026-12-16 after a +7.12% beat, three insiders bought $969K, and seven analysts raised consensus by +8.69%. Micro is 3 of 3 on scored calls, the strongest record on the desk. Crowd's long_short_ratio of 0.355 with open interest up 29.8% adds timing upside, and macro's ISM Services at 52.57 supports the growth backdrop. No factor signal exists for KZNH, so the case rests on the company signals.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "KZNH",
+     "weight_pct": 4,
+     "entry_method": "limit at $64.56, scale in over 3 days",
+     "entry_trigger": "immediate",
+     "rationale": "Adds to the existing 624-share position (8.71% of book), taking it to about 12.7% of book. Funded from cash, which is about 35.8% of nav, so no sale is needed. The desk fills 286 shares at the close."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the position if KZNH closes below 58.10 (about -10%), if the next EPS result misses by 2% or worse, or if insiders file sales of $500K or more within 30 days of 2026-12-16.",
+     "target": "Take profit near 67.79 (+5%) and re-evaluate on the next earnings print.",
+     "max_loss": "About 0.4% of book (a 10% adverse move on a 4% of book buy).",
+     "what_invalidates": "An EPS miss of 2% or worse in the next release, or insider selling of $500K or more filed within 30 days of 2026-12-16."
+    },
+    "risk": "Crowd's short crowding could push price lower before any squeeze, and macro data cannot verify KZNH's single-name signals."
+   },
+   {
+    "id": "T2",
+    "title": "Trim half of XMDW duration and rotate into DGQJ credit",
+    "confidence": 0.5,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro",
+     "crowd"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "The 30Y at 4.29 rose sharply over five days and ISM Manufacturing at 50.93 signals firming growth, so the 47-share XMDW position carries duration risk. Macro's short view supports reducing it. Crowd treats the XMDW short as a hedge rather than a new bet, and micro declined to add to the short, so I trim about half and do not add. Proceeds rotate into DGQJ, which beat its corporate bond basket by 3.43% over five days as HY OAS fell to 419.9 bp, with unemployment at 3.89 supporting spread compression.",
+    "sell_leg": {
+     "symbol": "XMDW",
+     "action": "trim",
+     "weight_pct": 1.5,
+     "entry_method": "limit at $292.18"
+    },
+    "buy_leg": {
+     "symbol": "DGQJ",
+     "weight_pct": 1.5,
+     "entry_method": "limit at $220.05",
+     "entry_trigger": "Fills after the XMDW sell leg in the same run; immediate",
+     "rationale": "Credit and spread rotation. DGQJ's out-performance tracks tightening HY spreads in a recovery regime. Micro gives only a weak agreement and crowd disagrees, so the size is 1.5% of book, not larger."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument. The XMDW trim itself reduces duration exposure."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the remaining 24 XMDW shares if XMDW closes below 277.57 (-5%) or ISM Manufacturing falls below 50. Exit the DGQJ position if it closes below 206.85 (-6%).",
+     "target": "Re-evaluate the remaining 24 XMDW shares if the 30Y retraces below 4.10 or XMDW closes above 306.79 (+5%). Take profit on DGQJ near 228.85 (+4%).",
+     "max_loss": "About 0.2% of book combined: about 0.09% on the DGQJ buy and about 0.08% on the remaining XMDW shares.",
+     "what_invalidates": "Core PCE rising further with the 30Y falling back below 4.10 and ISM Manufacturing rolling over invalidates the XMDW trim. HY OAS widening back above 420 bp or unemployment rising above 3.89 invalidates the DGQJ rotation."
+    },
+    "risk": "A soft payroll print or a risk-off shock could rally Treasuries and reverse the XMDW trim, while DGQJ remains exposed to crowd's downside-chase narrative in credit."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "KZNH",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Micro's 3 of 3 record and the earnings beat plus insider buying give the strongest company signal on the desk. Adds 4% of book at $64.56 with a 10% stop."
+   },
+   {
+    "symbol": "XMDW",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T2",
+    "reasoning": "Sells 23 of 47 shares at $292.18 to cut duration ahead of firming growth and rising 30Y yields. The remaining 24 shares carry a stop at 277.57."
+   },
+   {
+    "symbol": "DGQJ",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T2",
+    "reasoning": "Buys 31 shares at $220.05 with XMDW proceeds, rotating into spread-compression credit. Sized at 1.5% of book because crowd disagrees."
+   },
+   {
+    "symbol": "LDJQ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The quant buy signal (+0.654) outweighs micro's and crowd's short views, so no sale is planned. No add either, given the 22.32% weight. Review on the next EPS result, and sell if a third consecutive miss arrives."
+   },
+   {
+    "symbol": "CZLQ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The quant buy signal (+0.588) runs against micro's short, and CZLQ is not contested, so I hold the 126 shares. Watch the next EPS result, and reconsider a sale if a third consecutive miss arrives."
+   },
+   {
+    "symbol": "WFSX",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Macro's long is low-conviction and WFSX is already 18.08% of book. The earlier short call missed, so no add."
+   },
+   {
+    "symbol": "ZMLQ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The book holds no ZMLQ and no analyst gave a current trade on it. No action today."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "LDJQ direction: micro and crowd are short on EPS misses and crowded-short positioning, while the quant factor composite is buy",
+    "quant_says": "Factor composite buy, score +0.654 across 59 factors.",
+    "bull_case": "Crowd's squeeze case: long_short_ratio 0.419, open interest up 24.52%, liquidation cluster 33.68 on the short side, and market-wide credit tightening.",
+    "bear_case": "Micro's case: two consecutive EPS misses (-8.15%, then -10.64%), three insiders selling $945K on 2026-12-16, and a -4.86% consensus cut from three analysts. Micro is 3 of 3 on scored calls, and crowd has moved to short.",
+    "sided_with": "quant",
+    "ruling": "I side with quant. The composite is hard data across 59 factors and outweighs the narrative cases. Micro's signals are backward-looking and have already moved the price, and crowd's record is 1 of 3. The consequence is that no plan sells LDJQ. I also do not add, because the 22.32% weight and micro's record argue for caution, so the position is held as is.",
+    "resolution_data": "LDJQ's next EPS result (a third consecutive miss would favour micro and weaken the factor call), any insider filing within 30 days of 2026-12-16, and whether the 33.68 liquidation cluster holds."
+   }
+  ],
+  "risk_warnings": [
+   "LDJQ is 22.32% of book. Holding it against micro's short means a third earnings miss would leave an oversized losing position.",
+   "The XMDW trim and DGQJ add both assume rates and credit stay in a recovery regime. A soft payroll print or a risk-off shock would hit both.",
+   "Crowd is short across the perpetuals with negative funding. The KZNH add could be pushed lower before any squeeze, and the desk has no hedging instrument to offset it."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "LDJQ",
+    "watch_for": "Next EPS result, and any insider filing within 30 days of 2026-12-16. Also the 33.68 liquidation cluster.",
+    "if_triggered": "A third consecutive miss: review a sale with quant reassessed. A beat of 2% or more or insider buying of $500K or more: keep the hold and reassess micro's short."
+   },
+   {
+    "symbol": "KZNH",
+    "watch_for": "Next earnings result, insider filings within 30 days of 2026-12-16, and a close below 58.10.",
+    "if_triggered": "A miss of 2% or worse, insider sales of $500K or more, or a close below 58.10: exit the position per T1."
+   },
+   {
+    "symbol": "XMDW",
+    "watch_for": "A close below 277.57, the 30Y yield near 4.29, and ISM Manufacturing around 50.",
+    "if_triggered": "A close below 277.57 or ISM falling below 50: exit the remaining 24 shares. A 30Y retrace below 4.10: re-evaluate the remainder."
+   },
+   {
+    "symbol": "CZLQ",
+    "watch_for": "Next EPS result and insider filings of $300K or more within 30 days of 2026-12-16.",
+    "if_triggered": "A beat of 2% or more or insider buys of $300K or more: the micro short weakens and the hold stands. A third consecutive miss: review a sale with quant reassessed."
+   },
+   {
+    "symbol": "DGQJ",
+    "watch_for": "HY OAS near 419.9 bp, and a close below 206.85.",
+    "if_triggered": "HY OAS above 420 bp or a close below 206.85: exit the DGQJ position per T2. A close above 228.85: take profit and re-evaluate."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.010955,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 60.06567716598511,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "171f12006d273f34",
+    "outcome": "ok",
+    "elapsed_s": 0.06561017036437988,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "5c9fdde6de2da8ee",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

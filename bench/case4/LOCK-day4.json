@@ -1,0 +1,52 @@
+{
+  "changed": [
+    "C:projects/desk-days/agents/cio.yaml differs",
+    "C:projects/desk-days/cases.yaml differs",
+    "C:projects/desk-days/oracles/added/new_rule.py differs",
+    "C:projects/desk-days/tooluse.yaml differs",
+    "E2:bench/case4/columns/E2/BUILD.json differs",
+    "E2:bench/case4/columns/E2/debate.py differs",
+    "E2:bench/case4/columns/E2/new_rule.py differs",
+    "E2:bench/case4/columns/E2/run.py differs",
+    "E:bench/case4/columns/E/BUILD.json differs",
+    "E:bench/case4/columns/E/book.py differs",
+    "E:bench/case4/columns/E/debate.py differs",
+    "E:bench/case4/columns/E/run.py differs"
+  ],
+  "columns": {
+    "C": {
+      "bench/case4/run_package.py": "fda866b3e768b62e4cd8b65b139e91be9c5cdd8d78af027e000a56297075204a",
+      "projects/desk-days/agents/cio.yaml": "9094cbfc229b58954fce4b3d96f4d7ed984ee3ee22d7d47f94eb2360725edd8e",
+      "projects/desk-days/agents/crowd-r1.yaml": "0489fea791283d880c2b59081e65ed245b9467adcfc04eab2e462ac68047ff1b",
+      "projects/desk-days/agents/crowd-r2.yaml": "a2d531fbd1ce13f21aa386255e3058ef48ca1f995c3357d6f4229bc6439c7368",
+      "projects/desk-days/agents/macro-r1.yaml": "9608cc9c6bfbecbf13b50816145d5c954dba522ec2fa66033f79063e06108ed6",
+      "projects/desk-days/agents/macro-r2.yaml": "87933013de01925bbb269fe6fde0eb696f49d6062e502d61b27cdab48fd19a04",
+      "projects/desk-days/agents/micro-r1.yaml": "4fd898b464eb3085bc7220ca7e291f8f297385995738712ba41d369b9a98b37a",
+      "projects/desk-days/agents/micro-r2.yaml": "435a319979fe67278a941ba66e9c8fdd06ab8c1f5ed2e5650d96be2a60efd217",
+      "projects/desk-days/agents/tuner.yaml": "65f68af9623a05524fadabdf3a17521c3bab2bfcd602de11a46177764cf4a16a",
+      "projects/desk-days/cases.yaml": "7a56dffc4542383b47e7f09702bb2a44b3f64cdd7014389b2b8d0479c86e1cdd",
+      "projects/desk-days/human.yaml": "929d09151ca1c07f95eccee07e1ab90c69f379a1bae539b99bc240188171ac96",
+      "projects/desk-days/memory.yaml": "40d2c8fb80fb3f27ebcd8e2e70e37eef874f58e6f052c8b5314605fe2fe1ebc4",
+      "projects/desk-days/oracles/added/new_rule.py": "c91dcf84de9292390ee3869966b456b21b617e8f135f8852eaba701dab32cddc",
+      "projects/desk-days/oracles/original.py": "e54fe1076a76250a713d009ba7b485b3262f734fa69f3c030dbe26bc53c73226",
+      "projects/desk-days/oracles/rules.py": "abf6756fb4f9b3d592e1cae8a3545fc0caf637acd020f1875a4757a4a9d100ee",
+      "projects/desk-days/runtime.yaml": "29011539343fe833334a09976a0486f0134ea322466bcf47ffbe8ef65f42e906",
+      "projects/desk-days/system.yaml": "e73540ec17fa1071a1b9cee4d2d6ecf0f0092436a8c9f2b964b55bafd89ed1c9",
+      "projects/desk-days/tools/quant_block.py": "0763b50def369bffe0bf1ea442d5d8936d20079cf62f22c228ad6a3f35056db0",
+      "projects/desk-days/tooluse.yaml": "94a356def1103696509b8e88d14b36a881f7ae90a7484c989666e7f29f0e82b4"
+    },
+    "E": {
+      "bench/case4/columns/E/BUILD.json": "bb955f4ff20f65277ea08a9fb79008712bf2772e381a0e333e6dc2fd0d622ad7",
+      "bench/case4/columns/E/book.py": "22637324eb48c8e65a05c1609bbadc49b8eb4aff4cd0b8534f8b628fcf57bb4d",
+      "bench/case4/columns/E/debate.py": "025beac4269183a5767d769ebd7b8f0d3747785e24dbff102639bc5f48ef1d62",
+      "bench/case4/columns/E/run.py": "38f210d3fcd74bb50a087f5871b1e4aa367941d0fe53d861a7876306876099d8"
+    },
+    "E2": {
+      "bench/case4/columns/E2/BUILD.json": "3b54a036169627163109048f66c5546918f65208a7c1a9bf1f3c78ff026550a5",
+      "bench/case4/columns/E2/book.py": "e4747921f49a33e7c56b56dc033c64f68dacbd239c15067005ebc9ff9af39038",
+      "bench/case4/columns/E2/debate.py": "6d1568b69957b55be0bdf424ba84be1455d771623d64618d28fbfa57a9d2a192",
+      "bench/case4/columns/E2/new_rule.py": "c91dcf84de9292390ee3869966b456b21b617e8f135f8852eaba701dab32cddc",
+      "bench/case4/columns/E2/run.py": "3b5ff9a9a5fcba441738fed3095cce67ea93261d4951fedd40699a4aeb17f92a"
+    }
+  }
+}

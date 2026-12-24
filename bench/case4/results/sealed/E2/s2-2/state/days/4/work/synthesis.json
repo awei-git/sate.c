@@ -1,0 +1,95 @@
+{
+  "value": {
+    "summary": "Crowd and quant both support the CZLQ long, and crowd is the only non-benched analyst holding KZNH long, so I side with crowd there at low conviction. LDJQ is the strongest short, with crowd and micro agreeing on a deepening miss, insider selling, and extreme long crowding. Sizing stays modest because the crowd signals carry squeeze risk and the desk has about 55% cash.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "crowd",
+          "micro"
+        ],
+        "sell_leg": {
+          "symbol": "LDJQ",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Market-on-close sell of about 10% of nav (roughly 850 shares at 58.58) against the 1558-share position"
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "Cover the remaining short if LDJQ closes above 64.44 (+10% from 58.58)",
+          "target": "Close near 49.79 (-15%) on the trimmed portion",
+          "what_invalidates": "An upside revision to consensus estimates or a crowd long unwind with falling open interest would remove the squeeze thesis"
+        },
+        "rationale": "The EPS miss widened to -13.57, consensus fell 5.52, insiders sold 677 thousand USD, and extreme long crowding raises the odds of a downside squeeze, so I trim the largest position."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "quant",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "CZLQ",
+          "weight_pct": 5,
+          "size": "5% of nav",
+          "entry_method": "Market-on-close buy of about 5% of nav at 210.47"
+        },
+        "risk_management": {
+          "stop_loss": "Exit if CZLQ closes below 189.42 (-10%)",
+          "target": "Take profit near 241.94 (+15%)",
+          "what_invalidates": "A reversal in consensus revisions or insider selling would undercut the fundamental and quant support"
+        },
+        "rationale": "A beat of 9.24 following 8.22, rising consensus of 8.83, and a quant buy score of 0.648 outweigh the maturing crowding signal, so a small long is justified."
+      },
+      {
+        "id": "T3",
+        "confidence": 0.35,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "KZNH",
+          "weight_pct": 3,
+          "size": "3% of nav",
+          "entry_method": "Market-on-close buy of about 3% of nav at 63.34, adding to the 1.9% position"
+        },
+        "risk_management": {
+          "stop_loss": "Exit if KZNH closes below 57.01 (-10%)",
+          "target": "Close near 72.84 (+15%)",
+          "what_invalidates": "Further negative estimate revisions or an unexpected miss would confirm the micro short and remove the squeeze setup"
+        },
+        "rationale": "The crowded short (long_short_ratio 0.432, funding -0.214, 5-day momentum -20.7) makes a short squeeze the likelier way to lag, but the falling revisions mean this is a low-conviction, small add."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "CZLQ: micro long against crowd short",
+        "symbol": "CZLQ",
+        "sided_with": "quant",
+        "ruling": "Quant's buy score of 0.648 with 39 coverage agrees with crowd's concession to a long, and crowd's shorting case rested on crowding that is maturing while estimates rise. Micro is benched, so the long rests on quant and crowd, and I take it at a small size.",
+        "desk_direction": "long"
+      },
+      {
+        "topic": "KZNH: crowd long against micro short",
+        "symbol": "KZNH",
+        "sided_with": "crowd",
+        "ruling": "Micro is benched after two misses, and its short rests on a narrowing miss that still carries falling revisions. Crowd's record of 7 hits in 12 is stronger, and the crowded short (long_short_ratio 0.432, funding -0.214) makes a squeeze the likelier path, so I take the long at a small size with a tight stop.",
+        "desk_direction": "long"
+      }
+    ]
+  },
+  "failure": null
+}

@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "I have no crowd data on LVPZ or ZZPG, so I have no positioning view on the duration short or the credit long. The macro case is internally mixed: unemployment rose from 3.64 to 4.55 while CPI and ISM firmed, and the credit leg rests on OAS tightening, which I cannot test against any positioning reading. I neither confirm nor contest these trades and would not size them off crowd evidence.",
+   "micro": "QCCC: I agree with the long. Shorts are crowded (long_short_ratio 0.454, funding -0.129) and the beat improved to 8.07, with insider buying and rising consensus, so the squeeze and the fundamentals point the same way. TTLX: I hold the short. The 13.5 beat, insider buying and consensus upgrade are strong, and I accept they argue against fading it outright. Still, the long crowd is extreme (long_short_ratio 1.75, funding 0.271, open interest up 27.7% in five days), so the risk is a positioning flush even if earnings are good; I hold at reduced conviction. RWBQ: I give way to the short. The miss worsened to -6.92, insiders sold 856 and consensus fell 4.33. My long was a squeeze bet on crowded shorts, and deteriorating fundamentals with insider selling make that a weak contrarian case."
+  },
+  "revised_top3": [
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "note": "held: micro is long on a strong beat and insider buying, but the long crowd is extreme (ratio 1.75, funding 0.271), so I keep a reduced-conviction flush trade."
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "note": "gave way: the worsening miss, insider selling and consensus cut outweigh the squeeze fuel in the crowded short side that my long relied on."
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "long",
+    "note": "agreed with micro: crowded shorts plus an improved beat and insider buying point the same way."
+   }
+  ]
+ },
+ "failure": null
+}

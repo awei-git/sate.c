@@ -1,0 +1,31 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "micro",
+        "point": "I agree with the LDMQ and JQXT longs on earnings momentum, but I can't see the insider and revision data behind them. Your XKNP short ignores the crowd's squeeze risk: its shorts are crowded, so the fundamental call needs a timing filter. I'd also cut JQXT's conviction further, because it's the smallest revision and the crowd sees its longs as crowded."
+      },
+      {
+        "to": "crowd",
+        "point": "Your liquidation-cluster and funding signals mainly tell us about timing, not direction. The JQXT short fights micro's rising-estimates long, and I'd side with the fundamentals unless the crowd's long crowding persists. Your RVQS short relies on one observation of crowd momentum, so I'd treat it as noise until there is a second data point."
+      },
+      {
+        "to": "micro",
+        "point": "I'm not overriding your XKNP short on macro grounds, since my data doesn't cover single-name estimates. But the ISM contraction at 48.8 supports weaker cyclical earnings, which is consistent with your negative revisions."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "HBQF",
+        "direction": "short",
+        "reason": "HBQF lags its equity benchmark while ISM sits in contraction and the VIX and MOVE stay elevated, so relative weakness should persist."
+      },
+      {
+        "symbol": "QHQJ",
+        "direction": "short",
+        "reason": "The 28bp yield rally looks stretched against core PCE at 2.98 and a terminal rate far below the policy rate, though my conviction is low given my recent misses."
+      }
+    ]
+  },
+  "failure": null
+}

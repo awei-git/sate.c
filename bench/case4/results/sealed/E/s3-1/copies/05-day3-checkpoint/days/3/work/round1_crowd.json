@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "The crowd is leaning hard one way in QCCC and RWBQ: long-heavy books, positive funding and upside-chase news, with liquidation clusters on the crowded long side. TTLX is crowded short with downside-chase momentum, but its liquidation cluster sits against the shorts, so the squeeze risk is real. My recent long calls missed, so I am fading the crowded longs and following the TTLX short only with low conviction.",
+  "trades": [
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "thesis": "Fading the crowded long: long_short_ratio 1.76 with funding_pct 0.131 and open_interest_usd_millions 51.3 after oi_change_5d_pct 13.41. liquidation_cluster_usd 30.45 sits on the long side, so a downward move would force liquidations. Upside-chase mentions are rising (mentions_change_24h_pct 26.1), and my last QCCC long missed.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "thesis": "Fading the most crowded long in the book: long_short_ratio 2.41 with funding_pct 0.286, the highest funding here, and oi_change_5d_pct 27.95 showing positions built up fast. sentiment_polarity 0.791 looks euphoric, and liquidation_cluster_usd 19.5 sits on the crowded longs. My RWBQ long missed, while my RWBQ short hit.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "thesis": "Following the downside chase: long_short_ratio 0.554 and momentum_5d_index_points -28.1 with sentiment_polarity -0.803, and funding_pct -0.184 means shorts pay longs but the trend is down. liquidation_cluster_usd 36.52 against the shorts is squeeze risk, so this is low conviction. My last two TTLX shorts both hit.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

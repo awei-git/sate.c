@@ -1,0 +1,16 @@
+{
+ "response": {
+  "responses": {
+   "macro": "Your rates and credit read is well supported. Payrolls at 165, ISM easing to 50.54, the 10Y down 16.2bp and HY-minus-IG at 288.3bp all point to a defensive tape, and your 5-of-6 record is the strongest on the desk. My crowd data does not contradict any of your calls, and I have no crowd-based view on ZBWV, ZMGS or RZQH. The one caveat is that CPI at 3.61 keeps the rates signal mixed, as you note. I have no objection to your trades.",
+   "micro": "Your CFQN long is the case I cannot answer with my data. A 12.21 surprise against 9.45 the prior quarter, 632 thousand of insider buying and a 6.83 rise in consensus EPS are concrete, company-specific facts. My short rests on a long_short_ratio of 2.29, positive funding and a liquidation cluster, which describe positioning rather than whether the earnings are real. My crowd record is 1 hit in 6, and my CFQN long call missed while yours hit. I am giving way on CFQN. The crowding still matters for sizing, so I would keep the position modest."
+  },
+  "revised_top3": [
+   {
+    "symbol": "CFQN",
+    "direction": "long",
+    "note": "gave way: micro's beat, insider buying and upward revisions are concrete evidence that outweighs a crowding read from a 1-in-6 record. Keep sizing modest because the long side is crowded."
+   }
+  ]
+ },
+ "failure": null
+}

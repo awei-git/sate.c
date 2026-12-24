@@ -1,0 +1,93 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "macro",
+    "trade": "ZZPG long",
+    "why": "My micro data has no company read on ZZPG (no earnings, insider, or consensus signal in my view), so I cannot confirm the thesis from company data. I do not contest it either: the macro reading that HY OAS fell 34.7bp over 5 days to 419.2 is a credit-side signal that fits a long only if spreads keep compressing. I am not anchoring anything on it, and it is outside my data."
+   },
+   {
+    "analyst": "macro",
+    "trade": "LVPZ short",
+    "why": "My data cannot confirm the rate thesis, but it raises a portfolio issue the macro view flags correctly: the book holds 1071 LVPZ shares. My own data gives no LVPZ earnings, insider, or consensus signal, so I have no company-level reason to be long or short it. Agreement here is limited to the sizing concern, not the direction."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "TTLX short",
+    "why": "This is the one point where I agree with the crowd view on a concrete fact. My micro data shows TTLX beat EPS by 13.5 with 3 insiders buying 615 and 6 analysts raising consensus by 4.34, so the company signal is strong and fresh. The crowd data (funding 0.271, long/short 1.75, OI up 27.71%) says the upside is crowded, which is a short-term reversal risk that the company data does not capture. Both views are right on their own data, so I keep the long on fundamentals but size it down."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "QCCC short",
+    "why": "I disagree with this trade (see disagreements), but agree that the crowd is short and extended. The crowd negative funding (-0.129) and long/short 0.454 are real. My QCCC signal is an 8.07 EPS beat, 4 insiders buying 899, and 5 analysts lifting consensus by 5.35. A crowded short with a strong earnings beat is a setup where a squeeze is likely."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "macro",
+    "trade": "BXMN short",
+    "why": "My micro data has no company signal on BXMN, so I cannot judge the sector rate exposure. The macro view ties BXMN to a 30Y yield of 4.42 and a 5Y move of 27.2bp, but the view itself admits low confidence and no sector mix. Strong ISM Services at 54.14 argues against a rates-driven short, so I disagree on the basis that a sector call without company data is not something I can corroborate.",
+    "my_data_says": "No BXMN earnings, insider, or consensus data in my view. The macro view's own risk (ISM Services 54.14) is the counter-evidence it names."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "QCCC short",
+    "why": "My company data is strong and contradicts the short. QCCC beat EPS by 8.07 (up from a prior 6.16, two consecutive beats), four insiders bought 899 on 2026-12-15, and five analysts raised consensus by 5.35. Crowd negative funding and long/short 0.454 are a squeeze risk, not a sign of a fall. Insider and earnings signals outrank consensus-type crowd data.",
+    "my_data_says": "EPS actual 1.728 vs estimate 1.599, surprise 8.07; 4 insiders bought 899 total on 2026-12-15; 5 analysts raised consensus EPS by 5.35."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "RWBQ short",
+    "why": "The crowd view calls RWBQ a low-confidence short but flags its own funding as deeply negative (-0.254), which argues against shorting. My data supports a short, so I agree on direction, but the crowd view's own counter-evidence weakens its case. I disagree only with the crowd's implied reason to avoid it, and I hold the short at medium.",
+    "my_data_says": "EPS actual 1.762 vs estimate 1.893, surprise -6.92, after a prior miss of -5.59; 4 insiders sold 856 on 2026-12-15; 7 analysts cut consensus by -4.33."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "TTLX long",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "The crowd view shows funding 0.271, long/short 1.75 and OI up 27.71%, so the upside is crowded. Company signals remain strong (13.5 beat, 3 insiders bought 615), but the crowded setup adds short-term reversal risk and concentration with the existing 122 shares. Lowered to medium to reflect that."
+   },
+   {
+    "trade": "QCCC long",
+    "old_confidence": "high",
+    "new_confidence": "high",
+    "reason": "The crowd short view does not change my conviction. The crowd is short and extended, which supports a squeeze as the thesis, and my earnings and insider signals are unchanged. Kept at high."
+   },
+   {
+    "trade": "RWBQ short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "The crowd view's deeply negative funding (-0.254) is a real squeeze risk against the short. This does not change the company signal, but it keeps me from raising to high. Kept at medium."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether QCCC is a short or a long: the crowd reads crowded shorts and negative funding as a downside setup, while my company data shows a strong beat, insider buying, and rising consensus.",
+   "who_is_right": "Micro is more likely right. Insider buying (899 shares, 4 insiders, 2026-12-15) and an 8.07 EPS beat are private and company-specific information, which my view weights above crowd positioning. Crowd negative funding (-0.129) and long/short 0.454 point to a squeeze risk, not a confirmed fall, so the crowd short is the weaker signal.",
+   "what_to_watch": "Whether an insider sell is filed on QCCC within 30 days (the micro invalidation condition), and whether QCCC funding turns positive as the crowded short unwinds. A filed insider sell or a guidance cut at the next report would weaken the long."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QCCC",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "Strong company signal: EPS beat 8.07 (prior 6.16, two consecutive beats), 4 insiders bought 899 on 2026-12-15, consensus up 5.35 across 5 analysts. The crowd short (funding -0.129, long/short 0.454) is extended, so squeeze risk supports the long. Invalidated by an insider sell within 30 days or a guidance cut at the next report."
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Strongest beat in the set: EPS 1.833 vs 1.615, a 13.5 surprise (prior 7.73), 3 insiders bought 615 on 2026-12-15, consensus up 4.34 across 6 analysts. Downgraded from high because the crowd shows funding 0.271, long/short 1.75 and OI up 27.71%, a crowded upside chase. Existing 122-share position adds concentration, so size down. Invalidated by an insider sell within 30 days or a miss at the next report."
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS miss 1.762 vs 1.893, a -6.92 surprise after a prior -5.59 miss, so two consecutive misses. 4 insiders sold 856 on 2026-12-15 and consensus cut 4.33 across 7 analysts. Funding is deeply negative (-0.254), a squeeze risk the crowd view flags, so keep size modest. Invalidated by an insider buy within 30 days, consensus turning positive within 30 days, or a beat at the next report."
+   }
+  ]
+ },
+ "run": "micro-r2-0005",
+ "task": "desk-days.t0005"
+}

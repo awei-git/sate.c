@@ -1,0 +1,15 @@
+{
+ "note": "what `change_package.py place bench/case4/new_rule.py` printed when the check was placed, kept by hand",
+ "placed": "oracles/added/new_rule.py",
+ "sha256": "c91dcf84de9292390ee3869966b456b21b617e8f135f8852eaba701dab32cddc",
+ "tool": "added.new_rule",
+ "criterion": "added-new_rule",
+ "agent": "cio",
+ "written": [
+  "agents/cio.yaml",
+  "oracles/added/new_rule.py",
+  "tooluse.yaml"
+ ],
+ "package": "accepted by the engine's check",
+ "seconds": 0.054
+}

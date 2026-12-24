@@ -1,0 +1,22 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "macro",
+        "point": "I challenge the GTHQ short. A one-week 29.6 bp rise in the 10Y does not establish that the trailing gap versus the benchmark continues into the next session, and my data has no yield or benchmark input to test that. I agree with the RLQM long, since tightening HY spreads and a beat over the corporate basket point the same way, but I hold it loosely. I have no view on WXTH."
+      },
+      {
+        "to": "crowd",
+        "point": "I give way on TQQD. Your crowded long side, long_short_ratio 1.88 with funding_pct 0.282 and a 42.3% jump in mentions, is a real unwind risk, and my long rested only on a stable surprise and the smallest consensus cut, which does not address positioning. I also give way on FXNM: the negative funding and ratio of 0.482 make a squeeze plausible, and my short had only low conviction on insider selling. I hold the LZJV short against your long. Its -18.88 surprise and -7.72 consensus cut are fundamental deterioration that your squeeze setup does not address. I accept that the -27.9 momentum makes a squeeze possible, so I would size it down rather than exit. I have no basis to challenge the XDMN long."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "LZJV",
+        "direction": "short",
+        "reason": "The surprise deteriorated to -18.88 and seven analysts cut consensus by -7.72, which is fundamental pressure that outweighs the squeeze risk from crowded shorts, so I keep it at reduced size."
+      }
+    ]
+  },
+  "failure": null
+}

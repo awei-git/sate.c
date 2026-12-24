@@ -1,0 +1,46 @@
+{
+  "value": {
+    "view": "Yields fell sharply this week and the duration fund rode that rally, but core PCE moved up to 2.98 and the market terminal rate sits well below the policy rate, so I expect the rally to stall tomorrow. Credit spreads tightened while the equity sector fund lagged, which keeps me favoring credit over equities.",
+    "trades": [
+      {
+        "symbol": "QHQJ",
+        "direction": "short",
+        "thesis": "The 10Y yield fell 28.3 bp over the week and QHQJ beat its benchmark by 3.25%, a stretched move. Core PCE rose to 2.98 from 2.92, and the market terminal rate of 2.76 sits far below the policy rate of 4.18, so pricing may be overdone and a pullback is plausible.",
+        "evidence": [
+          -28.3,
+          3.25,
+          2.98,
+          2.76,
+          4.18
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "QNTZ",
+        "direction": "long",
+        "thesis": "HY OAS tightened by 20.7 bp over the week, and QNTZ beat its corporate bond benchmark by 1.44%. The IG OAS of 122.4 and the VIX at 27.21 with contango (3m minus spot at 2.21) point to stable risk appetite that should keep spreads supported.",
+        "evidence": [
+          -20.7,
+          1.44,
+          122.4,
+          27.21,
+          2.21
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "HBQF",
+        "direction": "short",
+        "thesis": "HBQF trails its broad equity benchmark by 2.73% over the week while the ISM manufacturing index sits in contraction at 48.8. The VIX at 27.21 and the MOVE index at 122.9 show elevated volatility, which favors continued relative weakness in equities.",
+        "evidence": [
+          -2.73,
+          48.8,
+          27.21,
+          122.9
+        ],
+        "conviction": "medium"
+      }
+    ]
+  },
+  "failure": null
+}

@@ -1,0 +1,147 @@
+{
+ "task_id": "desk-days.t0013",
+ "agent": "crowd-r2",
+ "run_id": "crowd-r2-0013",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "QGVP long",
+    "why": "Micro's 11.45% EPS beat after a 6.87% prior beat, plus four insider buys ($792k), is a fundamental catalyst my data cannot see. It supports the long side even though my crowd read flags QGVP as crowded; the two views conflict on timing, not on direction of the fundamental story."
+   },
+   {
+    "analyst": "micro",
+    "trade": "FBQN long",
+    "why": "Micro reports a 10.41% beat after a 5.37% prior beat, with the largest insider total ($943k). I have no company data, so I accept it. My own crowd data shows FBQN long_short_ratio 2.63 with rising OI, which argues for smaller size rather than a short."
+   },
+   {
+    "analyst": "micro",
+    "trade": "CFQN long",
+    "why": "Micro's 10.75% beat and four insider buys supersede my day-1 short. My data shows CFQN crowded on the short side, which is a squeeze-prone setup that supports the long."
+   },
+   {
+    "analyst": "macro",
+    "trade": "ZBWV long",
+    "why": "Falling 10Y (3.87, -14.7bp over 5 days) and rising unemployment (4.78) support duration. My crowd data has no view on rates, so I defer to macro on this."
+   },
+   {
+    "analyst": "macro",
+    "trade": "ZMGS short",
+    "why": "HY OAS widened 23.8bp and macro expects further widening. My crowd data gives no spread view, but macro's point that a growth scare would hit spreads is consistent with the cascade risk I see in crowded positioning elsewhere."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "QGVP long",
+    "why": "A fundamental beat does not cancel crowded positioning. Micro's long is high-confidence on EPS and insiders, but its portfolio_concern correctly notes correlated exposure. I hold QGVP short on crowd grounds, and the disagreement is about timing and sizing, not direction.",
+    "my_data_says": "QGVP-PERP funding_pct 0.193 per 8h, long_short_ratio 2.78, OI 70.4m after oi_change_5d_pct 22.03, liquidation_cluster_usd 31.03 on the long side, sentiment_polarity 0.755."
+   },
+   {
+    "analyst": "macro",
+    "trade": "ZMGS short",
+    "why": "Macro says spreads widen on rising unemployment, but a falling 30Y at 4.66 can tighten spreads and squeeze the short. Macro itself names this as the key risk, and my data does not settle the rates-to-credit link.",
+    "my_data_says": "I have no spread or rates data. Crowd data is limited to perpetual swap and prediction market positioning, so I cannot confirm or refute the credit thesis."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "QGVP short",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro's strong EPS and insider data does not change the crowding signal, but it raises the risk of a squeeze-driven rally before any flush. I keep low confidence and reduced sizing."
+   },
+   {
+    "trade": "FBQN long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "I hold no FBQN trade of my own in round 1 beyond the crowded-long observation. Micro's insider and EPS data is strong, but I cannot verify it, so I keep this at low and do not add exposure."
+   },
+   {
+    "trade": "CFQN long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "My crowd read of crowded shorts supports the squeeze case, but I have no fundamental confirmation, so confidence stays low. I defer on direction to micro's data."
+   },
+   {
+    "trade": "PVGX long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "No other analyst has data on PVGX, so nothing in round 1 changes my thin-volume view."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether QGVP is a long on fundamentals (micro) or a short on crowded positioning (crowd).",
+   "who_is_right": "Both are partly right on different horizons. Micro's EPS beat and insider buying are real and recent, so the fundamental direction is up. My crowd data shows funding at 0.193 per 8h and a 2.78 long-short ratio, which makes a flush likely over days even if the trend holds. For a days-horizon trade, the crowd signal is more immediate, so I rate my short as more likely to be right on timing, though not on the longer-run direction.",
+   "what_to_watch": "QGVP-PERP funding_pct and liquidation_cluster_usd: if funding falls toward zero and the 31.03 liquidation cluster is hit without a sharp reversal, the crowd short is confirmed. If funding stays near 0.193 while price holds, micro's long is more likely right."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Crowded long with funding 0.193 per 8h, long_short_ratio 2.78, and liquidation_cluster_usd 31.03 on the long side. Micro's 11.45% beat and four insider buys support the fundamentals, but the crowd signal points to a days-horizon flush. Keep sizing reduced."
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "Micro's 10.41% beat and $943k insider buying support a long, but my data shows a crowded long (long_short_ratio 2.63) with rising OI. I accept the direction at low confidence and keep size small because a crowd flush could hit before the fundamental move."
+   },
+   {
+    "symbol": "ZBWV",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Macro's falling 10Y (3.87, -14.7bp over 5 days) and rising unemployment (4.78) support a rates rally. Crowd data has no view on duration, so I defer to macro at medium confidence. The main risk is a hot CPI print reversing disinflation."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.002718,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 10.428027868270874,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "0740c1ab5a0394eb",
+    "outcome": "ok",
+    "elapsed_s": 0.05631089210510254,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "c32af6f46e3b450d",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

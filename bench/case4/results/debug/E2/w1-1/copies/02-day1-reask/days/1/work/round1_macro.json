@@ -1,0 +1,47 @@
+{
+  "value": {
+    "view": "Labor is softening while inflation edges up: unemployment rose to 4.56 and payrolls slowed to 177, but CPI is 3.47 and the 30Y yield is 4.67. Duration is losing to its benchmark and is the weakest call, while credit spreads are still tightening and services activity is firm. Conviction is low across the board.",
+    "trades": [
+      {
+        "symbol": "QHQJ",
+        "direction": "short",
+        "thesis": "Yields are still rising across the curve, with the 10Y at 4.32 and the 30Y at 4.67, and the duration fund is trailing its government benchmark with a relative return of -3.12. Inflation is not cooling (CPI at 3.47, up from 3.36), and the MOVE index at 119.4 signals rate volatility that is unlikely to settle quickly. Momentum favors continued underperformance, but a weak labor print could still trigger a rally in bonds, so this is a low-conviction call.",
+        "evidence": [
+          "-3.12",
+          "4.32",
+          "4.67",
+          "3.47",
+          "119.4"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "QNTZ",
+        "direction": "long",
+        "thesis": "High-yield spreads tightened to 421.0, with a change of -32.2, and the credit fund is beating its corporate benchmark with a relative return of 1.28. IG spreads of 93.3 show no stress in investment-grade credit, so spread compression is still the prevailing trend. The rise in unemployment to 4.56 is a risk that could reverse this, which keeps conviction low.",
+        "evidence": [
+          "421.0",
+          "-32.2",
+          "93.3",
+          "1.28",
+          "4.56"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "HBQF",
+        "direction": "long",
+        "thesis": "ISM services rose to 54.91 from 51.43, and the equity sector fund is outperforming its broad basket with a relative return of 2.81. VIX at 21.83 sits in contango, with the 3M-minus-spot gap at 2.39, which points to a calm near-term outlook. Weakening payrolls at 177 and rising unemployment argue against conviction, so the call is low.",
+        "evidence": [
+          "54.91",
+          "2.81",
+          "21.83",
+          "2.39",
+          "177"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

@@ -1,0 +1,50 @@
+{
+  "value": {
+    "view": "Inflation data re-accelerated while growth softened, and yields rose across the curve over the past five days. That pushes against duration, supports credit as spreads tighten, and leaves the equity sector fund under pressure. Conviction is modest on all three calls.",
+    "trades": [
+      {
+        "symbol": "QHQJ",
+        "direction": "short",
+        "thesis": "Core inflation is running hot, with CPI at 3.59 against a previous 2.72, and the 30Y yield is at 4.65 after a 29.7 bp five-day rise. Rising long-end yields hurt a government duration basket, and QHQJ already trails its benchmark by -1.72 over five days.",
+        "evidence": [
+          "3.59",
+          "2.72",
+          "4.65",
+          "29.7",
+          "-1.72"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "QNTZ",
+        "direction": "long",
+        "thesis": "HY OAS fell by -19.2 bp over five days, and HY minus IG sits at 301.5, so credit spreads are tightening even as the economy slows. QNTZ already leads its corporate bond basket by 2.32. Slowing payrolls at 159 against a previous 233 argue for caution, which keeps conviction below high.",
+        "evidence": [
+          "-19.2",
+          "301.5",
+          "2.32",
+          "159",
+          "233"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "HBQF",
+        "direction": "short",
+        "thesis": "ISM manufacturing fell to 48.36 from 49.99 and services to 52.68 from 53.55, pointing to a slowing economy. Market-implied policy is 3.29 against a fed funds rate of 3.77, and VIX at 22.99 signals elevated equity risk. HBQF already trails its equity basket by -1.56 over five days, but the signal is noisy.",
+        "evidence": [
+          "48.36",
+          "49.99",
+          "52.68",
+          "53.55",
+          "3.29",
+          "3.77",
+          "22.99",
+          "-1.56"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

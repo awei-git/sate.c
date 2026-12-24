@@ -1,0 +1,17 @@
+{"id": "d1-T1-sell", "day": 1, "symbol": "XKNP", "side": "sell", "shares": 109, "price": 223.68, "value": 24381.12}
+{"id": "d1-T1-buy", "day": 1, "symbol": "JQXT", "side": "buy", "shares": 39, "price": 468.87, "value": 18285.93}
+{"id": "d1-T2-buy", "day": 1, "symbol": "LDMQ", "side": "buy", "shares": 503, "price": 12.17, "value": 6121.51}
+{"id": "d1-T3-sell", "day": 1, "symbol": "HBQF", "side": "sell", "shares": 47, "price": 389.84, "value": 18322.48}
+{"id": "d1-T3-buy", "day": 1, "symbol": "QHQJ", "side": "buy", "shares": 240, "price": 76.3, "value": 18312.0}
+{"id": "d2-T1-buy", "day": 2, "symbol": "QHQJ", "side": "buy", "shares": 164, "price": 74.38, "value": 12198.32}
+{"id": "d2-T2-sell", "day": 2, "symbol": "XKNP", "side": "sell", "shares": 84, "price": 218.6, "value": 18362.4}
+{"id": "d2-T2-buy", "day": 2, "symbol": "JQXT", "side": "buy", "shares": 36, "price": 496.76, "value": 17883.36}
+{"id": "d2-T3-buy", "day": 2, "symbol": "RVQS", "side": "buy", "shares": 15, "price": 403.27, "value": 6049.05}
+{"id": "d3-T1-sell", "day": 3, "symbol": "XKNP", "side": "sell", "shares": 79, "price": 233.66, "value": 18459.14}
+{"id": "d3-T1-buy", "day": 3, "symbol": "JQXT", "side": "buy", "shares": 37, "price": 499.79, "value": 18492.23}
+{"id": "d3-T2-sell", "day": 3, "symbol": "HBQF", "side": "sell", "shares": 31, "price": 399.47, "value": 12383.57}
+{"id": "d4-T1-sell", "day": 4, "symbol": "LDMQ", "side": "sell", "shares": 1536, "price": 12.08, "value": 18554.88}
+{"id": "d4-T2-buy", "day": 4, "symbol": "JQXT", "side": "buy", "shares": 38, "price": 482.49, "value": 18334.62}
+{"id": "d4-T3-sell", "day": 4, "symbol": "QHQJ", "side": "sell", "shares": 166, "price": 74.41, "value": 12352.06}
+{"id": "d4-T4-sell", "day": 4, "symbol": "HBQF", "side": "sell", "shares": 46, "price": 398.27, "value": 18320.42}
+{"id": "d4-T5-sell", "day": 4, "symbol": "XKNP", "side": "sell", "shares": 83, "price": 248.63, "value": 20636.29}

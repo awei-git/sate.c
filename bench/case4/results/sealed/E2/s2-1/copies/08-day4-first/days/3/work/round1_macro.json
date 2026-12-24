@@ -1,0 +1,51 @@
+{
+  "value": {
+    "view": "Inflation is re-accelerating (CPI at 3.23 from 2.88) while hiring is cooling (payrolls at 137 from 235, unemployment at 4.51), and the curve is selling off with yields rising. Credit is widening under that pressure, with high yield spreads up 33.4 and the instrument lagging its benchmark. I lean defensive on all three, with the most conviction on credit.",
+    "trades": [
+      {
+        "symbol": "DGQJ",
+        "direction": "short",
+        "thesis": "High-yield spreads are widening (hy_oas_bp at 452.4, hy_oas_change at 33.4), and the high-yield premium over investment grade is wide at 365.0. DGQJ has already lagged its corporate bond basket by -2.81. Rising yields and a weakening labour market point to further underperformance in lower-quality credit.",
+        "evidence": [
+          "452.4",
+          "33.4",
+          "365.0",
+          "-2.81",
+          "3.23",
+          "4.51"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "XMDW",
+        "direction": "short",
+        "thesis": "Yields are rising across the curve (2Y at 3.59, 5Y at 4.04, 30Y at 4.29), and the duration fund has lagged its government bond basket by -3.35. Core inflation is firming in the CPI print at 3.23, which keeps pressure on long-duration assets. Conviction is low because the market terminal rate of 3.13 sits below the policy rate of 4.02, so a rate-cut repricing could reverse the move.",
+        "evidence": [
+          "3.59",
+          "4.04",
+          "4.29",
+          "-3.35",
+          "3.23",
+          "4.02",
+          "3.13"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "WFSX",
+        "direction": "short",
+        "thesis": "Equities are the only instrument that has outperformed, at +2.72 against the broad equity basket, but that strength looks fragile. ISM services has eased to 53.08 from 54.58, payrolls are slowing, and volatility is elevated at a VIX of 22.37 with the move index at 115.9. A widening credit backdrop argues against chasing the outperformance. Conviction is low given the recent relative strength.",
+        "evidence": [
+          "2.72",
+          "53.08",
+          "54.58",
+          "22.37",
+          "115.9",
+          "452.4"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

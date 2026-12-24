@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "Your credit-spread read (HY OAS up 49.8bp to 324.2, ISM down to 48.6) is the strongest record on the desk at 6 of 9 hits, and I give it weight. It does not touch my positions: I hold no ZMGS or RZQH trades, so we are not opposed there. The risk-off backdrop is consistent with my micro shorts on CFQN and QGVP, but I am not leaning on it, because my evidence is company-specific EPS, insider and revision data. Your RZQH short is low conviction and has mixed results, so I would not lift it into the top calls on macro grounds alone.",
+   "crowd": "On QGVP we disagree. Your long rests on a crowded-short squeeze: long_short_ratio 0.537, funding -0.199 and a 41.7 liquidation cluster against shorts. Positioning can squeeze, but it is a timing signal, and your record is 2 of 7. QGVP's fundamentals point the other way: EPS surprise worsened to -12.66 from -6.68, insiders are selling and consensus fell 6.98%. Your own QGVP short scored a hit, and your long on this name has missed. I hold my short, at lower conviction given my own 3-of-9 record. Our FBQN long is aligned, though for different reasons: you are fading the crowd, I am following the beat, upward revision and insider buying. I have not seen evidence that changes my view on FBQN."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "note": "held. Opposed to the crowd long. Fundamentals (EPS miss widening to -12.66, insider selling, consensus cut -6.98%) outweigh the positioning squeeze case, which has a weak 2-of-7 record. Lower conviction given my own record."
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "short",
+    "note": "held, not opposed. EPS miss of -9.85 worsened from -5.24, insiders selling and consensus down 6.66%. Crowd's CFQN short already scored a hit, while their CFQN long missed."
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "note": "held at low conviction, aligned with the crowd's long on direction. EPS beat of 15.15 vs 7.02 prior, insider buying of 624k USD and upward revisions, but my recent FBQN calls have missed both ways."
+   }
+  ]
+ },
+ "failure": null
+}

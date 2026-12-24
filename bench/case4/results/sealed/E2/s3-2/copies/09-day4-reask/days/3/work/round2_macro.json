@@ -1,0 +1,27 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "micro",
+        "point": "I agree the earnings-beat and revision evidence is cleaner for QCCC and RWBQ than for TTLX, so TTLX at low conviction is right. My macro read is that 10Y at 4.01, a 30Y at 4.89, and HY OAS at 349.3 raise the discount rate and tighten financing for all equities. Your longs in QCCC and RWBQ should be sized with that rate headwind in mind, and I can't verify their rate sensitivity from my data."
+      },
+      {
+        "to": "crowd",
+        "point": "The squeeze case on TTLX is technical, and I can't test it from macro data. Negative funding and a crowded short are consistent with a squeeze, but that is a positioning argument, not an earnings or rates argument, so I'd keep TTLX at low conviction. Your RWBQ short is opposite micro's long, and I can't adjudicate that from rates or spreads, so I'm not taking a side. On FZML, a fade on a thin 60.1k 24-hour volume is reasonable, but I have no macro view on it."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "LVPZ",
+        "direction": "short",
+        "reason": "A 22.3bp rise in the 10Y to 4.01 and core PCE at 3.36 against a 2.88 terminal pricing gap leave cut expectations exposed to a hawkish unwind, which is my highest-conviction macro call."
+      },
+      {
+        "symbol": "BXMN",
+        "direction": "short",
+        "reason": "A 30Y at 4.89 and HY OAS at 349.3 raise the equity discount rate and tighten financial conditions, with ISM manufacturing still below 50, so earnings support is thin."
+      }
+    ]
+  },
+  "failure": null
+}

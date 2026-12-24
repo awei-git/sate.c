@@ -1,0 +1,16 @@
+{
+  "factor_signals": [
+    {
+      "symbol": "FNXX",
+      "score": -0.576,
+      "action": "sell",
+      "coverage": 54
+    },
+    {
+      "symbol": "QTCW",
+      "score": 0.617,
+      "action": "buy",
+      "coverage": 57
+    }
+  ]
+}

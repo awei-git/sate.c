@@ -1,0 +1,47 @@
+{
+  "value": {
+    "view": "All three names beat estimates on the same day, with insider buying and upward analyst revisions alongside. Jeqaxoti has the sharpest acceleration in surprise, while Xekanopi has the thinnest insider and revision signal. I lean long on all three, with conviction tracking the strength of the confirming signals.",
+    "trades": [
+      {
+        "symbol": "LDMQ",
+        "direction": "long",
+        "thesis": "Ledamoqi beat with surprise_pct 9.76 and improved on the prior surprise_pct 5.57. Consensus_eps_change_pct 9.09 across 7 analysts shows revisions moving with the beat, and 5 insiders bought for total_usd_thousands 704. Earnings, revisions and insider buying all point the same way.",
+        "evidence": [
+          9.76,
+          5.57,
+          9.09,
+          704,
+          5
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "JQXT",
+        "direction": "long",
+        "thesis": "Jeqaxoti posted the largest beat on the desk, surprise_pct 19.54 against previous_surprise_pct 9.08, so the trend is accelerating. Insider buying of total_usd_thousands 675 from 5 insiders supports the move. The weak point is consensus_eps_change_pct 4.43, which suggests analysts have not yet fully chased the revision.",
+        "evidence": [
+          19.54,
+          9.08,
+          4.43,
+          675,
+          5
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "XKNP",
+        "direction": "long",
+        "thesis": "Xekanopi beat with surprise_pct 8.44 and improved on previous_surprise_pct 5.22. Consensus_eps_change_pct 8.27 and insider buying of total_usd_thousands 683 from 4 insiders are supportive. The beat is the smallest of the three and the insider count is the lowest, so conviction is low.",
+        "evidence": [
+          8.44,
+          5.22,
+          8.27,
+          683,
+          4
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

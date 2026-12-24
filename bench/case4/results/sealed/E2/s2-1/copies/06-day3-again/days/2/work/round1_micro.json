@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "Both LDJQ and CZLQ missed EPS estimates, and their analyst consensus is being revised down, with insiders selling, so I lean short on both. KZNH beat estimates, its consensus is moving up, and insiders are buying, so I lean long. Conviction is highest on the KZNH beat and lowest on CZLQ, where the miss is small and the sell-side revisions are the main signal.",
+    "trades": [
+      {
+        "symbol": "LDJQ",
+        "direction": "short",
+        "thesis": "EPS missed estimate with surprise_pct at -10.64, following a previous_surprise_pct of -8.15, so the miss is repeating. Analyst consensus_eps_change_pct is -4.86 and three insiders filed sales totaling 945 thousand USD.",
+        "evidence": [
+          -10.64,
+          -8.15,
+          -4.86,
+          945
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "CZLQ",
+        "direction": "short",
+        "thesis": "EPS missed with surprise_pct at -7.61, a miss similar to previous_surprise_pct of -7.56, so the pattern is persistent. Consensus_eps_change_pct is -6.83 and five insiders filed sales, though the small size of the miss limits conviction.",
+        "evidence": [
+          -7.61,
+          -7.56,
+          -6.83,
+          5
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "KZNH",
+        "direction": "long",
+        "thesis": "EPS beat with surprise_pct at 10.24, improving on previous_surprise_pct of 7.12, and consensus_eps_change_pct is 8.69 across seven analysts. Three insiders filed buys totaling 969 thousand USD, so the beat is supported by insider and analyst signals.",
+        "evidence": [
+          10.24,
+          7.12,
+          8.69,
+          969
+        ],
+        "conviction": "medium"
+      }
+    ]
+  },
+  "failure": null
+}

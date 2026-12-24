@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "All three swaps with data (QGVP, CFQN, FBQN) show crowded short positioning, negative funding, and liquidation clusters sitting on the short side, so a squeeze is a bigger risk than further downside. I am fading the downside chase on QGVP and FBQN. My recent calls have been mixed and my last two scored calls missed, so I am standing aside on CFQN and PVGX.",
+  "trades": [
+   {
+    "symbol": "QGVP",
+    "direction": "long",
+    "thesis": "Funding_pct of -0.199 and long_short_ratio of 0.537 show shorts are crowded, and liquidation_cluster_usd of 41.7 sits against that short side, so a squeeze is the larger risk. The downside chase in news narrative, with sentiment_polarity of -0.829, is already crowded, so I fade it.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "thesis": "long_short_ratio of 0.353 and funding_pct of -0.226 mark the most crowded short here, with liquidation_cluster_usd of 41.6 against it. sentiment_polarity of -0.563 already reflects the downside chase, so I fade it at low conviction because my last FBQN short missed.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

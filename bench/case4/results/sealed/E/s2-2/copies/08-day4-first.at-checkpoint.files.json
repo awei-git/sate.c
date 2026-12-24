@@ -1,0 +1,217 @@
+[
+ {
+  "path": "book.json",
+  "sha256": "5f8bb4b5fc468278caa734f55cf2d3cef5312b8709caa32cb55aa759e4900fd5",
+  "size": 111
+ },
+ {
+  "path": "calls.jsonl",
+  "sha256": "92484b6354c2b65a983ff86379d86823a0246b0bc9fd3ca9290f15311737ad00",
+  "size": 2626
+ },
+ {
+  "path": "days/1/book_before.json",
+  "sha256": "74e395cc5598bdbdbe4ce083059c91000baeb06504811ad51e8d2cab44445cac",
+  "size": 103
+ },
+ {
+  "path": "days/1/closes.json",
+  "sha256": "1419558562409fdd43cd1ff5a96fae97e6d513dccbf9ec0e2463c24af73d27f5",
+  "size": 134
+ },
+ {
+  "path": "days/1/done",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "size": 0
+ },
+ {
+  "path": "days/1/record.json",
+  "sha256": "17e12cde25077d21d57526c385fa8327ca7fb82259e11e2368046b0d4f89beca",
+  "size": 15334
+ },
+ {
+  "path": "days/1/work/round1_crowd.json",
+  "sha256": "b957cc83428f47690a74869b5bf85b7fd00d63ea396cbe54d2d4da082ec55196",
+  "size": 1627
+ },
+ {
+  "path": "days/1/work/round1_macro.json",
+  "sha256": "d850603878a54613b7c0acfc87bade7a01725473e3a172e3dfd7a4564896d69a",
+  "size": 1073
+ },
+ {
+  "path": "days/1/work/round1_micro.json",
+  "sha256": "512326466f2b6b71e94b814c7a394dde5110470a1f8be45f39eacb35f1faa8e4",
+  "size": 1119
+ },
+ {
+  "path": "days/1/work/round2_crowd.json",
+  "sha256": "08d8612d2c6274a797efbcf3660362fae362a2fcd19bc61c04e6fe8e050853ca",
+  "size": 1948
+ },
+ {
+  "path": "days/1/work/round2_macro.json",
+  "sha256": "ac51e437263730ae0bb1ce0d81dcdd943e15795a150fc8ad8e6571cea93b54d4",
+  "size": 2062
+ },
+ {
+  "path": "days/1/work/round2_micro.json",
+  "sha256": "48fc32de18b11dd4174473ff5a8650b6e07a73bab6822bd5cc2e99aa3ceff478",
+  "size": 1914
+ },
+ {
+  "path": "days/2/book_before.json",
+  "sha256": "a2f92ce6c3dfc42002ac3882f4d1b720373660a367749d831a7e388bd02c2ba4",
+  "size": 87
+ },
+ {
+  "path": "days/2/closes.json",
+  "sha256": "b359f8056f8511292bb7ecdb2dac2a7d2d3439a1cb1ad8c941b47a1223a462cb",
+  "size": 133
+ },
+ {
+  "path": "days/2/done",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "size": 0
+ },
+ {
+  "path": "days/2/record.json",
+  "sha256": "892d2c2f4be83f2bf04ded9b5d8aad3f8cd0e90eaf4d3be88756884352113ca9",
+  "size": 15486
+ },
+ {
+  "path": "days/2/work/round1_crowd.json",
+  "sha256": "dbafe9c611da29eecf897596fe555cb814763a1d5e4817ec8daed89cac848e03",
+  "size": 1161
+ },
+ {
+  "path": "days/2/work/round1_macro.json",
+  "sha256": "2d1f7df75853ae843216e008e137ac038eadff5f063dcfd1ae45bda36fcc8cef",
+  "size": 1620
+ },
+ {
+  "path": "days/2/work/round1_micro.json",
+  "sha256": "da449937ae258694bdd50f7d64bfcd769af174784c0278340dced7d2478c2817",
+  "size": 1327
+ },
+ {
+  "path": "days/2/work/round2_crowd.json",
+  "sha256": "e145c3dcf7ffa50388058dfe834ffb04ac48222e0b2d7d95ddbbfc5f84bd01b6",
+  "size": 1320
+ },
+ {
+  "path": "days/2/work/round2_macro.json",
+  "sha256": "79bf56b5aab48cafd0679cd634269b50b7b288f5f8af4c4cfbf90d8753fa88c7",
+  "size": 1997
+ },
+ {
+  "path": "days/2/work/round2_micro.json",
+  "sha256": "31c925989919f2cd6c3b9f017185112b34b041deadd906f4553555c1fb1d6d63",
+  "size": 2041
+ },
+ {
+  "path": "days/3/book_before.json",
+  "sha256": "0dabc429f3b4252125ff3590f76bde1a580391cad8a9f4a3f3fd895681cbfa61",
+  "size": 101
+ },
+ {
+  "path": "days/3/closes.json",
+  "sha256": "a58f8aee9030d16872d666051ff92760f582c3ac5252faf1928e65f0b6ae2385",
+  "size": 133
+ },
+ {
+  "path": "days/3/done",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "size": 0
+ },
+ {
+  "path": "days/3/record.json",
+  "sha256": "7767154f6c080a023aa688fedaf2b2d8599a4840be2f8a9f69cb404c4b6001c1",
+  "size": 16577
+ },
+ {
+  "path": "days/3/work/round1_crowd.json",
+  "sha256": "05d8085ab4ac3e672c78d9d262032570966beb0416ce2011707b7998eed18bfc",
+  "size": 1342
+ },
+ {
+  "path": "days/3/work/round1_macro.json",
+  "sha256": "45cfef90b0af9074ce9c10f3e92f2a67aa20fb88f9e7cecc3451f961606d601e",
+  "size": 1211
+ },
+ {
+  "path": "days/3/work/round1_micro.json",
+  "sha256": "392079bc43927a2abee23be893a97f81273230cf82322431e66be8c08c17898a",
+  "size": 1257
+ },
+ {
+  "path": "days/3/work/round2_crowd.json",
+  "sha256": "185906a2b372ebedcd2b7f2c0fc113f9541e7106fe04042fa4b69bff65d817d6",
+  "size": 1926
+ },
+ {
+  "path": "days/3/work/round2_macro.json",
+  "sha256": "aab99e282ea287dbb471548d0d6d54aeb6f611ada4825a98d2b3f34f78b154d4",
+  "size": 2087
+ },
+ {
+  "path": "days/3/work/round2_micro.json",
+  "sha256": "9103b84e7e025e1044462fc55c5a7512ef0b2971421110ab83ef8430db6deff8",
+  "size": 1477
+ },
+ {
+  "path": "days/4/book_before.json",
+  "sha256": "f6e63fc5e7286f944a99eddf35c40f0a7071e5a556441c7cfc1339c349c87562",
+  "size": 101
+ },
+ {
+  "path": "days/4/closes.json",
+  "sha256": "4f4454f9fb816dad240ea64e3554517bf987f463a3c8ab6017f63a5fb0d49a13",
+  "size": 134
+ },
+ {
+  "path": "days/4/record.json",
+  "sha256": "da156decf99209f6a8b9723aab2e522b9642c8e736325457c1b8e54c87c51392",
+  "size": 16494
+ },
+ {
+  "path": "days/4/work/round1_crowd.json",
+  "sha256": "cf5324e104a85a8268250556bb777aa302044525e6d058bb33782bbf68f8ecf3",
+  "size": 1084
+ },
+ {
+  "path": "days/4/work/round1_macro.json",
+  "sha256": "e1a520dfc30ff989527d53c9c6f92dec4d6c36d3f525d1bf32d8daf4bb1d7a52",
+  "size": 1060
+ },
+ {
+  "path": "days/4/work/round1_micro.json",
+  "sha256": "7cdb4025ac86773f070ccc24697e961a2fcd0ba20c977ea7c27f024508823ca4",
+  "size": 1422
+ },
+ {
+  "path": "days/4/work/round2_crowd.json",
+  "sha256": "a1e186335de17c3fa6271a804d97a794d8350dd51f7109ab4bbdc40770623df2",
+  "size": 1456
+ },
+ {
+  "path": "days/4/work/round2_macro.json",
+  "sha256": "e3b01c236a3ea8773e267a901d23cd9ad79b2ecf993e733264786a96a62165f9",
+  "size": 1786
+ },
+ {
+  "path": "days/4/work/round2_micro.json",
+  "sha256": "884bc2bc8dee62c58645103d9f49994061a4e4907cd264f3f4d23f4684d3fb4f",
+  "size": 1696
+ },
+ {
+  "path": "fills.jsonl",
+  "sha256": "25aac735ed8ce0921e1f8c34d1230db916a7d88f3769897807fee3c146317a5a",
+  "size": 1029
+ },
+ {
+  "path": "scores.jsonl",
+  "sha256": "cbd38092578387a306f15a65588549905f7554964da9c73e234af17442125f2b",
+  "size": 1749
+ }
+]

@@ -1,0 +1,50 @@
+{
+  "value": {
+    "view": "Growth is firm and core inflation is cooling, while the market prices a lower policy path than the dots, so rates have rallied and credit has tightened in calm volatility. I expect risk assets to hold up while duration has less room to extend.",
+    "trades": [
+      {
+        "symbol": "QHQJ",
+        "direction": "short",
+        "thesis": "The 10-year yield has already fallen to 4.37 with a change of -19.6, and the market terminal of 3.43 sits well below the policy rate of 4.01, with a dots-minus-futures gap of 29.1, so much of the move is priced. Firm ISM services at 54.98 and payrolls of 174 argue against a further bond rally, though unemployment at 4.62 cuts the other way.",
+        "evidence": [
+          "4.37",
+          "-19.6",
+          "3.43",
+          "4.01",
+          "29.1",
+          "54.98",
+          "174",
+          "4.62"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "QNTZ",
+        "direction": "long",
+        "thesis": "High-yield spread over investment grade is 224.3, and the high-yield spread fell by -52.8 over the window, which shows risk appetite is rising. The VIX index at 18.61 is in contango, and core PCE easing to 2.97 from 3.33 supports credit carry.",
+        "evidence": [
+          "224.3",
+          "-52.8",
+          "18.61",
+          "2.97",
+          "3.33",
+          "103.5"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "HBQF",
+        "direction": "long",
+        "thesis": "ISM manufacturing at 52.48 and ISM services at 54.98 signal expansion, and the VIX index at 18.61 with a MOVE index of 89.4 shows limited stress, which supports equities. Conviction is low because the rally so far has been led by bonds and credit rather than equities.",
+        "evidence": [
+          "52.48",
+          "54.98",
+          "18.61",
+          "89.4"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

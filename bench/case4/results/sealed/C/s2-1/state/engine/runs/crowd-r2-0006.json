@@ -1,0 +1,115 @@
+{
+ "task_id": "desk-days.t0006",
+ "agent": "crowd-r2",
+ "run_id": "crowd-r2-0006",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "LDJQ long",
+    "why": "LDJQ is crowded short: funding_pct -0.192, long_short_ratio 0.492, oi_change_5d_pct 25.19, with a short-side liquidation cluster of 33.07. Micro's 10.23% EPS beat, five insider buys totaling 692, and 6.79% consensus lift give a fundamental catalyst that could force those shorts to cover. The squeeze and the earnings signal point the same way."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "CZLQ long",
+    "why": "Micro's earnings and insider signals are strong, but the crowd data shows CZLQ is crowded long, which raises the risk of a flush before the fundamental thesis plays out.",
+    "my_data_says": "CZLQ-PERP: long_short_ratio 1.89, funding_pct 0.159 per 8h, oi_change_5d_pct 18.93, momentum_5d_index_points 18.1 on an upside chase narrative, liquidation_cluster_usd 22.27 on the long side, volume_24h_usd_millions 11.58 (thin)."
+   },
+   {
+    "analyst": "micro",
+    "trade": "KZNH short",
+    "why": "Micro's miss, insider selling and consensus cut are a fundamental short, but KZNH is already crowded short, so the trade is exposed to a squeeze in the near term. Micro's direction is more likely right over weeks, while my squeeze view is a days-horizon call.",
+    "my_data_says": "KZNH-PERP: funding_pct -0.279, long_short_ratio 0.567, oi_change_5d_pct 28.53, liquidation_cluster_usd 28.38 on the short side. Against that, sentiment_polarity -0.723 and momentum_5d_index_points -22.8 show the downside chase has not ended."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "CZLQ short",
+    "old_confidence": "medium",
+    "new_confidence": "low",
+    "reason": "Micro's two consecutive EPS beats, the 875 insider buy and the 4.64% consensus raise make the crowd-long signal a days-horizon timing trade against a weeks-horizon fundamental trend. Crowding still argues for the short, but not with medium conviction."
+   },
+   {
+    "trade": "KZNH long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro's second straight miss, insider sales and 9.05% consensus cut weaken the squeeze case. I keep the low-confidence view on the short-side liquidation cluster but drop it from the top three, and the book's KZNH long position means this would trade against micro's short."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "CZLQ direction: micro's fundamental long (earnings beats and insider buys) against my crowd short (crowded longs, funding and OI building, thin liquidity).",
+   "who_is_right": "Micro is more likely right on direction over weeks, since the earnings and insider signals are multi-factor and agree with each other. My crowd short is a timing call with a days horizon and can be right on the flush while still losing over the hold period, so I rate my side low.",
+   "what_to_watch": "Whether CZLQ funding_pct falls back toward zero and oi_change_5d_pct turns negative while price holds above the long-side liquidation cluster of 22.27. A flush that clears that cluster would support my short; continued OI growth with funding above 0.15 would support micro."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Crowded short (funding_pct -0.192, long_short_ratio 0.492, oi_change_5d_pct 25.19) with a 33.07 short-side liquidation cluster, plus a 10.23% EPS beat and insider buying from micro. The squeeze has a fundamental trigger, though the book already holds LDJQ and the add concentrates exposure."
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Crowded long (long_short_ratio 1.89, funding_pct 0.159, oi_change_5d_pct 18.93) with a 22.27 long-side liquidation cluster on thin volume (11.58M). This is a days-horizon flush trade that conflicts with micro's fundamental long, so size should be reduced."
+   },
+   {
+    "symbol": "ZMLQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "The yes contract rose from 34.86 to 42.07 in one day on 65.8K volume with no crowd confirmation, so the spike looks overshot. Fading it is a contrarian, days-horizon call that depends on no real launch confirmation arriving."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.004244,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 22.231154918670654,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "30db8f0505280fb7",
+    "outcome": "ok",
+    "elapsed_s": 0.05391573905944824,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "1752b2d1365d051f",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

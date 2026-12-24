@@ -1,0 +1,14 @@
+{
+ "view": {
+  "view": "All three names show a negative earnings surprise, insider selling and downward analyst revisions, but my recent calls on these names have mostly missed, so I am trading only the clearest case. LZJV has the weakest print, and I am standing aside on FXNM and TQQD given their mixed record.",
+  "trades": [
+   {
+    "symbol": "LZJV",
+    "direction": "short",
+    "thesis": "Actual EPS of 0.984 against an estimate of 1.213 is a surprise of -18.88, much worse than the previous -7.61. Consensus EPS moved -7.72 and four insiders filed sells totaling 623 thousand USD.",
+    "conviction": "medium"
+   }
+  ]
+ },
+ "failure": null
+}

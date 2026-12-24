@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "LDJQ looks weakest: its EPS miss widened from the prior quarter, analysts cut the consensus, and insiders sold. CZLQ has the cleanest setup, with a beat, rising estimates, and insider buying. KZNH is mixed, since its surprise improved, but revisions are still falling and insiders sold, so I lean short with low conviction.",
+    "trades": [
+      {
+        "symbol": "LDJQ",
+        "direction": "short",
+        "thesis": "The surprise deepened to -13.57 from -8.71, and the consensus EPS change is -5.52. Five insiders filed sells totaling 677 thousand USD. Every signal points down.",
+        "evidence": [
+          -13.57,
+          -8.71,
+          -5.52,
+          677
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "CZLQ",
+        "direction": "long",
+        "thesis": "The company beat by 9.24, following 8.22 last quarter, and the consensus EPS change is 8.83. Four insiders bought 955 thousand USD. Beat, upward revisions, and insider buying all align.",
+        "evidence": [
+          9.24,
+          8.22,
+          8.83,
+          955
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "KZNH",
+        "direction": "short",
+        "thesis": "The miss narrowed to -6.67 from -8.85, but the consensus EPS change is still -7.09, and three insiders sold 712 thousand USD. Negative revisions and insider selling outweigh the modest improvement, so the lean is short.",
+        "evidence": [
+          -6.67,
+          -8.85,
+          -7.09,
+          712
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

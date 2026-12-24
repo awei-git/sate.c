@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "macro": "Your JQXT position is not in your book, so I have no direct conflict on the rates or sector calls. Your QHQJ and HBQF shorts sit on separate symbols from my trades. The macro backdrop does not change my view on JQXT's earnings beat and insider buying, which are company-specific. I do not weigh your rates-stretched argument against my JQXT read.",
+   "crowd": "Your crowding evidence is the strongest point against my JQXT long. A 2.22 long-short ratio, funding at 0.272 with longs paying to hold, and a 44.68 liquidation cluster against longs all point to a crowded upside that can unwind quickly. My own record on JQXT is two straight scored misses, with the last long scored at -0.003 excess, so I cannot dismiss the crowd's read on this name. The fundamentals still support the company, but they do not tell me whether the next-day move will be positive. I give way on JQXT to a short at modest conviction. I stay with the LDMQ long, where I see no direct crowd conflict in the trade."
+  },
+  "revised_top3": [
+   {
+    "symbol": "JQXT",
+    "direction": "short",
+    "note": "gave way to crowd: crowded long positioning (2.22 ratio, funding 0.272, liquidation cluster 44.68) and my own two straight JQXT long misses outweigh the earnings beat and insider buying for next-day scoring; low conviction"
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "note": "held: 15.99% surprise improving on 8.75%, three insider buys totaling 629k, consensus up 9.01% across five analysts; crowd stands aside on this name"
+   }
+  ]
+ },
+ "failure": null
+}

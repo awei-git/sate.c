@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "LDJQ and KZNH both beat EPS estimates with widening surprises, and insiders bought in both, while analyst consensus moved up. CZLQ missed and worsened versus its prior surprise, insiders sold, and consensus moved down. CZLQ's last short scored as a miss, so I am keeping that conviction low.",
+  "trades": [
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "thesis": "Actual EPS of 1.99 beat the 1.798 estimate for a surprise of 10.68, up from 9.38 previously. Five insiders bought for 643 thousand USD, and consensus EPS rose 4.64 percent across seven analysts.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "thesis": "Actual EPS of 1.506 beat the 1.334 estimate for a surprise of 12.89, up from 7.93 previously. Five insiders bought for 712 thousand USD, and consensus EPS rose 6.41 percent across four analysts.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "thesis": "Actual EPS of 1.201 missed the 1.438 estimate for a surprise of -16.48, worse than the -8.02 previously. Three insiders sold for 868 thousand USD, and consensus EPS fell 5.67 percent across seven analysts.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

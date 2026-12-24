@@ -1,0 +1,41 @@
+{
+  "value": {
+    "view": "Growth is cooling, with unemployment at 4.46 and payrolls at 154, while inflation is easing, so rates are rallying and duration has the cleaner tailwind. Credit has already compressed sharply, which leaves less room for further outperformance, and manufacturing weakness argues against the equity sector fund.",
+    "trades": [
+      {
+        "symbol": "XMDW",
+        "direction": "long",
+        "thesis": "Yields fell across the curve, with the thirty-year change at -26.2. CPI eased to 2.83 and unemployment rose to 4.46, supporting government bond prices against the basket.",
+        "evidence": [
+          "-26.2",
+          "2.83",
+          "4.46"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "DGQJ",
+        "direction": "short",
+        "thesis": "Spreads have already tightened sharply, with high-yield OAS at 440.5 and a 5-day change of -48.7 that is now in the past. The fund's relative return of 2.98 is extended, so a pullback versus the corporate basket is plausible if growth data keeps softening.",
+        "evidence": [
+          "440.5",
+          "-48.7",
+          "2.98"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "WFSX",
+        "direction": "short",
+        "thesis": "ISM manufacturing dropped to 49.27 from 52.85, pointing to contraction, and payrolls slowed to 154 from 199. Industrial-heavy sector exposure looks vulnerable, though services at 53.03 limits conviction.",
+        "evidence": [
+          "49.27",
+          "52.85",
+          "154"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

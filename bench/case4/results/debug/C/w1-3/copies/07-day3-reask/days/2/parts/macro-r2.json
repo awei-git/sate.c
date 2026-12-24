@@ -1,0 +1,82 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "JQXT long",
+    "why": "My macro backdrop supports the direction, though not the stock-specific case. ISM Manufacturing rose to 52.48 from 50.51 and ISM Services to 54.98 from 51.47 (both 2026-12-17), so demand is still expanding. Core PCE fell to 2.97 from 3.33 (2026-12-17), which eases the pressure on multiples. I cannot see JQXT's earnings, so this agreement rests on the macro tailwind, not on the beat."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "JQXT long",
+    "why": "The crowd's squeeze case for JQXT is perp-specific, and I cannot test it. It does not conflict with the macro picture, where growth is expanding and inflation is easing (ISM Services 54.98 and core PCE 2.97, both 2026-12-17). I agree only that the macro backdrop gives no reason to fade a short-covering move."
+   },
+   {
+    "analyst": "micro",
+    "trade": "XKNP long",
+    "why": "ISM Services at 54.98 (2026-12-17), up from 51.47, points to services demand that supports the top-line growth behind XKNP's beat. This is a backdrop agreement only. Five analysts' revisions and the insider buying are outside my data."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "LDMQ short",
+    "why": "A macro-driven short is not supported by my data. The regime is still expanding, with ISM Manufacturing at 52.48 and the 2Y yield down 28.5bp over 5 days (both 2026-12-17). The crowd's case rests on perp funding and liquidation data that I cannot see.",
+    "my_data_says": "ISM Manufacturing 52.48 (2026-12-17, up from 50.51) and ISM Services 54.98 (2026-12-17, up from 51.47) show expansion. That does not argue for a risk-off fade of LDMQ."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "XKNP short",
+    "why": "The crowd's short is a short-horizon positioning call that my macro data does not contradict. Still, a macro expansion regime does not favour a short, and the 3-day horizon is set by perp dynamics I cannot see.",
+    "my_data_says": "ISM Services 54.98 (2026-12-17) and core PCE falling to 2.97 from 3.33 (2026-12-17) show demand holding and inflation easing, so the macro regime does not support fading XKNP."
+   },
+   {
+    "analyst": "micro",
+    "trade": "LDMQ long",
+    "why": "The micro view adds to a position the book already holds at 8050 shares, and that concentrates exposure in a crowded name. The unemployment rise is a late-cycle warning that argues against adding cyclical risk on the basis of a single earnings catalyst.",
+    "my_data_says": "Unemployment rose to 4.62 from 4.46 (released 2026-12-17). HY OAS at 327.8bp fell 52.8bp over 5 days (2026-12-17), so credit has already tightened, and further equity risk-on adds to the correlated risk factors the book already carries."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "QHQJ long",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "No other analyst addresses rates or duration. The 10Y at 4.37 (2026-12-17) and the terminal rate at 3.43 against an FFR of 4.01 (2026-12-17) are unchanged. The micro earnings beats and the crowd's perp positioning do not bear on the duration thesis."
+   },
+   {
+    "trade": "QNTZ long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro's earnings beats (2026-12-17) signal stronger equity risk appetite, which is mildly supportive of credit. However, unemployment rising to 4.62 from 4.46 (2026-12-17) keeps the late-cycle risk to HY spreads, and the crowd's perp data does not inform credit. Confidence stays low."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether LDMQ should be held long on the micro earnings-and-insider thesis or faded on the crowd's perp positioning (long/short ratio 2.42, funding 0.169, liquidation cluster 20.28).",
+   "who_is_right": "On a horizon of days, the crowd is more likely right. Its funding and long/short figures are specific and extreme, and a liquidation cluster of that size can reverse a move quickly. Over weeks, the micro thesis (a beat of 9.76%, five insider buys totalling $704K, and analyst upgrades) has more support. Macro cannot adjudicate this, because my data sees neither the perp flows nor the single-name earnings. The book should not hold a long add and a short on the same name at once.",
+   "what_to_watch": "LDMQ-PERP funding and long/short ratio over the next 8-hour periods. If the long/short ratio falls below 2 and funding normalises while the price holds, the micro long is confirmed. If the liquidation cluster of 20.28 is triggered, the crowd short is confirmed. Also watch the unemployment rate in the next release, since a figure above 4.62 would strengthen the late-cycle case against adding cyclical exposure."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QHQJ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "The 10Y at 4.37 (2026-12-17) fell 19.6bp over 5 days while core PCE eased to 2.97 from 3.33 (2026-12-17). The terminal rate of 3.43 against an FFR of 4.01 (2026-12-17) leaves room for repricing toward cuts. The debate did not change the rates view, and the risk remains a re-acceleration of ISM above 52.48."
+   },
+   {
+    "symbol": "QNTZ",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "HY OAS at 327.8bp fell 52.8bp over 5 days (2026-12-17), and IG-HY differential of 224.3bp is not at a stress level. Micro's earnings beats support risk appetite, but unemployment at 4.62 (2026-12-17) is a late-cycle warning, so confidence stays low. Exit if HY OAS moves back above 350bp."
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "The macro backdrop is supportive, with ISM Services at 54.98 (2026-12-17) and core PCE easing to 2.97 (2026-12-17), but the stock case rests on micro's earnings beat and insider buying, which my data cannot test. Confidence is low, and the position should be sized against the book's existing equity exposure."
+   }
+  ]
+ },
+ "run": "macro-r2-0011",
+ "task": "desk-days.t0011"
+}

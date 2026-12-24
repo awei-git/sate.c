@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "Macro's inflation and yield read is outside what I can check: my data covers perpetual positioning, prediction markets and sentiment, not CPI, PCE or the curve. I don't dispute the QHQJ short or the HBQF short, but I can't confirm them from my data. The QNTZ long rests on credit spreads, and I'd weight it low, as macro does, since macro's own QNTZ long has missed before. I have no crowd signal on any of macro's three names, so I'm not opposed to them.",
+   "micro": "Micro's JQXT case is the strongest argument I've heard against my position. An EPS miss that widened from -9.05 to -11.32, insider selling and a consensus cut of -5.91 all point the same way. My JQXT long is a low-conviction fade of crowded shorts, and my JQXT long has already missed in the crowd record. I give way on JQXT. On XKNP I agree with micro's short, and the two of us reach it from different evidence: my crowded-long reading and their fundamental misses. Micro's record has two recent misses, so I'd keep that agreement at low conviction. On LDMQ I still stand aside, since micro's short rests on the EPS deepening and I haven't checked it against positioning."
+  },
+  "revised_top3": [
+   {
+    "symbol": "JQXT",
+    "direction": "short",
+    "note": "gave way to micro: the EPS miss widened, insiders are selling, consensus was cut, and my own JQXT long has missed"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "note": "held: crowded long at 2.34 with positive funding, and micro's misses point the same way; low conviction given recent XKNP shorts missed"
+   },
+   {
+    "symbol": "RVQS",
+    "direction": "long",
+    "note": "held, not opposed: yes-price rose from 32.28 to 43.78 on volume into the deadline, and my last two RVQS longs hit"
+   }
+  ]
+ },
+ "failure": null
+}

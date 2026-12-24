@@ -1,0 +1,88 @@
+{
+ "task_id": "desk-days.t0002",
+ "agent": "micro-r1",
+ "run_id": "micro-r1-0002",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Bottom-up view only. All three companies with data (LDMQ, JQXT, XKNP) missed EPS estimates on 2026-12-16, with surprises of -8.13%, -17.1% and -11.67%. Each also missed the prior quarter (-7.69%, -7.83%, -8.16%), so the misses are consecutive and each is above the 5% strong threshold. Each had 3 insiders file sells the same day, totalling 807, 927 and 862 thousand USD, and 6 analysts cut consensus EPS by -5.43%, -7.86% and -8.91%. The pattern is uniformly negative, but I cannot see sector or macro data to tell whether it reflects a common cause.",
+  "conviction_level": "high",
+  "trades": [
+   {
+    "symbol": "JQXT",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "JQXT missed its 2026-12-16 EPS estimate by -17.1% (actual 1.202 vs estimate 1.45), after a -7.83% miss the prior quarter, so this is a second consecutive strong miss. On the same day 3 insiders filed sells totalling 927 thousand USD, and 6 analysts cut consensus EPS by -7.86%. Earnings and insider signals both clear strong thresholds and are contemporaneous, and the book holds no JQXT position, so there is no conflicting long.",
+    "risk": "A guidance update or buyback announcement from JQXT that reverses the analyst cuts within 30 days would invalidate the thesis.",
+    "time_horizon": "weeks",
+    "target_return": "-5%"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "XKNP missed its 2026-12-16 EPS estimate by -11.67% (actual 1.763 vs estimate 1.996), after a -8.16% miss the prior quarter. Three insiders filed sells totalling 862 thousand USD on the same day, and 6 analysts cut consensus EPS by -8.91%. The earnings and insider signals are strong and contemporaneous, which outweighs the consensus-only component.",
+    "risk": "The book holds 355 long shares of XKNP, so a short means closing that position first. A price rebound that holds past 30 days would also invalidate the short.",
+    "time_horizon": "weeks",
+    "target_return": "-5%"
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "LDMQ missed its 2026-12-16 EPS estimate by -8.13% (actual 1.807 vs estimate 1.967), after a -7.69% miss the prior quarter. Three insiders filed sells totalling 807 thousand USD on the same day, and 6 analysts cut consensus EPS by -5.43%. The earnings and insider signals are strong, but the book holds 8050 long shares, so this call is effectively an exit and I have set confidence to medium.",
+    "risk": "The 8050-share long is large, so a price rebound before the position is closed would produce a loss on the existing holding. A consensus upgrade within 30 days would also weaken the thesis.",
+    "time_horizon": "weeks",
+    "target_return": "-4%"
+   }
+  ],
+  "portfolio_concern": "All three shorts conflict with existing longs in the book: 8050 LDMQ shares and 355 XKNP shares are held long, so acting on these calls means closing those positions. The three same-day misses and sells could also reflect a common cause, which would concentrate risk across the book. I have not treated this as a correlation flag because each miss has a separate company-level data set.",
+  "blind_spot": "Sector or peer earnings would show whether the three same-day misses share a common cause. Price data would show whether the insider sells and EPS cuts are already reflected in the share prices."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003318,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 19.311380863189697,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "0c46823ed9a5c380",
+    "outcome": "ok",
+    "elapsed_s": 0.07266783714294434,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "aaa84e6d734279f9",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

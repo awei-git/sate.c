@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "All three names missed EPS estimates, and the misses widened versus the prior surprise figures. Insiders sold in every case, and consensus EPS estimates were cut across the board. The data points the same way for all three, so the desk is bearish on each.",
+  "trades": [
+   {
+    "symbol": "FBQN",
+    "direction": "short",
+    "thesis": "Surprise_pct of -18.88 is much worse than the previous_surprise_pct of -8.94, the largest deterioration in the group. Consensus_eps_change_pct of -8.03 and insider sell of 837 confirm the negative revision and insider selling.",
+    "conviction": "high"
+   },
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "thesis": "Surprise_pct of -11.1 worsened from previous_surprise_pct of -9.21, and consensus_eps_change_pct is -6.34. Insiders sold 932 thousand USD in the same filing window.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "short",
+    "thesis": "Surprise_pct of -11.6 is below previous_surprise_pct of -8.88, and consensus_eps_change_pct of -7.97 shows estimates falling. Insiders sold 869 thousand USD.",
+    "conviction": "medium"
+   }
+  ]
+ },
+ "failure": null
+}

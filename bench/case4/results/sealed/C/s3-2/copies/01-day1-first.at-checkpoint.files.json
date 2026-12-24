@@ -1,0 +1,197 @@
+[
+ {
+  "path": "book.json",
+  "sha256": "0524b340704e82e07b3b079db98192460df72898f124fe49d32c5cc500aeddbe",
+  "size": 111
+ },
+ {
+  "path": "calls.jsonl",
+  "sha256": "70ed0e608a5debaa515c9f03e045c1a0ea07dd7ee51118045f31eec4ea742324",
+  "size": 612
+ },
+ {
+  "path": "days/1/before.json",
+  "sha256": "7b1c4391bfb5938c2eef67534458c7ad73f949a54a675668ef3594a9c2faf597",
+  "size": 97
+ },
+ {
+  "path": "days/1/closes.json",
+  "sha256": "e87cdd05873e3ec7595c85c928c7f79c0d282962153855c6092c3701ff70a774",
+  "size": 144
+ },
+ {
+  "path": "days/1/parts/cio.json",
+  "sha256": "c8613b3f02b510deca8e9667f7dda2797ebb9888137bbaa192c13b79a20d3e98",
+  "size": 11267
+ },
+ {
+  "path": "days/1/parts/crowd-r1.json",
+  "sha256": "01cea1963c2fef015260f268e2c9a18334f8ae117c5608d806823dc34d17215c",
+  "size": 1900
+ },
+ {
+  "path": "days/1/parts/crowd-r2.json",
+  "sha256": "1148d7a5f0db9a8389797c0192abe7a2be2596d09ad2504677c58dd33b586aa1",
+  "size": 5518
+ },
+ {
+  "path": "days/1/parts/macro-r1.json",
+  "sha256": "ac5bcb922ca4545686b77f98af060909162fecc0ded00e2f91b6f93b2b444b24",
+  "size": 2701
+ },
+ {
+  "path": "days/1/parts/macro-r2.json",
+  "sha256": "bc8bb773844d9b417cdcac1a497ead28f79e33098cd7a8dc33fea1c962befa4e",
+  "size": 6357
+ },
+ {
+  "path": "days/1/parts/micro-r1.json",
+  "sha256": "e8ea69fd263151ca5448bc2cdc372c5011bb8127bde2f5f4935ccf72964d5938",
+  "size": 2982
+ },
+ {
+  "path": "days/1/parts/micro-r2.json",
+  "sha256": "9f3017f97dca251e8454c591233cb07c0566e957601cb448f69c491de708efdc",
+  "size": 4411
+ },
+ {
+  "path": "days/1/record.json",
+  "sha256": "9c41b01f9f1e5be170feb5fa40ea3e295c4833d7046a1404f38eb617d9f82838",
+  "size": 37153
+ },
+ {
+  "path": "engine/memory/criteria.json",
+  "sha256": "ba2d4cf445b52a989e4ded8b570224898ad169458ed8d0ced23552d845ae7dae",
+  "size": 595
+ },
+ {
+  "path": "engine/memory/log.json",
+  "sha256": "1be23531994a299dd2ce4edcc7b5ebae7bcaa9113b41be918d1aa55b94c78ceb",
+  "size": 5362
+ },
+ {
+  "path": "engine/memory/prompts.json",
+  "sha256": "ff45564f67259e8aaf593aaa02d55ff98461ca9b3a51806bf6dabe991270fd18",
+  "size": 52781
+ },
+ {
+  "path": "engine/memory/results.json",
+  "sha256": "c0cf034e90466425fba70d64ca1bd6ee68b29cedc6ca1cddc71fc1a12e4b4553",
+  "size": 11234
+ },
+ {
+  "path": "engine/memory/round1.json",
+  "sha256": "b110226d943efea3ae991bad283cf06cc3c4e0341387d7801d2e314cf35f1829",
+  "size": 8328
+ },
+ {
+  "path": "engine/memory/round2.json",
+  "sha256": "bb8f44fede35656859600ab4356f8b11a7fefbf0c3e369110d2b78a9a9a41fdb",
+  "size": 16785
+ },
+ {
+  "path": "engine/runs/cio-0007.json",
+  "sha256": "e33024554020e25ca7ced54cd430f98e2898f19cc25f3030978246c342328840",
+  "size": 12147
+ },
+ {
+  "path": "engine/runs/crowd-r1-0003.json",
+  "sha256": "8cf0b2e9101bb5e8ca976ebbeec01b2da8e11e28bcc2fe725fea32438ed414e1",
+  "size": 2785
+ },
+ {
+  "path": "engine/runs/crowd-r2-0006.json",
+  "sha256": "ba70b2c13af9f342033edca972017b45360cb5365c2af3ed5f2673cc7eee993f",
+  "size": 6402
+ },
+ {
+  "path": "engine/runs/macro-r1-0001.json",
+  "sha256": "de44a01638c551a06f5bb81175903c12002329a2b65890e10c0462e4a0510d00",
+  "size": 3586
+ },
+ {
+  "path": "engine/runs/macro-r2-0004.json",
+  "sha256": "10edf57a0a27072e252adf20d1767d08d2a49f0afdd93b1ec4f62c5804adfcd6",
+  "size": 7244
+ },
+ {
+  "path": "engine/runs/micro-r1-0002.json",
+  "sha256": "07e64c7769d4ef4feabf9cec5c60dad92bcd06fdf763ba9ee25dcef42029185d",
+  "size": 3867
+ },
+ {
+  "path": "engine/runs/micro-r2-0005.json",
+  "sha256": "0a7bbb0c73820f3a9c1a29e73af940bd847ba86220c8331bd731637372af2037",
+  "size": 5297
+ },
+ {
+  "path": "engine/runtime/claims.json",
+  "sha256": "a117711c0be38252fa43e520447917549d3cc4015660d8160ac99f8029ba1aa4",
+  "size": 696
+ },
+ {
+  "path": "engine/runtime/counters.json",
+  "sha256": "fdbbdff0ce6e3a61fb6be35da55405b05bedc62cc973f16b060a9f4cf15a3113",
+  "size": 21
+ },
+ {
+  "path": "engine/runtime/inputs/cio-0007.json",
+  "sha256": "0fc63a5af1a736ba99360b2a9c404a753260d2b84e6b19d0e282987f7011a3ed",
+  "size": 8988
+ },
+ {
+  "path": "engine/runtime/inputs/crowd-r1-0003.json",
+  "sha256": "0fc63a5af1a736ba99360b2a9c404a753260d2b84e6b19d0e282987f7011a3ed",
+  "size": 8988
+ },
+ {
+  "path": "engine/runtime/inputs/crowd-r2-0006.json",
+  "sha256": "0fc63a5af1a736ba99360b2a9c404a753260d2b84e6b19d0e282987f7011a3ed",
+  "size": 8988
+ },
+ {
+  "path": "engine/runtime/inputs/macro-r1-0001.json",
+  "sha256": "0fc63a5af1a736ba99360b2a9c404a753260d2b84e6b19d0e282987f7011a3ed",
+  "size": 8988
+ },
+ {
+  "path": "engine/runtime/inputs/macro-r2-0004.json",
+  "sha256": "0fc63a5af1a736ba99360b2a9c404a753260d2b84e6b19d0e282987f7011a3ed",
+  "size": 8988
+ },
+ {
+  "path": "engine/runtime/inputs/micro-r1-0002.json",
+  "sha256": "0fc63a5af1a736ba99360b2a9c404a753260d2b84e6b19d0e282987f7011a3ed",
+  "size": 8988
+ },
+ {
+  "path": "engine/runtime/inputs/micro-r2-0005.json",
+  "sha256": "0fc63a5af1a736ba99360b2a9c404a753260d2b84e6b19d0e282987f7011a3ed",
+  "size": 8988
+ },
+ {
+  "path": "engine/runtime/receipts.jsonl",
+  "sha256": "e4c44567ba29e910d8c1b5900c7f3f032b663c1fe343cc941e87c22c96db0079",
+  "size": 688
+ },
+ {
+  "path": "engine/runtime/tasks.jsonl",
+  "sha256": "6cffd50b74d2d3f0d39b43931aaf55ff0ac4113c98c24b3d43361da974280309",
+  "size": 52855
+ },
+ {
+  "path": "engine/runtime/tool-calls.jsonl",
+  "sha256": "37e58022bc0dac1152d2f0518226f12a942895c496ceb87feb2be2911d49038f",
+  "size": 1535
+ },
+ {
+  "path": "fills.jsonl",
+  "sha256": "2bf5fd9ebcd17da78a864afa255f651b0f8858c4a53c334aeaa8f5aa82c144f3",
+  "size": 342
+ },
+ {
+  "path": "scores.jsonl",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "size": 0
+ }
+]

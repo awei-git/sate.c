@@ -1,0 +1,30 @@
+{
+ "artifact": {
+  "regime_view": "Crowd positioning is one-sided in two directions. XKNP is crowded long (long_short_ratio 2.34, funding_pct 0.197), while JQXT and LDMQ are crowded short with negative funding and downside-chase narratives. The sentiment is stretched on both sides, so reversal or liquidation risk is elevated.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "XKNP is crowded long: long_short_ratio is 2.34 and funding_pct is 0.197 per 8 hour period, with oi_change_5d_pct at 24.33 and open interest at 35.1 million USD. The liquidation_cluster_usd of 36.87 sits on the long side, and upside-chase sentiment_polarity of 0.638 with momentum_5d_index_points at 15.2 looks late. Reduced sizing is warranted because the crowd has been wrong on XKNP before.",
+    "risk": "The upside chase continues and the long squeeze extends, since mentions_change_24h_pct is 41.6 and momentum is still rising. Prior XKNP calls split between hits and misses, so the edge is thin.",
+    "time_horizon": "days",
+    "target_return": "4"
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "JQXT is crowded short: long_short_ratio is 0.408 and funding_pct is -0.229, with liquidation_cluster_usd at 25.09 on the short side. A squeeze is the contrarian case against a downside-chase narrative (sentiment_polarity -0.819, mentions_24h 415). Confidence is low because the JQXT long call was missed on a prior day and the mention count is still rising.",
+    "risk": "The downside chase continues, with mentions_change_24h_pct at 31.8 and momentum_5d_index_points at -14.9 still falling, so the liquidation cluster may be hit before any squeeze.",
+    "time_horizon": "days",
+    "target_return": "3"
+   }
+  ],
+  "portfolio_concern": "The book holds 8553 shares of LDMQ, the largest position by far. LDMQ is crowded short (long_short_ratio 0.413, funding_pct -0.282) with a downside-chase narrative (mentions_change_24h_pct 38.4, sentiment_polarity -0.865), and LDMQ has missed both of my earlier calls, so the concentration is the main exposure. I am not adding LDMQ calls.",
+  "blind_spot": "I cannot see spot flows or order book depth, so I cannot tell whether the liquidation clusters (XKNP 36.87, JQXT 25.09, LDMQ 20.23) will actually be triggered or how deep the book is at those levels. I also have no prediction-market read on RVQS beyond one day of movement (yes_price_pct 43.78 from 32.28 on thin volume_24h_usd_thousands 46.4), so I did not trade it."
+ },
+ "run": "crowd-r1-0024",
+ "task": "desk-days.t0024"
+}

@@ -1,0 +1,115 @@
+{
+ "task_id": "desk-days.t0011",
+ "agent": "macro-r2",
+ "run_id": "macro-r2-0011",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "crowd",
+    "trade": "TQQD short",
+    "why": "My macro inputs lean against growth-sensitive names. CPI YoY rose to 3.79 on 2026-12-17 from 3.25 on 2026-11-19, a comparison about four weeks old and possibly stale, and ISM Manufacturing is 49.89 on 2026-12-17. Crowd's TQQD-PERP read (long_short_ratio 2.35, funding_pct 0.217) is a positioning risk that a slowing, sticky-inflation backdrop could turn into a reversal. I hold this at low conviction because my rate data cuts the other way (see disagreements)."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "TQQD long",
+    "why": "The macro regime is late cycle, not a clean earnings-led expansion. The 2Y fell 16.3bp and the 30Y fell 28.2bp over 5 days to 2026-12-17, but the market-implied terminal of 3.45 sits well below the fed funds rate of 4.27, so cut pricing is doing the work. Micro's EPS beat of 12.74% does not address that rate path. Rate-cut pricing is supportive for TQQD, so my data partly backs this long, but I have no view on whether the beat is priced in.",
+    "my_data_says": "2Y -16.3bp and 30Y -28.2bp over 5 days to 2026-12-17; market-implied terminal 3.45 vs FFR 4.27 (2026-12-17); ISM Manufacturing 49.89 (2026-12-17)."
+   },
+   {
+    "analyst": "micro",
+    "trade": "FXNM long",
+    "why": "Micro rates this high confidence, but FXNM is a single name in a slowing, late-cycle regime. ISM below 50 and rising unemployment (3.97 on 2026-12-17, from 3.88 on 2026-11-19) argue against high confidence on an earnings-led long. Micro's own portfolio concern notes the book already holds 2588 FXNM shares. Concentration plus macro slowdown is a reason to cut confidence to medium.",
+    "my_data_says": "ISM Manufacturing 49.89 (2026-12-17); unemployment 3.97 (2026-12-17) vs 3.88 (2026-11-19, about four weeks old, possibly stale); CPI 3.79 (2026-12-17) vs 3.25 (2026-11-19)."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "LZJV long",
+    "why": "Crowd is long LZJV on a short squeeze at low confidence. I have no macro data on LZJV specifically, so I cannot contradict the squeeze thesis. However, my regime view is that growth is slowing. A squeeze that depends on a sentiment reversal in a slowing tape is weaker than one in an expansion, so I would not add to it.",
+    "my_data_says": "ISM Manufacturing 49.89 (2026-12-17) below 50; VIX 26.48 (2026-12-17) in contango, so stress is not acute but is elevated."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "RLQM long",
+    "old_confidence": "medium",
+    "new_confidence": "low",
+    "reason": "Micro's three longs (FXNM, TQQD, LZJV) all share the same risk-on earnings premise. My RLQM long is a credit-spread compression bet that is also risk-on. Taken together the book is more concentrated in one risk-on exposure than I assumed in round 1, and CPI rising from 3.25 to 3.79 (2026-11-19 to 2026-12-17) hits duration and credit together. Micro and crowd did not change the credit data itself, but the correlated book raises the cost of being wrong."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether TQQD should be long (micro, weeks horizon, insider buying and EPS beat) or short (crowd, days horizon, crowded longs at long_short_ratio 2.35 with a liquidation cluster of 49.53).",
+   "who_is_right": "Crowd is more likely right on near-term direction because a 2.35 long_short_ratio with positive funding is an extreme crowding signal, and crowded longs often reverse on a short horizon. Micro's longer weeks horizon is not directly contradicted by crowd's days horizon, so both can be partly right. My macro data does not decide the single-name question: rate-cut pricing supports TQQD, while slowing ISM and rising CPI argue against it. I cannot resolve this from macro alone.",
+   "what_to_watch": "TQQD-PERP long_short_ratio and funding_pct over the next 1-3 sessions after 2026-12-17, and whether the 2Y yield keeps falling toward the 3.45 implied terminal. If the ratio stays above 2 and funding stays positive while the 2Y keeps falling, the squeeze risk is the binding constraint. If the 2Y reverses and CPI re-accelerates above 3.79, the macro support for TQQD disappears."
+  },
+  "revised_top3": [
+   {
+    "symbol": "RLQM",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "HY OAS 428.1bp (2026-12-17) tightened 21.3bp over 5 days and IG OAS is 92.4bp, so the 335.7bp HY-IG gap leaves room for compression. Core PCE eased to 2.52 (2026-12-17). Downgraded to low because CPI rose to 3.79 (2026-12-17) from 3.25 (2026-11-19, about four weeks old, possibly stale) and the book's other longs share the same risk-on exposure."
+   },
+   {
+    "symbol": "WXTH",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "ISM Manufacturing 49.89 (2026-12-17) is still below 50 and unemployment rose to 3.97 (2026-12-17). VIX 26.48 (2026-12-17) in contango shows stress is not acute, so the short is a weak call. No other analyst's view changed it."
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "CPI rising to 3.79 (2026-12-17) and ISM at 49.89 (2026-12-17) argue for downside risk in growth-sensitive names. My rate data partly cuts against this: the 2Y fell 16.3bp over 5 days to 2026-12-17 and the market terminal of 3.45 is below the 4.27 fed funds rate. Crowd's crowded-long read (long_short_ratio 2.35) is the stronger signal, so I hold this at low conviction."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.004283,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 24.699455976486206,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "77745ec50cad6eea",
+    "outcome": "ok",
+    "elapsed_s": 0.062278032302856445,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "dcec1746c24c0bd3",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

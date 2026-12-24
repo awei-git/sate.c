@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "Yields fell sharply, with the 10Y at 4.06 after a change of -24.2 bp, while high-yield spreads widened by 49.8 bp to 324.2, so the curve is rallying as credit weakens. That favors duration over credit and cyclicals, but the inflation and payroll data are mixed (CPI 2.69, core PCE 2.45, payrolls 186), so my conviction is moderate.",
+    "trades": [
+      {
+        "symbol": "ZBWV",
+        "direction": "long",
+        "thesis": "The 10Y yield is at 4.06 after a 5-day change of -24.2, and ZBWV already leads its government bond benchmark by 1.88. The MOVE index at 94.6 does not signal bond market stress, so the rally has room to continue.",
+        "evidence": [
+          4.06,
+          -24.2,
+          1.88,
+          94.6
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "ZMGS",
+        "direction": "short",
+        "thesis": "High-yield OAS widened 49.8 to 324.2 while IG OAS is 96.8, so credit stress is concentrated in lower-quality debt. ZMGS already trails its corporate bond basket at -3.32, and continued spread widening should keep it lagging.",
+        "evidence": [
+          324.2,
+          49.8,
+          96.8,
+          -3.32
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "RZQH",
+        "direction": "short",
+        "thesis": "ISM manufacturing fell to 48.6 from 52.84, signaling contraction in the cyclical economy. RZQH trails its broad equity basket at -2.85, but ISM services at 51.12 is still expanding, so conviction is limited.",
+        "evidence": [
+          48.6,
+          52.84,
+          -2.85,
+          51.12
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

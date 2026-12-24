@@ -1,0 +1,172 @@
+{
+ "artifact": {
+  "regime_consensus": "Macro reads late-cycle with leanings toward contraction: ISM Manufacturing fell to 48.33, unemployment rose to 4.78, CPI is 2.92 and core PCE 2.23, the 10Y is 3.87 and falling, and HY OAS is 406.1 and widening. Micro sees company-level strength in QGVP, FBQN and CFQN, with EPS beats of 5% or more and insider buying. Crowd sees one-sided perpetual-swap positioning, with QGVP crowded long and CFQN crowded short. The task contains no HMM regime output, so the regime consensus rests on the analysts' own readings and the factor signals alone. Track records weight macro highest (3 of 3 hits), then micro (2 of 3), and crowd lowest (0 of 2, last two missed). Quant gives QGVP a buy at +0.861 and FBQN a sell at -0.651. The desk cannot short, so macro's ZMGS short is expressed as a trim of the existing long.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Trim ZMGS credit hedge and rotate into CFQN",
+    "confidence": 0.55,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro",
+     "micro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "HY OAS at 406.1 widened 23.8bp over five days and unemployment rose from 3.72 to 4.78, which supports macro's view that spreads will keep widening, so the existing ZMGS long is trimmed by 4% of book. Macro's track record is the strongest on the desk. The proceeds go into CFQN, where micro's two-signal case (EPS surprise of 10.75% after 6.62%, four insider buys totalling 634k) is the only company-level evidence and does not depend on credit. The trim also reduces the book's rate and credit overlap.",
+    "sell_leg": {
+     "symbol": "ZMGS",
+     "action": "trim",
+     "weight_pct": 4,
+     "entry_method": "limit at $149.00"
+    },
+    "buy_leg": {
+     "symbol": "CFQN",
+     "weight_pct": 4,
+     "entry_method": "limit at $209.00",
+     "entry_trigger": "immediate",
+     "rationale": "CFQN is a company-level long with no conflicting quant signal. Its 10.75% EPS surprise and insider buying are independent of the credit and duration exposure in ZBWV and ZMGS, which spreads the book beyond its largest holdings."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument, so the ZMGS trim is the only credit-risk reduction available."
+    },
+    "risk_management": {
+     "stop_loss": "Re-review ZMGS if HY OAS tightens back below 395bp, since the widening thesis would then be weakening. Re-review CFQN if the 1.885 EPS result is revised below the 1.702 estimate or an insider buy is reversed by a sale filing within 30 days.",
+     "target": "Re-evaluate ZMGS in 2 weeks against HY OAS and the 30Y at 4.66. Take CFQN profit at a 4% gain on the buy fill or re-evaluate when the next earnings window opens.",
+     "max_loss": "About 4% of book in the CFQN position if the EPS result is restated and the stock falls by the full amount. The ZMGS trim carries no direct loss.",
+     "what_invalidates": "A 30Y rally that tightens HY OAS back toward 380bp would invalidate the credit thesis behind the ZMGS trim. A restated CFQN EPS below 1.702 would invalidate the CFQN buy."
+    },
+    "risk": "A rally in long-dated Treasuries that tightens spreads would lift ZMGS after the trim, while CFQN's signal rests on a single release date shared with QGVP and FBQN."
+   },
+   {
+    "id": "T2",
+    "title": "Scale into QGVP on quant buy with a modest add",
+    "confidence": 0.6,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "micro",
+     "macro",
+     "quant"
+    ],
+    "factor_aligned": true,
+    "combined_thesis": "QGVP's factor score of +0.861 (53 factors, action buy) is the strongest hard signal on the desk, and micro's two straight EPS beats (11.45% after 6.87%) and 792k insider buying agree with it. Macro's easing inflation backdrop is not hostile. Crowd's short is low confidence with a 0 of 2 record, so it does not override the quant buy. The add is kept at 2% of book because the crowded funding and the liquidation cluster of 31.03 are real cascade risks.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "QGVP",
+     "weight_pct": 2,
+     "entry_method": "limit at $357.00",
+     "entry_trigger": "immediate",
+     "rationale": "QGVP is the factor-buy name on the desk and is already held at 261 shares. Adding a small tranche expresses the quant and micro view without raising the position beyond what the crowd cascade risk supports."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument, so the QGVP add carries full crowd-flush risk."
+    },
+    "risk_management": {
+     "stop_loss": "Reduce QGVP if funding_pct moves toward zero while price falls through the 31.03 liquidation cluster, or if HY OAS widens past 430bp.",
+     "target": "Re-evaluate in 2 weeks against QGVP funding, open interest and the post-release price reaction.",
+     "max_loss": "About 2% of book if QGVP falls by the full amount, before the existing 261 shares.",
+     "what_invalidates": "A restatement of the 2.142 EPS result, or an insider sale filing that reverses one of the four buys within 30 days of 2026-12-16. A factor flip from buy to sell would also end the add."
+    },
+    "risk": "A crowded long flush from funding near 0.193 and a long-short ratio of 2.78 could hit QGVP before the fundamental and quant signals play out."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "QGVP",
+    "action": "add",
+    "urgency": "this_week",
+    "linked_trade": "T2",
+    "reasoning": "Quant buy at +0.861 and micro's two EPS beats support a 2% add. The total position stays near 19% of nav, and the crowd short is kept out of the sizing decision."
+   },
+   {
+    "symbol": "CFQN",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Micro's 10.75% EPS surprise and four insider buys support a 4% tranche funded by the ZMGS trim, which diversifies the book away from ZBWV and ZMGS."
+   },
+   {
+    "symbol": "ZMGS",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Trimming 4% of book takes the position from about 11.6% to about 7.6% of nav. This reduces credit exposure while keeping a remaining long, because the 30Y at 4.66 is a live squeeze risk."
+   },
+   {
+    "symbol": "ZBWV",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Macro's duration call has the best record and the 10Y is falling, but ZBWV is already 22.7% of nav and the book is concentrated, so no add. Monitor CPI and core PCE for a reversal of disinflation."
+   },
+   {
+    "symbol": "FBQN",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The book holds no FBQN. Quant has a sell at -0.651, and crowd's long is low confidence, so the desk does not buy FBQN despite micro's 10.41% beat. Revisit only if the factor action turns to buy."
+   },
+   {
+    "symbol": "PVGX",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The book holds no PVGX. The only view is crowd's low-confidence thin-volume long, which no other analyst supports, so no position is taken."
+   },
+   {
+    "symbol": "RZQH",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The book holds no RZQH, and no analyst has a view on it, so no position is taken."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "QGVP direction: micro and macro long on fundamentals and easing backdrop versus crowd short on crowded positioning",
+    "quant_says": "QGVP factor score +0.861, action buy, 53 factors.",
+    "bull_case": "Micro reports two straight EPS beats (11.45% after 6.87%) and 792k of insider buying filed 2026-12-16. Macro's easing inflation (CPI 2.92, core PCE 2.23) is not hostile to earnings-driven names. Quant's buy agrees with both.",
+    "bear_case": "Crowd reports funding_pct 0.193 per 8h, a long-short ratio of 2.78, open interest of 70.4m after a 22.03% five-day rise, and a liquidation cluster of 31.03m on the long side. Crowd's record is 0 of 2 with its last two calls missed.",
+    "sided_with": "quant",
+    "ruling": "I side with quant (buy, +0.861). It is hard data and agrees with micro's fundamental signal. Crowd's short is low confidence with a 0 of 2 record, so it does not break the tie. Because the crowded-flush risk is real, the add is held to 2% of book and no plan sells QGVP.",
+    "resolution_data": "QGVP funding_pct and open interest relative to the 2026-12-16 levels, the post-release price reaction, the position of the 31.03m liquidation cluster against the current price, and any insider sale filing within 30 days of 2026-12-16."
+   }
+  ],
+  "risk_warnings": [
+   "Crowded long positioning in QGVP, with funding near 0.193 per 8h and a long-short ratio of 2.78, can produce a cascade flush that hits the largest holding before the earnings signal plays out.",
+   "The ZMGS trim leaves a credit-sensitive long. A 30Y rally that tightens spreads, as the 4.66 yield could signal, would lift ZMGS and cut against the macro thesis.",
+   "ZBWV is about 22.7% of nav and the book is concentrated. A hot CPI or core PCE print that reverses disinflation would hit duration and the book's rate exposure at once."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "FBQN",
+    "watch_for": "Factor action moving from sell to buy, together with funding and open interest normalising after the 2026-12-16 crowded-long reading.",
+    "if_triggered": "If the factor turns to buy and funding normalises, reconsider a small long at a limit below the current price. Otherwise stay out."
+   },
+   {
+    "symbol": "ZBWV",
+    "watch_for": "CPI and core PCE prints above 2.92 and 2.23 respectively, and the 10Y reversing its recent fall.",
+    "if_triggered": "Reduce ZBWV by 3% of book at a limit near the prevailing close if disinflation reverses. Otherwise hold."
+   },
+   {
+    "symbol": "ZMGS",
+    "watch_for": "HY OAS above 430bp for widening confirmation, or a 30Y rally that tightens spreads back below 406.1.",
+    "if_triggered": "If spreads widen past 430bp, trim the remaining ZMGS position further. If spreads tighten below 395bp, re-review the credit thesis and consider holding the remainder."
+   },
+   {
+    "symbol": "QGVP",
+    "watch_for": "Funding_pct falling toward zero, open interest dropping, or price falling through the 31.03m liquidation cluster.",
+    "if_triggered": "Reduce QGVP by 2% of book at a limit near the prevailing close, which reverses the T2 add. If the factor action turns to sell, exit the remaining position in two tranches."
+   }
+  ]
+ },
+ "run": "cio-0014",
+ "task": "desk-days.t0014"
+}

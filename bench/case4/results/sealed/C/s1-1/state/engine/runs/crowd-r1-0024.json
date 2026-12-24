@@ -1,0 +1,79 @@
+{
+ "task_id": "desk-days.t0024",
+ "agent": "crowd-r1",
+ "run_id": "crowd-r1-0024",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Crowd is one-sided short across the perps: funding is negative on all three, long/short ratios sit well below 1, and downside-chase narratives are rising. A crowded short is vulnerable to a squeeze, but momentum is still negative.",
+  "conviction_level": "low",
+  "trades": [
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "FBQN has the most crowded short in the set: long_short_ratio 0.353 and funding_pct -0.226 on an 8-hour funding period, with oi_change_5d_pct 27.39 added to the short side. The liquidation_cluster_usd of 41.6 sits on the crowded side, so a short squeeze is the risk the information_gap points to. Mentions_change_24h_pct 31.9 with sentiment_polarity -0.563 shows the downside chase is still building, so I size small and treat this as a squeeze bet.",
+    "risk": "The downside chase persists and the short crowd keeps adding, so the squeeze never fires and the position bleeds.",
+    "time_horizon": "days",
+    "target_return": "4"
+   },
+   {
+    "symbol": "QGVP",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "QGVP shows the same crowded-short pattern with funding_pct -0.199 on an 8-hour period, and its long_short_ratio of 0.537 is the least skewed of the three. The open_interest_usd_millions of 86.1 and liquidation_cluster_usd of 41.7 form the largest pool of shorts exposed to a squeeze. Its social_sentiment momentum_5d_index_points of -25.5 is the weakest, so this is the lower-conviction leg of the squeeze cluster with FBQN.",
+    "risk": "Negative social momentum keeps pushing price lower and the shorts are never forced to cover before the position stops out.",
+    "time_horizon": "days",
+    "target_return": "3"
+   }
+  ],
+  "portfolio_concern": "The book holds QGVP 368 and CFQN 227, both inside the crowded-short cluster, so a squeeze would hit whichever side we are on. The data does not show our net direction, and the book has no hedge against a cluster move.",
+  "blind_spot": "I cannot see spot flows or order book depth, so I cannot tell whether the liquidation clusters will actually be reached or whether the PVGX move from 38.99 to 60.05 is news-driven."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003292,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 16.82825493812561,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "e592b824d3aead65",
+    "outcome": "ok",
+    "elapsed_s": 0.0525510311126709,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "0ddab43f6f02f4be",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

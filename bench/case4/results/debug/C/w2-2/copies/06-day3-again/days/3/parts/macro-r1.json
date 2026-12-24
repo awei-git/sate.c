@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Late-cycle with a stagflation-tinged mix. Core PCE yoy rose to 3.19 (observed 2026-12-18, from 2.17 on 2026-11-20) while headline CPI yoy fell to 3.37. ISM Manufacturing sits in contraction at 48.88 (observed 2026-12-18), and ISM Services slipped to 51.09. Payrolls at 158 thousand and unemployment at 3.88 still show a tight labor market. Front-end and long-end yields are rising: the 10Y is at 4.51 with change_5d_bp 29.6. Credit is firm, with HY OAS at 385.2 and hy_oas_change_5d_bp -52.3 (observed 2026-12-18). Futures price the terminal rate at 2.86 against an ffr_pct of 3.99, so the market still expects cuts that inflation may not allow.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "GTHQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "The 10Y at 4.51 with change_5d_bp 29.6 and core PCE at 3.19 (both observed 2026-12-18) point to a repricing of cuts that hurts duration. The GTHQ relative_return_5d_pct of -1.41 confirms the pressure. This is a divergence from the late-cycle label, justified by sticky core inflation. Past short GTHQ call missed, so size small.",
+    "risk": "A weak payrolls or ISM follow-up could pull yields lower and reverse the move quickly.",
+    "time_horizon": "weeks",
+    "target_return": "2"
+   },
+   {
+    "symbol": "RLQM",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "HY OAS at 385.2 with hy_oas_change_5d_bp -52.3 (observed 2026-12-18) shows credit spreads tightening, and the RLQM relative_return_5d_pct of 1.36 confirms it. The unemployment rate of 3.88 (observed 2026-12-18) supports low default risk in a late-cycle regime. The prior RLQM long call was a hit.",
+    "risk": "ISM Manufacturing at 48.88 (observed 2026-12-18) signals weakening activity that could widen spreads again.",
+    "time_horizon": "weeks",
+    "target_return": "2"
+   },
+   {
+    "symbol": "WXTH",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "The WXTH relative_return_5d_pct of 2.67 (observed 2026-12-18) shows strong sector momentum. The VIX at 25.67 with contango (observed 2026-12-18) suggests near-term stress is easing. Prior WXTH long call was a hit, but the macro backdrop is mixed.",
+    "risk": "Rising yields and core PCE at 3.19 (observed 2026-12-18) could compress multiples and reverse the sector move.",
+    "time_horizon": "weeks",
+    "target_return": "2"
+   }
+  ],
+  "portfolio_concern": "The book holds 2358 FXNM shares and 510 GTHQ shares, so duration risk from GTHQ is concentrated while the 10Y is rising 29.6bp in 5 days (observed 2026-12-18). Cash of 450545.26 gives room to hedge, but the macro data cannot assess FXNM or LZJV exposure.",
+  "blind_spot": "I cannot see equity earnings revisions, sector-level flows, or positioning in FXNM and LZJV, which would show whether the rise in core PCE is passing through to margins."
+ },
+ "run": "macro-r1-0015",
+ "task": "desk-days.t0015"
+}

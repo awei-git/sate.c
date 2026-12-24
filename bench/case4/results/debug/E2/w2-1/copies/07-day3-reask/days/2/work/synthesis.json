@@ -1,0 +1,59 @@
+{
+  "value": {
+    "summary": "The three disputed names are resolved toward the crowd and quant read: FXNM and TQQD are treated as crowded longs at risk of a flush, and LZJV is treated as a crowded short with squeeze risk. The only executable plan trims FXNM and redeploys part of the proceeds into LZJV at low confidence, since every analyst's conviction is low or medium and the records are weak.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.35,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "crowd",
+          "quant",
+          "micro"
+        ],
+        "sell_leg": {
+          "symbol": "FXNM",
+          "weight_pct": 8,
+          "size": "8% of nav",
+          "entry_method": "Sell 8% of nav at today's close (about 1,656 of 1,792 shares at 39.66), leaving a residual position of about 136 shares."
+        },
+        "buy_leg": {
+          "symbol": "LZJV",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Buy 10% of nav at today's close at 496.48 (about 165 shares), funded by the FXNM sale proceeds and existing cash."
+        },
+        "risk_management": {
+          "stop_loss": "Exit LZJV on a close below 471.6 (about 5% under entry); exit the residual FXNM on a close above 42.0 (about 6% above the sale price).",
+          "target": "LZJV squeeze to about 520 (about 5% gain); FXNM long-liquidation drop toward 36.5 (about 8% below the sale price).",
+          "what_invalidates": "LZJV funding turns positive with the long/short ratio rising above 1, or FXNM's long/short ratio falls and funding normalises, removing the crowding thesis; a broad risk-off move (VIX spike) would also invalidate the squeeze read."
+        },
+        "rationale": "Crowded long positioning in FXNM against crowded short positioning in LZJV, with negative LZJV momentum and insider buying, favours a rotation out of FXNM and into LZJV for a short squeeze on a one-day horizon."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "FXNM: micro long against crowd short",
+        "symbol": "FXNM",
+        "sided_with": "quant",
+        "ruling": "Short. Quant sell (-0.762) and crowd's 2.14 long/short ratio, 0.278 funding and $20.5M long liquidation cluster outweigh micro's one-day surprise acceleration and insider buying, which is a noisy benchmark read. Micro's own record (1 of 3) is the weakest of the three. Executed as a trim of the held position.",
+        "desk_direction": "short"
+      },
+      {
+        "topic": "TQQD: micro long against crowd short",
+        "symbol": "TQQD",
+        "sided_with": "quant",
+        "ruling": "Short. Quant sell (-0.779), a 2.35 long/short ratio, 27.7% five-day OI build and a $49.5M liquidation cluster against $45.2M OI point to a long flush. The book holds no TQQD and is long-only, so the ruling means no buy; there is nothing to sell.",
+        "desk_direction": "short"
+      },
+      {
+        "topic": "LZJV: crowd long against micro short",
+        "symbol": "LZJV",
+        "sided_with": "crowd",
+        "ruling": "Long. Shorts are crowded at a 0.481 long/short ratio with negative funding (-0.132) after a -19.1 five-day momentum drop, and four insiders buying $836k plus a 6.29 revision make a short squeeze the bigger near-term risk. Micro's short rests on a relative-peer ranking that the crowd data undercuts. Crowd's record (2 of 4) is stronger than micro's, and both analysts now agree on long.",
+        "desk_direction": "long"
+      }
+    ]
+  },
+  "failure": null
+}
