@@ -187,6 +187,15 @@ numbers were read from.
 | Case 4 | The same job as a desk for four days, with faults, and a rule added late | Sealed inputs, six runs a column. Runs that kept every rule on all four days: the package 6, written from scratch 5, rewritten with the old code 6. Dollars a run: 0.124, 0.043, 0.045. In these runs no column pulled ahead | Merged as it stands ([#402](https://github.com/awei-git/sate.c/pull/402)), by the owner's decision. The sealed run had been started before the owner's go-ahead. [Results page](https://github.com/awei-git/sate.c/blob/c42b5b00dd11ea11963e4fa2313a5eadf09bbe3f/bench/case4/results/README.md) |
 | Case 5 | A patrol that reads a real queue for things left undone, and then improves | 118 tickets read for 1.39 USD, 106 answers accepted by the scripted check. Of 82 things it reported, one checker, a model of another family, agreed with 47. Two changes were tried and none was adopted, so no improvement is shown | No pull request. The improvement step is stopped and undecided, and its held-out comparison was not run. [Page on its branch](https://github.com/awei-git/sate.c/blob/cc42501114c6b917c899b420a0792c827b3ca001/bench/case5/README.md) |
 
+**Two projects stopped after their first round.** Each was built on this repository with a rule, set
+beforehand, for when to stop. Each met it, and the owner stopped both on 2026-12-24. Their code is not on
+`main`; the links go to the commit each ended at, where one command replays its runs with no model.
+
+| | What was asked | What the first round showed | Why it stopped |
+|---|---|---|---|
+| quote-checked | Does an agent that answers questions about code do better when a program looks up every line it quotes? | One small public library, ten questions, each asked once. With the check and without it alike: 7 of 7 right, 3 of 3 that the files do not answer refused, no wrong citation (of 22 and of 24) | The rule was to stop if the agent without the check does as well, and it did. Harder questions were not tried. [Page](https://github.com/awei-git/sate.c/blob/570215ab35585c7fff0397e44107f33f42f3f72c/apps/quote-checked/README.md), [#473](https://github.com/awei-git/sate.c/pull/473) |
+| move-in | Is an old agent program, swarm's airline example, better for being moved into a package? | Ten tasks, three runs each. Runs that kept every rule: 30 of 30 before, 28 of 30 after. A run cost 3.9 times as much, and 1.6 times without the package's reviewer | The bars were a gain in rules kept and at most 3 times the cost; both were missed. The old program broke no rule on these tasks, so they had no gain to show. [Page](https://github.com/awei-git/sate.c/blob/a4b23292ae6f8e1f50d86b9d82e81ff4bd0f264d/apps/move-in/README.md), [#475](https://github.com/awei-git/sate.c/pull/475) |
+
 **Unverified.** These were measured, and the records to check them are not in the repository:
 
 - The three model columns of the [bug-fixing table](#what-holds-whatever-model-is-inside). Its
