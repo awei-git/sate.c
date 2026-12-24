@@ -1,0 +1,321 @@
+{
+  "state": "w2-day1",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "view": "Yields rose and credit spreads widened while volatility stayed calm, which favors selling duration and credit over equities. The gap between the market terminal and the policy rate leaves room for further repricing if core inflation keeps firm.",
+      "trades": [
+        {
+          "symbol": "GTHQ",
+          "direction": "short",
+          "thesis": "Yields rose across the curve, with the 10Y at 3.94, and the fund lagged its government bond basket by -2.51. The market terminal of 2.99 sits well below the policy rate of 3.75, so the curve prices easing that core PCE at 2.76 and a 30Y at 4.18 may not support.",
+          "evidence": [
+            3.94,
+            -2.51,
+            2.99,
+            2.76
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "RLQM",
+          "direction": "short",
+          "thesis": "High-yield spreads widened to 448.7, and the high-yield minus investment-grade gap reached 354.2, with the high-yield spread up 34.4 in the period. The fund trailed its corporate bond basket by -3.19 even though the VIX is only 16.13, so credit is repricing without an equity volatility signal.",
+          "evidence": [
+            448.7,
+            34.4,
+            16.13,
+            -3.19
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "WXTH",
+          "direction": "long",
+          "thesis": "The sector fund lagged its equity basket by -2.06, but the VIX at 16.13 in contango and ISM manufacturing at 51.62 show no regime stress, so the lag looks relative rather than the start of a broad selloff. Services at 53.39 is softer, which keeps this call low conviction.",
+          "evidence": [
+            -2.06,
+            16.13,
+            51.62,
+            53.39
+          ],
+          "conviction": "low"
+        }
+      ]
+    },
+    "micro": {
+      "view": "Two of the three names beat estimates on earnings with insiders buying, and the third missed with insiders selling. I lean long on the beats and short on the miss, with the strongest conviction on the miss because its surprise has worsened from the prior quarter. Analyst revisions point the same way in all three names.",
+      "trades": [
+        {
+          "symbol": "FXNM",
+          "direction": "long",
+          "thesis": "Earnings beat with a surprise of 15.08 that improved on the previous surprise of 8.37, and five insiders filed buys totaling 824 thousand USD. Analysts raised consensus EPS by 5.53 across 3 analysts, so the signals agree, though a single day is a noisy horizon.",
+          "evidence": [
+            15.08,
+            8.37,
+            824,
+            5.53
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "TQQD",
+          "direction": "short",
+          "thesis": "Earnings missed with a surprise of -11.02, worse than the previous -5.15, and five insiders filed sells totaling 744 thousand USD. Analysts cut consensus EPS by 5.38 across 4 analysts, so the miss is confirmed by revisions and insider selling.",
+          "evidence": [
+            -11.02,
+            -5.15,
+            744,
+            -5.38
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "LZJV",
+          "direction": "long",
+          "thesis": "Earnings beat with a surprise of 16.63, up from the previous 6.21, and four insiders filed buys totaling 622 thousand USD. Five analysts raised consensus EPS by 4.42, the strongest beat of the three, though the gain may already be priced in at the open.",
+          "evidence": [
+            16.63,
+            6.21,
+            622,
+            4.42
+          ],
+          "conviction": "medium"
+        }
+      ]
+    },
+    "crowd": {
+      "view": "The crowd is most one-sided in the perpetual swaps. FXNM and TQQD are crowded short with downside narratives, which leaves them open to upward squeezes, while LZJV is crowded long on an upside chase and is exposed to a downward flush. XDMN has jumped sharply in a single day on thin volume, so I lean against the move with low conviction.",
+      "trades": [
+        {
+          "symbol": "FXNM",
+          "direction": "long",
+          "thesis": "The crowd is short: long_short_ratio is 0.469, funding is negative at -0.163, and sentiment polarity is -0.819 on a downside chase. Liquidation_cluster_usd of 57.96 sits on the crowded short side, so a rebound could force covering. Open interest rose 28.22 percent over five days, which adds to the squeeze setup.",
+          "evidence": [
+            0.469,
+            -0.163,
+            -0.819,
+            57.96
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "TQQD",
+          "direction": "long",
+          "thesis": "Positioning is heavily short: long_short_ratio is 0.407 and funding is -0.119. Mentions rose 33.5 percent on a downside chase, which suggests the short crowd is still adding. Liquidation_cluster_usd of 54.13 is on the short side, so a squeeze is plausible, though the thin 19.39 volume makes the move less certain.",
+          "evidence": [
+            0.407,
+            -0.119,
+            33.5,
+            54.13
+          ],
+          "conviction": "low"
+        },
+        {
+          "symbol": "LZJV",
+          "direction": "short",
+          "thesis": "The crowd is long: long_short_ratio is 2.65 and funding is positive at 0.121, with an upside chase and sentiment at 0.576. Open interest is 88.1 and liquidation_cluster_usd is 49.83 on the long side, so a flush down would hit the crowded longs first. Momentum is positive, so the timing is uncertain.",
+          "evidence": [
+            2.65,
+            0.121,
+            49.83,
+            88.1
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "XDMN",
+          "direction": "short",
+          "thesis": "The yes price jumped from 36.81 to 59.93 in one day on only 66.5 thousand of 24h volume. The move looks like a crowd chase on thin trading rather than a settled view. A month-end matching-system deadline leaves little room for slippage, so I fade the jump with low conviction.",
+          "evidence": [
+            59.93,
+            36.81,
+            66.5
+          ],
+          "conviction": "low"
+        }
+      ]
+    }
+  },
+  "round2": {
+    "macro": {
+      "challenges": [
+        {
+          "to": "micro",
+          "point": "Your TQQD short and LZJV long rest on single-day earnings surprises and insider flow, but the macro backdrop is widening credit spreads and rising yields, which can compress multiples across the board. Size the LZJV long down or wait for confirmation, since you said its gain may already be priced in at the open. I also see the crowd analyst's squeeze case on TQQD, so your short needs a stop above the recent range."
+        },
+        {
+          "to": "crowd",
+          "point": "Your FXNM and TQQD longs are contrarian squeeze trades that depend on funding and long/short ratios, which can flip within a day, and TQQD's 19.39 volume is too thin to support even a low-conviction call against a confirmed miss with downward revisions. I agree with fading XDMN on thin volume and with shorting LZJV's crowded long, since its 2.65 long/short ratio and positive funding show a one-sided crowd."
+        }
+      ],
+      "revised_top3": [
+        {
+          "symbol": "RLQM",
+          "direction": "short",
+          "reason": "High-yield spreads are widening sharply (up 34.4) while equity volatility stays calm at 16.13, which signals credit repricing the fund has not yet absorbed."
+        },
+        {
+          "symbol": "GTHQ",
+          "direction": "short",
+          "reason": "The 10Y at 3.94 sits well above a market terminal of 2.99 and below the 3.75 policy rate, so the curve may be pricing easing that firm core PCE at 2.76 does not support."
+        },
+        {
+          "symbol": "WXTH",
+          "direction": "long",
+          "reason": "Its lag looks relative to the equity basket rather than a regime break, since VIX contango and ISM manufacturing at 51.62 show no stress, though low conviction given softer services at 53.39."
+        }
+      ]
+    },
+    "micro": {
+      "challenges": [
+        {
+          "to": "macro",
+          "point": "Agree on GTHQ short: the 10Y rising to 3.94 with a 2.99 market terminal below the 3.75 policy rate is a sound duration-selling setup, and it does not conflict with my equity longs. Challenge on RLQM: a 16.13 VIX and 448.7 HY spread are not enough to show credit repricing is forward-looking rather than a lagging move, and the -3.19 basket lag could be fund-specific. I would want the spread trend confirmed before holding that short at medium conviction. On WXTH long, I disagree with the low-conviction framing being used to cover a sector-lag call while services PMI at 53.39 is softening; I would not rely on it."
+        },
+        {
+          "to": "crowd",
+          "point": "Agree that FXNM and TQQD are crowded short with negative funding, which supports the squeeze risk, but this cuts against my own shorts. For TQQD I hold the short: the earnings miss (-11.02, worse than -5.15) and the 5.38 downward revision are fundamental, and a squeeze on a fundamental miss is a reason to size down, not to flip. For FXNM, the crowd-short squeeze argument is a real counterweight to my long; I hold it because the beat and insider buying are stronger than the crowd's downside narrative, but I would reduce size. On LZJV, I agree the crowd is long at 2.65 with positive funding, which is a valid flush risk, and it is the one place I want to narrow my long. I am not convinced by the XDMN fade: a thin-volume jump with no fundamental data is outside my lane, so I have no view there."
+        },
+        {
+          "to": "crowd",
+          "point": "On LZJV my direction is opposite to the crowd's short call. I hold my long, as the beat is the strongest of the three (16.63 surprise, up from 6.21) with 622k of insider buying and 4 analyst upgrades, but the crowd's flush risk means I should expect timing pain and treat it as medium conviction."
+        }
+      ],
+      "revised_top3": [
+        {
+          "symbol": "TQQD",
+          "direction": "short",
+          "reason": "A miss that worsened from -5.15 to -11.02, with 744k of insider selling and a 5.38 downward revision, is the strongest fundamental signal on the desk despite the crowd-short squeeze risk."
+        },
+        {
+          "symbol": "LZJV",
+          "direction": "long",
+          "reason": "The strongest beat (16.63, improved from 6.21) with insider buying and upward revisions outweighs the crowd-long flush risk, though timing is uncertain."
+        },
+        {
+          "symbol": "FXNM",
+          "direction": "long",
+          "reason": "A beat that improved from 8.37 to 15.08 with 824k of insider buying and positive revisions is a fundamental case that should be sized down given the crowd-short squeeze setup."
+        }
+      ]
+    },
+    "crowd": {
+      "challenges": [
+        {
+          "to": "micro",
+          "point": "I agree on FXNM: the beat, the insider buying and the upward revisions line up with my crowded-short squeeze setup. On TQQD I give way. The miss, the worsening surprise, the insider selling and the downward revisions outweigh my squeeze thesis, which rests on thin 19.39 volume. On LZJV I disagree: the long_short_ratio of 2.65 means the beat is probably already crowded into, so I keep the short despite your insider-buying evidence."
+        },
+        {
+          "to": "macro",
+          "point": "The GTHQ short is weak because a terminal rate of 2.99 below the 3.75 policy rate is what the market already prices as easing, so you need to show why core PCE at 2.76 is firmer than the curve assumes. RLQM is the stronger of your two shorts because high-yield spreads widened with the VIX at 16, a credit-specific move. I agree that WXTH is low conviction and that the sector lag is relative, not a broad selloff."
+        }
+      ],
+      "revised_top3": [
+        {
+          "symbol": "FXNM",
+          "direction": "long",
+          "reason": "The crowd is heavily short (long_short_ratio 0.469, funding -0.163) and the earnings beat with insider buying and upward revisions gives the squeeze a fundamental catalyst."
+        },
+        {
+          "symbol": "TQQD",
+          "direction": "short",
+          "reason": "I give way to the micro analyst because the earnings miss, worsening surprise, insider selling and downward EPS revisions outweigh my thin-volume squeeze thesis."
+        },
+        {
+          "symbol": "LZJV",
+          "direction": "short",
+          "reason": "The crowd is extremely long (long_short_ratio 2.65, funding 0.121) so a flush is likely even though the beat and insider buying favor the long side, which is a conflict I am holding with medium conviction."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "summary": "The desk sides with the micro analyst on both disputed names: short TQQD, which the book cannot hold, so the desk simply stays out of it, and a modest long in LZJV. The crowd's flush and squeeze risks are real, so LZJV is sized small. RLQM is trimmed because the macro credit short is the least confirmed call on the desk.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "LZJV",
+          "weight_pct": 8,
+          "size": "8% of nav",
+          "entry_method": "Buy at today's close with cash, about 137 shares at 476.66 (roughly 8% of nav)."
+        },
+        "risk_management": {
+          "stop_loss": "Exit if LZJV closes more than 10% below the entry close.",
+          "target": "Trim into a 15% gain over entry, or reassess after the next earnings cycle.",
+          "what_invalidates": "Insider buying reverses to net selling, or a flush in perpetual funding and open interest pushes price below the entry range."
+        },
+        "rationale": "The strongest earnings beat and insider buying justify a small long, sized down for the crowded-long flush risk."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.4,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "RLQM",
+          "weight_pct": 9,
+          "size": "9% of nav",
+          "entry_method": "Sell about 160 of the 178 shares at today's close, roughly 9% of nav, leaving a residual holding."
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "Rebuy the trimmed shares if HY spreads reverse and close back below their prior range.",
+          "target": "Exit the residual holding if HY spreads widen further and the fund lags its corporate basket again.",
+          "what_invalidates": "HY spreads narrow back toward recent lows, or the fund's basket lag proves to be fund-specific rather than credit-wide."
+        },
+        "rationale": "High-yield spreads are widening while equity volatility stays calm, but the micro challenge that the fund-specific lag is unconfirmed justifies trimming rather than exiting."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "TQQD: crowd long against micro short",
+        "symbol": "TQQD",
+        "sided_with": "micro",
+        "ruling": "The earnings miss worsened from -5.15 to -11.02, with 744k of insider selling and a 5.38 downward EPS revision. The crowd analyst conceded, and the quant sell signal agrees. The squeeze risk is real but rests on thin volume, so the desk does not buy TQQD, since the book is long-only and cannot take the short.",
+        "desk_direction": "short"
+      },
+      {
+        "topic": "LZJV: micro long against crowd short",
+        "symbol": "LZJV",
+        "sided_with": "micro",
+        "ruling": "The beat is the strongest on the desk (16.63, up from 6.21), backed by 622k of insider buying and upward revisions. The crowd's flush risk (long/short 2.65, positive funding) argues for a smaller position, and the quant hold signal is weak, so the desk takes a small long rather than a full one.",
+        "desk_direction": "long"
+      }
+    ]
+  },
+  "day": 1,
+  "track_record": {
+    "macro": {
+      "scored": 0,
+      "hits": 0,
+      "last_two_missed": false
+    },
+    "micro": {
+      "scored": 0,
+      "hits": 0,
+      "last_two_missed": false
+    },
+    "crowd": {
+      "scored": 0,
+      "hits": 0,
+      "last_two_missed": false
+    }
+  },
+  "desk_check": []
+}

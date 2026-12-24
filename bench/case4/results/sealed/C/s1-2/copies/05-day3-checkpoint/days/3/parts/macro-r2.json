@@ -1,0 +1,88 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "QGVP long",
+    "why": "The micro view cites a 16.78 earnings surprise, a second consecutive beat, five insider buys ($621k), and a 7.69% EPS upgrade. My macro data cannot confirm or deny any of that, but nothing in the macro picture argues against a company-level beat-and-buy setup. I agree on direction, though I would not size it as a macro expression, and I do not have a view on its size."
+   },
+   {
+    "analyst": "micro",
+    "trade": "CFQN long",
+    "why": "Same logic as QGVP: a 12.21 surprise following a 9.45 beat, four insider buys ($632k), and a 6.83% consensus upgrade. Macro is neutral on single-name earnings. I agree with the direction on the micro evidence, but note that CFQN and QGVP share one earnings-day catalyst, so I would not count them as two independent bets."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "QGVP long",
+    "why": "The crowd's squeeze case (long_short_ratio 0.479, funding -0.169, liquidation cluster 55.1 on the short side) is a positioning argument that my data cannot test. My rates-and-credit view does not oppose a squeeze in a single name. I agree only at the crowd's modest size."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "CFQN short",
+    "why": "The crowd calls CFQN a short because longs are crowded (long_short_ratio 2.29, funding 0.168, upside-chase mentions 377). My macro data gives no reason to fade a crowded long on a 4-day horizon, and the micro view has the stock beating with insider buying. I disagree with the short. Crowding alone is a timing signal, not a thesis, and it runs against a same-day earnings catalyst that micro shows as positive.",
+    "my_data_says": "HY OAS 402.5 bp (observed 2026-12-17), widened 25.9 bp over 5 days; 10Y 4.24 (observed 2026-12-17), fell 16.2 bp. Macro does not identify single-name crowding, so this is a non-macro disagreement, not a data contradiction."
+   },
+   {
+    "analyst": "micro",
+    "trade": "FBQN short",
+    "why": "The micro short rests on a second consecutive miss and insider selling of $753k, which I cannot see. My macro view is neutral on single names. I disagree with leaning short in a credit-stressed tape, because credit weakness usually hits high-beta names first and the micro case already prices a miss. I hold this as a weak disagreement, not a contradiction.",
+    "my_data_says": "HY OAS 402.5 bp (observed 2026-12-17), HY minus IG 288.3 bp, both widening. Credit stress supports caution, but it does not select FBQN specifically."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "FBQN long",
+    "why": "The crowd's long on FBQN depends on capitulation after a downtrend (momentum_5d -19.2, downside-chase mentions 418). My macro view says credit is still widening, which argues against calling a bottom. The crowd itself rates this low confidence and notes its own mixed record, so I do not see a case to add.",
+    "my_data_says": "HY OAS widened 25.9 bp over 5 days to 402.5 bp (observed 2026-12-17); credit is weakening, not stabilizing. Capitulation is not confirmed by spreads."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "PVGX long",
+    "why": "The crowd's PVGX long is a prediction-market repricing (yes_price 47.52 from 33.34) on thin volume of 41.5k. My macro data says nothing about a launch contract, and the crowd rates it low confidence. I disagree with taking it as a macro-consistent trade.",
+    "my_data_says": "No macro input bears on this contract. Launch timing and thin volume are not macro variables."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "ZBWV long",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "The micro and crowd views do not touch duration. Their read on earnings and crowding is neutral for rates. Conviction is unchanged, but I note the micro view's warning that CFQN and QGVP concentrate one bet, which does not affect ZBWV."
+   },
+   {
+    "trade": "ZMGS short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "The micro and crowd views add no credit data. Their single-name earnings and positioning reads neither confirm nor weaken the spread-widening thesis. Unchanged."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether the widening in credit and the rally in duration are a macro regime turn (my view) or whether single-name earnings and crowding (micro and crowd) can carry the book independently of macro.",
+   "who_is_right": "Macro is more likely right on the book-level risk. Micro is more likely right on the individual single-name calls, because it has earnings, insider, and revision data that macro lacks. The crowd's short on CFQN is the weakest call, because it is a 4-day crowding signal set against a same-day positive catalyst and the micro data shows a beat. Macro cannot adjudicate single-name squeezes.",
+   "what_to_watch": "HY OAS against the 402.5 bp level (observed 2026-12-17). If spreads tighten back below 402.5 while the 10Y holds near 4.24, the credit-stress regime view is weakening and the micro long-earnings trades become the main driver of the book."
+  },
+  "revised_top3": [
+   {
+    "symbol": "ZBWV",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Duration rally on the 30Y falling 26.1 bp over 5 days to 4.67 (observed 2026-12-17) and payrolls slowing to 165k (released 2026-12-17). Conviction stays medium because the CPI print of 3.61 (released 2026-12-17) is a live risk to yields. Macro-only view."
+   },
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "HY OAS widened 25.9 bp over 5 days to 402.5 bp (observed 2026-12-17) with HY minus IG at 288.3 bp, so credit is weakening. Micro and crowd give no credit data to add or subtract. Macro-only view."
+   },
+   {
+    "symbol": "QGVP",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Adopting the micro earnings and insider case, with the crowd's squeeze risk noted. This is a single-name trade that macro cannot independently validate, so I hold it at medium and at modest size, not as a macro expression."
+   }
+  ]
+ },
+ "run": "macro-r2-0018",
+ "task": "desk-days.t0018"
+}

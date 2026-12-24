@@ -1,0 +1,32 @@
+{
+ "view": {
+  "view": "QGVP and CFQN show crowded short positioning, with negative funding (-0.279 and -0.189), long_short_ratio values of 0.411 and 0.522, and liquidation clusters of 37.98 and 58.82 against the shorts, while news is in a downside chase with polarity -0.875 and -0.859. FBQN is the mirror image: long_short_ratio 1.65, funding 0.177, and an upside chase with polarity 0.572. I fade the news-driven chases, so I lean long the crowded shorts and short the crowded longs. PVGX's yes price rose from 33.15 to 47.42, which supports a weak long.",
+  "trades": [
+   {
+    "symbol": "QGVP",
+    "direction": "long",
+    "thesis": "Shorts are crowded: long_short_ratio 0.411 with funding_pct -0.279 means shorts are paying to hold. A liquidation_cluster_usd of 37.98 sits against the crowded side, so a squeeze could force short covering. The downside chase, with sentiment_polarity -0.875 and mentions_change_24h_pct 34.6, looks stretched, so I fade it.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "long",
+    "thesis": "Shorts are crowded: long_short_ratio 0.522 and funding_pct -0.189, with a liquidation_cluster_usd of 58.82 against them. Open interest rose 27.3 into the downside chase, where sentiment_polarity is -0.859 and mentions_change_24h_pct is 38.1. Momentum of -14.9 may be exhausted, so I fade the chase.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "short",
+    "thesis": "Longs are crowded: long_short_ratio 1.65 with funding_pct 0.177 means longs are paying up. Open interest rose 25.38 into an upside chase with sentiment_polarity 0.572 and momentum 13.8, which looks stretched. A liquidation_cluster_usd of 21.14 sits against the crowded side, so I fade the chase.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "PVGX",
+    "direction": "long",
+    "thesis": "The yes price moved from 33.15 to 47.42 on the latest observation, with momentum building toward the launch deadline. The history is thin and volume is light, so the conviction is low.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

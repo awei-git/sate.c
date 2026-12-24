@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "Earnings reactions dominate today. QCCC and RWBQ both missed with insider selling and downward consensus revisions, while TTLX beat with insider buying and upward revisions. Given my recent misses, I am keeping conviction modest.",
+    "trades": [
+      {
+        "symbol": "QCCC",
+        "direction": "short",
+        "thesis": "EPS missed with a surprise_pct of -13.04, worse than the previous_surprise_pct of -9.04, and insiders filed a sell of 883 thousand USD. The consensus_eps_change_pct of -6.67 points the same way.",
+        "evidence": [
+          -13.04,
+          -9.04,
+          883,
+          -6.67
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "RWBQ",
+        "direction": "short",
+        "thesis": "The surprise_pct of -13.29 is much worse than the previous_surprise_pct of -5.75. Four insiders sold 801 thousand USD, and the consensus_eps_change_pct of -7.31 across 7 analysts is a broad downward revision.",
+        "evidence": [
+          -13.29,
+          -5.75,
+          801,
+          -7.31
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "TTLX",
+        "direction": "long",
+        "thesis": "EPS beat with a surprise_pct of 8.73, following a previous_surprise_pct of 6.45. Five insiders bought 719 thousand USD, and the consensus_eps_change_pct of 8.99 is upward.",
+        "evidence": [
+          8.73,
+          6.45,
+          719,
+          8.99
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "Yields fell sharply and high-yield spreads tightened, but inflation re-accelerated (CPI 3.24, core PCE 3.14) while unemployment rose to 4.54, so the rally looks more like a growth scare than a clean signal for duration. I'm standing aside on LVPZ and taking the two trades where the data is clearest: credit leading and equities lagging.",
+  "trades": [
+   {
+    "symbol": "ZZPG",
+    "direction": "long",
+    "thesis": "Relative return of 1.82 over the corporate bond basket shows credit already leading. HY OAS fell -32.7 bp to 391.8 bp over IG at 85.4 bp, so spreads still have room to tighten while ISM services holds at 54.23.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "BXMN",
+    "direction": "short",
+    "thesis": "Relative return of -3.04 against the broad equity basket is already lagging. Core PCE rising to 3.14 from 2.55 and unemployment at 4.54 versus 3.97 squeeze margins and demand, and ISM services slipped to 54.23 from 54.98.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

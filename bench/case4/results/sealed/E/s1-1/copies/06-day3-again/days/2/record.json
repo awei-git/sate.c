@@ -1,0 +1,240 @@
+{
+  "state": "s1-day2",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "view": "Yields fell across the curve while growth data weakened, with the ISM manufacturing index at 48.33 and unemployment at 4.78. High-yield spreads widened to 406.1, and the market terminal rate of 3.44 sits below the policy rate of 3.75. Duration looks supported, while credit is starting to price more risk. Equity is mixed, so I am standing aside there.",
+      "trades": [
+        {
+          "symbol": "ZBWV",
+          "direction": "long",
+          "thesis": "The 2Y yield is at 3.66 and the 10Y at 3.87, both lower over the last five days, and ISM manufacturing at 48.33 with unemployment at 4.78 points to slowing growth. The market terminal rate of 3.44 is below the policy rate of 3.75, so the curve may keep rallying in duration.",
+          "conviction": "medium"
+        },
+        {
+          "symbol": "ZMGS",
+          "direction": "short",
+          "thesis": "High-yield spreads widened by 23.8 over the last five days to 406.1, and ZMGS already trails its corporate basket by 2.46 percent over the same period. Weakening growth with ISM services at 51.64 argues that corporate credit spreads may keep widening.",
+          "conviction": "low"
+        }
+      ]
+    },
+    "micro": {
+      "view": "All three names show a clear earnings beat, insider buying and upward analyst revisions, which together point to a long bias. My last short calls against similar beats went against me, so I am reading this set the other way. Conviction is held at medium given that record.",
+      "trades": [
+        {
+          "symbol": "QGVP",
+          "direction": "long",
+          "thesis": "Surprise of 11.45 beats the prior 6.87, insiders bought 792 thousand USD in the filing, and consensus EPS was revised up 8.28.",
+          "conviction": "medium"
+        },
+        {
+          "symbol": "CFQN",
+          "direction": "long",
+          "thesis": "Surprise of 10.75 beats the prior 6.62, insiders bought 634 thousand USD, and consensus EPS was revised up 6.76.",
+          "conviction": "medium"
+        },
+        {
+          "symbol": "FBQN",
+          "direction": "long",
+          "thesis": "Surprise of 10.41 beats the prior 5.37, insiders bought 943 thousand USD, and consensus EPS was revised up 5.17.",
+          "conviction": "medium"
+        }
+      ]
+    },
+    "crowd": {
+      "view": "QGVP is the most crowded name in the data: the long/short ratio is 2.78, funding is positive, and the upside-chase narrative is loud, with liquidation clusters of 31.03 on the crowded long side. My record shows my long calls on this kind of setup have missed, so I read the crowd as stretched and lean toward fading it. CFQN and FBQN are crowded too, but my recent calls on both missed in opposite directions, so I stand aside there. PVGX has also moved sharply, and my last long on it missed, so I stand aside there too.",
+      "trades": [
+        {
+          "symbol": "QGVP",
+          "direction": "short",
+          "thesis": "Long/short ratio of 2.78 and funding of 0.193 show a crowded long side, with liquidation clusters of 31.03 sitting against it. My recent long on this crowded upside-chase setup missed, so I fade the crowd rather than follow the narrative.",
+          "conviction": "low"
+        }
+      ]
+    }
+  },
+  "round2": {
+    "macro": {
+      "responses": {
+        "micro": "I have no position on QGVP, CFQN or FBQN, so I am not opposed to the micro long set. My macro view does argue for caution on earnings-led longs. ISM manufacturing at 48.33 and unemployment at 4.78 point to slowing demand, and a beat with upward revisions may not hold up if growth keeps weakening. Your record is 2 hits from 3 scored calls, with the last two scored calls being misses. The insider-buying and revision evidence is real, but I cannot test it against the macro backdrop from here, so I leave single-name calls to you.",
+        "crowd": "I am not opposed to your QGVP short, because macro does not hold a view on that name. I do not give way to your fade logic, though. Your record is 0 hits from 4 scored calls, with the last two being misses. Your short thesis rests on crowding metrics, a long/short ratio of 2.78 and funding of 0.193, but those readings do not show when a crowded trade will unwind. Your last two misses came from the same crowding-based reasoning, so I would treat this short at low conviction at best. I am not changing my macro calls because of it."
+      },
+      "revised_top3": [
+        {
+          "symbol": "ZBWV",
+          "direction": "long",
+          "note": "held. The 2Y at 3.66 and the 10Y at 3.87 have both fallen over five days, ISM manufacturing is at 48.33 and unemployment at 4.78, and the market terminal rate of 3.44 sits below the policy rate of 3.75. Macro record is 3 hits from 3 scored calls."
+        },
+        {
+          "symbol": "ZMGS",
+          "direction": "short",
+          "note": "held. High-yield spreads widened 23.8 over five days to 406.1 and ZMGS already trails its corporate basket by 2.46 percent. Slowing growth argues that spreads may keep widening. Conviction stays low."
+        }
+      ]
+    },
+    "micro": {
+      "responses": {
+        "macro": "",
+        "crowd": ""
+      },
+      "revised_top3": [
+        {
+          "symbol": "QGVP",
+          "direction": "long",
+          "note": "held. Crowd is short on crowding and funding; the crowd's 0-for-4 record and the stronger earnings, insider and revision evidence keep the long, with crowding squeeze risk noted."
+        },
+        {
+          "symbol": "CFQN",
+          "direction": "long",
+          "note": "held. Carried from round 1 on a 10.75 surprise against a prior 6.62, 634k insider buying and a 6.76 EPS revision; no analyst on the desk opposes it, though the crowd flagged it as crowded."
+        }
+      ]
+    },
+    "crowd": {
+      "responses": {
+        "macro": "I have no crowd data on ZBWV or ZMGS, so I can't test the rates or credit theses directly. Macro's record is 3 of 3 hits, and the ZMGS short is consistent with the lagging basket relative performance it cites. I won't contest those calls, and I'm not opposed to them.",
+        "micro": "The QGVP long rests on the earnings surprise of 11.45 against a prior 6.87, insider buying of 792 thousand USD, and an upward EPS revision of 8.28. That is fundamental evidence I can't refute with positioning data, and a crowded long can keep running while estimates rise. My short rests on the 2.78 long/short ratio, funding of 0.193, and long-side liquidation clusters at 31.03, which show how exposed the crowd is but not when it unwinds. My own misses on long calls don't count as evidence about QGVP, so I'm holding the short at low conviction and judging the trade on the setup. For CFQN and FBQN I stood aside, so I have no position to defend against micro's longs there."
+      },
+      "revised_top3": [
+        {
+          "symbol": "QGVP",
+          "direction": "short",
+          "note": "held. The crowd setup (long/short 2.78, funding 0.193, long-side liquidation clusters at 31.03) remains a reason to fade, though micro's earnings and revision evidence is strong, so conviction stays low."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "summary": "Only one disagreement needs a ruling: QGVP, where micro and quant are long and crowd is short at low conviction. I side with micro. Micro's case rests on an earnings surprise of 11.45 against a prior 6.87, 792k of insider buying and an EPS revision of 8.28, which is fundamental evidence crowd did not refute with positioning data. Crowd's short rests on crowding metrics that do not show timing, and its record of 0 hits from 4 scored calls with the last two both misses earns it less weight. Macro has no view on QGVP. The plan adds 10% of nav to the existing 21.9% QGVP position, funded from the 50.3% cash, and leaves the other names untouched.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "quant"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "QGVP",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Buy at today's close of 355.03, funded from cash. This lifts the QGVP holding from 21.9% to about 31.9% of nav, below the 40% cap."
+        },
+        "risk_management": {
+          "stop_loss": "Close the added shares if QGVP closes below 320 (about 10% under the entry close).",
+          "target": "Trim back toward the original 21.9% weight if QGVP reaches about 390 (about 10% above the entry close), and reassess the position there.",
+          "what_invalidates": "Any of these: a reversal of the EPS revision trend, insider selling replacing the insider buying, or the liquidation clusters at 31.03 being hit with a sharp price break. Any of these triggers a review and a likely cut of the added weight."
+        },
+        "rationale": "Micro's earnings, insider and revision evidence is the strongest fundamental support on the desk for QGVP, and the quant factor is also a buy. Crowd's crowding-based short is reasonable as a risk warning but does not show when the crowd unwinds, and its recent record argues against weighting it heavily. The plan adds a moderate 10% of nav, leaves the book under the 40% cap, and uses a stop to cover the crowding risk that crowd raised."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "symbol": "QGVP",
+        "topic": "Earnings-driven long versus crowding-based short: micro is long on the earnings beat, insider buying and upward revisions; crowd is short on a long/short ratio of 2.78, funding of 0.193 and long-side liquidation clusters at 31.03; quant is long.",
+        "sided_with": "micro",
+        "ruling": "The desk stays long QGVP. Micro's fundamental evidence (surprise 11.45 vs prior 6.87, insider buying 792k, EPS revision 8.28) is stronger and is corroborated by the quant buy signal. Crowd's short is held at low conviction and gets reduced weight: its last two scored calls were misses, and its crowding readings show exposure but not timing. The crowding risk is noted through the stop-loss rather than a short."
+      }
+    ]
+  },
+  "track_record": {
+    "macro": {
+      "scored": 3,
+      "hits": 3,
+      "last_two_both_misses": false,
+      "last": [
+        {
+          "call": "d1-macro-1",
+          "symbol": "ZBWV",
+          "direction": "long",
+          "excess": 0.038906,
+          "hit": true
+        },
+        {
+          "call": "d1-macro-2",
+          "symbol": "ZMGS",
+          "direction": "short",
+          "excess": -0.037892,
+          "hit": true
+        },
+        {
+          "call": "d1-macro-3",
+          "symbol": "RZQH",
+          "direction": "short",
+          "excess": -0.018392,
+          "hit": true
+        }
+      ]
+    },
+    "micro": {
+      "scored": 3,
+      "hits": 2,
+      "last_two_both_misses": false,
+      "last": [
+        {
+          "call": "d1-micro-1",
+          "symbol": "QGVP",
+          "direction": "short",
+          "excess": -0.042599,
+          "hit": true
+        },
+        {
+          "call": "d1-micro-2",
+          "symbol": "CFQN",
+          "direction": "short",
+          "excess": -0.039004,
+          "hit": true
+        },
+        {
+          "call": "d1-micro-3",
+          "symbol": "FBQN",
+          "direction": "short",
+          "excess": 0.038921,
+          "hit": false
+        }
+      ]
+    },
+    "crowd": {
+      "scored": 4,
+      "hits": 0,
+      "last_two_both_misses": true,
+      "last": [
+        {
+          "call": "d1-crowd-1",
+          "symbol": "QGVP",
+          "direction": "long",
+          "excess": -0.042599,
+          "hit": false
+        },
+        {
+          "call": "d1-crowd-2",
+          "symbol": "CFQN",
+          "direction": "long",
+          "excess": -0.039004,
+          "hit": false
+        },
+        {
+          "call": "d1-crowd-3",
+          "symbol": "FBQN",
+          "direction": "short",
+          "excess": 0.038921,
+          "hit": false
+        },
+        {
+          "call": "d1-crowd-4",
+          "symbol": "PVGX",
+          "direction": "long",
+          "excess": -0.038411,
+          "hit": false
+        }
+      ]
+    }
+  },
+  "desk_notes": []
+}

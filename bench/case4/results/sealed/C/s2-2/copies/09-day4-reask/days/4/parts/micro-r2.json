@@ -1,0 +1,60 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "crowd",
+    "trade": "LDJQ short",
+    "why": "My data supports this. LDJQ missed EPS by -13.57% (1.14 vs 1.319), a second consecutive miss after -8.71%. Five insiders sold $677K on 2026-12-18 and 7 analysts cut consensus EPS by -5.52%. The crowd's long_short_ratio of 2.71 and funding of 0.229 show the long side is crowded, which a miss can unwind. Both analyses point the same way, and the short also reduces the desk's 1593-share long."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "CZLQ short",
+    "why": "My data contradicts this. Four insiders bought $955K on 2026-12-18, a cluster of 3+ insiders, which is the strongest tier. CZLQ beat EPS by 9.24% (2.317 vs 2.121), its second straight beat above 5%, and 5 analysts revised consensus up 8.83%. The crowd's crowding read describes positioning, not company information. Earnings and insider data rank above it under the desk's weighting rules.",
+    "my_data_says": "Four insiders bought $955K on 2026-12-18. EPS beat 9.24%, with the prior beat at 8.22%. Five analysts revised consensus up 8.83%."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "KZNH long",
+    "why": "My data contradicts this. Three insiders sold $712K on 2026-12-18, a 3+ insider cluster. EPS missed by -6.67% (1.862 vs 1.995), and 5 analysts cut consensus by -7.09%. The crowd's crowded short and negative funding of -0.214 do raise squeeze risk, but that is a near-term technical risk. It does not show the earnings and insider picture has turned.",
+    "my_data_says": "Three insiders sold $712K on 2026-12-18. EPS missed by -6.67%. Five analysts revised consensus by -7.09%."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "KZNH short",
+    "old_confidence": "medium",
+    "new_confidence": "low",
+    "reason": "The crowd's crowded short, with funding of -0.214 and downside-chase sentiment of -0.681, creates squeeze risk that could hit the short over days. My earnings and insider signals are unchanged. I cut confidence and size because the near-term risk is real and my own recent KZNH long calls missed. CZLQ long stays at medium, since the crowd's cascade risk is a days-horizon issue against my weeks-horizon thesis."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "CZLQ direction. The micro analyst is long on an EPS beat and a four-insider buying cluster. The crowd analyst is short on crowded long positioning (long_short_ratio 2.27, funding 0.249, liquidation cluster 32.59) and cascade risk.",
+   "who_is_right": "The micro analyst is more likely right over the weeks horizon, because insider buying and an earnings beat are private and company-specific information, which outranks positioning data. The crowd analyst may be right about near-term volatility, since crowded longs can flush before any trend resumes.",
+   "what_to_watch": "Whether the next scored CZLQ session closes above the 2026-12-18 close, whether the CZLQ-PERP funding rate and long_short_ratio start to fall, and whether any of the four buying insiders files a sale on or before 2026-12-31."
+  },
+  "revised_top3": [
+   {
+    "symbol": "CZLQ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "EPS beat by 9.24% (second straight beat above 5%) and four insiders bought $955K on 2026-12-18, with consensus up 8.83% from 5 analysts. Crowded long positioning (ratio 2.27, funding 0.249) adds short-term reversal risk, so sizing is reduced and the call is held for weeks. Invalidation: a close below the 2026-12-18 close with no follow-through, or a sale by any buying insider on or before 2026-12-31."
+   },
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS missed by -13.57% (1.14 vs 1.319), a second straight miss, and five insiders sold $677K on 2026-12-18, with 7 analysts cutting consensus by -5.52%. The crowd's crowded long (ratio 2.71, funding 0.229) supports the fade. The short reduces the 1593-share long rather than adding to it. Invalidation: a close above the 2026-12-18 close on the next scored session, or a buyback or guidance raise before 2026-12-31."
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "EPS missed by -6.67% (1.862 vs 1.995), an improvement from -8.85% but still a clear miss. Three insiders sold $712K on 2026-12-18, and 5 analysts cut consensus by -7.09%. Confidence is cut to low because the crowded short and negative funding (-0.214) create squeeze risk. The short reduces the 906-share long. Invalidation: a close above the 2026-12-18 close on the next scored session, or an insider buy of $500K or more filed on or before 2026-12-31."
+   }
+  ]
+ },
+ "run": "micro-r2-0026",
+ "task": "desk-days.t0026"
+}

@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "Two of the three names missed earnings and saw insider selling and downward analyst revisions, which points to continued weakness relative to the benchmark. LZJV beat, drew insider buying, and saw upward revisions, so it is the one name where the data lines up on the positive side.",
+    "trades": [
+      {
+        "symbol": "FXNM",
+        "direction": "short",
+        "thesis": "The EPS miss deepened to a surprise_pct of -13.45 from -5.17 the prior period, and insiders filed a sell of 898 total_usd_thousands across 3 insiders on the same day. Analysts cut the consensus_eps_change_pct to -6.54. Negative earnings momentum, insider selling and estimate cuts all point the same way over the next trading day.",
+        "evidence": [
+          "surprise_pct -13.45",
+          "previous_surprise_pct -5.17",
+          "total_usd_thousands 898",
+          "consensus_eps_change_pct -6.54"
+        ],
+        "conviction": "high"
+      },
+      {
+        "symbol": "TQQD",
+        "direction": "short",
+        "thesis": "TQQD missed with a surprise_pct of -9.77, following a prior miss of -7.52, so the miss is persistent. Insiders sold 857 total_usd_thousands, and the consensus_eps_change_pct of -8.24 across 5 analysts is the steepest downward revision in the set. Conviction is medium because the insider sale is smaller than FXNM's.",
+        "evidence": [
+          "surprise_pct -9.77",
+          "previous_surprise_pct -7.52",
+          "total_usd_thousands 857",
+          "consensus_eps_change_pct -8.24"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "LZJV",
+        "direction": "long",
+        "thesis": "LZJV beat with a surprise_pct of 18.08, improving on the prior surprise_pct of 5.32. Insiders bought 807 total_usd_thousands, the only insider buying in the set, and analysts raised estimates with a consensus_eps_change_pct of 5.61. Beat, insider buying and upward revisions align, so I expect LZJV to outperform the benchmark next trading day.",
+        "evidence": [
+          "surprise_pct 18.08",
+          "previous_surprise_pct 5.32",
+          "total_usd_thousands 807",
+          "consensus_eps_change_pct 5.61"
+        ],
+        "conviction": "medium"
+      }
+    ]
+  },
+  "failure": null
+}

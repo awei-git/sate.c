@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "Two of the three names beat estimates with insider buying and upward revisions, and the desk has been missing lately, so I keep conviction modest. FBQN missed with insider selling and downward revisions, which is the weakest setup on the list.",
+    "trades": [
+      {
+        "symbol": "QGVP",
+        "direction": "long",
+        "thesis": "Earnings surprise accelerated from previous_surprise_pct 8.84 to surprise_pct 16.78, and five insiders filed buys totaling total_usd_thousands 621. Analyst consensus moved up by consensus_eps_change_pct 7.69, so the signals align, though one day is a short horizon.",
+        "evidence": [
+          "surprise_pct 16.78",
+          "previous_surprise_pct 8.84",
+          "total_usd_thousands 621",
+          "consensus_eps_change_pct 7.69"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "CFQN",
+        "direction": "long",
+        "thesis": "Results beat with surprise_pct 12.21 against previous_surprise_pct 9.45, and four insiders bought for total_usd_thousands 632. Consensus rose by consensus_eps_change_pct 6.83. The signals are positive but the surprise is smaller than QGVP's, so conviction is lower.",
+        "evidence": [
+          "surprise_pct 12.21",
+          "previous_surprise_pct 9.45",
+          "total_usd_thousands 632",
+          "consensus_eps_change_pct 6.83"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "FBQN",
+        "direction": "short",
+        "thesis": "The company missed with surprise_pct -10.51, worse than previous_surprise_pct -9.15, and four insiders sold for total_usd_thousands 753. Consensus fell by consensus_eps_change_pct -8.88. Coverage is thin, with only 3 analysts, so the signal rests on a few inputs.",
+        "evidence": [
+          "surprise_pct -10.51",
+          "previous_surprise_pct -9.15",
+          "total_usd_thousands 753",
+          "consensus_eps_change_pct -8.88"
+        ],
+        "conviction": "medium"
+      }
+    ]
+  },
+  "failure": null
+}

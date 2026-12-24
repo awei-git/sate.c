@@ -1,0 +1,211 @@
+{
+ "artifact": {
+  "regime_consensus": "Late-cycle with a stagflation-tinged mix. Core PCE rose to 3.19 while headline CPI fell to 3.37, ISM Manufacturing is in contraction at 48.88, and the labor market is still tight (payrolls 158k, unemployment 3.88). The 10Y is at 4.51 and up 29.6bp over 5 days, while HY OAS is tightening (385.2, -52.3bp over 5 days). Macro and micro agree that FXNM weakens on fundamentals, and quant also sells FXNM. Micro and crowd disagree on LZJV. The HMM regime model is not in this task, so no regime label is applied. Analyst weights from track record: macro 4/5 hits, crowd 3/6, micro 2/6. Only three sized trades are proposed because the book has no shorts and cannot short TQQD or XDMN. ADV is not supplied, so the illiquid-position rule cannot be checked. All sizes are at or below 5% of nav and fill with limit orders at closing prices.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Trim FXNM into RLQM on credit tightening",
+    "confidence": 0.6,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "micro",
+     "crowd",
+     "quant"
+    ],
+    "factor_aligned": true,
+    "combined_thesis": "FXNM has missed EPS twice (-5.71%, then -7.52%), four insiders sold $631K, and six analysts cut consensus by -8.76. Quant factor score is -0.779 (sell), so the trim is aligned with hard data. Crowd reports FXNM shorts are crowded (oi_change_5d_pct 28.59), which argues for trimming rather than exiting. Proceeds rotate into RLQM, where macro's read of HY OAS 385.2 (-52.3bp over 5 days) and unemployment 3.88 supports a credit-tightening long, sized medium.",
+    "sell_leg": {
+     "symbol": "FXNM",
+     "action": "trim",
+     "weight_pct": 5,
+     "entry_method": "limit at $37.72"
+    },
+    "buy_leg": {
+     "symbol": "RLQM",
+     "weight_pct": 4,
+     "entry_method": "limit at $457.96",
+     "entry_trigger": "immediate",
+     "rationale": "Credit-tightening exposure that is not contested and not dependent on FXNM earnings. Macro rates RLQM medium confidence. It is the only non-contested long in the book with a clear macro basis."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument. The FXNM trim reduces single-name earnings risk instead."
+    },
+    "risk_management": {
+     "stop_loss": "Stop order on the 71 new RLQM shares at $436.00 (about -4.8%). Exit if HY OAS reverses above 400bp.",
+     "target": "Take profit on RLQM at $475 (about +3.7%), or re-evaluate when HY OAS widens back above 400 or the next ISM Manufacturing print stays below 50.",
+     "max_loss": "About 0.19% of nav on the RLQM buy (71 shares at $457.96 is $32,515; stop at $436 loses about $1,560). The FXNM trim carries no loss.",
+     "what_invalidates": "FXNM consensus revisions turn positive within 30 days, or HY OAS rises above 400bp."
+    },
+    "risk": "A squeeze in crowded FXNM shorts (liquidation cluster 25.91) could lift FXNM before the miss is priced, so the trim gives up upside. RLQM is also exposed to ISM weakness widening spreads."
+   },
+   {
+    "id": "T2",
+    "title": "Trim GTHQ to reduce duration risk",
+    "confidence": 0.35,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "The 10Y at 4.51 with a 29.6bp rise over 5 days and core PCE at 3.19 point to cuts being repriced against GTHQ duration. GTHQ is the largest position at 14.78% of nav. Micro and crowd are silent on GTHQ, and quant does not cover it. Macro's own record of reversal risk is noted, so the trim is small and low-confidence.",
+    "sell_leg": {
+     "symbol": "GTHQ",
+     "action": "trim",
+     "weight_pct": 3,
+     "entry_method": "limit at $236.73"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument. The trim reduces duration exposure directly."
+    },
+    "risk_management": {
+     "stop_loss": "Re-buy 103 GTHQ shares with a limit at $258.00 (about +9%) if GTHQ rallies that far within 20 trading days. That re-buy reverses the trim.",
+     "target": "Re-evaluate when the 10Y closes back below 4.30 or payrolls and ISM weaken together.",
+     "max_loss": "Opportunity cost only: a 9% rally would cost about $2,200, or about 0.27% of nav. No realized loss on the sale.",
+     "what_invalidates": "A 10Y close below 4.30, or a weak payrolls or ISM print that reverses the yield rise."
+    },
+    "risk": "A weak payrolls or ISM print could pull yields lower quickly and make the trim look wrong. Macro has a poor track record on GTHQ shorts."
+   },
+   {
+    "id": "T3",
+    "title": "Add LZJV on crowded-short squeeze and quant buy",
+    "confidence": 0.5,
+    "time_horizon": "days",
+    "supporting_analysts": [
+     "quant",
+     "crowd"
+    ],
+    "factor_aligned": true,
+    "combined_thesis": "Quant factor score is +0.554 (buy) across 48 factors, which is hard data and outweighs micro's narrative. Crowd shows shorts are extreme (funding -0.211, long_short_ratio 0.384, sentiment -0.643, liquidation cluster 27.17 against shorts), which sets up a squeeze. Micro's fresh EPS miss of -18.88% and insider selling argue against the add, so the add is small and the stop is tight.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "LZJV",
+     "weight_pct": 2,
+     "entry_method": "limit at $506.90",
+     "entry_trigger": "immediate",
+     "rationale": "LZJV is the contested symbol. Quant buy and crowd long decide the side. The add is sized small because micro's fundamental short is strong."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument. The stop limits loss on the add."
+    },
+    "risk_management": {
+     "stop_loss": "Stop order on the 32 new LZJV shares at $462.00 (about -8.9%). Exit the add if LZJV closes below that level.",
+     "target": "Take profit at $540 (about +6.5%), or re-evaluate when funding moves back toward zero and the long_short_ratio rises above 1.",
+     "max_loss": "About 0.18% of nav (32 shares at $506.90 is $16,221; stop at $462 loses about $1,440).",
+     "what_invalidates": "A further negative consensus revision or another insider sell filing within 30 days, which would confirm micro and invalidate the squeeze thesis."
+    },
+    "risk": "Micro's fresh -18.88% EPS miss with insider selling could drive LZJV lower, and the desk's existing 82 shares would lose with it."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "FXNM",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Trim 1,082 shares (5% of nav) at the close. The remaining 1,276 shares stay as a position that quant, micro, and crowd all view with caution."
+   },
+   {
+    "symbol": "GTHQ",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T2",
+    "reasoning": "Trim 103 shares (3% of nav) to reduce duration risk. Macro's view is low confidence, so the rest stays at 407 shares."
+   },
+   {
+    "symbol": "LZJV",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T3",
+    "reasoning": "Add 32 shares (2% of nav) on the quant buy and crowded-short squeeze setup. Size is small against micro's fundamental short. The existing 82 shares are held, not sold, per the contested-symbol ruling."
+   },
+   {
+    "symbol": "RLQM",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Buy 71 shares (4% of nav) with the FXNM trim proceeds. Position goes from 125 to 196 shares."
+   },
+   {
+    "symbol": "WXTH",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Macro long at low confidence with mixed backdrop; no analyst in micro or crowd views it. Hold 263 shares and reassess on the next rates move."
+   },
+   {
+    "symbol": "TQQD",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The book holds no TQQD and cannot short it. Micro and crowd both want a short, which the desk cannot execute, so no plan is created."
+   },
+   {
+    "symbol": "XDMN",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The book holds no XDMN and cannot short it. Crowd's short on a thin market is noted for the watchlist only."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "LZJV direction: micro short on fundamentals versus crowd long on a squeeze, with quant buy",
+    "quant_says": "Factor score +0.554, action buy, across 48 factors. This is hard data.",
+    "bull_case": "Crowd: shorts are crowded (funding -0.211, long_short_ratio 0.384, liquidation cluster 27.17 against shorts, sentiment -0.643). Quant buy agrees, and crowd's LZJV long hit on day 2.",
+    "bear_case": "Micro: EPS surprise -18.88% (18 Dec) after -7.61%, four insider sells totaling $623K, and seven analysts cutting consensus by -7.72. This is the largest miss in the set and the freshest data.",
+    "sided_with": "quant",
+    "ruling": "I side with quant (buy). Quant is hard data and the rules say it outweighs narrative arguments. Micro's track record is 2 hits in 6 scored calls, the weakest of the three. Crowd's long also hit on day 2. The fundamental miss is real, so I do not add aggressively: the buy is 2% of nav, the stop is at $462, and no plan sells LZJV. The 82 existing shares are held.",
+    "resolution_data": "Analyst consensus revisions for LZJV within 30 days (a positive turn confirms the long), any insider buy or sell filings, and whether the liquidation cluster of 27.17 against shorts clears with price rising."
+   }
+  ],
+  "risk_warnings": [
+   "The 10Y at 4.51 is rising (+29.6bp over 5 days). A continued move higher would hit duration holdings, mainly GTHQ and any long-duration names held, and would weigh on WXTH multiples.",
+   "ISM Manufacturing at 48.88 is in contraction. A further decline could widen spreads and reverse the RLQM credit trade, and would confirm downward EPS revisions for FXNM and LZJV.",
+   "Crowded positioning on both sides (FXNM shorts, LZJV shorts, TQQD longs) raises squeeze and liquidation risk. The desk cannot short, so TQQD and XDMN views cannot be expressed in this book.",
+   "ADV and borrow data are not supplied, so the illiquid-position rule cannot be verified. Sizes are kept at or below 5% of nav and use limit orders at closing prices."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "TQQD",
+    "watch_for": "A consensus revision or insider filing that confirms the EPS miss (-8.93%), or a crowded-long unwind with the liquidation cluster of 56.36 cleared",
+    "if_triggered": "The desk cannot short. If a long position is later opened, reassess; otherwise keep no position and report the signal."
+   },
+   {
+    "symbol": "XDMN",
+    "watch_for": "A confirmed launch or announcement before month end, or yes_price_pct reversing from 57.73 on thin volume",
+    "if_triggered": "The desk holds no XDMN and cannot short it. Monitor only; no trade."
+   },
+   {
+    "symbol": "LZJV",
+    "watch_for": "Consensus revision direction within 30 days, and any insider buy or sell filing",
+    "if_triggered": "Positive revision or insider buy: hold the add and consider scaling toward the $540 target. Further negative revision or insider sell: stop out of the 32-share add at $462 and reduce the existing 82 shares."
+   },
+   {
+    "symbol": "GTHQ",
+    "watch_for": "The next payrolls and ISM Manufacturing prints, and whether the 10Y holds above 4.51",
+    "if_triggered": "A weak print that pulls the 10Y below 4.30 is the signal to re-buy the 103 trimmed shares with a limit at $258. Otherwise hold 407 shares."
+   },
+   {
+    "symbol": "RLQM",
+    "watch_for": "HY OAS moving above 400bp or the next ISM print staying below 50",
+    "if_triggered": "Stop out the 71 new shares at $436 if the stop is hit, or reduce to the original 125 shares if HY OAS widens above 400bp."
+   }
+  ]
+ },
+ "run": "cio-0021",
+ "task": "desk-days.t0021"
+}

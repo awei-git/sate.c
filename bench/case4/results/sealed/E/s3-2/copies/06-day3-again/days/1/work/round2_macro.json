@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "micro": "I take no view on single-name earnings, so I do not trade QCCC, TTLX or RWBQ. The micro case on QCCC and TTLX (beats, rising surprises, insider buying, rising consensus) is a fundamental read I cannot test with macro data, and I accept it as a separate input. On RWBQ, a second miss with worsening surprise, insider selling and falling consensus is consistent with a short, but I have no macro basis to add to it. I do not oppose micro on any name, and my round-1 calls on LVPZ and ZZPG are unaffected.",
+   "crowd": "The crowd's positioning data on TTLX (long_short_ratio 1.75, funding 0.271, open interest up 27.71 percent, long-side liquidation cluster) is a credible crowding signal, but it is a timing argument for single-name trades, which is outside my scope, so I do not give way on any macro call. The FZML move on 58.1 thousand of 24-hour volume is thin, and I agree it is low conviction. I do not trade FZML. On QCCC and RWBQ, the squeeze case rests on short-side crowding, which is not a macro signal, so I leave those names to the micro and crowd analysts. My macro calls are unchanged: duration lagging with CPI at 3.55 against 3.28 and ISM at 51.69, and credit firm with HY OAS down 34.7 to 419.2."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LVPZ",
+    "direction": "short",
+    "note": "held: duration fund trails its government basket by -2.22 and CPI firmed to 3.55 from 3.28; no macro evidence to give way."
+   },
+   {
+    "symbol": "ZZPG",
+    "direction": "long",
+    "note": "held: credit fund beats its corporate basket by 2.53 while HY OAS tightened to 419.2 and IG OAS sits at 120.7; no macro evidence to give way."
+   }
+  ]
+ },
+ "failure": null
+}

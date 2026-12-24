@@ -1,0 +1,27 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "macro",
+        "point": "Your yield and credit read is plausible, but none of it speaks to positioning, and that is where my data is. WXTH short is the weakest of your calls: you cite its 2.67 outperformance against the basket and still call for underperformance, so I would not carry it without a reason the tape should reverse. GTHQ short is the cleanest, since the 30Y and the 10Y move support the lag thesis. I do not overlap with your trades, so I have no direct conflict."
+      },
+      {
+        "to": "micro",
+        "point": "TQQD long: a smaller consensus cut does not address the crowding in that name. Long/short ratio is 1.88, funding is 0.282, and the long-side liquidation cluster is 56.36, so I hold my short. FXNM short: the worsening surprise (-5.71 to -7.52), the 8.76 consensus cut, and insider selling are real evidence, and I hold my long only at low conviction because the squeeze setup is the only thing behind it. LZJV short: I give way. A surprise deepening from -7.61 to -18.88, with seven analysts cutting, is stronger fundamental evidence than my crowded-short squeeze read, and I was wrong to lean against it at this depth. Your record is weak too, so I would only press the LZJV call."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "TQQD",
+        "direction": "short",
+        "reason": "Long/short ratio of 1.88, funding of 0.282, and a 42.3 percent jump in mentions put a crowded long at risk of unwinding, though thin volume limits the clean downside."
+      },
+      {
+        "symbol": "LZJV",
+        "direction": "short",
+        "reason": "I give way to micro: the surprise deepened to -18.88 with seven consensus cuts and insider selling, which outweighs my low-conviction short-squeeze read on a name with a -27.9 five-day momentum."
+      }
+    ]
+  },
+  "failure": null
+}

@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "All three names missed EPS estimates, and each miss was worse than the prior quarter's. Insiders sold in each case, and consensus EPS estimates were cut for all three. The data points consistently to downside for the whole group.",
+  "trades": [
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "thesis": "EPS surprise of -8.13 is a miss that deepened from the previous -7.69, and consensus EPS was revised by -5.43. Insider selling adds to the negative signal.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "short",
+    "thesis": "The EPS surprise of -17.1 is the sharpest miss in the group, worsening from -7.83 last quarter. Consensus EPS was cut by -7.86 and insiders sold.",
+    "conviction": "high"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "thesis": "EPS surprise of -11.67 is a deeper miss than the prior -8.16, and consensus EPS was revised by -8.91. Insider selling supports the downside view.",
+    "conviction": "medium"
+   }
+  ]
+ },
+ "failure": null
+}

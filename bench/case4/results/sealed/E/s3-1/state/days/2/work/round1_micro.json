@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "All three symbols show earnings misses that widened from the prior quarter, insider selling, and downward analyst EPS revisions, so the data points down across the board. The desk's long calls have missed recently, so I am taking short exposure where the data gives a direction.",
+  "trades": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "thesis": "Surprise deepened from -6.13 to -15.46, consensus EPS was revised by -5.11, and three insiders filed sells totaling 979 thousand USD.",
+    "conviction": "high"
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "thesis": "EPS missed again with a surprise of -9.87 after -9.05 previously, consensus was revised by -7.64, and four insiders filed sells totaling 832 thousand USD.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "thesis": "Surprise worsened from -6.01 to -14.75, consensus was revised by -6.25, and three insiders filed sells totaling 898 thousand USD.",
+    "conviction": "medium"
+   }
+  ]
+ },
+ "failure": null
+}

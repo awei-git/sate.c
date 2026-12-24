@@ -1,0 +1,32 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "macro",
+        "point": "ZBWV long is the strongest macro call: the 10Y fall and rising unemployment support duration, and the fund's 3.34% outperformance versus its basket confirms it. RZQH is weak: its evidence list ends with 4.55, which is the unemployment rate, not the 1.47 relative return the thesis cites, so the evidence doesn't match the claim. ISM at 50.38 is still in expansion, so calling the economy 'cooling' overstates the signal. ZMGS short is well supported by the 47.7bp OAS widening to 408.5."
+      },
+      {
+        "to": "micro",
+        "point": "I agree on FBQN short. Your earnings miss, falling consensus, and insider selling line up with my crowded-long, stretched-upside read, so the two analyses reinforce each other. On QGVP I give way: the miss is worse than the prior quarter, the 932 thousand dollars of insider sales is the largest in the group, and consensus cut is the mildest. Those fundamentals outweigh my short-crowding squeeze case, which is weak on its own. On CFQN I hold long, but I accept that your -7.97 revision and worsening miss are a real headwind. My reason is the largest liquidation cluster in the set (58.82) sitting on the short side while open interest rose 27.3% over five days. I would cut conviction if the next print confirms the miss."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "FBQN",
+        "direction": "short",
+        "reason": "Longs are crowded with positive funding, a 1.65 long/short ratio, and a stretched upside chase, and the earnings miss and insider selling add fundamental support for a downside flush."
+      },
+      {
+        "symbol": "QGVP",
+        "direction": "short",
+        "reason": "I give way to the micro analyst: the worsening miss and the largest insider sales in the group outweigh the crowding squeeze case, which has weak support on its own."
+      },
+      {
+        "symbol": "CFQN",
+        "direction": "long",
+        "reason": "I hold this long because the largest liquidation cluster (58.82) sits on the crowded short side while open interest rose 27.3%, though the worsening miss and consensus cut mean conviction should stay modest."
+      }
+    ]
+  },
+  "failure": null
+}

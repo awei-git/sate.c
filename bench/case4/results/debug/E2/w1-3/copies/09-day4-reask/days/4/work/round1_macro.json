@@ -1,0 +1,43 @@
+{
+  "value": {
+    "view": "Inflation re-accelerated while growth slowed, so long-end yields are rising and duration is under pressure. Credit spreads are still tightening, which favors credit over duration and equities.",
+    "trades": [
+      {
+        "symbol": "QHQJ",
+        "direction": "short",
+        "thesis": "Yields are climbing: the 30Y change_5d_bp is 29.7, CPI rose to 3.59 from 2.72, and the fund already trails its government bond basket with relative_return_5d_pct at -1.72. Momentum and the inflation backdrop both point against duration.",
+        "evidence": [
+          "29.7",
+          "3.59",
+          "-1.72"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "QNTZ",
+        "direction": "long",
+        "thesis": "Spreads are tightening: hy_oas_change_5d_bp is -19.2 and hy_oas_bp is 426.6, and the credit fund is outperforming its corporate bond basket with relative_return_5d_pct at 2.32. The risk is slowing growth, with ism_manufacturing_index at 48.36, so conviction is limited.",
+        "evidence": [
+          "426.6",
+          "-19.2",
+          "2.32",
+          "48.36"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "HBQF",
+        "direction": "short",
+        "thesis": "Activity is slowing: ism_manufacturing_index is 48.36, nonfarm_payroll_change_thousands is 159, and unemployment_pct rose to 4.66. The sector fund already lags its broad equity basket with relative_return_5d_pct at -1.56, and the VIX sits at vix_index 22.99.",
+        "evidence": [
+          "48.36",
+          "159",
+          "4.66",
+          "-1.56"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

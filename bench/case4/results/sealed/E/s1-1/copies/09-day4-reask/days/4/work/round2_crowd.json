@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "macro": "The credit read on ZMGS is coherent with the wider spread move, and the macro record is stronger than mine (5 of 8). I have no crowd position on ZMGS or RZQH, so I am not opposed there. My only check is that a widening spread can also mean crowded credit shorts that squeeze, so the ZMGS short should be sized for a bounce. The ZBWV stand-aside is sensible given the duration misses.",
+   "micro": "On QGVP, the micro evidence is more concrete than my crowding signal: an EPS miss wider than the prior quarter, roughly 613 thousand in insider sells, and a consensus cut. Crowded shorts are a timing risk, not a catalyst, and my crowd record is 3 of 7 with the last two missed, so I give way on QGVP. On FBQN, the beat, insider buying and rising consensus agree with my long, so I hold it. On CFQN, I stand aside. Micro's short is supported by a wider miss and insider selling, but I have not fully weighed its record, which has two recent misses."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "note": "gave way: micro's wider EPS miss, insider selling and consensus cut outweigh my crowded-short squeeze thesis, which is a timing signal rather than a catalyst."
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "note": "held: beat, insider buying and rising consensus support my fade of the crowded short; low conviction given the recent misses."
+   }
+  ]
+ },
+ "failure": null
+}

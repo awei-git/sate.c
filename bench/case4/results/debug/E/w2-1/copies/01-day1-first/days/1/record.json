@@ -1,0 +1,200 @@
+{
+  "state": "w2-day1",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "view": "Yields rose across the curve over five days, and high-yield spreads widened by 34.4 bp while core PCE moved up to 2.76. Duration and credit funds are lagging their benchmarks, which points to a more defensive backdrop for rate-sensitive and credit exposure.",
+      "trades": [
+        {
+          "symbol": "GTHQ",
+          "direction": "short",
+          "thesis": "The duration fund is at -2.51 relative to its government bond basket over five days, while the 10Y yield is at 3.94 after rising 17.1 bp and the 30Y is at 4.18. Core PCE rose to 2.76 from 2.57 and the policy rate is at 3.75, so the market pricing of a terminal rate at 2.99 looks exposed to a repricing that hurts duration.",
+          "conviction": "medium"
+        },
+        {
+          "symbol": "RLQM",
+          "direction": "short",
+          "thesis": "The credit fund is at -3.19 relative to its corporate bond basket over five days, and high-yield spreads widened by 34.4 bp to 448.7. The high-yield-minus-investment-grade gap of 354.2 and the nonfarm payroll change falling to 117 from 247 point to growing credit stress rather than a spread tightening.",
+          "conviction": "medium"
+        }
+      ]
+    },
+    "micro": {
+      "view": "FXNM and LZJV both beat estimates by more than their previous surprises (15.08 vs 8.37 and 16.63 vs 6.21), with insider buying and rising consensus EPS. TQQD missed by a wider margin than its prior miss (-11.02 vs -5.15), with insider selling and falling consensus EPS.",
+      "trades": [
+        {
+          "symbol": "FXNM",
+          "direction": "long",
+          "thesis": "Earnings surprise of 15.08 improved on the previous surprise of 8.37, and consensus EPS moved up 5.53 after the release. Insiders filed a buy worth 824 in thousands USD, which supports the upward bias.",
+          "conviction": "medium"
+        },
+        {
+          "symbol": "TQQD",
+          "direction": "short",
+          "thesis": "Earnings surprise of -11.02 is a deeper miss than the previous -5.15, and consensus EPS fell 5.38. Insiders filed a sell worth 744 in thousands USD, all pointing to a negative near-term bias.",
+          "conviction": "medium"
+        },
+        {
+          "symbol": "LZJV",
+          "direction": "long",
+          "thesis": "Earnings surprise of 16.63 accelerated from the previous 6.21, and consensus EPS rose 4.42. Insiders filed a buy worth 622 in thousands USD, consistent with a positive setup.",
+          "conviction": "medium"
+        }
+      ]
+    },
+    "crowd": {
+      "view": "Positioning is crowded on both sides. FXNM and TQQD show crowded shorts, with long_short_ratio below 1 and negative funding, while LZJV shows a crowded long with a long_short_ratio of 2.65 and positive funding. I fade the downside and upside chases, so I go long FXNM and TQQD and short LZJV, and I skip XDMN because its data gives no clear positioning direction.",
+      "trades": [
+        {
+          "symbol": "FXNM",
+          "direction": "long",
+          "thesis": "The book is crowded short: long_short_ratio is 0.469 and funding_pct is -0.163, so shorts are paying to hold. liquidation_cluster_usd of 57.96 sits against that crowd, and sentiment_polarity of -0.819 shows the downside chase is one-sided. I fade the chase and go long into a possible squeeze.",
+          "conviction": "medium"
+        },
+        {
+          "symbol": "LZJV",
+          "direction": "short",
+          "thesis": "The book is crowded long: long_short_ratio is 2.65 and funding_pct is 0.121, so longs are paying to hold. liquidation_cluster_usd of 49.83 marks where forced selling would come if the long crowd unwinds. I fade the upside chase, which sentiment_polarity of 0.576 shows is one-sided, and go short.",
+          "conviction": "medium"
+        },
+        {
+          "symbol": "TQQD",
+          "direction": "long",
+          "thesis": "The book is crowded short: long_short_ratio is 0.407 and funding_pct is -0.119, with liquidation_cluster_usd of 54.13 against the short crowd. sentiment_polarity of -0.809 shows the downside chase is one-sided. The thesis is weaker than FXNM's because the crowding is smaller, so I fade the chase with a long at low conviction.",
+          "conviction": "low"
+        }
+      ]
+    }
+  },
+  "round2": {
+    "macro": {
+      "responses": {
+        "micro": "I agree with your FXNM long. On LZJV and TQQD I am not persuaded by your fundamental case alone. An earnings beat with insider buying (LZJV) or a deeper miss with insider selling (TQQD) is real evidence, but it does not tell us how the name behaves in the current backdrop. Our macro backdrop is defensive: high-yield spreads widened 34.4 bp to 448.7, and nonfarm payrolls slowed to 117. In that setting, a name that has already rallied on a beat is more exposed to a de-risking unwind, so I give way on LZJV to the crowd's short. On TQQD, your short fits the defensive tape, so I keep it.",
+        "crowd": "I agree with your FXNM long, since a crowded-short book with negative funding and one-sided negative sentiment fits the squeeze case. On LZJV, your crowding evidence (long_short_ratio 2.65, positive funding, sentiment 0.576) is specific and fits a defensive tape where crowded longs are vulnerable, so I give way and support the short. On TQQD, I am not persuaded by your long. Your conviction is low, the crowding is smaller than in FXNM, and a widening high-yield spread argues against adding risk to a name with a deeper miss and insider selling. I hold my short."
+      },
+      "revised_top3": [
+        {
+          "symbol": "RLQM",
+          "direction": "short",
+          "note": "held; high-yield spreads widened 34.4 bp to 448.7 and the high-yield-minus-investment-grade gap is 354.2, which is growing credit stress in the defensive backdrop"
+        },
+        {
+          "symbol": "LZJV",
+          "direction": "short",
+          "note": "gave way to crowd; a crowded long (long_short_ratio 2.65, positive funding) is vulnerable to unwind when credit spreads are widening, which outweighs the micro beat and insider buy"
+        },
+        {
+          "symbol": "TQQD",
+          "direction": "short",
+          "note": "held against crowd's long; the deeper miss, insider selling and falling consensus EPS fit a defensive tape, and the crowd's low-conviction squeeze case is weaker than the macro risk"
+        }
+      ]
+    },
+    "micro": {
+      "responses": {
+        "macro": "Your GTHQ and RLQM shorts rest on rates and credit data (yield rise, HY spread widening, payroll slowdown), which I can't check against my own inputs. They don't overlap with my three calls, so I have no direct objection. The defensive backdrop is a fair risk to keep in mind for LZJV's growth, but the macro data doesn't change my earnings-based read on it, so I am not moving on it.",
+        "crowd": "On FXNM, we agree: I hold long and your crowded-short squeeze read supports it. On LZJV, your crowded-long reading (ratio 2.65, positive funding) is a real positioning risk, but it is a timing argument without a catalyst, and my case rests on a larger beat and insider buying. I hold long at medium conviction. On TQQD, your crowded-short read with negative funding is a real squeeze risk, but the deeper miss, falling consensus and insider selling still point down, and the crowding is only modest. I hold short at medium conviction and will cut if a squeeze starts to show."
+      },
+      "revised_top3": [
+        {
+          "symbol": "FXNM",
+          "direction": "long",
+          "note": "held; agrees with crowd on squeeze setup, earnings beat above prior surprise and insider buy support it"
+        },
+        {
+          "symbol": "LZJV",
+          "direction": "long",
+          "note": "held; crowd short opposed on crowded-long timing, but beat accelerated and insider buy stands"
+        },
+        {
+          "symbol": "TQQD",
+          "direction": "short",
+          "note": "held; crowd long opposed on squeeze risk, but deeper miss, falling consensus and insider selling still point down"
+        }
+      ]
+    },
+    "crowd": {
+      "responses": {
+        "macro": "The macro call is a rates and credit call, and it does not touch my three positions directly. The short GTHQ and short RLQM expressions are consistent with a defensive backdrop, but my own calls rest on positioning, not on yields or spreads. I can't check the macro data from my side, so I take the stated figures as given. Where macro matters to me is as a risk note: a defensive tape could weaken squeeze-driven longs such as FXNM, so I would not add size there on crowding alone.",
+        "micro": "The micro evidence is the stronger argument on both disputed names. On TQQD, a deeper earnings miss than the prior quarter, falling consensus EPS and insider selling directly undercut my squeeze thesis. My long rested on a crowded short book with low conviction, and that is not enough against a worsening fundamental picture, so I give way. On LZJV, an accelerating beat, rising consensus EPS and insider buying outweigh my fade. My short depended on the long_short_ratio of 2.65 and the liquidation cluster, which show where forced selling could start but not when. Crowding alone does not justify shorting into an accelerating beat, so I give way. FXNM is aligned across micro, macro and my own view, so it does not need comment here."
+      },
+      "revised_top3": [
+        {
+          "symbol": "TQQD",
+          "direction": "short",
+          "note": "gave way: my round-1 long was low-conviction crowding against a deeper earnings miss, falling consensus EPS and insider selling. Micro's view is better supported."
+        },
+        {
+          "symbol": "LZJV",
+          "direction": "long",
+          "note": "gave way: my short faded a crowded long, but the earnings beat accelerated, consensus EPS rose and insiders bought. Fundamentals outweigh crowding alone, though I still watch the 49.83 liquidation cluster as a risk level."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "summary": "Desk takes a long in LZJV (micro and crowd agree) and a short in TQQD (micro, crowd and quant agree). The one live trade is a 10% nav buy of LZJV, funded from the 51% cash position. TQQD is not held, so the short ruling blocks any buy and no sell is possible today.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "LZJV",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Buy 10% of nav at or near today's close of 476.66, using available cash (51% of nav). Scale in half now and half on any pullback toward 470 if the tape stays calm."
+        },
+        "risk_management": {
+          "stop_loss": "Exit if LZJV closes below 440 (about 7.7% under the 476.66 close), or if the position is down more than about 1.5% of nav.",
+          "target": "Review at about 540 (about 13% above the close), or on the next earnings cycle, whichever comes first.",
+          "what_invalidates": "Insider selling replaces buying, consensus EPS starts falling, the beat fades, or crowded-long unwind begins near the 49.83 liquidation cluster while high-yield spreads keep widening."
+        },
+        "rationale": "LZJV's earnings beat accelerated from the prior quarter, consensus EPS rose and insiders bought, which is the stronger evidence after crowd gave way. The defensive macro backdrop and crowded-long positioning argue for a modest 10% size and a firm stop, not a larger position."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "symbol": "LZJV",
+        "topic": "Direction after crowd gave way: earnings beat and insider buying versus crowded long positioning (long_short_ratio 2.65, positive funding, liquidation cluster 49.83)",
+        "sided_with": "micro",
+        "ruling": "Desk goes long LZJV. Micro's beat accelerated (16.63 vs 6.21 prior), consensus EPS rose 4.42 and insiders bought 622. Crowd's crowded-long risk is a timing argument without a catalyst, and crowd itself moved to long in round 2. The 49.83 liquidation cluster is kept as a risk level for sizing and stops. No plan may sell LZJV."
+      },
+      {
+        "symbol": "TQQD",
+        "topic": "Direction: deeper earnings miss (-11.02 vs -5.15), falling consensus EPS and insider selling versus crowded-short squeeze case (long_short_ratio 0.407, negative funding)",
+        "sided_with": "micro",
+        "ruling": "Desk stays short TQQD. Micro, crowd (after giving way) and quant all point down, and the fundamental deterioration outweighs the squeeze case. The desk holds 0 shares, so there is nothing to sell. No plan may buy TQQD."
+      }
+    ]
+  },
+  "track_record": {
+    "macro": {
+      "scored": 0,
+      "hits": 0,
+      "last_two_both_misses": false,
+      "last": []
+    },
+    "micro": {
+      "scored": 0,
+      "hits": 0,
+      "last_two_both_misses": false,
+      "last": []
+    },
+    "crowd": {
+      "scored": 0,
+      "hits": 0,
+      "last_two_both_misses": false,
+      "last": []
+    }
+  },
+  "desk_notes": []
+}

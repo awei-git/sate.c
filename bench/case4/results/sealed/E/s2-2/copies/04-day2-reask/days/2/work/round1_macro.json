@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "Yields have risen across the curve, with the 2Y up 23.9 basis points and the 30Y at 4.29, while ISM services (52.57) and payrolls (144) point to firm activity. Credit is tightening, with HY spreads at 419.9 after a drop of 31.9 basis points, and the VIX sits at 16.41 in contango. The policy rate of 4.25 sits well above the market terminal of 3.25, so a repricing of rate expectations is the main risk to duration.",
+  "trades": [
+   {
+    "symbol": "XMDW",
+    "direction": "short",
+    "thesis": "Rising front-end yields (2Y up 23.9 basis points over the week) and a 30Y at 4.29 weigh on government duration, and XMDW already trails its basket by -2.49 percent. Core PCE rising to 2.87 and ISM services at 52.57 argue that the rate repricing has further to run, with the dots sitting 28.8 basis points above futures.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "DGQJ",
+    "direction": "long",
+    "thesis": "HY spreads fell 31.9 basis points to 419.9 and IG sits at 106.0, so credit conditions are tightening even as yields rise. Benign volatility, with the VIX at 16.41 and contango in the term structure, supports carry in corporate credit.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "WFSX",
+    "direction": "long",
+    "thesis": "Activity data is firm, with ISM services at 52.57 and nonfarm payrolls at 144 thousand, while the VIX at 16.41 and a term-structure spread of 1.56 show low stress. The sector fund has already gained 3.28 percent against its equity basket, which supports continued relative strength.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

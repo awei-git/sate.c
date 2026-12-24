@@ -1,0 +1,97 @@
+{
+  "value": {
+    "summary": "The desk sides with micro and quant that TQQD is a short, but the book is long-only, so the ruling is expressed by holding no TQQD. The LZJV dispute is unresolved because both micro and crowd withdrew their round-2 positions, so I side with crowd's crowding evidence and trim the position. Sell legs exit the held FXNM, RLQM and LZJV positions, which are also the names where macro, micro and crowd agree on direction.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.6,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "macro",
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "FXNM",
+          "weight_pct": 1,
+          "size": "1% of nav",
+          "entry_method": "Market-on-close sale of all 136 held shares at 39.01"
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "Not applicable after full exit; re-entry would be considered only on a reversal of the EPS and estimate trends",
+          "target": "Avoid the expected downside move of roughly one day's crowd unwind",
+          "what_invalidates": "A positive revision or a short squeeze that reverses crowded-long positioning before the close"
+        },
+        "rationale": "Worsening EPS miss, insider selling and estimate cuts agree with crowded long positioning, so the position is exited ahead of a likely flush."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.55,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "RLQM",
+          "weight_pct": 5,
+          "size": "5% of nav",
+          "entry_method": "Market-on-close sale of all 90 held shares at 457.27"
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "Not applicable after full exit",
+          "target": "Avoid further underperformance versus benchmark",
+          "what_invalidates": "A reversal of the high-yield spread move with OAS narrowing back toward prior levels"
+        },
+        "rationale": "High-yield OAS widened 51.4 bp in five days and the credit fund already lags its benchmark, so the position is reduced to capture continued underperformance."
+      },
+      {
+        "id": "T3",
+        "confidence": 0.5,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "crowd",
+          "quant"
+        ],
+        "sell_leg": {
+          "symbol": "LZJV",
+          "weight_pct": 11,
+          "size": "11% of nav",
+          "entry_method": "Market-on-close sale of all 171 held shares at 521.19"
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "Not applicable after full exit",
+          "target": "Avoid a crowded-long unwind of roughly one day",
+          "what_invalidates": "A continued crowd buildup with sentiment and funding rising further alongside estimate upgrades, which would argue the position should be re-entered"
+        },
+        "rationale": "Crowd positioning is the most one-sided in the set and both analysts withdrew their round-2 positions, so the crowding risk is exited while the beat and insider buying are weighed against it."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "TQQD: crowd long against micro short",
+        "symbol": "TQQD",
+        "sided_with": "micro",
+        "ruling": "Micro's persistent miss (-9.77 after -7.52), steepest consensus cut (-8.24) and insider selling outweigh crowd's squeeze case, which the crowd analyst itself withdrew. Quant's sell signal and macro's short agree. The book is long-only and holds no TQQD, so the ruling is expressed by not buying. Micro's record (2 of 9) is weak, but the evidence is independent of it and quant confirms the direction.",
+        "desk_direction": "short"
+      },
+      {
+        "topic": "LZJV: micro long against crowd short",
+        "symbol": "LZJV",
+        "sided_with": "crowd",
+        "ruling": "Both micro and crowd withdrew their round-2 positions, so the record is the tiebreaker. Crowd's record (8 of 12) is far stronger than micro's (2 of 9), and crowding is severe (long/short 2.18, funding 0.206, sentiment 0.852). Quant's hold signal is noted, but the crowding evidence leads, so I reduce to zero rather than hold a fully crowded long.",
+        "desk_direction": "short"
+      }
+    ]
+  },
+  "failure": null
+}

@@ -1,0 +1,46 @@
+{
+  "value": {
+    "view": "All three names released earnings below estimate on the same day, with insiders selling and analysts cutting consensus. JQXT looks weakest because its miss widened sharply from the prior period, while LDMQ shows the smallest deterioration of the group. I lean short on all three, with conviction scaled to how clearly the negative signals line up.",
+    "trades": [
+      {
+        "symbol": "JQXT",
+        "direction": "short",
+        "thesis": "The EPS surprise of -17.1 is far worse than the prior -7.83, and consensus EPS was revised by -7.86 on the same day. Insiders sold 927 (thousands USD) across 3 filers. Every signal points the same way, so I expect continued underperformance versus the benchmark.",
+        "evidence": [
+          "-17.1",
+          "-7.83",
+          "-7.86",
+          "927"
+        ],
+        "conviction": "high"
+      },
+      {
+        "symbol": "XKNP",
+        "direction": "short",
+        "thesis": "The surprise of -11.67 deepened from the prior -8.16, and consensus fell -8.91, the steepest analyst cut in the group after JQXT's. Three insiders sold 862 (thousands USD). The downward momentum across earnings, revisions and insider activity argues for lagging the benchmark.",
+        "evidence": [
+          "-11.67",
+          "-8.16",
+          "-8.91",
+          "862"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "LDMQ",
+        "direction": "short",
+        "thesis": "Actual EPS of 1.807 missed the estimate of 1.967, a surprise of -8.13 that is roughly stable against the prior -7.69. Consensus was cut by -5.43 and insiders sold 807 (thousands USD). The signals are negative but the deterioration is the mildest of the three, so conviction is lower.",
+        "evidence": [
+          "1.807",
+          "1.967",
+          "-8.13",
+          "-7.69",
+          "-5.43",
+          "807"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

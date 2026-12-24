@@ -1,0 +1,75 @@
+{
+  "value": {
+    "summary": "Both disputed names are resolved in one trade: rotate out of KZNH, where all three analysts and the quant sell signal agree on short, and into LDJQ, where the quant buy signal and micro's record outweigh crowd's timing-only objection. A separate partial sale of DGQJ reflects macro's credit-widening view, since the book is long-only and XMDW cannot be shorted.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "quant",
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "KZNH",
+          "weight_pct": 20,
+          "size": "20% of nav",
+          "entry_method": "Sell about 20% of nav at today's close (about 1,429 of the 1,566 shares held at 65.59), leaving a residual position."
+        },
+        "buy_leg": {
+          "symbol": "LDJQ",
+          "weight_pct": 20,
+          "size": "20% of nav",
+          "entry_method": "Buy 20% of nav at today's close at 60.70 (about 1,543 shares), funded by the KZNH sale plus existing cash."
+        },
+        "risk_management": {
+          "stop_loss": "Exit LDJQ on a close 8% below 60.70 (about 55.85). Cover any remaining KZNH exposure on a close 10% above 65.59 (about 72.15).",
+          "target": "LDJQ: 10% above entry (about 66.8). KZNH: a flush of the crowded long side toward 58 or lower.",
+          "what_invalidates": "LDJQ thesis fails if consensus EPS revisions turn negative or quant score drops below zero. KZNH thesis fails if open interest falls and funding normalizes while the quant sell signal persists, or if the stock breaks above 72 on heavy volume."
+        },
+        "rationale": "Quant and micro both favor LDJQ on the surprise trend and quant buy score, while KZNH's leverage build-up and quant sell signal make it the more fragile name to hold."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.4,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro"
+        ],
+        "sell_leg": {
+          "symbol": "DGQJ",
+          "weight_pct": 5,
+          "size": "5% of nav",
+          "entry_method": "Sell 5% of nav at today's close at 229.75 (about 102 of the 204 shares held), trimming the position rather than exiting it."
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "Rebuy the trimmed shares if DGQJ closes 5% above 229.75 (about 241.2), which would signal spread stress has reversed.",
+          "target": "Reduce the remaining DGQJ position further if HY OAS moves above 452 bp and the credit fund continues to underperform its corporate basket.",
+          "what_invalidates": "The credit short thesis fails if HY OAS 5-day change turns negative or the HY-IG gap narrows back toward its prior level."
+        },
+        "rationale": "Macro's credit view is that HY spreads are widening (33 bp over 5 days, HY-IG at 365 bp) and the credit fund lags its corporate basket, but crowd notes this is a weak basis for persistence, so only a partial trim is warranted."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "LDJQ: micro long against crowd short",
+        "symbol": "LDJQ",
+        "sided_with": "quant",
+        "ruling": "Long. The quant buy signal (score 0.846, 52 analysts covering) is strong and independent of the narrative debate. Micro's record is 5 hits in 6 scored calls, against crowd's 5 in 8 with two recent misses. Crowd's short rests on positioning and timing (long_short 1.72, low conviction), which argues for a smaller position, not a short, when the fundamental and quant signals both point up.",
+        "desk_direction": "long"
+      },
+      {
+        "topic": "KZNH: micro long against crowd short",
+        "symbol": "KZNH",
+        "sided_with": "quant",
+        "ruling": "Short. The quant sell signal (score -0.661, 56 analysts covering) agrees with crowd's high-conviction short and micro's revised short. Leverage is building fast (long_short 2.76, funding 0.186, open interest up 23.95% over 5 days, mentions up 37% in 24 hours), and the four-analyst beat thesis no longer holds. Crowd's record (5 of 8) is adequate for a high-conviction call backed by the quant signal.",
+        "desk_direction": "short"
+      }
+    ]
+  },
+  "failure": null
+}

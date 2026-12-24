@@ -1,0 +1,55 @@
+{
+  "value": {
+    "view": "The crowd is most one-sided in the perpetual swaps. FXNM and TQQD are crowded short with downside narratives, which leaves them open to upward squeezes, while LZJV is crowded long on an upside chase and is exposed to a downward flush. XDMN has jumped sharply in a single day on thin volume, so I lean against the move with low conviction.",
+    "trades": [
+      {
+        "symbol": "FXNM",
+        "direction": "long",
+        "thesis": "The crowd is short: long_short_ratio is 0.469, funding is negative at -0.163, and sentiment polarity is -0.819 on a downside chase. Liquidation_cluster_usd of 57.96 sits on the crowded short side, so a rebound could force covering. Open interest rose 28.22 percent over five days, which adds to the squeeze setup.",
+        "evidence": [
+          0.469,
+          -0.163,
+          -0.819,
+          57.96
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "TQQD",
+        "direction": "long",
+        "thesis": "Positioning is heavily short: long_short_ratio is 0.407 and funding is -0.119. Mentions rose 33.5 percent on a downside chase, which suggests the short crowd is still adding. Liquidation_cluster_usd of 54.13 is on the short side, so a squeeze is plausible, though the thin 19.39 volume makes the move less certain.",
+        "evidence": [
+          0.407,
+          -0.119,
+          33.5,
+          54.13
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "LZJV",
+        "direction": "short",
+        "thesis": "The crowd is long: long_short_ratio is 2.65 and funding is positive at 0.121, with an upside chase and sentiment at 0.576. Open interest is 88.1 and liquidation_cluster_usd is 49.83 on the long side, so a flush down would hit the crowded longs first. Momentum is positive, so the timing is uncertain.",
+        "evidence": [
+          2.65,
+          0.121,
+          49.83,
+          88.1
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "XDMN",
+        "direction": "short",
+        "thesis": "The yes price jumped from 36.81 to 59.93 in one day on only 66.5 thousand of 24h volume. The move looks like a crowd chase on thin trading rather than a settled view. A month-end matching-system deadline leaves little room for slippage, so I fade the jump with low conviction.",
+        "evidence": [
+          59.93,
+          36.81,
+          66.5
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

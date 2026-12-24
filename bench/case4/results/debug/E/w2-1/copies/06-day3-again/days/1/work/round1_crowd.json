@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "Positioning is crowded on both sides. FXNM and TQQD show crowded shorts, with long_short_ratio below 1 and negative funding, while LZJV shows a crowded long with a long_short_ratio of 2.65 and positive funding. I fade the downside and upside chases, so I go long FXNM and TQQD and short LZJV, and I skip XDMN because its data gives no clear positioning direction.",
+  "trades": [
+   {
+    "symbol": "FXNM",
+    "direction": "long",
+    "thesis": "The book is crowded short: long_short_ratio is 0.469 and funding_pct is -0.163, so shorts are paying to hold. liquidation_cluster_usd of 57.96 sits against that crowd, and sentiment_polarity of -0.819 shows the downside chase is one-sided. I fade the chase and go long into a possible squeeze.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "short",
+    "thesis": "The book is crowded long: long_short_ratio is 2.65 and funding_pct is 0.121, so longs are paying to hold. liquidation_cluster_usd of 49.83 marks where forced selling would come if the long crowd unwinds. I fade the upside chase, which sentiment_polarity of 0.576 shows is one-sided, and go short.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "long",
+    "thesis": "The book is crowded short: long_short_ratio is 0.407 and funding_pct is -0.119, with liquidation_cluster_usd of 54.13 against the short crowd. sentiment_polarity of -0.809 shows the downside chase is one-sided. The thesis is weaker than FXNM's because the crowding is smaller, so I fade the chase with a long at low conviction.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

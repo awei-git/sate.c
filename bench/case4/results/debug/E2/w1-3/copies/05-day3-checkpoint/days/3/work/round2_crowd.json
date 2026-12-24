@@ -1,0 +1,32 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "micro",
+        "point": "Agree on LDMQ long: the accelerating beat (15.99 vs 8.75), insider buys of 629, and rising estimates support the squeeze thesis from positioning. I give way on JQXT: its insider buying (796), beat, and upward revisions outweigh my crowded-long flush idea, which has a small 44.68 cluster and no timing. I also give way on XKNP: the deeper miss (-13.17), four insider sales (942), and cut estimates are firmer evidence than my crowded-short squeeze, which rests on the smallest cluster (26.07) and low conviction."
+      },
+      {
+        "to": "macro",
+        "point": "QNTZ long rests on 'stable risk appetite', but VIX at 27.21 is elevated, so calling risk appetite stable needs more support than the contango reading alone. HBQF short combines a one-week relative underperformance of 2.73% with ISM contraction, which is a reasonable macro tilt, but it is momentum rather than a level signal. QHQJ short is a mean-reversion call with no timing, since a terminal rate far below the policy rate can stay mispriced, so its low conviction is appropriate."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "LDMQ",
+        "direction": "long",
+        "reason": "Shorts are crowded (long_short_ratio 0.497, funding -0.223), and the accelerating earnings beat plus insider buying give the squeeze a fundamental catalyst."
+      },
+      {
+        "symbol": "JQXT",
+        "direction": "long",
+        "reason": "I give way to the micro analyst: the beat, rising estimates, and 796k of insider buying outweigh my crowded-long flush thesis, which has no timing and a small liquidation cluster."
+      },
+      {
+        "symbol": "XKNP",
+        "direction": "short",
+        "reason": "I give way to the micro analyst: the deeper miss, 942k of insider selling, and cut estimates are stronger evidence than my low-conviction crowded-short squeeze."
+      }
+    ]
+  },
+  "failure": null
+}

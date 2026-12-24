@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "All three names missed EPS on the same release day, and each miss is wider than its previous one, with insiders selling and analysts cutting. My record is weak, so I am leaning short on the clearest deterioration and keeping conviction modest.",
+    "trades": [
+      {
+        "symbol": "RWBQ",
+        "direction": "short",
+        "thesis": "Surprise_pct of -15.46 is much worse than previous_surprise_pct of -6.13, insiders sold for total_usd_thousands 979, and consensus_eps_change_pct is -5.11 across 7 analysts. Post-miss selling and downward revisions point to further lag.",
+        "evidence": [
+          "surprise_pct -15.46",
+          "previous_surprise_pct -6.13",
+          "total_usd_thousands 979",
+          "consensus_eps_change_pct -5.11"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "TTLX",
+        "direction": "short",
+        "thesis": "Surprise_pct of -14.75 versus previous_surprise_pct of -6.01 is a sharp deterioration, insiders sold for total_usd_thousands 898, and consensus_eps_change_pct is -6.25. The combined miss, insider selling and revisions all point the same way.",
+        "evidence": [
+          "surprise_pct -14.75",
+          "previous_surprise_pct -6.01",
+          "total_usd_thousands 898",
+          "consensus_eps_change_pct -6.25"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "QCCC",
+        "direction": "short",
+        "thesis": "Surprise_pct of -9.87 is a miss that is slightly worse than previous_surprise_pct of -9.05, insiders sold for total_usd_thousands 832, and consensus_eps_change_pct is -7.64. The signals lean negative, but the deterioration is smaller than in the other two names, so conviction is low.",
+        "evidence": [
+          "surprise_pct -9.87",
+          "previous_surprise_pct -9.05",
+          "total_usd_thousands 832",
+          "consensus_eps_change_pct -7.64"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

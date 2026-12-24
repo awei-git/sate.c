@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "All three names beat estimates, with surprises accelerating versus the previous quarter, and every one has insider buying and upward analyst revisions. That same bullish reading has produced losing long calls on QCCC and TTLX, so I am fading it with low conviction and standing aside on QCCC.",
+  "trades": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "thesis": "Surprise_pct of 9.15 is up from previous_surprise_pct of 6.25, and consensus_eps_change_pct of 8.25 is already reflected in the upgrades. My long calls on this kind of setup have missed, while my RWBQ shorts have hit, so I fade the crowded positive revision.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "thesis": "Surprise_pct of 14.29 against previous_surprise_pct of 7.13, with consensus_eps_change_pct of 6.09, looks like a crowded beat. My TTLX long call missed on this setup, so I fade the strong print rather than chase it.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

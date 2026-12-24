@@ -1,0 +1,46 @@
+{
+  "value": {
+    "view": "LDMQ has the strongest combined signal: its earnings beat widened from the prior quarter, analysts raised estimates, and insiders bought. JQXT posted the biggest surprise but analyst estimates have moved the least, so I lean toward it being priced in. XKNP shows a steady beat with insider buying and a solid estimate revision, but the conviction is low.",
+    "trades": [
+      {
+        "symbol": "LDMQ",
+        "direction": "long",
+        "thesis": "Surprise widened to 9.76 from 5.57 and the consensus EPS change of 9.09 shows analysts moving estimates up. Five insiders filed buys totalling 704, which points to confidence from people closest to the company.",
+        "evidence": [
+          "9.76",
+          "5.57",
+          "9.09",
+          "5",
+          "704"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "JQXT",
+        "direction": "short",
+        "thesis": "The surprise of 19.54 is the largest on the desk, but the consensus EPS change is only 4.43, so analysts have not chased the beat. That gap between a large surprise and a small estimate revision suggests the move may already be priced in and could fade. Insider buying of 675 is a counterweight, which keeps this a low-conviction call.",
+        "evidence": [
+          "19.54",
+          "9.08",
+          "4.43",
+          "675"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "XKNP",
+        "direction": "long",
+        "thesis": "The surprise of 8.44 is above the prior 5.22, and the consensus EPS change of 8.27 shows estimates are rising. Four insiders bought 683, a steady pattern with no sign of stress. The signal is consistent but modest, so conviction stays low.",
+        "evidence": [
+          "8.44",
+          "5.22",
+          "8.27",
+          "4",
+          "683"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

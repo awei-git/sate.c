@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "All three names show the same pattern: EPS beats that are larger than their previous surprises, insider buying, and upward analyst revisions. My recent calls on these names were mixed, so I am taking the signal at low conviction as longs rather than shorts.",
+  "trades": [
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "thesis": "surprise_pct of 10.41 against a previous_surprise_pct of 5.37, with 4 insiders buying a total of 943 thousand USD and a consensus_eps_change_pct of 5.17 across 4 analysts. Every signal points up, though my last short on FBQN was a miss.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "QGVP",
+    "direction": "long",
+    "thesis": "surprise_pct of 11.45 against a previous_surprise_pct of 6.87, with 4 insiders buying a total of 792 thousand USD and a consensus_eps_change_pct of 8.28 across 6 analysts. The beat is the largest of the three and the analyst revisions are the strongest.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "long",
+    "thesis": "surprise_pct of 10.75 against a previous_surprise_pct of 6.62, with 4 insiders buying a total of 634 thousand USD and a consensus_eps_change_pct of 6.76 across 3 analysts. Earnings and insider buying both point up, but analyst coverage is thin.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

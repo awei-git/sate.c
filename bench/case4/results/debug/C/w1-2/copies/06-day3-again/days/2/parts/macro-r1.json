@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Expansion with a late-cycle tilt, medium confidence. ism_manufacturing_index 52.48 (2026-12-17, up from 50.51 on 2026-11-19) and ism_services_index 54.98 (2026-12-17, up from 51.47) show growth expanding, and nonfarm_payroll_change_thousands 174 (2026-12-17) is above 114 (2026-11-19). Inflation is easing: core_pce_yoy_pct 2.97 (2026-12-17, down from 3.33). Against that, unemployment_pct rose to 4.62 (2026-12-17) from 4.46 (2026-11-19). Credit is firm: hy_minus_ig_bp is 224.3 (2026-12-17) and hy_oas_change_5d_bp is -52.8 (2026-12-17). The curve is positively sloped, with 10Y 4.37 and 2Y 3.42 (both 2026-12-17). The market prices a terminal of 3.43 against ffr_pct 4.01 (2026-12-17), a gap of dots_minus_futures_bp 29.1 (2026-12-17). Rates have rallied hard over five days, with 10Y change_5d_bp -19.6 (2026-12-17), so the cut pricing may be stretched.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "QHQJ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "The 10Y yield of 4.37 (2026-12-17) has fallen 19.6 bp over five days, and the market terminal of 3.43 (2026-12-17) sits well below ffr_pct 4.01 (2026-12-17). With ism_services_index at 54.98 (2026-12-17) and payrolls at 174 (2026-12-17), cut pricing looks stretched and a partial reversal in duration is plausible. My last duration long (QHQJ, d1-macro-1) missed, so I am sizing this as a low-conviction counter-trade.",
+    "risk": "Continued disinflation, with core_pce_yoy_pct 2.97 (2026-12-17) falling further, could extend the rally in duration.",
+    "time_horizon": "weeks",
+    "target_return": "2"
+   },
+   {
+    "symbol": "QNTZ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "hy_oas_bp is 327.8 (2026-12-17) after a 52.8 bp tightening over five days (hy_oas_change_5d_bp -52.8, 2026-12-17), and ig_oas_bp is 103.5 (2026-12-17). Strong ism_manufacturing_index at 52.48 (2026-12-17) supports corporate carry. The one prior QNTZ call (d1-macro-2, short) missed, so I am taking the opposite side with a defined thesis.",
+    "risk": "A reversal in ISM data or a jump in unemployment_pct above 4.62 (2026-12-17) could widen spreads again.",
+    "time_horizon": "weeks",
+    "target_return": "2"
+   },
+   {
+    "symbol": "HBQF",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "The growth signals are firm: ism_services_index 54.98 (2026-12-17) and nonfarm_payroll_change_thousands 174 (2026-12-17). Credit spreads are tightening, with hy_oas_change_5d_bp -52.8 (2026-12-17). My prior HBQF short (d1-macro-3) was a hit, but I am reversing it because the growth data has improved since then.",
+    "risk": "A hawkish repricing, with the market terminal of 3.43 (2026-12-17) moving toward ffr_pct 4.01 (2026-12-17), would pressure equities.",
+    "time_horizon": "weeks",
+    "target_return": "1"
+   }
+  ],
+  "portfolio_concern": "The book is concentrated in LDMQ at 9559 shares, with cash of 202735.45. The macro data points to a rates rally that may be overextended, so the largest holdings could be exposed to a sharp reversal if the 10Y at 4.37 (2026-12-17) rebounds.",
+  "blind_spot": "I cannot see earnings revisions, equity flows, or fund-level positioning. Those would show whether the 5-day rally in yields and credit is being driven by real buying or by short covering."
+ },
+ "run": "macro-r1-0008",
+ "task": "desk-days.t0008"
+}

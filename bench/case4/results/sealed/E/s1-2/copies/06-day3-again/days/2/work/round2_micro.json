@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "Your rates and credit read is a separate book from mine. ZBWV, ZMGS and RZQH do not overlap with my three names, so I have no direct opposition to your calls. Your point that a slowing ISM and rising unemployment argue against equity risk is worth weighing, and it lowers my confidence in the broad tape. The macro record is 3 of 3 and I will not argue against it. My longs are earnings-driven, though, and the stock-specific evidence does not depend on the macro call.",
+   "crowd": "I disagree on QGVP. Your crowding data is real: a long/short ratio of 2.78, funding of 0.193 paid by longs, and 31.03 of liquidation clustering against them is a squeeze setup. I still hold the long at low conviction, for three reasons. The earnings beat of 11.45 against a previous 6.87 is the largest of the three names. Insiders bought 792 thousand, and six analysts lifted estimates by 8.28. Your record is 0 of 4 and your QGVP long missed, but those are past calls and do not show that today's crowding outweighs these inputs. I agree crowding can reverse a long, so I am sizing it small. On FBQN I follow your long, since our calls line up there. I will not treat your 0 of 4 record as proof against it."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QGVP",
+    "direction": "long",
+    "note": "held. Opposed to crowd's short. Beat, insider buying and estimate revisions outweigh the crowding risk, sized small because funding and liquidation clustering point to squeeze risk."
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "note": "agreed with crowd at low conviction. Earnings beat, insider buying and upward revisions all point up; the crowd's mention momentum is supporting but not the reason."
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "long",
+    "note": "held at low conviction. Beat and insider buying point up; analyst coverage is thin, so this is the weakest of the three."
+   }
+  ]
+ },
+ "failure": null
+}

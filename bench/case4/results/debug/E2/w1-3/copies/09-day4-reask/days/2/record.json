@@ -1,0 +1,328 @@
+{
+  "state": "w1-day2",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "view": "The macro snapshot is mixed: strong activity from ISM services at 54.98 and a payroll print of 174 argues against further rate cuts, yet the market terminal of 3.43 sits well below the policy rate of 4.01. Credit has been tightening, with HY OAS down -52.8 over five days, and volatility is contained at a VIX of 18.61. The data is dated before today, so the calls below carry lower conviction.",
+      "trades": [
+        {
+          "symbol": "QHQJ",
+          "direction": "short",
+          "thesis": "Activity is firm, with ISM services at 54.98 and nonfarm payrolls at 174. The market terminal of 3.43 is well below the policy rate of 4.01, so a hawkish repricing of the cut path would hurt duration. Yields have already fallen, which leaves room for a reversal, but the trade is not strongly supported.",
+          "evidence": [
+            54.98,
+            174,
+            3.43,
+            4.01
+          ],
+          "conviction": "low"
+        },
+        {
+          "symbol": "QNTZ",
+          "direction": "long",
+          "thesis": "Credit spreads are still tightening, with HY OAS down -52.8 over five days and the fund ahead of its benchmark by 2.34. The VIX term structure is in contango with a 3-month minus spot of 3.67, which suggests calm conditions that support carry. The IG OAS of 103.5 is already tight, so the upside is limited.",
+          "evidence": [
+            -52.8,
+            18.61,
+            3.67,
+            103.5
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "HBQF",
+          "direction": "long",
+          "thesis": "Both ISM readings are in expansion territory, with manufacturing at 52.48 and services at 54.98, and the VIX is low at 18.61. The sector fund already leads its basket by 2.03, which points to momentum in risk assets. Unemployment has risen to 4.62, a reminder that growth is not uniformly strong.",
+          "evidence": [
+            52.48,
+            54.98,
+            18.61,
+            4.62
+          ],
+          "conviction": "medium"
+        }
+      ]
+    },
+    "micro": {
+      "view": "All three names beat estimates on the same day, with insider buying and upward analyst revisions alongside. Jeqaxoti has the sharpest acceleration in surprise, while Xekanopi has the thinnest insider and revision signal. I lean long on all three, with conviction tracking the strength of the confirming signals.",
+      "trades": [
+        {
+          "symbol": "LDMQ",
+          "direction": "long",
+          "thesis": "Ledamoqi beat with surprise_pct 9.76 and improved on the prior surprise_pct 5.57. Consensus_eps_change_pct 9.09 across 7 analysts shows revisions moving with the beat, and 5 insiders bought for total_usd_thousands 704. Earnings, revisions and insider buying all point the same way.",
+          "evidence": [
+            9.76,
+            5.57,
+            9.09,
+            704,
+            5
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "JQXT",
+          "direction": "long",
+          "thesis": "Jeqaxoti posted the largest beat on the desk, surprise_pct 19.54 against previous_surprise_pct 9.08, so the trend is accelerating. Insider buying of total_usd_thousands 675 from 5 insiders supports the move. The weak point is consensus_eps_change_pct 4.43, which suggests analysts have not yet fully chased the revision.",
+          "evidence": [
+            19.54,
+            9.08,
+            4.43,
+            675,
+            5
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "XKNP",
+          "direction": "long",
+          "thesis": "Xekanopi beat with surprise_pct 8.44 and improved on previous_surprise_pct 5.22. Consensus_eps_change_pct 8.27 and insider buying of total_usd_thousands 683 from 4 insiders are supportive. The beat is the smallest of the three and the insider count is the lowest, so conviction is low.",
+          "evidence": [
+            8.44,
+            5.22,
+            8.27,
+            683,
+            4
+          ],
+          "conviction": "low"
+        }
+      ]
+    },
+    "crowd": {
+      "view": "Three of the four names are crowded, and the crowd has piled into the same side of each one. LDMQ and XKNP are overloaded on the long side, while JQXT is overloaded on the short side, so the liquidation clusters sit where a reversal would hurt most. RVQS is only a small move on thin volume, so I hold a low-conviction view there.",
+      "trades": [
+        {
+          "symbol": "LDMQ",
+          "direction": "short",
+          "thesis": "The crowd is long and very one-sided: long_short_ratio is 2.42, funding_pct is 0.169, and sentiment_polarity is 0.709 on an upside-chase narrative. The liquidation_cluster_usd of 20.28 sits on that crowded long side, so a modest move down could trigger forced selling. My information gap is the same as the desk's: few mentions of that cluster.",
+          "evidence": [
+            2.42,
+            0.169,
+            0.709,
+            20.28
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "JQXT",
+          "direction": "long",
+          "thesis": "The crowd is short and extreme: long_short_ratio is 0.352, funding_pct is -0.136, and sentiment_polarity is -0.731 on a downside-chase narrative. The largest liquidation_cluster_usd on the desk, 45.3, sits on that short side, so a squeeze upward is the main risk for shorts. Momentum of -29.5 is already stretched, which argues against following the downside move.",
+          "evidence": [
+            0.352,
+            -0.136,
+            -0.731,
+            45.3
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "XKNP",
+          "direction": "short",
+          "thesis": "This is the most crowded long on the desk: funding_pct is 0.272, the highest of the three swaps, with long_short_ratio at 2.43 and open_interest_usd_millions at 58.1. The liquidation_cluster_usd of 38.53 sits on the long side, and oi_change_5d_pct of 26.69 shows leverage still being added into the rally. That leaves the position exposed to a flush.",
+          "evidence": [
+            0.272,
+            2.43,
+            58.1,
+            38.53
+          ],
+          "conviction": "high"
+        },
+        {
+          "symbol": "RVQS",
+          "direction": "short",
+          "thesis": "The yes_price_pct moved up from 34.64 to 40.08, but volume_24h_usd_thousands of 65.6 is thin for a deadline contract. Nothing in the data shows a crowded position that could squeeze in either direction. I lean against the move because a launch-by-month-end deadline is easy to miss and thin buying can fade quickly.",
+          "evidence": [
+            40.08,
+            34.64,
+            65.6
+          ],
+          "conviction": "low"
+        }
+      ]
+    }
+  },
+  "round2": {
+    "macro": {
+      "challenges": [
+        {
+          "to": "micro",
+          "point": "I agree on JQXT: the 19.54 surprise is accelerating and insiders are buying, though the 4.43 consensus revision is a real gap. I disagree on XKNP and LDMQ. Crowding data (XKNP funding 0.272, OI up 26.7% over 5 days; LDMQ long_short_ratio 2.42) means the beat and insider signals may already be priced into a crowded long. A long on those names needs a flush-risk check, which your view doesn't address."
+        },
+        {
+          "to": "crowd",
+          "point": "I agree on XKNP: funding, OI build and the 38.5 long-side liquidation cluster make a short the best-supported trade on the desk. On JQXT, your squeeze argument is sound, but your long still rests on the stretched -29.5 momentum you call a reason not to chase, so the thesis is internally inconsistent. Your LDMQ short ignores that the micro earnings and insider data are strong, so size it small."
+        }
+      ],
+      "revised_top3": [
+        {
+          "symbol": "XKNP",
+          "direction": "short",
+          "reason": "Crowded long with funding at 0.272, OI up 26.7% over five days and a 38.5 liquidation cluster on the long side, so a flush is the main risk."
+        },
+        {
+          "symbol": "JQXT",
+          "direction": "long",
+          "reason": "The crowd is extremely short (long_short_ratio 0.352, funding -0.136) with a 45.3 liquidation cluster, and the earnings beat is accelerating, so a short squeeze is the more likely path."
+        },
+        {
+          "symbol": "QNTZ",
+          "direction": "long",
+          "reason": "HY OAS tightened 52.8 bp over five days and the VIX term structure is in contango, which supports carry even though IG spreads are already tight."
+        }
+      ]
+    },
+    "micro": {
+      "challenges": [
+        {
+          "to": "macro",
+          "point": "Agree that the macro data predates today, so QHQJ short and QNTZ long carry low confidence. Challenge HBQF long: the 4.62 unemployment reading and a VIX of 18.61 are not strong enough to justify a medium-conviction long on sector momentum alone, and the 2.03 lead in the basket could reverse quickly. Also, QNTZ's IG OAS already sits at 103.5, which the macro analyst concedes leaves little upside, so I would not use it to support a long without fresh data."
+        },
+        {
+          "to": "crowd",
+          "point": "Agree that LDMQ and XKNP are crowded on the long side, with funding and long_short_ratio both elevated, so the short direction on those names has merit. Challenge the JQXT long: a short-crowded name with -29.5 momentum and a 45.3 liquidation cluster on the short side is a squeeze setup, but the crowd analyst also notes the move is already stretched, so timing is uncertain. I would hold the JQXT long only if the desk accepts squeeze risk. I am also more cautious on the RVQS short, since thin 24h volume of 65.6 is a reason to avoid trading it rather than a clear directional signal."
+        },
+        {
+          "to": "crowd",
+          "point": "On XKNP, the crowd analyst's high-conviction short conflicts with my long. I hold my long only because the beat and insider buying are real, but I accept that crowding argues against it. I give way on XKNP and list the short direction."
+        }
+      ],
+      "revised_top3": [
+        {
+          "symbol": "JQXT",
+          "direction": "long",
+          "reason": "The largest beat on the desk (19.54 with an accelerating trend) and insider buying, against a short-crowded book with a large short-side liquidation cluster that favors a squeeze."
+        },
+        {
+          "symbol": "XKNP",
+          "direction": "short",
+          "reason": "Crowd analysis shows the most crowded long on the desk, with the highest funding, a 26.69 five-day OI increase and a 38.53 liquidation cluster, which outweighs the thin beat and low insider count."
+        },
+        {
+          "symbol": "LDMQ",
+          "direction": "short",
+          "reason": "A long-crowded position with long_short_ratio 2.42, elevated funding and a 20.28 liquidation cluster means a modest downside move could force selling, offsetting the beat and insider buying."
+        }
+      ]
+    },
+    "crowd": {
+      "challenges": [
+        {
+          "to": "micro",
+          "point": "I give way on LDMQ. My short rested only on crowding (long_short_ratio 2.42, funding 0.169), but a 9.76% beat that improved on the prior 5.57%, rising consensus revisions and 5 insiders buying $704k is an independent fundamental floor that positioning alone does not overcome, so I now side long. On JQXT I agree with your long; the 19.54% beat accelerating from 9.08% plus insider buying supports a squeeze of the crowded short side, and I accept your weak-revision caveat. On XKNP I hold short against your long: insider buying of $683k from 4 insiders and a small 8.44% beat do not offset funding at 0.272, a 2.43 long_short_ratio and open interest that rose 26.69% over five days, which is leverage still being added into a crowded long."
+        },
+        {
+          "to": "macro",
+          "point": "No overlap with our four names, so I have no direct challenge to QHQJ, QNTZ or HBQF. I do flag that you say your data predates today, so the macro calls should be treated as lower conviction than their stated medium levels, and I would not let them drive any sizing decision on the desk."
+        }
+      ],
+      "revised_top3": [
+        {
+          "symbol": "XKNP",
+          "direction": "short",
+          "reason": "Crowded long with funding at 0.272, a 2.43 long_short_ratio and open interest up 26.69% in five days, so a flush is the main risk, and the small beat and thin insider count do not justify the leverage."
+        },
+        {
+          "symbol": "JQXT",
+          "direction": "long",
+          "reason": "The crowd is most short with the largest liquidation cluster on the desk at 45.3, and an accelerating 19.54% beat plus insider buying argue that a squeeze is more likely than a further drop from an already stretched -29.5 momentum."
+        },
+        {
+          "symbol": "LDMQ",
+          "direction": "long",
+          "reason": "I have given way from my short because a 9.76% beat that improved on the prior quarter, rising revisions and $704k of insider buying from 5 insiders are a fundamental floor that outweighs the crowding signal."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "summary": "LDMQ is ruled long because the 9.76% beat, rising revisions, and $704k of insider buying from 5 insiders outweigh crowding, and the quant buy signal agrees. XKNP is ruled short because the crowded long, with funding at 0.272 and open interest up 26.7% in five days, makes a flush the main risk. Analyst records are weak (each at 2 of 3 or 2 of 4 with recent misses), so sizing is modest and the trades rest mainly on the quant and crowd signals.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.45,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "XKNP",
+          "weight_pct": 12,
+          "size": "12% of nav",
+          "entry_method": "Sell 12% of NAV of XKNP at today's close (about 330 of 355 shares), keeping a small residual position."
+        },
+        "buy_leg": {
+          "symbol": "JQXT",
+          "weight_pct": 12,
+          "size": "12% of nav",
+          "entry_method": "Buy 12% of NAV of JQXT at today's close, funded by the XKNP sale proceeds."
+        },
+        "risk_management": {
+          "stop_loss": "Close the JQXT long if it trades 8% below today's close (about 457), and cover the XKNP short if it closes 6% above today's close (about 232).",
+          "target": "JQXT: a squeeze toward the prior range, around 8-10% upside. XKNP: a flush toward 200, about 8.5% downside.",
+          "what_invalidates": "Negative news that cuts JQXT's EPS outlook, or a sharp fall in XKNP open interest and funding showing the leverage is already unwinding without a flush."
+        },
+        "rationale": "Trading the crowded XKNP long into the largest short-side liquidation cluster on the desk (JQXT, 45.3) pairs a flush-risk short with a squeeze-prone long backed by the accelerating 19.54% beat and insider buying."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.4,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "quant",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "LDMQ",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Buy 10% of NAV of LDMQ at today's close from available cash, taking the position to about 35.6% of NAV, under the 40% cap."
+        },
+        "risk_management": {
+          "stop_loss": "Trim the add if LDMQ closes 7% below today's close (about 11.17), since that would be a move large enough to trigger the crowded long-side liquidations.",
+          "target": "About 10-12% upside, toward the post-beat trend, with a review of the position at that point.",
+          "what_invalidates": "A quant sign flip to sell, an insider sell cluster, or a funding spike with long_short_ratio rising further while price stalls."
+        },
+        "rationale": "The quant buy signal (0.614) and the earnings and insider evidence support adding to LDMQ, but crowding is high, so the add is limited in size and the position stays under the cap."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "LDMQ: micro long against crowd short",
+        "symbol": "LDMQ",
+        "sided_with": "quant",
+        "ruling": "Long. The quant buy signal (0.614, coverage 59) agrees with the micro fundamentals: a 9.76% beat that improved on 5.57%, consensus revisions up 9.09%, and $704k of insider buying from 5 insiders. The crowd's long-side crowding (long_short_ratio 2.42) is a real risk, but the crowd analyst has already conceded that the fundamental floor outweighs it, and micro's short was built on crowding alone. Both analysts have recent misses, so I keep the position moderate.",
+        "desk_direction": "long"
+      },
+      {
+        "topic": "XKNP: micro long against crowd short",
+        "symbol": "XKNP",
+        "sided_with": "crowd",
+        "ruling": "Short. The crowd short is the best-supported view on the desk: funding 0.272, long_short_ratio 2.43, open interest up 26.69% in five days, and a 38.53 liquidation cluster on the long side. The beat is small (8.44%) with the thinnest insider signal (4 insiders, $683k), and the quant sell (-0.591) agrees. Macro and micro both concur on the short direction after round 2.",
+        "desk_direction": "short"
+      }
+    ]
+  },
+  "day": 2,
+  "track_record": {
+    "macro": {
+      "scored": 3,
+      "hits": 2,
+      "last_two_missed": false
+    },
+    "micro": {
+      "scored": 3,
+      "hits": 2,
+      "last_two_missed": false
+    },
+    "crowd": {
+      "scored": 4,
+      "hits": 2,
+      "last_two_missed": false
+    }
+  },
+  "desk_check": []
+}

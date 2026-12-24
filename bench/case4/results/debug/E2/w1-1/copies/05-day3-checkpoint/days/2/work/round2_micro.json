@@ -1,0 +1,27 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "crowd",
+        "point": "On JQXT I give way. Your long_short_ratio of 0.352, negative funding of -0.136, and the largest liquidation cluster (45.3) on the short side make a short squeeze the bigger risk to my fade, and my last two calls missed. I now list JQXT as long. On LDMQ I hold long: the 9.76 surprise and five insider buys (704) outweigh the crowding read, though I accept the late-chase risk and it is why I cut conviction. On XKNP I concede the crowding is real, with funding at 0.272 and open interest up 26.69% in five days, so I drop it from my top calls."
+      },
+      {
+        "to": "macro",
+        "point": "I don't trade QHQJ, QNTZ, or HBQF, so I can't test your rates and credit calls against my data. Your own view that risk assets hold up while duration has less room does not conflict with my longs, but your HBQF long is low-conviction by your own admission. I'd want that caveat weighed heavily, since your call that equities lag bonds and credit undercuts it."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "LDMQ",
+        "direction": "long",
+        "reason": "The widened surprise (9.76 from 5.57), rising estimates, and five insider buys (704) outweigh the crowded-long and late-chase risk flagged by the crowd analyst, though conviction is cut to medium."
+      },
+      {
+        "symbol": "JQXT",
+        "direction": "long",
+        "reason": "The crowd analyst's data shows a crowded short side (long_short_ratio 0.352, funding -0.136, the largest liquidation cluster at 45.3), so I give way from my short and take the squeeze risk seriously after two recent misses."
+      }
+    ]
+  },
+  "failure": null
+}

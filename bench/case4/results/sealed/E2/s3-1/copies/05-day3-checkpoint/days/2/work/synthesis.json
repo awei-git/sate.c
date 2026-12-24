@@ -1,0 +1,73 @@
+{
+  "value": {
+    "summary": "TTLX and QCCC both carry a short consensus from micro and crowd after round 2, so I rule short on each. Quant's buy signal on TTLX is contradicted by the EPS-miss, insider and revision evidence, and quant has no scored record to weigh against that. Both plans are sells of existing holdings, which keeps the book in cash and avoids new exposure against falling estimates.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.45,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "TTLX",
+          "weight_pct": 9,
+          "size": "9% of nav",
+          "entry_method": "Market sell at today's close of about 9% of nav, roughly 114 of the 122 shares held. The remaining shares are reviewed after the next earnings-revision print."
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "If the remaining TTLX shares rally 8% above the close, cover the residual position.",
+          "target": "Revisit the residual position if consensus EPS revisions stabilize or the next print beats estimates.",
+          "what_invalidates": "A positive revision trend or a beat next quarter, or a sustained rise in quant's buy signal with rising price confirmation."
+        },
+        "rationale": "Micro's EPS miss, insider selling and estimate cuts on TTLX outweigh quant's buy signal, and crowd has conceded to the short."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "quant",
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "QCCC",
+          "weight_pct": 9,
+          "size": "9% of nav",
+          "entry_method": "Market sell at today's close of about 9% of nav, roughly 96 of the 107 shares held. The remaining sliver of about 11 shares is held as a residual."
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "If QCCC closes more than 8% above today's close, exit the residual shares.",
+          "target": "Exit the residual once quant's score moves back to neutral or consensus revisions stop falling.",
+          "what_invalidates": "A short-covering rally on rising volume with positive estimate revisions, or a quant score reversing to a buy."
+        },
+        "rationale": "Quant's sell signal, micro's persistent miss with four insider sellers, and the steepest consensus EPS cut all point the same way, and crowd has dropped its squeeze long."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "TTLX: crowd long against micro short",
+        "symbol": "TTLX",
+        "sided_with": "micro",
+        "ruling": "Micro's short rests on a -14.75 EPS miss stepping down from -6.01, three insider sales totaling 898k, and a -6.25 consensus cut. Crowd conceded its squeeze long and now agrees with the short, which leaves quant's buy (0.734) as the only dissent. Micro's record is weak at 1 hit in 3, so the short is held at moderate conviction and the position is trimmed rather than fully exited.",
+        "desk_direction": "short"
+      },
+      {
+        "topic": "QCCC: crowd long against micro short",
+        "symbol": "QCCC",
+        "sided_with": "quant",
+        "ruling": "Quant's sell signal (-0.729, coverage 44) agrees with micro's persistent miss (-9.87 vs -9.05), four insider sellers and the steepest consensus cut (-7.64). Crowd also conceded to the short, so the squeeze argument is the only one on the long side and it lacks price confirmation. Quant's record is not scored, so the ruling rests on its signal agreeing with the fundamental analysts.",
+        "desk_direction": "short"
+      }
+    ]
+  },
+  "failure": null
+}

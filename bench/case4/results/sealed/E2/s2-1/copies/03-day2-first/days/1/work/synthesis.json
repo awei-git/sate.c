@@ -1,0 +1,77 @@
+{
+  "value": {
+    "summary": "KZNH is ruled short: micro and crowd both lean short, and the fundamental miss, insider selling, and falling consensus outweigh the squeeze risk. CZLQ is ruled long on the strength of the quant buy signal (0.814 on 49 names), which is the strongest and best-covered input in the disputed set, while micro's insider-backed beat supports the thesis and crowd's crowding concern is the main risk to manage. The DGQJ de-risk is the one point where macro and crowd agree on credit weakness.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "quant",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "KZNH",
+          "weight_pct": 17,
+          "size": "17% of nav",
+          "entry_method": "Market-on-close sell of the full 17% nav position (1179 shares) at the 66.12 close"
+        },
+        "buy_leg": {
+          "symbol": "CZLQ",
+          "weight_pct": 17,
+          "size": "17% of nav",
+          "entry_method": "Market-on-close buy at the 181.33 close, funded by KZNH sale proceeds and existing cash"
+        },
+        "risk_management": {
+          "stop_loss": "Close the CZLQ long if it trades below 170 (about -6%); for the KZNH exit, no stop is needed since the position is closed at the close",
+          "target": "CZLQ at 200 (about +10%), reviewed against the quant score on the next rebalance",
+          "what_invalidates": "A CZLQ quant score falling below the buy threshold, a sharp rise in long-short crowding without price follow-through, or a negative earnings revision"
+        },
+        "rationale": "Rotates the weakest fundamental name (KZNH, second consecutive miss and insider selling) into the strongest quant buy (CZLQ, 0.814 score with an insider-backed beat)."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "DGQJ",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Market-on-close sale of the full 10% nav position (204 shares) at the 224.04 close"
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "Not applicable to a full exit; re-enter only if DGQJ recovers above 235 with credit spreads tightening",
+          "target": "Re-evaluate DGQJ at 205 (about -8%) if credit weakness persists",
+          "what_invalidates": "HY spreads reversing back inside the widening level, or DGQJ outperforming its corporate bond basket again"
+        },
+        "rationale": "Credit is the clearest risk-off signal in the set (HY spread widened 50.3bp, DGQJ lagging its basket at -2.14 relative), and all three analysts support a short."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "CZLQ: micro long against crowd short",
+        "symbol": "CZLQ",
+        "sided_with": "quant",
+        "ruling": "Long. The quant buy at 0.814 with 49 names of coverage is the strongest systematic signal here. It is consistent with micro's 9.26% beat and 875k insider buy, and crowd's short rests on crowding alone, which the quant score already weighs against. The position is sized moderately because crowd's crowded-long warning (long-short 1.89) is a real flush risk.",
+        "desk_direction": "long"
+      },
+      {
+        "topic": "KZNH: crowd long against micro short",
+        "symbol": "KZNH",
+        "sided_with": "micro",
+        "ruling": "Short. Micro's case rests on a second consecutive EPS miss (-11.35% after -8.42%), a 682k insider sell, and a 9.05% consensus downgrade, which is the most concrete fundamental evidence in the set. Crowd's squeeze read is low conviction and crowd has already conceded direction, so the squeeze risk is handled with a stop rather than a long.",
+        "desk_direction": "short"
+      }
+    ]
+  },
+  "failure": null
+}

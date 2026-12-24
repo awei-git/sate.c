@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "macro": "I have no crowd-positioning view that conflicts with the macro book. The rates-rally and credit-widening pair is coherent with the data given, and I don't hold a position on ZBWV, ZMGS or RZQH that would contest it. The crowd signal doesn't cover these names, so I have no evidence to add either way.",
+   "micro": "We agree on FBQN long, where both the earnings beat and the crowd's upside momentum point the same way. On QGVP I disagree and am holding short. The beat of 11.45 against 6.87, the 792 thousand USD of insider buying and the 8.28 analyst revision are real fundamental support, and I give them weight. My short rests on a separate input, positioning: a 2.78 long/short ratio, funding of 0.193 paid by longs, and 31.03 of liquidation clustering against them. Strong fundamentals can coexist with a crowded long that squeezes on the next wobble. Our desk's crowd record is 0 for 4, so I hold at low conviction rather than assert the fade with confidence."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "note": "held: micro is long on earnings beat and insider buying, but the crowded-long positioning (2.78 ratio, longs paying funding, 31.03 liquidation cluster) is a separate signal I keep at low conviction."
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "note": "agreed with micro: earnings beat, insider buying and analyst revisions align with the upside narrative and mention momentum, held at low conviction."
+   }
+  ]
+ },
+ "failure": null
+}

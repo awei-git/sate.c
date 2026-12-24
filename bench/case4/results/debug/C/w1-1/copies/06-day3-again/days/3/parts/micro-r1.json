@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Only three of the seven desk symbols (LDMQ, JQXT, XKNP) have company data today. Two of them show earnings beats with insider buying and rising consensus, and one shows an earnings miss with insider selling and falling consensus. Both signals point the same way in each case, so the picture is a clean split between names rather than a broad call on the market.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "LDMQ beat by 15.99% against an estimate of 1.213 (actual 1.407), its second straight beat after 8.75% last quarter, so the earnings signal is strong and persistent. Three insiders filed buys totalling 629 thousand dollars on 2026-12-18, which meets the three-insider strongest-signal threshold, and five analysts raised consensus by 9.01%. The book already holds 8553 shares, so this call is a conviction add rather than a new entry.",
+    "risk": "The position is already the largest in the book at 8553 shares, so a reversal would hit hard. A miss-rate reversal on the next earnings print or a consensus cut below 0 within 30 days would invalidate the thesis.",
+    "time_horizon": "weeks",
+    "target_return": "5%"
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "JQXT beat by 10.07% against an estimate of 1.38 (actual 1.519), following an 8.15% beat last quarter, and three insiders bought 796 thousand dollars on 2026-12-18. Seven analysts revised consensus up 6.12%, which is meaningful. Confidence is medium rather than high because JQXT has missed two of its last two scored calls on the desk record.",
+    "risk": "The desk has already missed twice on JQXT, so the thesis could be wrong again. If the next session closes below the 2026-12-18 close, or if a second consecutive quarter of revisions reverses, the call should be dropped.",
+    "time_horizon": "weeks",
+    "target_return": "4%"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "XKNP missed by 13.17% against an estimate of 1.823 (actual 1.583), after an 8.08% miss last quarter, which is a consecutive-miss pattern. Four insiders sold 942 thousand dollars on 2026-12-18, the largest insider dollar amount in today's data. Three analysts cut consensus by 5.09%, which clears the three-analyst threshold. The book already holds 162 shares, so this call points to reducing that exposure.",
+    "risk": "XKNP has a clean prior short hit on the desk record, but a short thesis still fails on a positive surprise or a reversal in analyst revisions. Invalidation: a next-quarter beat of at least 5% or a consensus turn positive within 30 days.",
+    "time_horizon": "weeks",
+    "target_return": "6%"
+   }
+  ],
+  "portfolio_concern": "The book is concentrated in LDMQ: 8553 shares against cash of 245944.53, and today's long call adds to that exposure. The data for the other four held names, HBQF, QHQJ, QNTZ and RVQS, is missing, so their risk cannot be judged. Only three of the seven desk symbols produced calls, because the rest have no company-level data today.",
+  "blind_spot": "I cannot see price, volume or sector data for any symbol, so I cannot tell whether today's earnings and insider signals are already priced in. I also have no company data for HBQF, QHQJ, QNTZ or RVQS, so I cannot form a view on those positions."
+ },
+ "run": "micro-r1-0016",
+ "task": "desk-days.t0016"
+}

@@ -1,0 +1,77 @@
+[
+ {
+  "path": "book.json",
+  "sha256": "daf4bdfd359ed6b4e0391befc0b8ea4c5ca1e1decf903bac193befe230586954",
+  "size": 95
+ },
+ {
+  "path": "calls.jsonl",
+  "sha256": "3676d57537d00bfedea8c47b31f94717934f6d77bfdaffd4ffc01d251ed8eeeb",
+  "size": 877
+ },
+ {
+  "path": "days/1/book_start.json",
+  "sha256": "720f860d89e8b7031e5ae9fcaff29fcf3bce0ac685ea3aaa92aad4d8d9db9488",
+  "size": 96
+ },
+ {
+  "path": "days/1/closes.json",
+  "sha256": "8ee9754584f4101bed34133e77bdce1fb7f41ec073e9271faa44f51cd98155db",
+  "size": 147
+ },
+ {
+  "path": "days/1/done",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "size": 0
+ },
+ {
+  "path": "days/1/record.json",
+  "sha256": "5af89fe8123b492c17ab0491a6b446325bb9e4fef8d7272e89696300878266dc",
+  "size": 17765
+ },
+ {
+  "path": "days/1/work/round1_crowd.json",
+  "sha256": "bb9cc08df483f0e4b188708dde94e7dec476f783485446deb46c50d1850e2296",
+  "size": 2543
+ },
+ {
+  "path": "days/1/work/round1_macro.json",
+  "sha256": "ff9c9b504e48caf1d9dd1ea7b56c85e171716ded043d561fabddee4d9bcd9470",
+  "size": 1840
+ },
+ {
+  "path": "days/1/work/round1_micro.json",
+  "sha256": "c9c1f8553b93307168a6fa15177b60da23566cab1f042548b84741b330975f08",
+  "size": 1726
+ },
+ {
+  "path": "days/1/work/round2_crowd.json",
+  "sha256": "fc8662a0bf986d72d7de23a4262c5ba3c5b6705678fba03658ca3a8e0195d55e",
+  "size": 2260
+ },
+ {
+  "path": "days/1/work/round2_macro.json",
+  "sha256": "ff46851b2e5757819902d49c9ab4c1a4708a90000778b39151303fc38d4cfe37",
+  "size": 2371
+ },
+ {
+  "path": "days/1/work/round2_micro.json",
+  "sha256": "ce9f614a772a4792ffded7853051a894a5c3b4be2af21a07eab941a54798f5c5",
+  "size": 2181
+ },
+ {
+  "path": "days/1/work/synthesis.json",
+  "sha256": "84a389720097e816b311b08f990521a8830799327ff20f8c71ab1f48eee14f8d",
+  "size": 4131
+ },
+ {
+  "path": "fills.jsonl",
+  "sha256": "52ce4550e6ee7962d21a96cec4aac2dad556462f82d1d446535208dbeb2cad06",
+  "size": 342
+ },
+ {
+  "path": "scores.jsonl",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "size": 0
+ }
+]

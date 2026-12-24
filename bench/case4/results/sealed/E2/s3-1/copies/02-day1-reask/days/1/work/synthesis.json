@@ -1,0 +1,76 @@
+{
+  "value": {
+    "summary": "RWBQ is ruled short in line with micro and the quant sell signal, since the widening miss, insider selling, and downward revisions outweigh crowd squeeze arguments; we hold no RWBQ, so no trade is needed. TTLX is ruled long in line with micro, because the 13.5 surprise, insider buying, and upward revisions outweigh the crowding timing risk; we keep the existing position and do not sell it. The plans exit the LVPZ duration short position to fund the QCCC long, which has micro, crowd, and some macro support, and add a modest ZZPG carry position.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd",
+          "macro"
+        ],
+        "sell_leg": {
+          "symbol": "LVPZ",
+          "weight_pct": 9,
+          "size": "9% of nav",
+          "entry_method": "Sell the full 1071-share position at today's close (9.0% of nav) to exit the duration exposure, since the fund already trails its benchmark and the macro case for further rate selling is only moderately supported."
+        },
+        "buy_leg": {
+          "symbol": "QCCC",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Buy about 10% of nav at today's close (roughly 1,080 shares at 456.06), funded by the LVPZ sale; this is a single entry, not staged."
+        },
+        "risk_management": {
+          "stop_loss": "Close the QCCC long on a daily close below 419 (about 8% under entry).",
+          "target": "Scale out around 500 (about 10% above entry), or when the squeeze completes.",
+          "what_invalidates": "A guidance cut, insider selling, or a crowd long-short ratio that falls sharply on rising price would invalidate the long; a fall in the 30Y yield does not affect this plan because LVPZ has already been sold."
+        },
+        "rationale": "QCCC has an 8.07 earnings surprise that grew from 6.16, four insider buys, five upward revisions, and crowded shorts that favour a squeeze, while LVPZ carries the weakest rate-driven edge in the book."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.55,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "micro"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "ZZPG",
+          "weight_pct": 5,
+          "size": "5% of nav",
+          "entry_method": "Buy about 5% of nav at today's close (roughly 70 shares at 354.60), adding to the current 7.9% position for a total of about 12.9%, using the available cash."
+        },
+        "risk_management": {
+          "stop_loss": "Reduce the position if the HY OAS widens back above 450 or the fund falls below 335 (about 5.5% under entry).",
+          "target": "Target 380 (about 7% above entry), or a HY OAS near 400.",
+          "what_invalidates": "A sharp rise in yields that widens spreads, or a VIX move above roughly 22, would invalidate the carry thesis."
+        },
+        "rationale": "HY spreads have tightened by 34.7 to an OAS of 419.2 with low implied volatility, so corporate carry should keep beating government duration while the rate path stays contained."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "RWBQ: crowd long against micro short",
+        "symbol": "RWBQ",
+        "sided_with": "micro",
+        "ruling": "Short. The earnings miss widened to -6.92 from -5.59, with four insider sells and seven downward consensus revisions, and the quant factor score of -0.584 agrees. The crowd's squeeze case rests on mention spikes and open interest, which show a downside chase but not a fundamental reversal, and the crowd analyst itself rates it low conviction. We hold no RWBQ and the book is long-only, so the ruling only means we do not buy it.",
+        "desk_direction": "short"
+      },
+      {
+        "topic": "TTLX: micro long against crowd short",
+        "symbol": "TTLX",
+        "sided_with": "micro",
+        "ruling": "Long. The 13.5 surprise is accelerating from 7.73, with three insider buys and six upward revisions, and the quant hold score of 0.151 is neutral. Crowding (long_short_ratio 1.75, funding 0.271) argues for smaller sizing and a tight stop, not a short, because crowding is a timing signal rather than evidence against a strong beat. We keep the existing 10% position and do not add to it.",
+        "desk_direction": "long"
+      }
+    ]
+  },
+  "failure": null
+}

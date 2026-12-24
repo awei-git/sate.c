@@ -1,0 +1,72 @@
+{
+  "value": {
+    "summary": "LDJQ is the only disputed symbol, and I side with micro's short: a repeated EPS miss, falling consensus, and insider selling outweigh the crowd's squeeze signal, so I trim the holding rather than flip it. Micro has the cleanest recent record, while macro and crowd have recent misses, so I size the book's new longs conservatively and use micro and crowd's agreement on KZNH as the main basis for the buy.",
+    "trade_plans_note": "",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.55,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "LDJQ",
+          "weight_pct": 9,
+          "size": "9% of nav",
+          "entry_method": "Sell about half the position at today's close (roughly 9% of nav, about 680 shares), keeping the remainder as a reduced holding; do not exit fully given the squeeze risk."
+        },
+        "buy_leg": {
+          "symbol": "KZNH",
+          "weight_pct": 15,
+          "size": "15% of nav",
+          "entry_method": "Buy 15% of nav at today's close, staged in two tranches of about 7.5% each, the second on a pullback or a confirmed break above the day's high, to reflect the -27.8 momentum reading."
+        },
+        "risk_management": {
+          "stop_loss": "Close below 58.00 (about -10% from 64.56) on a closing basis, exiting the full KZNH position.",
+          "target": "Scale out toward 74.00 (about +15%), trimming half there and trailing the rest.",
+          "what_invalidates": "Negative estimate revisions, insider selling, or a further 10%+ fall in open interest without a liquidation cascade higher would weaken the squeeze case and the earnings thesis together."
+        },
+        "rationale": "KZNH has a 10.24% EPS beat on top of a 7.12% prior beat, consensus up 8.69%, and insider buying of 969k USD, while crowded shorts (long_short_ratio 0.355) and a $50M liquidation cluster above price support a squeeze higher; the same setup is the basis for trimming LDJQ."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.4,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "macro"
+        ],
+        "sell_leg": {
+          "symbol": "CZLQ",
+          "weight_pct": 8,
+          "size": "8% of nav",
+          "entry_method": "Sell 8% of nav at today's close (about 350 shares) to reduce the 17.8% position, because the miss is small and conviction is low."
+        },
+        "buy_leg": {
+          "symbol": "DGQJ",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Buy 10% of nav at today's close as a single fill; the 3.43 lead over the corporate benchmark is the core support, and the position is sized below the macro conviction given that HY spreads have already tightened 31.9bp this week."
+        },
+        "risk_management": {
+          "stop_loss": "Close below 180.00 on CZLQ, about -7% from 193.42, to exit the remaining position if the sell-off stalls; for DGQJ, stop at 208.00 (about -5.5% from 220.05).",
+          "target": "CZLQ: cover the remainder toward 175.00 (about -10%); DGQJ: 232.00 (about +5%).",
+          "what_invalidates": "For CZLQ, a clean EPS beat or consensus upgrade would invalidate the short; for DGQJ, a reversal in HY OAS back above its prior-week level or a rise in the 10-year yield toward 4.5% would weaken the corporate credit case."
+        },
+        "rationale": "CZLQ's persistent small EPS miss (-7.61 after -7.56), consensus cut of -6.83%, and five insider sales point to continued underperformance, while DGQJ's fund leads its corporate benchmark and credit spreads are tightening on resilient ISM services at 52.57."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "LDJQ: crowd long against micro short",
+        "symbol": "LDJQ",
+        "sided_with": "micro",
+        "ruling": "Short (trim the 18.1% long). Micro's signals are fundamental and concrete: a second consecutive EPS miss (-10.64 after -8.15), consensus cut of -4.86%, and 945k USD of insider sales. Crowd's squeeze read (long_short_ratio 0.419, funding -0.172) is real but relies on positioning rather than earnings, and crowd itself moved to short after round 2. Micro has the cleanest recent record (3 of 3 hits, no recent misses), so I sell 9% of nav and hold the rest of the squeeze risk to size, not to a flip. The quant buy signal (0.654) is a single factor score with limited weight against the fundamental evidence.",
+        "desk_direction": "short"
+      }
+    ]
+  },
+  "failure": null
+}

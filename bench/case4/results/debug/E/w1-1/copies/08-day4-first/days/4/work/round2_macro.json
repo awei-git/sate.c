@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "micro": "Your three shorts (LDMQ, JQXT, XKNP) rest on EPS misses, insider sales and falling consensus. Those are real signals, but my macro data does not cover these names, so I am neither confirming nor opposing them. The record matters, though. Your last two scored calls both missed, including the XKNP short (excess +0.050). Your earlier long calls on LDMQ and JQXT also missed. Before I'd weight these shorts above a neutral read, I'd want a reason why this quarter's deterioration is different from the pattern that has been failing. The macro backdrop (softening ISM and payrolls, rising 30Y yields) is mildly supportive of earnings-cut narratives in general, but that is a broad tailwind, not stock-specific evidence.",
+   "crowd": "Your LDMQ long is a squeeze argument built on a crowded short (long_short_ratio 0.413, funding -0.282, liquidation cluster 20.23M). Crowding can unwind, but it is a positioning signal, not a macro one, and it is not my lane. I don't hold a view on LDMQ, so I'm not opposing it. Your record on LDMQ longs is also poor: two scored misses (excess +0.015 on the short side, -0.032 on the long side). Your JQXT and XKNP stand-asides are fine as stand-asides. I would not add a crowd-based squeeze call on top of the micro desk's shorts without a catalyst that the macro data would confirm, and I don't see one in what I have."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QHQJ",
+    "direction": "short",
+    "note": "held. Long-end yields are still rising and core PCE re-accelerated, so the duration fund's relative underperformance is consistent with my view. The micro and crowd analysts have no opposing evidence on this name."
+   },
+   {
+    "symbol": "HBQF",
+    "direction": "short",
+    "note": "held, low conviction. Softening ISM and payrolls support it. Tight high-yield spreads are the main counterweight. Neither other analyst takes a position on this name, so nothing is opposed here."
+   }
+  ]
+ },
+ "failure": null
+}

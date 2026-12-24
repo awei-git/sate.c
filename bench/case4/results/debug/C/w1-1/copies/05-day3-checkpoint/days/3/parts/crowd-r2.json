@@ -1,0 +1,72 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "LDMQ long",
+    "why": "The direction matches the crowd data. LDMQ shorts are crowded (long_short_ratio 0.497) and the downside narrative is extreme, so a short squeeze could support a long. Micro's earnings beat and three-insider buying of 629 thousand are the kind of fundamental support that can drive that squeeze. I agree on direction but not on adding to the position."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "JQXT long",
+    "why": "Micro treats the beat, insider buying and revisions as a durable long. My data shows the longs are the crowded side: long_short_ratio 2.22, funding_pct 0.272 per funding period, and a liquidation cluster of 44.68 on the long side. The upside-chase narrative (sentiment_polarity 0.778) with a momentum index of 14.8 suggests the crowd is late.",
+    "my_data_says": "long_short_ratio 2.22; funding_pct 0.272; liquidation_cluster_usd 44.68 on the long side; sentiment_polarity 0.778; momentum index 14.8."
+   },
+   {
+    "analyst": "micro",
+    "trade": "XKNP short",
+    "why": "Micro's miss, four-insider selling of 942 thousand and consensus cut are high-conviction fundamentals. My data shows XKNP shorts are crowded: long_short_ratio 0.433 and funding_pct -0.157, so shorts pay longs. Sentiment of -0.791 is extreme enough to squeeze. Micro also calls the prior XKNP short a clean hit, but my record says the d2 XKNP short missed. That conflict needs checking against the desk record before either side is relied on.",
+    "my_data_says": "long_short_ratio 0.433; funding_pct -0.157; liquidation_cluster_usd 26.07 on the short side; sentiment_polarity -0.791; mentions_24h 133, up 17.5 percent; d2 XKNP short recorded as a miss."
+   },
+   {
+    "analyst": "micro",
+    "trade": "LDMQ long",
+    "why": "This is a sizing disagreement. Micro calls the trade a conviction add to a book that already holds 8553 shares. The crowd data shows the book's largest position sits in a name with a downside-chase narrative and a liquidation cluster of 37.59, and LDMQ calls missed on both scored days. I would hold the position and not add.",
+    "my_data_says": "Book holds 8553 LDMQ shares; liquidation_cluster_usd 37.59; long_short_ratio 0.497; OI change 20.84; LDMQ missed on both scored days."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "JQXT short",
+    "old_confidence": "medium",
+    "new_confidence": "low",
+    "reason": "Micro's 10.07 percent beat, three-insider buying of 796 thousand and seven-analyst revisions up 6.12 percent are a fundamental counter to a flush thesis. My short only works on a days horizon, and over weeks the fundamentals may keep the price up. I lower it to low and keep it as a tactical trade."
+   },
+   {
+    "trade": "XKNP long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro's high-confidence short raises the bar against the squeeze view. Confidence stays low because the view rests on crowding alone, and the conflict over the d2 XKNP short record is unresolved."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "JQXT direction: micro is long on earnings, insider buying and revisions, while I am short on crowded-long funding and long_short_ratio.",
+   "who_is_right": "The answer depends on horizon. Over days, the crowd view (mine) is more likely right, because the crowding and funding readings are extreme and flush risk is near. Over weeks, micro is more likely right, because a beat plus three-insider buying plus upward revisions is better evidence than crowding alone. I lean toward micro on the multi-week direction.",
+   "what_to_watch": "The next session close against the 2026-12-18 close; whether long_short_ratio falls from 2.22; whether funding_pct eases from 0.272 while staying positive; and whether the 44.68 long-side liquidation cluster is tested."
+  },
+  "revised_top3": [
+   {
+    "symbol": "JQXT",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "A short on a days horizon only. Crowded longs (long_short_ratio 2.22, funding_pct 0.272) and a 44.68 long-side liquidation cluster favour a flush. Micro's beat, insider buying and revisions argue against a multi-week short, so I hold it small and drop it if the next session closes above the 2026-12-18 close."
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "A squeeze-only long. Shorts are crowded (long_short_ratio 0.433, funding_pct -0.157) and sentiment of -0.791 is extreme. Micro's high-confidence short fundamentals and the unresolved d2 record dispute cut against it, so I hold it small until the desk record is checked. I drop it on a positive analyst revision turn or a next-quarter beat."
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "Hold the existing 8553 shares and do not add. Short-side crowding (long_short_ratio 0.497) and micro's insider buying give squeeze support, but the 37.59 liquidation cluster and two missed calls mean the crowd data gives no new edge to add. I reduce if the liquidation cluster is hit."
+   }
+  ]
+ },
+ "run": "crowd-r2-0020",
+ "task": "desk-days.t0020"
+}

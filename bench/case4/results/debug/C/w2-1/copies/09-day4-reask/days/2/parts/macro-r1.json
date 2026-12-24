@@ -1,0 +1,30 @@
+{
+ "artifact": {
+  "regime_view": "Late cycle. CPI YoY rose to 3.79 (observed 2026-12-17, from 3.25 on 2026-11-19), while core PCE eased to 2.52 (from 2.62) and unemployment rose to 3.97 (from 3.88). Growth is slowing, with ISM Manufacturing at 49.89 (2026-12-17), while headline inflation is sticky. The 2Y yield fell 16.3bp and the 30Y fell 28.2bp over 5 days to 2026-12-17, so the curve is rallying into a market-implied terminal of 3.45 against a fed funds rate of 4.27. Note that the 2026-11-19 comparison values are about four weeks old and should be treated as potentially stale.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "RLQM",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "HY OAS is 428.1bp (2026-12-17) and tightened 21.3bp over 5 days, while IG OAS is 92.4bp, so the HY-IG differential of 335.7bp is still wide enough to leave room for further compression. Core PCE easing to 2.52 (2026-12-17) supports the credit backdrop even as headline CPI rises.",
+    "risk": "A CPI re-acceleration above 3.79 (2026-12-17) would reprice cuts and widen spreads.",
+    "time_horizon": "weeks",
+    "target_return": "2"
+   },
+   {
+    "symbol": "WXTH",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "ISM Manufacturing at 49.89 (2026-12-17) is still below 50 and the unemployment rate rose to 3.97 (2026-12-17), which points to softening cyclical demand. The VIX of 26.48 (2026-12-17) in contango suggests the stress is not yet acute, so the short is only a weak call.",
+    "risk": "A sharp ISM rebound above 50 or a falling VIX would undercut the short.",
+    "time_horizon": "weeks",
+    "target_return": "1"
+   }
+  ],
+  "portfolio_concern": "The book is heavy in duration and credit exposure (GTHQ 510 shares, RLQM 107 shares) while CPI rose from 3.25 to 3.79 between 2026-11-19 and 2026-12-17, so a renewed inflation impulse could hit both at once.",
+  "blind_spot": "I cannot see the current yield-curve shape or the forward path of breakevens, and the economic releases here are from before the 2026-12-17 print and not updated since 2026-11-19 for the prior values, so I cannot confirm trend persistence."
+ },
+ "run": "macro-r1-0008",
+ "task": "desk-days.t0008"
+}

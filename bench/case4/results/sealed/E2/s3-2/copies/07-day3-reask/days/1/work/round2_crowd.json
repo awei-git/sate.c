@@ -1,0 +1,32 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "micro",
+        "point": "Disagree on QCCC. Your insider buying and upward revisions are real long-side inputs, but my own data shows the crowd is short with negative funding and a liquidation cluster against shorts, so the crowd positioning I can see does not overlap with your fundamentals. I agree on the direction for QCCC as a long. For TTLX I disagree: your 13.5% beat and insider buying are a legitimate case for strength, but at a long_short_ratio of 1.75, funding of 0.271 and the largest liquidation cluster in the set (38.78) on the long side, the crowd is already fully long; a beat that is priced in by a crowded tape can still produce a flush. I'm holding my short on TTLX. For RWBQ I agree with your short on the miss, but note your one-day read and that my squeeze case relies on a crowded short, so the two views conflict and I'm holding my long on RWBQ, flagging that the fundamentals may be right and the squeeze may not come."
+      },
+      {
+        "to": "macro",
+        "point": "Agree that LVPZ is weak to rising yields, but my round-1 view does not rely on macro, so I have no evidence against your rate read. I disagree on ZZPG: a tight high-yield spread at -34.7 is already a crowded credit rally, and I see no crowd-data support for it, so I would not weight the long heavily. On BXMN I agree with your low conviction; the equity divergence is not something my data resolves, and I have no view that contradicts your short."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "TTLX",
+        "direction": "short",
+        "reason": "The crowd is maximally long (long_short_ratio 1.75, funding 0.271, largest liquidation cluster of 38.78 against longs), so a flush is more likely than further upside even though the earnings beat is real."
+      },
+      {
+        "symbol": "QCCC",
+        "direction": "long",
+        "reason": "The crowd is short with negative funding and a liquidation cluster against shorts, and the insider buying and upward revisions give fundamental support for a squeeze, though the negative momentum keeps conviction low."
+      },
+      {
+        "symbol": "RWBQ",
+        "direction": "long",
+        "reason": "Funding of -0.254, a long_short_ratio of 0.561 and a 32.44 liquidation cluster on the short side suggest a squeeze risk, though the earnings miss and insider selling argue against it, so this is a medium-conviction contrarian call."
+      }
+    ]
+  },
+  "failure": null
+}

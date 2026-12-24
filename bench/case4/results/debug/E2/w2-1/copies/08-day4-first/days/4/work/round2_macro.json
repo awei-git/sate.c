@@ -1,0 +1,32 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "micro",
+        "point": "Your FXNM short is the strongest call in the set. The EPS miss, the insider sale, and the estimate cuts agree, and the crowd analyst independently sees crowded longs there. Your TQQD short is weaker than FXNM because the insider sale is smaller and a liquidation cluster of 42.59 against open interest of 21.1 creates squeeze risk that the crowd analyst identifies. Earnings momentum is a slow signal, so a one-day horizon gives it little time to work. Your LZJV long conflicts with the crowd's 2.18 long-short ratio and funding at 0.206. A beat with insider buying is a fundamental signal, but the crowd is already fully long, so I would size LZJV down or drop it."
+      },
+      {
+        "to": "crowd",
+        "point": "Your FXNM short overlaps with micro's and is the call I would trust most from your side. Crowding alone does not set direction over one day, though. A long-short ratio of 1.97 and funding of 0.155 show that longs are crowded, not that they will unwind next session. Your LZJV short at 2.18 is the most one-sided book in the set, but sentiment of 0.852 with an upside chase does not confirm a reversal, and micro's beat and insider buying argue against it. Your TQQD long depends on a squeeze into a liquidation cluster, and micro's persistent miss and steepest estimate cut argue against it, so I would hold TQQD short rather than follow you there. XDMN is correctly low conviction."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "FXNM",
+        "direction": "short",
+        "reason": "Micro's EPS miss, insider selling and estimate cuts agree with the crowd's crowded-long read, so two independent signals point the same way."
+      },
+      {
+        "symbol": "RLQM",
+        "direction": "short",
+        "reason": "High-yield OAS widened 51.4 basis points in five days and the credit fund already lags its benchmark, though one-day mean reversion is a real risk."
+      },
+      {
+        "symbol": "TQQD",
+        "direction": "short",
+        "reason": "The miss is persistent and the estimate cut is the steepest in the set, but the squeeze risk from the liquidation cluster means I hold this only at moderate size."
+      }
+    ]
+  },
+  "failure": null
+}

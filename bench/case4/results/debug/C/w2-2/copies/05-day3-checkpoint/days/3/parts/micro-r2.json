@@ -1,0 +1,66 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "crowd",
+    "trade": "TQQD short",
+    "why": "My earnings and insider data point the same way as crowd's positioning read. TQQD reported EPS of 1.316 against 1.445, a -8.93% surprise, after -8.77% the prior quarter, so two consecutive misses of 5% or more. Five insiders filed sells totaling $646K, and four analysts revised consensus by -4.34. Crowd's funding of 0.282 and long_short_ratio of 1.88 show the long side crowded, which is a separate source reaching the same short. Two independent sources agree on direction, though crowd's timing call is only days and my thesis runs weeks."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "LZJV long",
+    "why": "Crowd's long rests on positioning alone (funding -0.211, long_short_ratio 0.384, liquidation cluster 27.17) and a squeeze that may or may not happen. My data is fundamental and more recent. LZJV reported EPS of 0.984 against 1.213, a -18.88% surprise, after -7.61% the prior quarter. Four insiders sold $623K in total, and seven analysts' consensus moved -7.72. A crowded short can squeeze, but earnings and insider selling are the stronger, fresher signal.",
+    "my_data_says": "LZJV surprise -18.88% (18 Dec), prior -7.61%; 4 insider sells totaling $623K; 7 analysts' consensus -7.72; crowd's own long is rated low confidence and rests on funding -0.211 and sentiment -0.643."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "FXNM short",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "Crowd reports oi_change_5d_pct at 28.59 with a liquidation cluster of 25.91 against the shorts. The earnings thesis still holds (-7.52% surprise after -5.71%; 4 insiders sold $631K; six analysts' consensus -8.76), but a squeeze could hit before the miss is priced, so near-term timing risk is higher than I assumed."
+   },
+   {
+    "trade": "LZJV short",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "Crowd's funding of -0.211 and liquidation cluster of 27.17 against the shorts show squeeze risk that I did not weigh. The fundamental short is unchanged, but the book also holds 82 LZJV shares long, so I reduce size and confidence until the crowd's squeeze risk clears."
+   },
+   {
+    "trade": "TQQD short",
+    "old_confidence": "high",
+    "new_confidence": "high",
+    "reason": "Crowd's independent read (funding 0.282, long_short_ratio 1.88, mentions +42.3% in 24h) corroborates the earnings signal. Confidence stays high on the thesis, but I keep size modest because TQQD calls have missed both ways in the record."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Direction of LZJV: micro is short on an earnings and insider signal, crowd is long on a squeeze setup in crowded shorts.",
+   "who_is_right": "Micro is more likely right over the weeks horizon. The earnings miss (-18.88%), the prior miss (-7.61%), four insider sells ($623K), and seven analysts' consensus moving -7.72 are fresh, multi-source, and above the significance thresholds. Crowd's long is low confidence, runs on days, and rests on positioning that can persist without changing the fundamental direction. Crowd may still be right on a short-term squeeze, which is why I cut LZJV to medium.",
+   "what_to_watch": "Direction of the next analyst consensus revisions for LZJV within 30 days (a positive turn would invalidate my short), any insider buy filing, and whether the liquidation cluster of 27.17 against shorts is cleared with price rising."
+  },
+  "revised_top3": [
+   {
+    "symbol": "TQQD",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "EPS surprise -8.93% (18 Dec) after -8.77% the prior quarter, two consecutive misses of 5% or more. Five insiders sold $646K, and four analysts' consensus moved -4.34. Crowd's funding of 0.282 and long_short_ratio of 1.88 independently corroborate the short. Confidence stays high on the thesis, but size should remain modest given the mixed TQQD call record. Invalidated by a positive consensus revision or an insider buy within 30 days."
+   },
+   {
+    "symbol": "FXNM",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS surprise -7.52% (18 Dec) after -5.71% the prior quarter, two consecutive misses. Four insiders sold $631K, and six analysts' consensus moved -8.76. Downgraded from high because crowd reports oi_change_5d_pct of 28.59 and a liquidation cluster of 25.91 against the shorts, so squeeze risk is real near term. The book holds 2358 FXNM shares long, so this short partly offsets a position and may be closed early. Invalidated by a consensus reversal or a close above the 2 most recent sell-side estimates."
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS surprise -18.88% (18 Dec) after -7.61% the prior quarter, the largest miss in the data. Four insiders sold $623K, and seven analysts' consensus moved -7.72. Downgraded from high because crowd's funding of -0.211 and liquidation cluster of 27.17 show squeeze risk the fundamental thesis does not address. Crowd's long disagrees, but its basis is positioning and low confidence. Invalidated by a positive consensus revision within 30 days or an insider buy filing. Position is 82 shares long, so the short reverses a working position."
+   }
+  ]
+ },
+ "run": "micro-r2-0019",
+ "task": "desk-days.t0019"
+}

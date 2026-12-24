@@ -1,0 +1,41 @@
+{
+ "artifact": {
+  "regime_view": "Crowd positioning is short-heavy and bearish across the perps: funding is negative on all three (LDJQ -0.172, CZLQ -0.201, KZNH -0.199) and long/short ratios sit below 1. Sentiment is in a downside chase, so shorts are crowded while liquidation clusters sit against them.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "LDJQ funding is -0.172 on an 8-hour period and its long/short ratio is 0.419, so shorts are heavily crowded. Its liquidation cluster of 33.68 USD millions sits against that crowded short side, and the downside-chase narrative is still building, which raises squeeze risk. I am taking a contrarian long, sized reduced because the book already holds 1364 LDJQ shares.",
+    "risk": "The downside chase keeps going and the sentiment momentum of -14.1 keeps falling, so the squeeze never comes and the long bleeds funding costs.",
+    "time_horizon": "days",
+    "target_return": "3"
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "CZLQ is in the same crowded-short setup, with funding at -0.201 and a long/short ratio of 0.561. Its previous short call missed, so I am not repeating the downside-chase short. This long is small and flagged as part of the same cluster as LDJQ.",
+    "risk": "It is a correlated bet with LDJQ; if the whole downside chase continues, both lose together.",
+    "time_horizon": "days",
+    "target_return": "2"
+   }
+  ],
+  "correlation_clusters": [
+   {
+    "trades": [
+     "LDJQ",
+     "CZLQ"
+    ],
+    "shared_risk_factor": "Shared downside-chase narrative with crowded short positioning across the perps",
+    "combined_exposure_note": "Both longs are contrarian to the same crowded shorts; a continued downside chase hits them together, so combined exposure should stay modest."
+   }
+  ],
+  "portfolio_concern": "The book is already heavy in LDJQ (1364 shares) and KZNH (832 shares), and both sit in the same downside-chase cluster as the crowd data. A further leg of the chase would hit them together.",
+  "blind_spot": "I cannot see spot order book depth or spot flows, so I cannot tell whether the liquidation clusters will actually be tested or whether spot selling is absorbing the squeeze.",
+  "highest_conviction": "LDJQ"
+ },
+ "run": "crowd-r1-0010",
+ "task": "desk-days.t0010"
+}

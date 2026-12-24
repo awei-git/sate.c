@@ -1,0 +1,82 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "KZNH long",
+    "why": "Crowd data shows KZNH is the most crowded long in the set (long_short_ratio 2.76, funding 0.186 per 8h, OI up 23.95% over 5 days). That makes the micro long a crowded-chase risk, but the micro earnings beat (12.89%) and insider buying (712k USD) are fundamental signals the crowd data does not contradict. I agree on the direction of the earnings signal but not on sizing: the crowd positioning argues for reduced exposure rather than adding to the existing 1188-share position."
+   },
+   {
+    "analyst": "macro",
+    "trade": "DGQJ short",
+    "why": "Crowd data does not measure credit spreads directly, but the widening HY OAS (+33.4bp over five days) is consistent with the liquidation-cascade risk I see in the leveraged long names. Credit stress and crypto deleveraging tend to move together in risk-off regimes, so the macro short on DGQJ is compatible with my crowd view."
+   },
+   {
+    "analyst": "macro",
+    "trade": "WFSX short",
+    "why": "Crowd data does not cover equity sector funds, so I have no direct evidence on WFSX. I only note that the macro thesis is low-confidence (its own call) and that a risk-off shift would likely pressure the same leveraged names I am bearish on. I agree with the direction only weakly."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "LDJQ long",
+    "why": "Micro rates LDJQ high-confidence long on an earnings beat and insider buying. My crowd data shows LDJQ with funding 0.187 per 8h, long_short_ratio 1.72, OI up 17.93% over 5 days, and a liquidation cluster of 50.2 USD millions against 57.1 USD millions of OI. A crowded long with that much liquidation exposure is vulnerable regardless of the fundamental beat.",
+    "my_data_says": "funding 0.187 per 8h; long_short_ratio 1.72; OI +17.93% over 5 days; liquidation cluster 50.2 USD millions vs OI base 57.1 USD millions; mentions_change_24h_pct 23.7"
+   },
+   {
+    "analyst": "micro",
+    "trade": "KZNH long",
+    "why": "Micro rates KZNH high-confidence long, but KZNH is the most crowded perp in the set. Its analyst count is only 4 and its positioning is stretched, so the risk is a flush against the crowd even if the earnings signal holds.",
+    "my_data_says": "long_short_ratio 2.76; funding 0.186 per 8h; OI +23.95% over 5 days; liquidation cluster 44.36 USD millions; sentiment polarity 0.597"
+   },
+   {
+    "analyst": "macro",
+    "trade": "XMDW short",
+    "why": "Macro's duration short is based on rising yields and hot CPI. My crowd data has no rates view, but the sentiment and funding picture across the book shows risk appetite that is being fed by momentum, which could continue regardless of duration. I disagree only on sizing: the thesis is reasonable but I would not add to a held position on crowd-independent grounds.",
+    "my_data_says": "No direct rates data in crowd feed; crowd sentiment on the perps shows continued momentum chasing (mentions up 37.4% on KZNH)"
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "KZNH short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Micro's earnings beat and insider buying are a real counterforce to the crowd short, but they do not invalidate the crowding signal. Confidence holds at medium; the risk is a momentum squeeze, so the short should be sized small."
+   },
+   {
+    "trade": "LDJQ short",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro's high-confidence earnings and insider signal is strong, which argues against a full short. I keep low confidence and treat this as a cautious trim of the existing long rather than a reversal bet."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether LDJQ and KZNH longs (micro) are supported by earnings and insider signals or are vulnerable to a crowded-long liquidation cascade (crowd)",
+   "who_is_right": "Micro is right that the earnings beats and insider buying are real and current, and those signals should not be dismissed. Crowd is right that the leveraged positioning on the same names creates liquidation risk that the fundamental signal does not address. Both are likely true at once: the trade may be right on fundamentals and still suffer a short-term flush. Crowd is more likely right about timing risk over the next days; micro is more likely right about the multi-week direction.",
+   "what_to_watch": "Whether funding on LDJQ and KZNH normalizes below about 0.1 per 8h and whether OI falls while price holds. A liquidation cluster being tested on the next move would confirm the crowd view; price holding above the 2026-12-17 earnings-day level with falling OI would favor micro."
+  },
+  "revised_top3": [
+   {
+    "symbol": "KZNH",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Most crowded perp in the set (long_short_ratio 2.76, funding 0.186 per 8h, OI +23.95% over 5 days) with a 44.36 USD millions liquidation cluster. Micro's earnings beat and insider buying argue against a full short, so size small and treat as a flush-risk hedge against the held 1188-share long."
+   },
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Crowded long with funding 0.187 per 8h, long_short_ratio 1.72, OI +17.93% over 5 days, and 50.2 USD millions of liquidation exposure against 57.1 USD millions OI. Micro's earnings and insider case is strong, so this is a cautious trim of the 1364-share long, not a reversal bet."
+   },
+   {
+    "symbol": "XMDW",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Macro's duration short is reasonable on hot CPI and rising 30Y yields, but crowd data gives no rates signal. I hold low confidence on XMDW and do not add to the existing held position on crowd-independent grounds."
+   }
+  ]
+ },
+ "run": "crowd-r2-0020",
+ "task": "desk-days.t0020"
+}

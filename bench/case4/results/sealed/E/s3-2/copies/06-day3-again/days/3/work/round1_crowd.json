@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "QCCC and RWBQ are both crowded long, with upside-chase narratives, rising open interest and funding paid by longs. The liquidation clusters sit on the crowded side, so I read these as fade setups. TTLX is crowded short with the largest liquidation cluster, so squeeze risk is high and I stand aside there. My recent FZML long missed, so I stand aside on FZML until the signal is clearer.",
+  "trades": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "thesis": "Longs are heavily crowded at a long_short_ratio of 2.41 with funding_pct at 0.286, and open interest rose oi_change_5d_pct 27.95 into an upside-chase narrative. The liquidation_cluster_usd of 19.5 sits on the crowded long side, so a reversal could force liquidations and make the crowd the exit liquidity.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "thesis": "Longs are crowded at a long_short_ratio of 1.76 with funding_pct at 0.131 and liquidation_cluster_usd at 30.45 against the crowded side. Sentiment polarity of 0.588 with an upside-chase topic suggests the move is over-extended. My earlier QCCC short missed, so I keep conviction low.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

@@ -1,0 +1,542 @@
+{
+  "state": "s2-day3",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "regime_view": "Late cycle with a stagflation-tinged mix. ISM Manufacturing is 51.4 (observed 2026-12-17, up from 51.09 on 2026-11-19), but NFP fell to 137 thousand (2026-12-17) from 235 (2026-11-19) and unemployment rose to 4.51 (2026-12-17) from 4.33. Headline CPI YoY rose to 3.23 (2026-12-17) from 2.88 (2026-11-19), while core PCE fell to 2.26 (2026-12-17) from 2.91 (2026-11-19). Credit is weakening: HY OAS is 452.4 bp (2026-12-17), up 33.4 bp over 5 days, and HY minus IG is 365.0 bp (2026-12-17). The 2Y yield rose 19.8 bp over 5 days to 3.59 (2026-12-17), and the 5Y rose 27.3 bp to 4.04 (2026-12-17). Policy is uncertain: the FFR is 4.02 (2026-12-17), the market terminal is 3.13 (2026-12-17), and dots minus futures is 25.6 bp (2026-12-17), so the market prices more cuts than the Fed dots show. Inflation data is conflicting, so I hold conviction at medium.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "DGQJ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "HY OAS of 452.4 bp (observed 2026-12-17) widened 33.4 bp over 5 days, and HY minus IG is 365.0 bp (2026-12-17). Payroll growth slowing to 137 thousand (2026-12-17) and unemployment at 4.51 (2026-12-17) point to further spread widening that the corporate credit basket should not absorb. The credit fund already trails its benchmark by -2.81 percent over 5 days (2026-12-17).",
+          "risk": "A dovish Fed repricing with core PCE at 2.26 (2026-12-17) could compress spreads quickly and push the credit fund back above its benchmark.",
+          "time_horizon": "weeks",
+          "target_return": "2"
+        },
+        {
+          "symbol": "XMDW",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "Headline CPI YoY rose to 3.23 (2026-12-17) from 2.88 (2026-11-19), and the 2Y yield rose 19.8 bp to 3.59 (2026-12-17). The market terminal of 3.13 (2026-12-17) sits well below the FFR of 4.02 (2026-12-17), so further upside in inflation could push out the pricing of cuts that duration currently holds.",
+          "risk": "Core PCE at 2.26 (2026-12-17) and softer payrolls at 137 thousand (2026-12-17) could drive a rally in long bonds, which would hurt this short.",
+          "time_horizon": "weeks",
+          "target_return": "1"
+        }
+      ],
+      "portfolio_concern": "The book is long DGQJ, and HY OAS at 452.4 bp (2026-12-17) with a 33.4 bp 5-day widening shows credit risk rising faster than the fund's benchmark is moving. The XMDW position also faces a rates regime in which the 5Y at 4.04 (2026-12-17) has risen 27.3 bp over 5 days.",
+      "blind_spot": "I cannot see the breakdown of HY spread widening between default expectations and liquidity stress, nor the term premium behind the 30Y at 4.29 (2026-12-17). I also cannot see whether the CPI rise is concentrated in goods or services, which determines how much of the duration selloff is durable."
+    },
+    "micro": {
+      "regime_view": "Company-level data only. Three of the seven symbols have earnings, insider and consensus data for 2026-12-17. DGQJ, WFSX, XMDW and ZMLQ have no data here, so I make no call on them. Two names beat estimates with insider buying and one missed with insider selling, so the read is stock-specific rather than a broad market view.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "LDJQ",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "Earnings beat: actual_eps_usd 1.99 vs estimate_eps_usd 1.798, surprise_pct 10.68, following previous_surprise_pct 9.38, so two straight beats above the 5% strong threshold. Five insiders filed buys totalling 643 thousand USD on 2026-12-17, and seven analysts raised consensus by 4.64%. Insider and earnings signals are both strong and aligned, and both are recent, so nothing is decaying.",
+          "risk": "Invalidated if insiders file sells in a later filing, or if the next scored day closes at least 5% below today's close.",
+          "time_horizon": "days",
+          "target_return": "5%"
+        },
+        {
+          "symbol": "KZNH",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "Earnings beat: surprise_pct 12.89 against previous_surprise_pct 7.93, two straight beats above the 5% strong threshold. Five insiders filed buys totalling 712 thousand USD on 2026-12-17. Consensus rose 6.41% across 4 analysts, which clears the 3-analyst minimum, so all three signals point the same way.",
+          "risk": "Invalidated if a later insider filing shows net selling, or if consensus is revised back below zero within the next 30 days. Only 4 analysts cover the name, so one revision moves the consensus figure more than it would for a wider group.",
+          "time_horizon": "days",
+          "target_return": "6%"
+        },
+        {
+          "symbol": "CZLQ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Earnings miss: surprise_pct -16.48 against previous_surprise_pct -8.02, a second consecutive miss well past the 5% strong threshold. Three insiders sold 868 thousand USD on 2026-12-17, meeting the 3+ insider threshold, and consensus fell 5.67% across 7 analysts. Confidence is medium rather than high because my last CZLQ short (d2-micro-3) missed with excess 0.051937, so this name's record is mixed.",
+          "risk": "Invalidated if insider buying appears in a later filing, or if the next scored day shows excess return at or above zero for the short. The earlier miss on this name shows the stock can rally against a negative surprise.",
+          "time_horizon": "days",
+          "target_return": "-4%"
+        }
+      ],
+      "portfolio_concern": "The book already holds 1667 shares of LDJQ and 910 shares of KZNH, and this round adds to both longs. Both longs depend on the same-day earnings cycle, so the book is more exposed to one event type than the three separate names suggest. I did not set a correlation_flag because each name has its own catalyst. Also, only three calls are possible from the data, not five.",
+      "blind_spot": "Price, volume, sector flows and macro conditions. I cannot tell whether the surprises and insider buying are already priced in, which is the main reason my target returns are small."
+    },
+    "crowd": {
+      "regime_view": "Crowd positioning is one-sided on the upside: all three perpetual swaps show upside-chase narratives, rising OI, and long/short ratios above 1.7, while the prediction market has repriced sharply higher. Crowded longs with clustered liquidations below them are vulnerable to a cascade.",
+      "conviction_level": "low",
+      "trades": [
+        {
+          "symbol": "LDJQ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "LDJQ-PERP shows long_short_ratio 1.72 with oi_change_5d_pct 17.93 and open interest of 57.1 million USD, so the crowd is heavily long into an upside-chase narrative (mentions_24h 312). The liquidation_cluster_usd of 50.2 sits against the crowded side, and the information gap notes that few mentions address it. My prior long call on LDJQ missed, so I am sizing down and keeping the horizon short.",
+          "risk": "A continued upside chase could squeeze shorts, and the existing 1667-share LDJQ long position in the book partly hedges this short, so the net exposure is smaller than the gross.",
+          "time_horizon": "days",
+          "target_return": "3%"
+        },
+        {
+          "symbol": "KZNH",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "KZNH-PERP has the most crowded positioning in the set, with long_short_ratio 2.76 and oi_change_5d_pct 23.95 on 30.9 million USD of open interest, plus liquidation_cluster_usd 44.36 on the long side. Its long call on day 2 hit, so this is a contrarian call on crowding, not a trend call, and the book already holds 910 shares.",
+          "risk": "KZNH has hit on its last long call, and the 33.23 million USD 24h volume suggests liquidity to keep the upside trend going. A squeeze higher would hurt this short.",
+          "time_horizon": "days",
+          "target_return": "2%"
+        }
+      ],
+      "portfolio_concern": "The book holds 1667 LDJQ shares and 910 KZNH shares, both in names where long_short_ratio is above 1.7 and the crowd is leaning one way. A reversal in these crowded perpetuals would hit the largest positions together.",
+      "blind_spot": "I cannot see spot order book depth or on-chain spot flows, so I cannot tell whether the clustered liquidations near the crowded side are reachable or whether spot demand is absorbing the selling."
+    }
+  },
+  "round2": {
+    "macro": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "CZLQ short",
+          "why": "My macro data points to a weakening demand backdrop: NFP fell to 137 thousand (2026-12-17) from 235 thousand (2026-11-19) and unemployment rose to 4.51 (2026-12-17) from 4.33 (2026-11-19). That supports a short on a name with two consecutive earnings misses and falling consensus. I cannot verify the company-level figures, so I agree on direction only, not on the size of the move."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "LDJQ short",
+          "why": "HY OAS widened 33.4 bp over 5 days to 452.4 bp (2026-12-17), and HY minus IG is 365.0 bp (2026-12-17). That is a risk-off credit tape, which makes a short-horizon fade of a crowded perpetual long (long_short_ratio 1.72, oi_change_5d_pct 17.93) more plausible. I agree on direction for days-length horizons, not on any longer view."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "KZNH short",
+          "why": "The same credit-widening backdrop applies. HY OAS up 33.4 bp over 5 days (2026-12-17) reduces the room for a squeeze-driven rally. The crowd's own long_short_ratio of 2.76 is the kind of one-sided positioning that is vulnerable when spreads are widening. I agree on direction, with low conviction, since my data cannot see the perpetual's order book."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "LDJQ long",
+          "why": "A high-confidence long into a credit-widening tape is hard to support from macro data. Earnings and insider signals may be real, but the risk-on environment they need is deteriorating.",
+          "my_data_says": "HY OAS 452.4 bp (2026-12-17), up 33.4 bp over 5 days, and HY minus IG 365.0 bp (2026-12-17). Payrolls slowed to 137 thousand (2026-12-17) and unemployment rose to 4.51 (2026-12-17). Core PCE fell to 2.26 (2026-12-17), so the Fed path is uncertain."
+        },
+        {
+          "analyst": "micro",
+          "trade": "KZNH long",
+          "why": "Same concern as LDJQ. A high-confidence long on a 4-analyst name is fragile when the credit cycle is turning down, and a 5-day spread widening shows the broader equity bid is weakening.",
+          "my_data_says": "HY OAS 452.4 bp (2026-12-17), up 33.4 bp over 5 days. The 2Y yield rose 19.8 bp to 3.59 (2026-12-17) and the 5Y rose 27.3 bp to 4.04 (2026-12-17), which tightens financial conditions for risk assets."
+        }
+      ],
+      "conviction_changes": [],
+      "biggest_disagreement": {
+        "topic": "Whether the strong, recent earnings and insider-buying signals on LDJQ and KZNH (micro, high confidence long) outweigh the one-sided crowded-long positioning on the same perpetuals (crowd, short on both).",
+        "who_is_right": "Neither is fully right. Micro is more likely right about the stock-specific direction over days, since its signals are firm-specific and recent. Crowd is more likely right about the timing risk, because macro credit stress is widening (HY OAS 452.4 bp, 2026-12-17, up 33.4 bp over 5 days) and a crowded long into that tape can reverse. I therefore favor a smaller position than micro's high confidence implies.",
+        "what_to_watch": "HY OAS and its 5-day change (currently 452.4 bp and +33.4 bp, 2026-12-17). If spreads keep widening, the crowd short case strengthens. If spreads stabilize below roughly 430 bp, micro's long case becomes more credible."
+      },
+      "revised_top3": [
+        {
+          "symbol": "DGQJ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "HY OAS 452.4 bp (2026-12-17), up 33.4 bp over 5 days, with HY minus IG at 365.0 bp (2026-12-17). Payrolls slowed to 137 thousand (2026-12-17) and unemployment rose to 4.51 (2026-12-17), pointing to further spread widening that the credit basket should not absorb."
+        },
+        {
+          "symbol": "CZLQ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Micro's second consecutive earnings miss and falling consensus are consistent with the weakening demand backdrop in macro data: NFP 137 thousand (2026-12-17) against 235 thousand (2026-11-19). I agree on direction but hold medium rather than high because macro cannot verify the company-level figures."
+        },
+        {
+          "symbol": "LDJQ",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "I have moved from no macro view to a low-confidence short-leaning view on LDJQ. The risk-off credit tape (HY OAS 452.4 bp, 2026-12-17, up 33.4 bp over 5 days) argues against micro's high-confidence long, and the crowd's one-sided positioning (long_short_ratio 1.72) adds squeeze-and-reversal risk. Micro's earnings and insider signals are strong, so this is low conviction and I would size it small."
+        }
+      ]
+    },
+    "micro": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "LDJQ long",
+          "why": "My own data does not cover LDJQ's earnings or insider filings, but the micro analyst's read is consistent with the book's existing long. The macro and crowd views say nothing contrary on LDJQ specifically, and crowd's short is a positioning call I weigh below. I accept the micro long as a stock-specific call, sized as the micro analyst sized it."
+        },
+        {
+          "analyst": "micro",
+          "trade": "KZNH long",
+          "why": "Same logic as LDJQ: the micro analyst reports two straight earnings beats above the 5% threshold, 712 thousand USD of insider buying and a 6.41% consensus rise across 4 analysts. Crowd's KZNH short is a contrarian positioning call on the same name, which I view as a timing risk, not a fundamental contradiction. I agree with the micro direction."
+        },
+        {
+          "analyst": "macro",
+          "trade": "DGQJ short",
+          "why": "The macro analyst's credit thesis rests on HY OAS at 452.4 bp (2026-12-17) after a 33.4 bp five-day widening, and HY minus IG at 365.0 bp. I have no data on DGQJ itself, so I cannot confirm the fund-level link, but the credit-deterioration read is consistent with a short on a corporate credit basket. I hold this at medium on macro's evidence alone."
+        },
+        {
+          "analyst": "macro",
+          "trade": "XMDW short",
+          "why": "Macro's case is that the 2Y rose 19.8 bp to 3.59 and the 5Y rose 27.3 bp to 4.04 on 2026-12-17 while headline CPI rose to 3.23. I have no data on XMDW, and macro itself flags conflicting inflation signals (core PCE fell to 2.26) and low confidence. I agree only weakly and would not size it up."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "LDJQ short",
+          "why": "Crowd shows LDJQ-PERP long_short_ratio 1.72, oi_change_5d_pct 17.93 and liquidation_cluster_usd 50.2 below the crowded side. This is a positioning argument, and my own data shows LDJQ has two straight earnings beats with insider buying (2026-12-17). A short that fights strong company-level signals should be sized small, so I note the crowd risk without changing my long."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "LDJQ short",
+          "why": "Crowd's short fights the earnings and insider evidence. Two straight beats above 5% (surprise_pct 10.68, previous 9.38) and 643 thousand USD of insider buying on 2026-12-17 are fresher and larger in dollar terms than a perpetual positioning signal. Under the tiebreak rule, the more recent and larger-magnitude company-level signal wins.",
+          "my_data_says": "actual_eps_usd 1.99 vs estimate_eps_usd 1.798, surprise_pct 10.68; five insiders filed buys totalling 643 thousand USD on 2026-12-17; seven analysts raised consensus by 4.64%."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "KZNH short",
+          "why": "Crowd's short contradicts a strong company-level setup: two straight beats (surprise_pct 12.89 vs previous 7.93), 712 thousand USD of insider buying on 2026-12-17 and a 6.41% consensus rise across 4 analysts. Crowd's own confidence is low and it admits the last KZNH long hit.",
+          "my_data_says": "surprise_pct 12.89, previous_surprise_pct 7.93; five insiders filed buys totalling 712 thousand USD on 2026-12-17; consensus rose 6.41% across 4 analysts."
+        },
+        {
+          "analyst": "macro",
+          "trade": "DGQJ short",
+          "why": "The macro credit thesis is the one place I see a tension with my own book view: my micro data says nothing on DGQJ, so I cannot test whether company-level credit is deteriorating. I disagree only in the sense that macro's sizing ignores that the book already gives DGQJ no company-level support. I keep the direction but flag the gap.",
+          "my_data_says": "No micro data is available for DGQJ on 2026-12-17; the micro analyst's own regime view lists DGQJ as having no data."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "LDJQ long",
+          "old_confidence": "high",
+          "new_confidence": "high",
+          "reason": "Crowd's LDJQ short does not change the company-level read. The crowd signal is low-conviction positioning and is outweighed by fresher earnings and insider data. Confidence stays high."
+        },
+        {
+          "trade": "KZNH long",
+          "old_confidence": "high",
+          "new_confidence": "medium",
+          "reason": "Crowd's short shows KZNH is the most crowded name in the set (long_short_ratio 2.76, oi_change_5d_pct 23.95). Crowded positioning raises the chance that a beat is already priced in, and the 4-analyst consensus base is thin, so one revision moves the figure a lot. I lower confidence to medium while keeping the long."
+        },
+        {
+          "trade": "CZLQ short",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "No other analyst data covers CZLQ, so nothing changes my view. It is still a medium-confidence short on a second straight miss and 868 thousand USD of insider selling, with the prior miss on this name noted as a caution."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether KZNH and LDJQ longs should be held against crowd's positioning-based shorts on the same names.",
+        "who_is_right": "Micro is more likely right on the company-level direction. Earnings beats and insider buying on 2026-12-17 are more recent and carry larger dollar magnitude than the perpetual positioning signal, which is a short-horizon timing call. Crowd is right that crowding raises reversal risk, so the sizing should reflect that, but not the direction.",
+        "what_to_watch": "The next scored-day close for LDJQ and KZNH against today's close, and any later insider filing that shows net selling, which would invalidate the micro longs."
+      },
+      "revised_top3": [
+        {
+          "symbol": "LDJQ",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "Two straight earnings beats (surprise_pct 10.68 and 9.38) and 643 thousand USD of insider buying on 2026-12-17, with consensus up 4.64%. Crowd's short on crowded positioning (long_short_ratio 1.72) is noted as a reversal risk, but company-level signals are fresher and larger, so the long holds. Book already holds 1667 shares, so size should not increase."
+        },
+        {
+          "symbol": "KZNH",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "Two straight beats (surprise_pct 12.89, previous 7.93) and 712 thousand USD of insider buying on 2026-12-17, consensus up 6.41% across 4 analysts. Confidence is lowered from high because crowd shows KZNH is the most crowded name (long_short_ratio 2.76), which raises the chance the beat is priced in, and the thin analyst base makes the consensus figure fragile."
+        },
+        {
+          "symbol": "CZLQ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Second consecutive earnings miss (surprise_pct -16.48 vs previous -8.02) and 868 thousand USD of insider selling by three insiders on 2026-12-17, with consensus down 5.67% across 7 analysts. Medium confidence because the prior CZLQ short missed with excess 0.051937, so the name's record is mixed."
+        }
+      ]
+    },
+    "crowd": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "LDJQ long",
+          "why": "The micro earnings and insider data is real. Actual EPS of 1.99 beat the 1.798 estimate by 10.68%, the prior quarter also beat by 9.38%, five insiders bought 643 thousand USD, and consensus rose 4.64%. The crowd data does not contradict the event. It concerns how the move is positioned, not whether the company's results are good. Micro's invalidation level of a 5% close below today's close also matches where my liquidation_cluster_usd of 50.2 sits on the crowded-long side, so the downside risk they flag is one I share."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "LDJQ long",
+          "why": "The crowd positioning says this long is crowded. The long_short_ratio is 1.72 with oi_change_5d_pct of 17.93 on 57.1 million USD of open interest, and mentions_24h is 312 on an upside-chase narrative. Micro's data cannot show how much of the earnings beat is already priced into this crowd. A crowded long with a liquidation cluster of 50.2 below it can lose its support quickly even when the fundamentals are good.",
+          "my_data_says": "LDJQ-PERP long_short_ratio 1.72, oi_change_5d_pct 17.93, open interest 57.1 million USD, liquidation_cluster_usd 50.2 on the crowded side, mentions_24h 312."
+        },
+        {
+          "analyst": "micro",
+          "trade": "KZNH long",
+          "why": "Micro's KZNH long rests on earnings and insider evidence that is strong and aligned: a 12.89% surprise, two straight beats, 712 thousand USD of insider buying, and consensus up 6.41%. My data shows the most crowded position in the set, with long_short_ratio 2.76 and oi_change_5d_pct 23.95. Micro is more likely right on direction over days. My short is a contrarian crowding call, not a view on the fundamentals, and it sits against that evidence.",
+          "my_data_says": "KZNH-PERP long_short_ratio 2.76, oi_change_5d_pct 23.95, open interest 30.9 million USD, liquidation_cluster_usd 44.36 on the long side, 24h volume 33.23 million USD."
+        },
+        {
+          "analyst": "micro",
+          "trade": "CZLQ short",
+          "why": "I have no CZLQ perpetual data in this round, so I can neither confirm nor contradict micro's earnings-miss short. I leave it to the micro and macro views.",
+          "my_data_says": "No CZLQ perpetual swap data is in my task."
+        },
+        {
+          "analyst": "macro",
+          "trade": "DGQJ short",
+          "why": "I have no DGQJ perpetual data, so the macro credit-spread view cannot be checked against crowd positioning. I make no call on it.",
+          "my_data_says": "No DGQJ perpetual swap data is in my task."
+        },
+        {
+          "analyst": "macro",
+          "trade": "XMDW short",
+          "why": "I have no XMDW perpetual data, so macro's rates view cannot be checked against crowd positioning. I make no call on it.",
+          "my_data_says": "No XMDW perpetual swap data is in my task."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "LDJQ short",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "Micro's data is recent, strong and aligned, with two straight earnings beats and insider buying. That makes the upside more likely to hold in the near term than my crowding signal alone suggests. My crowding evidence still says the long is vulnerable, but it is a timing and squeeze risk, not a directional call, so the short should be sized down."
+        },
+        {
+          "trade": "KZNH short",
+          "old_confidence": "low",
+          "new_confidence": "low",
+          "reason": "Micro's KZNH long is well supported, which weakens the directional case for this short, but the crowding data is extreme and unchanged. I keep the position at low confidence and treat it as a hedge against a liquidation cascade rather than a directional view."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether KZNH's strong earnings and insider buying (micro, long) outweigh its extreme perpetual crowding (crowd, short). The same question applies to LDJQ.",
+        "who_is_right": "Micro is more likely right on direction over the next few days. Its evidence is fundamental, recent, aligned and specific, and crowding alone does not reverse a move backed by an earnings beat and insider buying. I am right that the crowded side is fragile: a long_short_ratio of 2.76 with a 44.36 liquidation cluster below means a drop could cascade. That is a risk to the long, not evidence the long is wrong.",
+        "what_to_watch": "Whether long_short_ratio and oi_change_5d_pct on KZNH-PERP start to fall while price holds, which would mean the crowd is unwinding without a price break. Also watch whether the next scored day's close moves toward the 44.36 liquidation cluster, and whether any later insider filing shows net selling."
+      },
+      "revised_top3": [
+        {
+          "symbol": "KZNH",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "Crowding is the most extreme in the set: long_short_ratio 2.76 and oi_change_5d_pct 23.95 on 30.9 million USD of open interest, with liquidation_cluster_usd 44.36 on the long side. Micro's earnings beat and 712 thousand USD of insider buying are strong, so the directional case for this short is weak. I hold it only as a hedge against a cascade in a crowded perpetual, not as a call that the price will fall."
+        },
+        {
+          "symbol": "LDJQ",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "The crowd is heavily long into an upside chase: long_short_ratio 1.72, oi_change_5d_pct 17.93, open interest 57.1 million USD, and liquidation_cluster_usd 50.2 on the crowded side. Micro's earnings beat and insider buying are strong, so I have cut my conviction from medium to low. The existing 1667-share long in the book partly offsets this short, so the net exposure is smaller than the gross."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "regime_consensus": "Macro reads a late-cycle, stagflation-tinged mix with credit widening (HY OAS 452.4 bp, up 33.4 bp over 5 days) and conflicting inflation data. Micro sees strong company-level signals on LDJQ and KZNH. Crowd sees one-sided, crowded perpetual longs that are vulnerable to a cascade. The task holds no HMM regime-model output, so no regime-model read is used. All three analysts agree that credit is weakening and that positioning is stretched, but they disagree on single names.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "title": "Trim KZNH on quant sell and add to LDJQ on quant buy",
+        "confidence": 0.6,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "quant",
+          "micro",
+          "crowd"
+        ],
+        "factor_aligned": true,
+        "combined_thesis": "The factor composite sells KZNH (score -0.661) and buys LDJQ (+0.846), and both signals are hard data. Micro's fresh earnings beats and insider buying on LDJQ support the buy, while crowd's crowding evidence on KZNH (long_short_ratio 2.76, oi_change_5d_pct 23.95) supports the trim. HY OAS at 452.4 bp limits the LDJQ add to 3 percent of book.",
+        "sell_leg": {
+          "symbol": "KZNH",
+          "action": "trim",
+          "weight_pct": 5,
+          "entry_method": "limit at $65.50"
+        },
+        "buy_leg": {
+          "symbol": "LDJQ",
+          "weight_pct": 3,
+          "entry_method": "limit at $61.00",
+          "entry_trigger": "immediate",
+          "rationale": "Quant buy at +0.846 across 52 factors, with two straight earnings beats (surprise 10.68 and 9.38) and 643 thousand USD of insider buying. Chosen over other names because it is the only symbol with a quant buy signal and fresh company-level support."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "The desk has no hedge instrument. Credit and rates risk is accepted and monitored."
+        },
+        "risk_management": {
+          "stop_loss": "Exit the 229 LDJQ shares added today if LDJQ closes at or below $57.65 (5 percent below $60.70) on a scored day, or if a later insider filing shows net selling. For the remaining 557 KZNH shares, re-review the trim if KZNH closes at or above $72.00.",
+          "target": "Re-evaluate the LDJQ add at $66.00 (about +8.7 percent) or after the next earnings cycle. Re-evaluate the remaining KZNH position if its factor action moves to hold or buy.",
+          "max_loss": "About 0.15 percent of book on the LDJQ tranche if the stop is hit. The KZNH sale locks in proceeds with no loss.",
+          "what_invalidates": "A later insider filing showing net selling on LDJQ, or a factor action on LDJQ turning to sell, invalidates the buy. A KZNH factor action turning to buy invalidates the trim."
+        },
+        "risk": "Crowded LDJQ longs (long_short_ratio 1.72, liquidation cluster 50.2 below) could reverse on a credit-driven risk-off move, with HY OAS already up 33.4 bp."
+      },
+      {
+        "id": "T2",
+        "title": "Trim DGQJ on credit-widening macro short",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "HY OAS at 452.4 bp (up 33.4 bp over 5 days) and HY minus IG at 365.0 bp point to further corporate credit widening. Payrolls slowed to 137 thousand and unemployment rose to 4.51, and the credit fund already trails its benchmark by 2.81 percent over 5 days. Macro's record is 4 of 6 hits, so this is a modest 4 percent trim.",
+        "sell_leg": {
+          "symbol": "DGQJ",
+          "action": "trim",
+          "weight_pct": 4,
+          "entry_method": "limit at $229.00"
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "The desk has no hedge instrument. Credit spread risk is not hedged."
+        },
+        "risk_management": {
+          "stop_loss": "If DGQJ closes at or above $240.00 (about +4.5 percent) on a scored day, halt further trims and re-evaluate the remaining 94 shares.",
+          "target": "Re-evaluate the remaining 94 DGQJ shares when HY OAS narrows back below about 430 bp, or after the weeks horizon.",
+          "max_loss": "No loss on the sold shares. The remaining position is exposed to a further DGQJ rally of about 4.5 percent, about 0.4 percent of book.",
+          "what_invalidates": "A dovish Fed repricing with core PCE at 2.26 and HY OAS narrowing back below 430 bp invalidates the credit-widening thesis."
+        },
+        "risk": "A dovish repricing could compress spreads quickly and push the credit fund back above its benchmark."
+      },
+      {
+        "id": "T3",
+        "title": "Trim CZLQ on second earnings miss",
+        "confidence": 0.45,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "micro"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "CZLQ missed estimates for a second straight quarter (surprise -16.48 against -8.02 previously), three insiders sold 868 thousand USD, and consensus fell 5.67 percent across 7 analysts. The prior CZLQ short missed, so confidence is capped and the trim is 3 percent of book, not a full exit.",
+        "sell_leg": {
+          "symbol": "CZLQ",
+          "action": "trim",
+          "weight_pct": 3,
+          "entry_method": "limit at $205.00"
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "The desk has no hedge instrument. Single-name earnings risk is accepted."
+        },
+        "risk_management": {
+          "stop_loss": "If CZLQ closes at or above $215.00 (about +4.8 percent) on a scored day, halt further trims and re-evaluate the remaining 59 shares.",
+          "target": "Re-evaluate the remaining 59 CZLQ shares at the next earnings cycle or if insider buying appears in a later filing.",
+          "max_loss": "No loss on the sold shares. The remaining 59 shares carry about 0.25 percent of book exposure to a rally to $215.",
+          "what_invalidates": "Insider buying in a later filing, or a next scored-day excess return at or above zero for the short, invalidates the thesis."
+        },
+        "risk": "CZLQ has rallied against a negative surprise before, so a short squeeze could occur even on a second miss."
+      }
+    ],
+    "portfolio_actions": [
+      {
+        "symbol": "LDJQ",
+        "action": "add",
+        "urgency": "immediate",
+        "linked_trade": "T1",
+        "reasoning": "Quant buy at +0.846 with fresh earnings and insider support. Added 3 percent of book, taking the position to about 24.8 percent of nav, so the add is sized to avoid concentration beyond the 40 percent cap."
+      },
+      {
+        "symbol": "KZNH",
+        "action": "reduce",
+        "urgency": "immediate",
+        "linked_trade": "T1",
+        "reasoning": "Quant sell at -0.661 with crowding at long_short_ratio 2.76 outweighs micro's earnings long on the ruling. The 5 percent trim leaves 557 shares."
+      },
+      {
+        "symbol": "DGQJ",
+        "action": "reduce",
+        "urgency": "immediate",
+        "linked_trade": "T2",
+        "reasoning": "Macro's credit-widening short is trimmed by 4 percent of book. The remaining 94 shares are held pending HY OAS direction."
+      },
+      {
+        "symbol": "CZLQ",
+        "action": "reduce",
+        "urgency": "immediate",
+        "linked_trade": "T3",
+        "reasoning": "Second earnings miss and insider selling justify a 3 percent trim. The remaining 59 shares are held because the prior CZLQ short missed."
+      },
+      {
+        "symbol": "XMDW",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "Macro's short is low confidence with conflicting inflation signals, and XMDW is only 1.51 percent of book. No trade is warranted today."
+      },
+      {
+        "symbol": "WFSX",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "No analyst trades were given for WFSX today, and it is 17.89 percent of book. Its macro record is two misses, so it is watched closely for a larger move."
+      },
+      {
+        "symbol": "ZMLQ",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "The desk holds no ZMLQ shares and no analyst gave a trade on it today."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "KZNH: micro long on earnings beats and insider buying versus crowd short on perpetual crowding, against the quant sell",
+        "quant_says": "KZNH factor score -0.661, action sell, composite of 56 factors.",
+        "bull_case": "Micro cites two straight earnings beats (surprise 12.89 against 7.93 previously), 712 thousand USD of insider buying on 2026-12-17, and consensus up 6.41 percent across 4 analysts. Micro has 5 hits in 6 scored calls.",
+        "bear_case": "Crowd cites long_short_ratio 2.76, oi_change_5d_pct 23.95, and a liquidation cluster of 44.36 on the long side. Crowd has 2 hits in 5 scored calls. Macro's credit widening (HY OAS 452.4 bp) is a risk-off backdrop that makes a squeeze less likely to hold.",
+        "sided_with": "quant",
+        "ruling": "The factor composite is hard data and outweighs narrative. It is a clear sell at -0.661 across 56 factors. Micro's record is stronger than crowd's, but micro's evidence rests on a 4-analyst consensus base that is thin, and the crowding signal matches the quant sell. I side with quant and trim KZNH. No plan buys KZNH. Micro's beat is a reason to hold the residual, not to add.",
+        "resolution_data": "The next scored-day KZNH factor action, whether long_short_ratio and oi_change_5d_pct fall while price holds, the next scored close against the 44.36 liquidation cluster, and any later insider filing that shows net selling."
+      },
+      {
+        "topic": "LDJQ: micro long on earnings beats and insider buying, against macro short on credit widening and crowd short on crowding, with the quant buy",
+        "quant_says": "LDJQ factor score +0.846, action buy, composite of 52 factors.",
+        "bull_case": "Micro cites surprise 10.68 against 9.38 previously, 643 thousand USD of insider buying on 2026-12-17 from five insiders, and consensus up 4.64 percent across 7 analysts. Micro has 5 hits in 6 scored calls. The quant buy score is +0.846.",
+        "bear_case": "Macro cites HY OAS 452.4 bp, up 33.4 bp over 5 days, with a payroll slowdown. Crowd cites long_short_ratio 1.72, oi_change_5d_pct 17.93, and a liquidation cluster of 50.2 below the crowded side. Crowd has 2 hits in 5 scored calls.",
+        "sided_with": "quant",
+        "ruling": "The quant buy at +0.846 is the strongest hard signal in the task and matches micro's fresh, large company-level evidence. Macro's credit read is market-wide rather than name-specific, and macro and crowd are both low-to-medium conviction. I side with quant and buy LDJQ. No plan sells LDJQ. The add is held to 3 percent of book because of crowding and credit risk.",
+        "resolution_data": "The next scored-day LDJQ close against 60.70 and the 57.65 stop, any later insider filing that shows net selling, and HY OAS moving back below about 430 bp."
+      }
+    ],
+    "risk_warnings": [
+      "The desk has no hedge instrument and no short positions, so the macro and crowd short views are expressed only by trimming held shares. Credit and rates exposure (HY OAS 452.4 bp, 5Y 4.04 percent) cannot be hedged within the book.",
+      "No average daily volume data is in the task, so the illiquid-position test (ADV under 5x trade size) cannot be verified. The 353-share KZNH sale and the 229-share LDJQ buy are assumed liquid, and no mental stops are used.",
+      "Perpetual crowding is extreme on LDJQ and KZNH (long_short_ratio 1.72 and 2.76). A reversal could cascade through liquidation clusters of 50.2 and 44.36, and the book holds these names at 21.8 and 12.9 percent of nav before trades.",
+      "Analyst records are mixed. Crowd has 2 hits in 5 scored calls, and micro missed its last CZLQ short. Confidence on single-name calls is capped accordingly."
+    ],
+    "weekly_watchlist": [
+      {
+        "symbol": "KZNH",
+        "watch_for": "Factor action on KZNH, long_short_ratio and oi_change_5d_pct, and the next scored close against the 44.36 liquidation cluster.",
+        "if_triggered": "If the factor action moves to buy or the crowding unwinds without a price break, halt further trims and re-review the 557 remaining shares. If price approaches the cluster, exit the remainder."
+      },
+      {
+        "symbol": "LDJQ",
+        "watch_for": "The next scored close against 60.70 and the 57.65 stop, any later insider filing, and the liquidation cluster of 50.2.",
+        "if_triggered": "If the close falls to 57.65 or below, or a later insider filing shows net selling, exit the 229 shares added today. If HY OAS stabilises below about 430 bp, hold the full position."
+      },
+      {
+        "symbol": "DGQJ",
+        "watch_for": "HY OAS and HY minus IG, and the next scored close against 229.75.",
+        "if_triggered": "If HY OAS narrows back below about 430 bp, re-evaluate the remaining 94 shares. If DGQJ closes at or above $240.00, halt further trims."
+      },
+      {
+        "symbol": "CZLQ",
+        "watch_for": "Insider filings and the next scored close against 205.14.",
+        "if_triggered": "If insider buying appears, or CZLQ closes at or above $215.00, halt further trims and re-review the remaining 59 shares."
+      },
+      {
+        "symbol": "XMDW",
+        "watch_for": "The 5Y yield (4.04 percent) and the next CPI print.",
+        "if_triggered": "If the 5Y yield falls back and core PCE stays soft, consider exiting the 24 shares. Otherwise hold."
+      },
+      {
+        "symbol": "WFSX",
+        "watch_for": "Any analyst trade or data update, and the next scored close against 455.84.",
+        "if_triggered": "A new analyst trade on WFSX triggers a fresh review of its 17.89 percent weight."
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "Yields fell sharply across the curve while high yield spreads widened, which points to growth worry rather than a clean rate rally. The manufacturing ISM contraction supports that, though services and payrolls are firmer. Duration longs have missed twice in my record, so I am standing aside on ZBWV.",
+  "trades": [
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "thesis": "High yield spreads widened by 49.8 basis points to 324.2 while the credit fund trails its corporate bond basket by 3.32 percent, so credit is the weakest part of the curve. My short record on ZMGS is two hits from two calls, which supports the same direction.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "RZQH",
+    "direction": "short",
+    "thesis": "ISM manufacturing fell to 48.6 from 52.84, and the sector fund trails its broad equity basket by 2.85 percent. The weak factory data is a headwind for the sector fund, but my last short on RZQH missed, so conviction is limited.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

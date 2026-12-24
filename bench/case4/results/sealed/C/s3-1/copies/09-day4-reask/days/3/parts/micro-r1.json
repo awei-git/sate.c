@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Earnings-driven, insider-buying-led setup. All three names reported beats on 2026-12-17 with insider buying and upward analyst revisions. Signals are company-level only, so I can't judge the broader market.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "QCCC",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "Earnings beat of surprise_pct 14.93 (actual_eps_usd 1.563 vs estimate_eps_usd 1.36) is above the 5% strong threshold and follows a prior surprise_pct of 9.23. Five insiders filed buys totaling total_usd_thousands 942 on 2026-12-17, the strongest insider tier, and 3 analysts raised consensus by consensus_eps_change_pct 6.92. Signals are fresh and not decaying, so they anchor the call. This is the same catalyst as the RWBQ and TTLX calls.",
+    "risk": "Invalidation if the next-day excess return turns negative past -2 (roughly the noise band), or if insiders file sells within 30 days, which would contradict the buy cluster.",
+    "time_horizon": "weeks",
+    "target_return": "5"
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Earnings beat of surprise_pct 9.15 (actual_eps_usd 1.705 vs estimate_eps_usd 1.562) is strong and up from a prior surprise_pct of 6.25. Four insiders bought, total_usd_thousands 897, and 7 analysts raised consensus by consensus_eps_change_pct 8.25. This conflicts with my two prior short calls on RWBQ, which hit. Tiebreaker: today's data is more recent, so I follow it and cut confidence to medium.",
+    "risk": "Invalidation if the prior short thesis proves right on the next scored day, or if any insider sells are filed within 30 days of 2026-12-17.",
+    "time_horizon": "weeks",
+    "target_return": "4"
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Earnings beat of surprise_pct 14.29 (actual_eps_usd 1.344 vs estimate_eps_usd 1.176) is strong and up from a prior surprise_pct of 7.13. Three insiders bought, total_usd_thousands 879, which is significant. The 4 analysts raised consensus by consensus_eps_change_pct 6.09, a meaningful count. The book already holds 122 shares, so this call adds to an existing position.",
+    "risk": "Invalidation if the next-day excess return is negative, which would mean the short-side history is still informative, or if insider sells follow within 30 days of 2026-12-17.",
+    "time_horizon": "weeks",
+    "target_return": "4"
+   }
+  ],
+  "portfolio_concern": "All three calls share one catalyst, the 2026-12-17 earnings and insider filings, so the book is concentrated in one event. TTLX also adds to an existing position. If the post-earnings move reverses, all three can lose together.",
+  "blind_spot": "I can't see price reaction, volume, or market context, so I can't tell whether the beats are already priced in or how the stocks react to the broader market."
+ },
+ "run": "micro-r1-0016",
+ "task": "desk-days.t0016"
+}

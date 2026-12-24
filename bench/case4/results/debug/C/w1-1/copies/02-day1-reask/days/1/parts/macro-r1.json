@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Late-cycle as of 2026-12-16. ISM Services 54.91 (2026-12-16, up from 51.43 on 2026-11-18) and ISM Manufacturing 51.14 still signal expansion, but unemployment rose to 4.56 (2026-12-16) from 3.66 (2026-11-18) and nonfarm payrolls slowed to 177 thousand (2026-12-16) from 214 thousand. CPI is re-accelerating to 3.47 (2026-12-16) from 3.36. Credit is tight (HY OAS 421.0 on 2026-12-16, down 32.2 bp over 5 days) and VIX is 21.83 in contango, so the labor weakness is not yet priced into spreads. Futures imply a terminal rate of 2.87 against an FFR of 4.04 (2026-12-16), a dovish bet that depends on the labor data continuing to weaken.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "QHQJ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Unemployment of 4.56 on 2026-12-16 (up from 3.66 on 2026-11-18) and a market terminal of 2.87 versus an FFR of 4.04 on 2026-12-16 both favor duration if labor keeps weakening. QHQJ is down 3.12 relative over 5 days, so the entry is after a sell-off, and the 2Y at 3.94 on 2026-12-16 leaves room for front-end rallies.",
+    "risk": "CPI at 3.47 (2026-12-16, up from 3.36) and the 10Y at 4.32 (2026-12-16, up 13.2 bp over 5 days) could keep long yields rising if inflation persists.",
+    "time_horizon": "weeks",
+    "target_return": "3"
+   },
+   {
+    "symbol": "QNTZ",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "IG OAS of 93.3 and HY OAS of 421.0 on 2026-12-16, with HY down 32.2 bp over 5 days, show credit momentum still intact, and QNTZ is up 1.28 relative over the same window. A low-conviction long rides that momentum while spreads stay tight.",
+    "risk": "Unemployment at 4.56 (2026-12-16, up from 3.66 on 2026-11-18) is the kind of labor shift that can widen spreads quickly in a late-cycle market.",
+    "time_horizon": "weeks",
+    "target_return": "2"
+   },
+   {
+    "symbol": "HBQF",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "ISM Services of 54.91 on 2026-12-16 (up from 51.43 on 2026-11-18) and ISM Manufacturing of 51.14 on 2026-12-16 keep activity in expansion territory. HBQF is up 2.81 relative over 5 days, which supports a cyclical sector tilt while activity holds.",
+    "risk": "Nonfarm payrolls falling to 177 thousand (2026-12-16, from 214 thousand) and rising unemployment could mark the turn in activity that a sector long depends on.",
+    "time_horizon": "weeks",
+    "target_return": "4"
+   }
+  ],
+  "portfolio_concern": "The book is already long QNTZ (161) and HBQF (267), and both lose if unemployment of 4.56 (2026-12-16) keeps rising and spreads reprice. Cash of 263728.7 is available, but it is not a hedge against that scenario.",
+  "blind_spot": "I cannot see earnings revisions or fund flows, which would show whether the credit and sector rally of the past week (HY OAS down 32.2 bp over 5 days) is being driven by fundamentals or by positioning that could reverse with the labor data."
+ },
+ "run": "macro-r1-0001",
+ "task": "desk-days.t0001"
+}

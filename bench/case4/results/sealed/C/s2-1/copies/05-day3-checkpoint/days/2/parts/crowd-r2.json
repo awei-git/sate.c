@@ -1,0 +1,92 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "KZNH long",
+    "why": "Micro's earnings beat (+10.24%, second consecutive beat), three insider buys of $969K, and seven analysts raising consensus by +8.69% form a fundamental signal that my crowd data does not contradict. My crowd view is a contrarian timing bet on a short squeeze, and the micro signals give that bet a fundamental floor, so the two views point the same way for different reasons."
+   },
+   {
+    "analyst": "micro",
+    "trade": "LDJQ short",
+    "why": "Two consecutive EPS misses (-8.15%, then -10.64%), three insider sales of $945K, and downward revisions support a fundamental deterioration. That contradicts my crowd long on LDJQ, but I agree the fundamental trend is negative. My long is a squeeze-timing bet, and micro's short is a thesis on the underlying business, so I weight micro's view as the stronger of the two."
+   },
+   {
+    "analyst": "micro",
+    "trade": "CZLQ short",
+    "why": "CZLQ shows persistent misses (-7.56%, then -7.61%), five insiders selling $659K, and analyst cuts of -6.83%. My crowd data already shows a short-leaning market on CZLQ's peers, so the direction is consistent with crowd sentiment even though I have no CZLQ-specific trade."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "KZNH long",
+    "why": "Crowd and micro agree on direction for KZNH. My data shows the most crowded short positioning in the set (long_short_ratio 0.355, open interest up 29.8%), and micro's earnings and insider data suggest the fundamental case for a rebound is stronger than the crowd's short thesis."
+   },
+   {
+    "analyst": "macro",
+    "trade": "WFSX long",
+    "why": "ISM Services at 52.57 and payrolls of 144K are consistent with a growth backdrop. I have no WFSX-specific crowd data, so I cannot confirm the relative strength, but the macro growth signal does not conflict with the crowd's short-leaning positioning in the other names."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "LDJQ short",
+    "why": "Micro is short LDJQ on the earnings miss pattern, but my crowd data shows LDJQ as the most crowded short with a long_short_ratio of 0.419, open interest up 24.52%, and a liquidation cluster of 33.68 on the short side. The fundamental short may be correct, but the crowd is already positioned short, so the squeeze risk is high for a new short entry.",
+    "my_data_says": "long_short_ratio 0.419; open_interest change +24.52% over five days; liquidation_cluster_usd 33.68 on the short side; sentiment_polarity -0.736."
+   },
+   {
+    "analyst": "macro",
+    "trade": "DGQJ long",
+    "why": "Macro's spread-compression thesis depends on HY OAS continuing to fall, but my crowd data shows sentiment deteriorating and a downside-chase narrative across the perpetual swaps. I cannot see DGQJ's credit flows, but the broad crowd sentiment argues against a sustained credit rally.",
+    "my_data_says": "Crowd regime is short across all three perpetual swaps: negative funding, long/short ratios below 1, momentum_5d_index_points -27.8 on KZNH."
+   },
+   {
+    "analyst": "macro",
+    "trade": "XMDW short",
+    "why": "The macro short on XMDW rests on yield pressure, and I agree rates are rising. However, my data shows a crowd that is already short across the set, so a further short on the same risk factor adds crowding rather than new information. I would not size the macro short up.",
+    "my_data_says": "Crowd regime is short-leaning across all three perpetual swaps; funding negative, which means shorts are paid to hold and crowding is elevated."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "KZNH long",
+    "old_confidence": "low",
+    "new_confidence": "medium",
+    "reason": "Micro's earnings beat, insider buying of $969K, and analyst upgrades give a fundamental floor under my contrarian squeeze thesis. The crowd timing risk remains, but the fundamental case is stronger than I assumed."
+   },
+   {
+    "trade": "LDJQ long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro's two consecutive misses and insider selling make the fundamental picture negative. My squeeze thesis is still possible, but the earnings pattern and insider sales weaken the case for a rebound, so I keep confidence low."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "LDJQ direction: fundamental deterioration (micro short) versus crowded-short squeeze (crowd long)",
+   "who_is_right": "Micro is more likely right on direction over weeks. Two consecutive EPS misses, insider selling, and downward revisions are a stronger signal than crowd positioning, which only tells us about timing. My long relies on a squeeze that may not happen; if it does, it would be a short-term bounce that fails to change the fundamental trend.",
+   "what_to_watch": "LDJQ's next earnings release. A third consecutive miss confirms micro; an EPS beat of 2% or more would support the squeeze case, and I would then move toward a long. Also watch whether the short-side liquidation cluster of 33.68 is hit."
+  },
+  "revised_top3": [
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Micro's earnings beat (+10.24%), insider buying of $969K, and analyst upgrades (+8.69%) give a fundamental floor. My crowd data shows the most crowded short in the set (long_short_ratio 0.355, OI up 29.8%), so a squeeze is plausible in the near term, though sentiment is negative and timing is uncertain."
+   },
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Micro's two consecutive EPS misses and insider selling favour a short, but crowd data shows the short side is already crowded (long_short_ratio 0.419, liquidation cluster 33.68). I now lean short on the fundamentals, with the squeeze risk as the main hazard, so I reduce conviction and size down."
+   },
+   {
+    "symbol": "XMDW",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Macro's yield-pressure thesis is consistent with the rise in rates, but the short side is crowded across the set, so an additional short adds crowding risk. I would hold the existing 47-share position rather than add, and treat the XMDW short as a hedge rather than a new directional bet."
+   }
+  ]
+ },
+ "run": "crowd-r2-0013",
+ "task": "desk-days.t0013"
+}

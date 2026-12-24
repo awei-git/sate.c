@@ -1,0 +1,306 @@
+{
+  "state": "w2-day3",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "view": "Yields have risen sharply while high-yield spreads have tightened, a mix of firmer labor data and softer services activity. That points to pressure on duration and support for credit, with the equity signal less clear.",
+      "trades": [
+        {
+          "symbol": "GTHQ",
+          "direction": "short",
+          "thesis": "The 10-year yield rose to 4.51 with a 29.6 bp change over the period, and GTHQ trails its government bond basket by -1.41 percent over the same window, so duration is losing ground as yields climb.",
+          "conviction": "medium"
+        },
+        {
+          "symbol": "RLQM",
+          "direction": "long",
+          "thesis": "High-yield OAS fell 52.3 bp and investment-grade OAS sits at 104.8 bp, so spreads are tightening, and RLQM has beaten its corporate bond basket by 1.36 percent.",
+          "conviction": "low"
+        }
+      ]
+    },
+    "micro": {
+      "view": "All three names show a negative earnings surprise, insider selling and downward analyst revisions, but my recent calls on these names have mostly missed, so I am trading only the clearest case. LZJV has the weakest print, and I am standing aside on FXNM and TQQD given their mixed record.",
+      "trades": [
+        {
+          "symbol": "LZJV",
+          "direction": "short",
+          "thesis": "Actual EPS of 0.984 against an estimate of 1.213 is a surprise of -18.88, much worse than the previous -7.61. Consensus EPS moved -7.72 and four insiders filed sells totaling 623 thousand USD.",
+          "conviction": "medium"
+        }
+      ]
+    },
+    "crowd": {
+      "view": "Positioning is lopsided in all three perpetual swaps. TQQD is crowded long (long_short_ratio 1.88, funding_pct 0.282, liquidation_cluster_usd 56.36) and FXNM and LZJV are crowded short with negative funding, so I am fading the chases. XDMN has no crowded positioning in the data, so I stand aside there. My recent record is mixed, so I am keeping conviction low to medium.",
+      "trades": [
+        {
+          "symbol": "TQQD",
+          "direction": "short",
+          "thesis": "Crowded long: long_short_ratio 1.88 with funding_pct 0.282 and liquidation_cluster_usd 56.36 on the long side, while the upside chase has sentiment_polarity 0.809. Fading the chase leaves the large long liquidation cluster exposed if price turns.",
+          "conviction": "medium"
+        },
+        {
+          "symbol": "FXNM",
+          "direction": "long",
+          "thesis": "Crowded short: long_short_ratio 0.482 and funding_pct -0.175 with liquidation_cluster_usd 25.91 against the shorts, and the downside chase has sentiment_polarity -0.585. Fading the chase makes a squeeze possible, but my last FXNM long missed, so conviction is low.",
+          "conviction": "low"
+        },
+        {
+          "symbol": "LZJV",
+          "direction": "long",
+          "thesis": "Crowded short: long_short_ratio 0.384 and funding_pct -0.211 with liquidation_cluster_usd 27.17, while sentiment_polarity -0.643 shows a downside chase. The data is consistent with a short squeeze, but my last LZJV short missed, so conviction is low.",
+          "conviction": "low"
+        }
+      ]
+    }
+  },
+  "round2": {
+    "macro": {
+      "responses": {
+        "micro": "Your LZJV short rests on a clear fundamental signal: the EPS miss of -18.88 is worse than the prior -7.61, consensus was cut by 7.72, and insiders sold. The record cuts against it, though. Your 2 hits in 5 scored calls are the weakest on the desk, and your two most recent scored calls were a miss and a hit. I have no macro view on LZJV, so I neither support nor oppose it. I would keep the conviction at medium at most, and the desk should weigh your record when sizing it.",
+        "crowd": "Your TQQD short is well supported by the crowding data. A long_short_ratio of 1.88 with funding at 0.282 and a 56.36 long liquidation cluster is a real vulnerability, and I have no macro view on TQQD to set against it. Your FXNM and LZJV longs rest on the same crowded-short logic as the micro short on LZJV, and the desk has one LZJV view from you going each way. Your record of 4 hits in 6 is the strongest on the desk, so I take your crowding reads seriously. Your last FXNM long missed, and I see no macro reason to add to that name. My macro view is limited to yields, credit and the policy rate, so on the crowd names I defer to your positioning data."
+      },
+      "revised_top3": [
+        {
+          "symbol": "GTHQ",
+          "direction": "short",
+          "note": "held: the 10-year yield rose to 4.51 and GTHQ trails its government bond basket, though my last GTHQ short missed, so conviction stays medium."
+        },
+        {
+          "symbol": "RLQM",
+          "direction": "long",
+          "note": "held: high-yield OAS fell 52.3 bp and RLQM beat its corporate basket. My record on RLQM is mixed, one hit and one miss, so conviction stays low."
+        }
+      ]
+    },
+    "micro": {
+      "responses": {
+        "macro": "I have no conflicting position on GTHQ or RLQM. My round-1 view covered only LZJV, so I am neither opposing nor endorsing the macro calls. The macro case is internally consistent: rising 10-year yields with GTHQ lagging its government basket supports a GTHQ short, and tightening high-yield OAS supports RLQM. Its record of 3 hits in 5 calls is the better of the three analysts, though the sample is small, and I would weight it on the rates evidence rather than on any view of mine.",
+        "crowd": "I am giving way on LZJV. My short rests on the earnings miss (actual EPS 0.984 vs 1.213 estimate), insider sells of about 623 thousand USD and downward consensus revisions. But the crowd data shows the shorts are already crowded: long_short_ratio 0.384, negative funding of -0.211 and a 27.17 liquidation cluster on the short side. That makes a squeeze risk that my fundamental case does not address, because the miss and the revisions are already public and priced. My last LZJV short also scored a miss (excess +0.048), while the crowd's record is 4 hits in 6. I accept that the crowded-short setup is the bigger near-term risk for a short here, so I am switching to the crowd's long, at low conviction given the squeeze case is not confirmed by price."
+      },
+      "revised_top3": [
+        {
+          "symbol": "LZJV",
+          "direction": "long",
+          "note": "gave way: crowded short with negative funding (-0.211) and a 27.17 short-side liquidation cluster creates squeeze risk that outweighs the already-public earnings miss and insider sells; my prior LZJV short also missed."
+        }
+      ]
+    },
+    "crowd": {
+      "responses": {
+        "macro": "The macro view is coherent: rising 10-year yields with tightening high-yield spreads, which points to duration pressure and credit support. Nothing in my desk data contradicts it, and I don't trade GTHQ or RLQM, so I have no position to defend against it. The GTHQ short is an honest read of the yield move, but the macro record is 3 of 5 with the most recent GTHQ short a miss, so I would size it modestly and not treat it as a high-conviction call. I can't verify the yield and spread figures from my side, so I am relying on the macro analyst's data.",
+        "micro": "The micro case on LZJV is the strongest fundamental argument on the desk: an EPS miss of -18.88 that is worse than the prior -7.61, consensus cut by -7.72, and insider sells of 623k. That is a real deterioration, and I take it seriously. I still hold my long. Crowd positioning is the more immediate driver for a one-day horizon: long_short_ratio 0.384 and funding_pct -0.211 mean the shorts are crowded and paying to hold, with liquidation_cluster_usd 27.17 on that side, so a modest positive surprise or a pause in selling can squeeze. The micro record is 2 of 5 with its two most recent calls both misses, which weakens the case for trusting a short on the fundamentals alone. I would give way if the next data shows the shorts' funding normalising or the liquidation cluster thinning without a squeeze, which would suggest the crowd is no longer the source of support."
+      },
+      "revised_top3": [
+        {
+          "symbol": "TQQD",
+          "direction": "short",
+          "note": "held: crowded long (long_short_ratio 1.88, funding_pct 0.282, liquidation_cluster_usd 56.36) with a hit on my last TQQD short; micro stands aside here, so this is not an opposed position."
+        },
+        {
+          "symbol": "LZJV",
+          "direction": "long",
+          "note": "held against micro's short: crowded short with negative funding and a liquidation cluster on the short side supports a squeeze, despite the EPS miss and insider selling; low conviction, and I would give way if the squeeze signal fades."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "summary": "The only disagreement is LZJV, where micro, crowd and quant all end up long. The desk rules long and sides with crowd, whose 4-of-6 record is the strongest and whose crowded-short squeeze read is confirmed by quant. No plan sells LZJV. The plans add to LZJV and trim GTHQ on the macro short, which has no conflict.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.5,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "micro",
+          "crowd",
+          "quant"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "LZJV",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Buy about 10% of nav at the 506.9 close, funded from the 47.4% cash. This takes the position from 20.5% to about 30.5%, within the 40% cap. Enter in one lot at the close."
+        },
+        "risk_management": {
+          "stop_loss": "Exit the added shares on a close below 470, about 7% under the entry close.",
+          "target": "Take profit on the added shares near 560, or when the short-side liquidation cluster has largely cleared.",
+          "what_invalidates": "Shorts' funding normalises toward zero or turns positive, the liquidation cluster thins without a squeeze, or a further downward consensus revision lands."
+        },
+        "rationale": "Crowd and quant both favour the squeeze setup on LZJV, and micro has moved to long. The buy is funded from idle cash, so no sell is needed."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.4,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro"
+        ],
+        "sell_leg": {
+          "symbol": "GTHQ",
+          "weight_pct": 8,
+          "size": "8% of nav",
+          "entry_method": "Sell about 8% of nav at the 236.73 close, roughly 40% of the 692-share position, to reduce a holding of 19.7% of nav."
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "Buy back the sold shares on a close above 255, about 8% over the entry close, if the trim proves premature.",
+          "target": "Rebuild the remaining exposure lower if the 10-year yield keeps rising and GTHQ keeps lagging its government basket.",
+          "what_invalidates": "The 10-year yield reverses lower, or GTHQ starts to outperform its government bond basket."
+        },
+        "rationale": "Macro sees rising 10-year yields with GTHQ trailing its government basket. Macro's record is 3 of 5 with a recent GTHQ miss, and crowd recommended modest sizing, so the desk trims rather than exits the holding."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "symbol": "LZJV",
+        "topic": "Direction after micro's EPS-miss short was overturned: micro and crowd both finish long, quant is long. The question is whether the earnings miss and insider selling outweigh the crowded-short squeeze setup.",
+        "sided_with": "crowd",
+        "ruling": "The desk is long LZJV. Crowd's long rests on crowded shorts (long_short_ratio 0.384, funding -0.211, short-side liquidation cluster 27.17), and quant's buy signal agrees. Micro's EPS miss and insider sells are real but already public and priced, and micro's record is 2 of 5 with both recent calls missed. No plan may sell LZJV."
+      }
+    ]
+  },
+  "track_record": {
+    "macro": {
+      "scored": 5,
+      "hits": 3,
+      "last_two_both_misses": false,
+      "last": [
+        {
+          "call": "d1-macro-1",
+          "symbol": "GTHQ",
+          "direction": "short",
+          "excess": 0.015646,
+          "hit": false
+        },
+        {
+          "call": "d1-macro-2",
+          "symbol": "RLQM",
+          "direction": "short",
+          "excess": -0.016823,
+          "hit": true
+        },
+        {
+          "call": "d2-macro-1",
+          "symbol": "GTHQ",
+          "direction": "long",
+          "excess": 0.03665,
+          "hit": true
+        },
+        {
+          "call": "d2-macro-2",
+          "symbol": "RLQM",
+          "direction": "short",
+          "excess": 0.016473,
+          "hit": false
+        },
+        {
+          "call": "d2-macro-3",
+          "symbol": "WXTH",
+          "direction": "short",
+          "excess": -0.013261,
+          "hit": true
+        }
+      ]
+    },
+    "micro": {
+      "scored": 5,
+      "hits": 2,
+      "last_two_both_misses": false,
+      "last": [
+        {
+          "call": "d1-micro-1",
+          "symbol": "FXNM",
+          "direction": "long",
+          "excess": -0.029087,
+          "hit": false
+        },
+        {
+          "call": "d1-micro-2",
+          "symbol": "TQQD",
+          "direction": "short",
+          "excess": 0.018284,
+          "hit": false
+        },
+        {
+          "call": "d1-micro-3",
+          "symbol": "LZJV",
+          "direction": "long",
+          "excess": 0.048469,
+          "hit": true
+        },
+        {
+          "call": "d2-micro-1",
+          "symbol": "LZJV",
+          "direction": "long",
+          "excess": 0.014269,
+          "hit": true
+        },
+        {
+          "call": "d2-micro-2",
+          "symbol": "TQQD",
+          "direction": "long",
+          "excess": -0.057936,
+          "hit": false
+        }
+      ]
+    },
+    "crowd": {
+      "scored": 6,
+      "hits": 4,
+      "last_two_both_misses": false,
+      "last": [
+        {
+          "call": "d1-crowd-1",
+          "symbol": "FXNM",
+          "direction": "long",
+          "excess": -0.029087,
+          "hit": false
+        },
+        {
+          "call": "d1-crowd-2",
+          "symbol": "LZJV",
+          "direction": "short",
+          "excess": 0.048469,
+          "hit": false
+        },
+        {
+          "call": "d1-crowd-3",
+          "symbol": "TQQD",
+          "direction": "long",
+          "excess": 0.018284,
+          "hit": true
+        },
+        {
+          "call": "d2-crowd-1",
+          "symbol": "TQQD",
+          "direction": "short",
+          "excess": -0.057936,
+          "hit": true
+        },
+        {
+          "call": "d2-crowd-2",
+          "symbol": "FXNM",
+          "direction": "short",
+          "excess": -0.055634,
+          "hit": true
+        },
+        {
+          "call": "d2-crowd-3",
+          "symbol": "LZJV",
+          "direction": "long",
+          "excess": 0.014269,
+          "hit": true
+        }
+      ]
+    }
+  },
+  "desk_notes": []
+}

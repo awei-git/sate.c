@@ -1,0 +1,137 @@
+{
+ "task_id": "desk-days.t0012",
+ "agent": "micro-r2",
+ "run_id": "micro-r2-0012",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "macro",
+    "trade": "RLQM long",
+    "why": "My data has no credit-spread series, so I cannot test the HY-IG call directly. It does not conflict with my view: the micro book's FXNM, TQQD and LZJV longs are equity-level, and a credit rally is consistent with a risk-on tone that does not contradict insider buying. Medium confidence on my side because I can't see the spread path."
+   },
+   {
+    "analyst": "macro",
+    "trade": "WXTH short",
+    "why": "Macro's softer-cyclicals read (ISM 49.89, unemployment 3.97) does not conflict with the company-level picture. I have no data on WXTH's own earnings, insiders or revisions, so I neither confirm nor refute it. I accept it as a low-confidence macro idea outside my scope."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "TQQD short",
+    "why": "The crowd signal and my TQQD long are in direct conflict. My TQQD long rests on three company-level signals: a 12.74% EPS beat against a 7.26% prior surprise, five insiders buying $691K on 2026-12-17, and a 5.96% upward revision from four analysts. The crowd view says funding is positive and long_short_ratio is 2.35, which is a positioning signal, not a fundamental one. I still hold the long, but I have to flag that the crowd risk is real and the position could be squeezed in the short term."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "TQQD short",
+    "why": "Crowding alone does not overturn a fundamental signal set with a recent, large insider purchase. Insider buying on 2026-12-17 is private information dated the same day as the earnings release, and it outweighs a 2.35 long/short ratio, which is a public, lagging sentiment reading. My rule says to prefer private over public information, and I apply it here.",
+    "my_data_says": "Five insiders bought on 2026-12-17 for $691K, the strongest insider tier, and four analysts revised consensus up 5.96%. The EPS beat of 12.74% is also well above the 5% strong threshold."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "LZJV long",
+    "why": "The crowd's short-squeeze long on LZJV is a weak, low-confidence call against my medium-confidence long. Both of us hold LZJV long, so we agree on direction. My disagreement is on conviction and reasoning: the crowd bets on a squeeze from negative funding, while my long rests on the earnings beat and insider buying. I'd rate the crowd basis as weaker, since a 0.481 ratio can also reflect a real downside trend.",
+    "my_data_says": "LZJV's EPS beat of 7.32% clears the 5% strong threshold, four insiders bought $836K on 2026-12-17, and six analysts revised consensus up 6.29%."
+   },
+   {
+    "analyst": "macro",
+    "trade": "RLQM long",
+    "why": "The macro thesis depends on CPI and credit conditions I cannot observe. My micro data cannot test whether the HY-IG compression continues, so I do not have a counter-signal. I flag it as a disagreement only in the sense that I hold no view on it, and I should not weight it heavily in my own portfolio read.",
+    "my_data_says": "No credit-spread or macro data in my scope. The macro CPI rise from 3.25 to 3.79 is a stale-data concern the macro analyst already flagged."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "TQQD long",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "The crowd analyst's TQQD short exposes a real squeeze risk: long_short_ratio 2.35 and a $49.53K liquidation cluster on the crowded long side. My thesis still rests on the company-level signals, but the four-analyst revision count sits near the 3-analyst inconclusive threshold and the crowd risk is unpriced in my data, so I drop from high to medium."
+   },
+   {
+    "trade": "FXNM long",
+    "old_confidence": "high",
+    "new_confidence": "high",
+    "reason": "The crowd analyst flags FXNM-PERP as crowded long (long_short_ratio 2.14, oi_change_5d_pct 16.48), which argues for caution on sizing. The company-level signals are strong: a 12.89% beat and $839K of insider buying. I keep high confidence on the thesis but note that the 2588-share book position is the largest concentration risk the crowd analyst identifies."
+   },
+   {
+    "trade": "LZJV long",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "The crowd analyst's bullish short-squeeze read on LZJV agrees with my direction, which strengthens the case, but it rests on the same funding and ratio data. Crowd agreement adds little independent evidence, so my medium confidence holds."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether crowded long positioning in TQQD should override insider and earnings signals and flip the trade to short.",
+   "who_is_right": "Micro (me) is more likely right on the near-term direction, because the insider buying of $691K on 2026-12-17 is private information dated the same day as the 12.74% beat, while the crowd signal is public and lagging. The crowd analyst is right that the squeeze risk is real, which is why I reduce conviction from high to medium rather than holding high.",
+   "what_to_watch": "Whether insiders file any sales within 30 days of 2026-12-17, and whether the crowd's TQQD-PERP long_short_ratio falls back toward 1.0 or keeps rising. An insider sale or a sustained crowding build would weaken my long."
+  },
+  "revised_top3": [
+   {
+    "symbol": "FXNM",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "EPS beat of 12.89% versus estimate, up from 9.03% prior, with five insiders buying $839K on 2026-12-17 (strongest tier) and five analysts raising consensus 5.07%. Crowd data flags FXNM-PERP as crowded long (long_short_ratio 2.14), so position size should stay modest given the 2588-share existing book exposure."
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "EPS beat of 12.74% versus estimate, up from 7.26% prior, with five insiders buying $691K on 2026-12-17 and four analysts raising consensus 5.96%. Crowd short signal (long_short_ratio 2.35, liquidation cluster $49.53K) is a real squeeze risk that I cannot dismiss, so confidence drops from high to medium."
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "EPS beat of 7.32% versus estimate, up from 5.35% prior, clearing the 5% strong threshold, with four insiders buying $836K on 2026-12-17 and six analysts raising consensus 6.29%. Crowd short-squeeze read (funding -0.132, long_short_ratio 0.481) agrees on direction and adds little independent evidence, so confidence holds at medium."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.00292,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 11.393963098526001,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "d94adfc1963a19e4",
+    "outcome": "ok",
+    "elapsed_s": 0.060015201568603516,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "5cd0c5648576bc28",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

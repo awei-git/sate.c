@@ -1,0 +1,66 @@
+{
+  "value": {
+    "summary": "CFQN is ruled short, with the crowd sided over the quant buy signal, because the EPS miss, insider selling, and consensus cut are the strongest evidence and crowd's record is the best of the three analysts. The plans trim CFQN by 20% of NAV, recycle the proceeds into FBQN as the most one-sided crowded-short book, and trim QGVP by 10% on its deeper miss and insider selling.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.5,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "CFQN",
+          "weight_pct": 20,
+          "size": "20% of nav",
+          "entry_method": "Sell 20% of NAV in CFQN at today's close, about 14 of the 702 shares' worth of the position per 1% step, capped at the 26.9% held."
+        },
+        "buy_leg": {
+          "symbol": "FBQN",
+          "weight_pct": 20,
+          "size": "20% of nav",
+          "entry_method": "Buy 20% of NAV in FBQN at today's close (about 226 shares at 456.7), funded by the CFQN sale proceeds plus existing cash; resulting FBQN weight is about 25%, below the 40% cap."
+        },
+        "risk_management": {
+          "stop_loss": "Close the FBQN position if it closes below 430 (about -6%), or review the CFQN short if CFQN closes above 215 (about +9%).",
+          "target": "Take FBQN profit into a short-squeeze move toward 490 (about +7%), and cover residual CFQN short risk if it reaches 180 (about -9%).",
+          "what_invalidates": "A further FBQN estimate cut or insider selling would undercut the three-analyst beat-and-buy case, and a rising long-short ratio above 0.5 would remove the crowded-short squeeze setup."
+        },
+        "rationale": "Crowd's FBQN long is the most one-sided book (long-short ratio 0.353, large liquidation cluster) and the squeeze is the likeliest path, while the CFQN sale reduces exposure to a name with a worse miss and consensus cuts."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.4,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "QGVP",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Sell 10% of NAV in QGVP at today's close (about 160 shares at 322.75), within the 332 shares held."
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "Re-add or revisit the trim if QGVP closes above 345 (about +7%), which would indicate the miss is being absorbed.",
+          "target": "Further reduce toward a 10% weight if QGVP trades near 290 (about -10%), where the trend and sentiment case is most fully played out.",
+          "what_invalidates": "A quant buy signal (0.529) that persists alongside a sharp sentiment reversal, or a credible squeeze from the 41.7 liquidation cluster, would weaken the short thesis."
+        },
+        "rationale": "QGVP has the deepest EPS miss (-12.66 versus a prior -6.68), insider sales of 613k, and the most extreme negative sentiment and momentum in the set, so trimming the 20.8% position locks in part of the downside."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "CFQN: crowd long against micro short",
+        "symbol": "CFQN",
+        "sided_with": "crowd",
+        "ruling": "Crowd and micro now both hold short, and the quant buy signal (0.799) is a factor score rather than a fundamental read. The -9.85 miss, worse than the prior -5.24, 896k of insider selling, and a -6.66 consensus cut point to downside, and crowd has the strongest record of the three (6 hits in 12). Crowd's small squeeze-fuel long was explicitly abandoned, so the short is held with squeeze risk acknowledged. Micro is benched, so its view is not used to support the trade on its own.",
+        "desk_direction": "short"
+      }
+    ]
+  },
+  "failure": null
+}

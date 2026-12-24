@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Late-cycle with easing rate pressure. ISM Manufacturing is 48.8 (2026-12-18), still below 50, while ISM Services rose to 53.28 (2026-12-18). Nonfarm payrolls were 225 thousand (2026-12-18), and unemployment fell to 3.74 (2026-12-18) from 4.72 (2026-11-20). Core PCE is 2.98 (2026-12-18) and CPI is 3.01 (2026-12-18). The 10Y yield is 3.82 (2026-12-18), down 28.3 bp over 5 days. Credit is calm: HY minus IG is 245.8 bp (2026-12-18), and HY OAS fell 20.7 bp over 5 days. Market terminal rate is 2.76 against FFR of 4.18 (2026-12-18), so futures price cuts that the dots do not.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "QHQJ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "The 10Y yield is 3.82 (2026-12-18), down 28.3 bp over 5 days, and the market terminal rate of 2.76 sits well below FFR of 4.18 (2026-12-18). Duration should keep benefiting while the fund leads its government bond benchmark by 3.25 percent over 5 days (2026-12-18). Its last scored call was a hit.",
+    "risk": "A hot core PCE print above 2.98 (2026-12-18) could push the curve higher and remove the rate-cut repricing.",
+    "time_horizon": "weeks",
+    "target_return": "2"
+   },
+   {
+    "symbol": "QNTZ",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "HY OAS fell 20.7 bp over 5 days (2026-12-18) and HY minus IG is 245.8 bp (2026-12-18), so credit spreads are tightening without stress. The credit fund leads its corporate basket by 1.44 percent over 5 days (2026-12-18). The record is mixed, so I size this small.",
+    "risk": "A rise in ISM Manufacturing from 48.8 (2026-12-18) would not reverse credit, but a fall below 48 would widen spreads and hurt the position.",
+    "time_horizon": "weeks",
+    "target_return": "1"
+   },
+   {
+    "symbol": "HBQF",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "The sector fund trails its broad equity basket by 2.73 percent over 5 days (2026-12-18). Services strength at 53.28 (2026-12-18) argues against a broad sell-off, so I see only mild relative weakness, and this is a low-conviction contrarian view.",
+    "risk": "Strong ISM Services at 53.28 (2026-12-18) and falling yields could lift equities broadly and reverse the relative weakness.",
+    "time_horizon": "days",
+    "target_return": "1"
+   }
+  ],
+  "portfolio_concern": "The book is long duration through QHQJ and holds 404 shares, so a hot inflation print would hit it hard. The VIX of 27.21 (2026-12-18) with MOVE at 122.9 (2026-12-18) shows the volatility regime is still elevated.",
+  "blind_spot": "I cannot see equity earnings revisions or sector-specific news for HBQF, so I cannot judge whether its underperformance is company-specific or sector-wide. I also cannot see the flow positioning behind the 31.7 bp gap between dots and futures."
+ },
+ "run": "macro-r1-0015",
+ "task": "desk-days.t0015"
+}

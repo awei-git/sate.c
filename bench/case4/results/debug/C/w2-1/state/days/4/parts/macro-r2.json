@@ -1,0 +1,65 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "TQQD short",
+    "why": "My data does not read TQQD directly, but the macro backdrop leans risk-off. HY OAS widened 51.4bp over 5 days to 399.0 (2026-12-21), the 10Y rose 16.4bp to 4.03 (2026-12-21), and ISM Services eased to 50.88 (2026-12-21). That tilt does not contradict a downside bias in a name with a missed print and insider selling. Support is indirect: I cannot confirm the earnings read, so I weight this as consistent, not confirming."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "FXNM short",
+    "why": "Macro data neither confirms nor contradicts a short on FXNM. Tighter credit and higher yields (HY OAS 399.0 and 10Y 4.03, both 2026-12-21) are a mild headwind for speculative longs, so a short is not against the macro tilt. I have no FXNM-specific evidence, so this agreement carries little weight."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "TQQD long",
+    "why": "The macro tightening impulse argues against a long in a rate-sensitive name. Credit is repricing: HY OAS rose 51.4bp over 5 days to 399.0 (2026-12-21), yields rose across the curve, and core PCE re-accelerated to 3.12 (2026-12-21), which makes a near-term Fed cut less likely. The crowd's short-squeeze argument is a positioning and timing point, and it does not offset a tightening macro backdrop over a multi-day horizon.",
+    "my_data_says": "HY OAS 399.0, +51.4bp over 5 days (2026-12-21); 10Y 4.03, +16.4bp over 5 days (2026-12-21); core PCE 3.12 from 2.51 (2026-12-21); ISM Services 50.88 (2026-12-21)."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "RLQM short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Micro's equity misses and the crowd's perp liquidation clusters do not bear on HY spreads, which is the basis of this call. The crowd's warning about a liquidation cascade hitting the book together is a portfolio-level concern, and it argues against adding risk, but it does not change the credit thesis."
+   },
+   {
+    "trade": "WXTH short",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "The other analysts' views contain no WXTH data, so nothing new bears on it. The 10Y and core PCE evidence is unchanged, while the manufacturing ISM at 52.39 (2026-12-21) still argues against a clean short. Confidence stays low."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Direction of TQQD over the next few days: the micro and macro view of a downside bias against the crowd's squeeze-risk long.",
+   "who_is_right": "Micro is more likely right on direction over days. Its earnings miss of -9.77%, insider selling of 857 thousand USD and analyst consensus cut of -8.24% all point the same way, and the macro tightening impulse supports them. The crowd's squeeze risk is real: funding is -0.175 per 8h and shorts are crowded. That is a reason for sizing and stops, not a reason for a long call. I side with micro on direction and flag the squeeze risk for sizing.",
+   "what_to_watch": "The next session's TQQD close against today's close, and the next move in HY OAS and the 10Y. If HY OAS retraces below about 390bp and the 10Y falls back toward 4.00, the macro tilt eases and the TQQD short loses support."
+  },
+  "revised_top3": [
+   {
+    "symbol": "RLQM",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "HY OAS widened 51.4bp over 5 days to 399.0 (2026-12-21) and the HY-IG gap is 294.9bp (2026-12-21), so spreads are repricing faster than IG. Core PCE at 3.12 (2026-12-21) keeps the Fed on hold, which supports continued credit widening. The existing 142-share long offsets part of this, so the net position is smaller than the gross call."
+   },
+   {
+    "symbol": "WXTH",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "The 10Y at 4.03 (2026-12-21), up 16.4bp over 5 days, and core PCE at 3.12 (2026-12-21) keep policy tight into the new year. ISM Services slipped to 50.88 (2026-12-21). The manufacturing ISM at 52.39 (2026-12-21) argues for continued expansion, so this is a low-conviction partial hedge against the existing 300-share long."
+   },
+   {
+    "symbol": "GTHQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "The book holds a large GTHQ position, which my portfolio concern treats as duration exposure. The 10Y rose to 4.03 (2026-12-21), +16.4bp over 5 days, and that pressure on duration argues for reducing the position. Confidence is low because I have no GTHQ price or holding data, and I am inferring its rate sensitivity from the position size and the yield move."
+   }
+  ]
+ },
+ "run": "macro-r2-0025",
+ "task": "desk-days.t0025"
+}

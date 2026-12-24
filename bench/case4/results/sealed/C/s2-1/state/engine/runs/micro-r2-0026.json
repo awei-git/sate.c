@@ -1,0 +1,109 @@
+{
+ "task_id": "desk-days.t0026",
+ "agent": "micro-r2",
+ "run_id": "micro-r2-0026",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "crowd",
+    "trade": "LDJQ short",
+    "why": "My data also points down. LDJQ missed with actual EPS 1.14 against 1.319 (surprise -13.57%), the prior quarter missed at -8.71%, five insiders sold $677K on 2026-12-18, and seven analysts cut consensus by 5.52%. The crowd view adds that longs are crowded (long_short_ratio 2.71, funding 0.229 per 8h), which makes a downside reversal more likely to be violent. The earnings and insider signals anchor the trade, and the crowding data supports it as a corroborating factor, not an anchor."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "CZLQ short",
+    "why": "The crowd short rests on positioning (long_short_ratio 2.27, funding 0.249 per 8h, open interest up 27.12 over 5 days). My data is company-level and points the other way: CZLQ beat with actual EPS 2.317 against 2.121 (surprise +9.24%), the prior quarter also beat at +8.22%, and four insiders bought $955K in filings dated 2026-12-18. Under the desk rule that private and earnings information outweighs consensus and positioning, the fundamental signal should not be overridden by crowding alone.",
+    "my_data_says": "EPS beat of +9.24% (2.317 vs 2.121), prior-quarter beat of +8.22%, four insiders bought $955K on 2026-12-18, and five analysts revised consensus up 8.83%."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "KZNH long",
+    "why": "The crowd long is a contrarian squeeze call based on short crowding (long_short_ratio 0.432, funding -0.214 per 8h) and bearish sentiment (-0.681). My data is the opposite: KZNH missed with actual EPS 1.862 against 1.995 (surprise -6.67%), the prior quarter also missed at -8.85%, three insiders sold $712K on 2026-12-18, and five analysts cut consensus by 7.09%. Insider selling at the 3+ strongest-signal level, plus a downward revision, is private and fundamental information and takes precedence over positioning, which can persist longer than expected.",
+    "my_data_says": "EPS miss of -6.67%, prior-quarter miss of -8.85%, three insiders sold $712K on 2026-12-18, and five analysts revised consensus down 7.09%."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "CZLQ long",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "The earnings beat and insider cluster are unchanged and still anchor the trade. The crowd analyst's data shows a crowded long book (funding 0.249 per 8h, long_short_ratio 2.27, open interest up 27.12 over 5 days), which raises the risk of a sharp reversal even if fundamentals hold. I cannot verify the crowd data from my own inputs. I am also carrying two consecutive scored misses, so I am cutting size and conviction to medium."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "KZNH direction: my short on earnings miss and insider selling versus the crowd's long on short-side squeeze risk.",
+   "who_is_right": "Micro (my view). The most recent and most specific information is company-level: a -6.67% EPS miss, a -8.85% prior-quarter miss, three insiders selling $712K on 2026-12-18, and a 7.09% downward consensus revision across five analysts. The desk rule weights private and earnings signals above consensus and positioning. The crowd signal can be right in the short run, since crowded shorts can squeeze, but it is a timing call and not a fundamental one, so it does not overturn the anchored short.",
+   "what_to_watch": "Insider buying by 2 or more insiders within 30 days of 2026-12-18, or an upward consensus revision by 3 or more analysts, would invalidate the short. A funding flip from negative toward positive alongside a rising price would support the crowd's squeeze view. My data cannot show price, so I cannot confirm the squeeze."
+  },
+  "revised_top3": [
+   {
+    "symbol": "CZLQ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "EPS beat of +9.24% (2.317 vs 2.121), following a +8.22% beat last quarter, so the beat is a repeat pattern. Four insiders bought $955K on 2026-12-18, clearing the 2+ insider threshold and the $500K single-transaction bar. Five analysts revised consensus up 8.83%. Confidence is cut from high to medium because the crowd data shows a crowded long book (funding 0.249 per 8h, long_short_ratio 2.27), which raises reversal risk. Invalidation: a downward revision from 3 or more analysts within 30 days, or a reversal in the next few sessions. Target 5% over weeks."
+   },
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS miss of -13.57% (1.14 vs 1.319), following a -8.71% miss last quarter, a repeat miss. Five insiders sold $677K on 2026-12-18 and seven analysts cut consensus by 5.52%. The crowd data corroborates the short (long_short_ratio 2.71, funding 0.229 per 8h, and open interest up 28.31 over 5 days). Confidence stays at medium because the book holds 1896 LDJQ shares, so this is a partial hedge, and the miss may already be priced in. Invalidation: insider buying by 2 or more insiders within 30 days, or a reversal of the miss in the next report. Target 4% over weeks."
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS miss of -6.67% (1.862 vs 1.995), following a -8.85% miss last quarter. Three insiders sold $712K on 2026-12-18, meeting the 3+ strongest-signal bar, and five analysts cut consensus by 7.09%. The crowd long (squeeze on short crowding) is a positioning call and does not override the anchored signals. Confidence stays at medium. Invalidation: insider buying by 2 or more insiders within 30 days of 2026-12-18, or an upward revision from 3 or more analysts. The book holds 557 KZNH shares, so this short partly offsets an existing long. Target 4% over weeks."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.004228,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 21.99438190460205,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "786a1295ccce58b5",
+    "outcome": "ok",
+    "elapsed_s": 0.05436992645263672,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "3a8e544e37f38ab3",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

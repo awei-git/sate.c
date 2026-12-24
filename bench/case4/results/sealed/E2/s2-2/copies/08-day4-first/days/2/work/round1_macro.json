@@ -1,0 +1,47 @@
+{
+  "value": {
+    "view": "Growth data firmed, with ism_services_index at 52.57 and nonfarm_payroll_change_thousands at 144, while yields rose over the five-day window. The market_terminal_pct of 3.25 sits well below ffr_pct of 4.25, a gap that could be repriced and pressure duration. Credit spreads tightened and volatility is subdued, which favors carry in corporate credit and modestly in equities.",
+    "trades": [
+      {
+        "symbol": "XMDW",
+        "direction": "short",
+        "thesis": "Five-day yield rises of change_5d_bp 23.9 on the 2Y and change_5d_bp 13.5 on the 10Y, plus relative_return_5d_pct -2.49 already lagging, point to continued pressure on government duration. The dots_minus_futures_bp of 28.8 shows the market pricing cuts the dots do not, so a hawkish repricing is a risk to this fund. Growth data are firm, so the tilt toward a lag is modest.",
+        "evidence": [
+          23.9,
+          13.5,
+          -2.49,
+          28.8,
+          3.25
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "DGQJ",
+        "direction": "long",
+        "thesis": "hy_oas_change_5d_bp of -31.9 with hy_oas_bp at 419.9 shows high-yield spreads tightening, and relative_return_5d_pct of 3.43 confirms momentum. vix_index at 16.41 with vix_term_structure in contango signals calm markets that support credit carry.",
+        "evidence": [
+          -31.9,
+          419.9,
+          16.41,
+          3.43,
+          106.0
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "WFSX",
+        "direction": "long",
+        "thesis": "ism_services_index at 52.57 and ism_manufacturing_index at 50.93 both sit in expansion territory, and nonfarm_payroll_change_thousands of 144 supports demand. relative_return_5d_pct of 3.28 shows the sector already leading, and vix_3m_minus_spot of 1.56 indicates a calm backdrop. Rising yields are a headwind, so conviction stays low.",
+        "evidence": [
+          52.57,
+          50.93,
+          144,
+          3.28,
+          1.56
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

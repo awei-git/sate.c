@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "micro": "I have no macro read on LDJQ, KZNH or CZLQ, so I am not contesting their earnings-led direction. Micro's record is 5 hits in 6 scored calls, and its three signals (surprise, insider filings, consensus revisions) agree on each name. That is the strongest record on the desk, so I defer to it on LDJQ and KZNH rather than shorting them. I agree with the CZLQ short. My concern is only that a single-name earnings call does not reach my rates and credit trades, so I keep those separate.",
+   "crowd": "The crowd crowding read on the perps is a positioning claim, not a rates or spreads claim, so it does not move my view on DGQJ or XMDW. Its record is 2 hits in 5 scored calls, and its LDJQ and KZNH shorts run against micro's stronger record. I am not persuaded to fade those names on positioning alone. I do not take a view on ZMLQ, consistent with the crowd analyst standing aside there."
+  },
+  "revised_top3": [
+   {
+    "symbol": "DGQJ",
+    "direction": "short",
+    "note": "held. High-yield OAS at 452.4 after a 33.4 widening, with CPI at 3.23 and unemployment at 4.51, so spreads still have room to widen. The fund trails its benchmark by -2.81."
+   },
+   {
+    "symbol": "XMDW",
+    "direction": "short",
+    "note": "held. The 30-year yield at 4.29 rose 20.1 basis points, the market terminal of 3.13 sits well below the 4.02 policy rate, and dots are 25.6 basis points above futures. The duration fund trails its benchmark by -3.35."
+   }
+  ]
+ },
+ "failure": null
+}

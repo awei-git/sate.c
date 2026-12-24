@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "Positive earnings surprises with insider buying and upward analyst revisions point to relative strength in LDMQ and JQXT, with LDMQ the stronger of the two. XKNP shows a widening miss, insider selling and downward revisions, so I lean short on it. Same-day releases may already be priced in, so conviction is capped.",
+    "trades": [
+      {
+        "symbol": "LDMQ",
+        "direction": "long",
+        "thesis": "Surprise of 15.99 improved on the previous 8.75, insiders bought 629 in total, and consensus EPS moved up 9.01 across 5 analysts. All three signals agree on the upside.",
+        "evidence": [
+          15.99,
+          8.75,
+          629,
+          9.01
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "JQXT",
+        "direction": "long",
+        "thesis": "Surprise of 10.07 improved on the previous 8.15, with insider buying of 796 and consensus EPS up 6.12 across 7 analysts. The signals are positive but smaller than LDMQ's, so conviction is lower.",
+        "evidence": [
+          10.07,
+          8.15,
+          796,
+          6.12
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "XKNP",
+        "direction": "short",
+        "thesis": "Surprise of -13.17 worsened from -8.08, insiders sold 942 in total, and consensus EPS fell -5.09 across 3 analysts. Miss, insider selling and downward revisions all point to underperformance.",
+        "evidence": [
+          -13.17,
+          -8.08,
+          942,
+          -5.09
+        ],
+        "conviction": "medium"
+      }
+    ]
+  },
+  "failure": null
+}

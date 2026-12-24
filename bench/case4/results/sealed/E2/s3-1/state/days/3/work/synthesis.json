@@ -1,0 +1,59 @@
+{
+  "value": {
+    "summary": "QCCC is ruled short because its crowded-long positioning and thin revision support outweigh the beat, and the existing 0.9% stake is exited. TTLX is ruled long because both micro and crowd now favor it and the short-crowding squeeze evidence is the strongest on the desk. RWBQ is ruled short, which requires no trade because the book holds none, and the plan uses only the QCCC sell and TTLX buy.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.4,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "crowd",
+          "micro",
+          "quant"
+        ],
+        "sell_leg": {
+          "symbol": "QCCC",
+          "weight_pct": 1,
+          "size": "1% of nav",
+          "entry_method": "Sell the full 9-share position at the 2026-12-17 close of 464.31 (about 0.9% of nav, capped at shares held)."
+        },
+        "buy_leg": {
+          "symbol": "TTLX",
+          "weight_pct": 5,
+          "size": "5% of nav",
+          "entry_method": "Buy about 67 whole shares at the close of 365.8 (about 5% of nav, roughly 24.5k USD), funded by the QCCC sale and existing cash."
+        },
+        "risk_management": {
+          "stop_loss": "Exit TTLX below about 336 (roughly -8 percent from 365.8); no stop needed on the QCCC exit, which is already flat-sized.",
+          "target": "Take profit on TTLX near 410 (roughly +12 percent) or when the squeeze is complete, whichever comes first.",
+          "what_invalidates": "TTLX long fails if funding turns clearly positive while price falls, if the liquidation cluster unwinds without a rally, or if analysts cut revisions. QCCC short is invalidated if its price closes above recent highs with rising insider buying and more analyst revisions."
+        },
+        "rationale": "QCCC's crowded longs and thin revision base favor a squeeze down, while TTLX's crowded shorts and largest liquidation cluster favor a squeeze up, so the two legs express the crowding asymmetry."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "QCCC: micro long against crowd short",
+        "symbol": "QCCC",
+        "sided_with": "crowd",
+        "ruling": "Longs are crowded (long_short_ratio 1.76, funding 0.131) with 30.45 of liquidations on that side, and the beat rests on only three analysts and a 6.92 revision, so the short is better supported. Insider buying is a real counterweight, so this is held at modest size.",
+        "desk_direction": "short"
+      },
+      {
+        "topic": "RWBQ: micro long against crowd short",
+        "symbol": "RWBQ",
+        "sided_with": "crowd",
+        "ruling": "Positioning is the most extreme on the desk (long_short_ratio 2.41, funding 0.286, open interest up 27.95 percent), and the quant sell signal agrees, so the crowd's squeeze-down risk outweighs the revision breadth. The book holds no RWBQ, so the ruling produces no trade.",
+        "desk_direction": "short"
+      },
+      {
+        "topic": "TTLX: crowd long against micro short",
+        "symbol": "TTLX",
+        "sided_with": "crowd",
+        "ruling": "Shorts are crowded (long_short_ratio 0.554, funding -0.184) with the largest liquidation cluster in the set (36.52) and a downside-chase narrative, making a squeeze up the better-supported path despite thin analyst revisions. Micro has also moved to long, so a small position is justified.",
+        "desk_direction": "long"
+      }
+    ]
+  },
+  "failure": null
+}

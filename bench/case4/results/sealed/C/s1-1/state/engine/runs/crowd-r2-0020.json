@@ -1,0 +1,109 @@
+{
+ "task_id": "desk-days.t0020",
+ "agent": "crowd-r2",
+ "run_id": "crowd-r2-0020",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "QGVP long",
+    "why": "My crowd data supports the direction, though not the same reason. QGVP's crowd is heavily short: long_short_ratio is 0.479, funding is -0.169, oi_change_5d_pct is 21.36, and liquidation_cluster_usd of 55.1 sits on the short side. A short-side cluster means a rally can force shorts to cover, which favors the long. Micro's earnings beat and insider buys are the fundamental reason to hold it. I agree with direction but not with high conviction, because the crowd data cannot tell a squeeze from a further downside chase."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "CFQN long",
+    "why": "The crowd on CFQN is extremely long, which makes a long entry on a 1-to-2-week view vulnerable to a liquidation cascade. The long_short_ratio is 2.29, funding is 0.168, open interest rose 18.89 over 5 days, and liquidation_cluster_usd of 34.66 sits on the long side. Micro's insider buys and earnings beat are real, but they do not address the crowding.",
+    "my_data_says": "long_short_ratio 2.29, funding_pct 0.168, oi_change 18.89 over 5 days, liquidation_cluster_usd 34.66 on the long side, mentions_24h 377 and sentiment_polarity 0.644 showing a crowded upside narrative."
+   },
+   {
+    "analyst": "micro",
+    "trade": "FBQN short",
+    "why": "FBQN's crowd is already short. The long_short_ratio is below 0.5, which means the downside move has been chased. A short entered after the crowd has piled in faces squeeze risk. Micro's two consecutive misses and insider sells are valid, but the crowd data suggests the move may already be partly priced.",
+    "my_data_says": "long_short_ratio below 0.5 for FBQN, with a short-side crowding pattern alongside QGVP."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "CFQN short",
+    "old_confidence": "medium",
+    "new_confidence": "low",
+    "reason": "Micro's data on CFQN is stronger than I expected. Insider buys totalling 632 thousand, a 12.21% EPS beat, and consistent consensus raises point against a short. My crowd signal still shows a crowded long, but the fundamental evidence weakens my case for a short. I lower the confidence to low and keep the position small to match. I am deciding this open question myself: I keep the short because crowding is the one thing micro's data does not address, but I reduce size."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "The direction of CFQN: micro sees a long on fundamentals and insider buying, while I see a short on crowding and liquidation risk.",
+   "who_is_right": "Micro is more likely right over a weeks-long horizon, because its insider and earnings evidence is direct and recent. My crowd short is better suited to a days-long reversal, and the crowd data cannot confirm that a cascade will happen. Both views can hold on different horizons, but micro's evidence carries more weight on the net direction.",
+   "what_to_watch": "Whether funding normalizes and open interest falls while CFQN approaches the 34.66 long-side liquidation cluster. If price breaks through that cluster and open interest keeps rising, my short is wrong. If funding turns negative as price falls, the crowd has flipped and the short is right."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QGVP",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "The short-heavy crowd (long_short_ratio 0.479, funding -0.169, short-side liquidation cluster of 55.1) creates squeeze potential, and micro's earnings beat and insider buys support the upside. I reduce confidence from micro's high because the crowd data cannot separate a squeeze from a continued downside chase."
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "The long-crowded positioning (long_short_ratio 2.29, funding 0.168, 34.66 long-side liquidation cluster) is a days-horizon reversal risk, but micro's insider buys and earnings beat are strong against a short. I hold a small position and will exit if price breaks above the cluster with open interest still rising."
+   },
+   {
+    "symbol": "PVGX",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "The launch-deadline prediction market moved from 33.34 to 47.52 in one day on 41.5 thousand volume, so the move may still be building on new information. The contract resolves to zero if the venue misses its launch, and thin volume makes the price fragile. No other analyst has data on PVGX, so this view stays unchallenged and low-confidence."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003618,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 17.359400987625122,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "64f7d14a6b83b014",
+    "outcome": "ok",
+    "elapsed_s": 0.07043194770812988,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "532c8ef813d90183",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

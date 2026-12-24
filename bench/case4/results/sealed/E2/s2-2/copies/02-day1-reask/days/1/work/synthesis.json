@@ -1,0 +1,77 @@
+{
+  "value": {
+    "summary": "Macro, micro, and crowd all land on a KZNH short, and I rule short with micro's fundamentals as the basis, sizing down for the squeeze risk the crowd flagged. On CZLQ I side with micro's long, since accelerating surprise and insider buying outweigh modest crowded-long funding and the quant buy agrees. Both plans trade within the long-only book: trim KZNH, add CZLQ, and add a little LDJQ.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "macro",
+          "crowd",
+          "quant"
+        ],
+        "sell_leg": {
+          "symbol": "KZNH",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Market sell at today's close of roughly 10% of nav, about 60% of the 1179-share position, leaving a residual short-thesis holding of about 7% of nav"
+        },
+        "buy_leg": {
+          "symbol": "CZLQ",
+          "weight_pct": 15,
+          "size": "15% of nav",
+          "entry_method": "Market buy at today's close of 15% of nav at 181.33, funded by the KZNH sale proceeds and existing cash"
+        },
+        "risk_management": {
+          "stop_loss": "CZLQ close below 170 (about -6%); KZNH close above 72 (about +9%) on the residual holding",
+          "target": "CZLQ 200 (about +10%); KZNH 58 (about -12%) on the residual holding",
+          "what_invalidates": "A guidance raise or a reversal in CZLQ's surprise trend, or KZNH funding turning sharply positive with OI rising into a squeeze, would invalidate the rotation."
+        },
+        "rationale": "Rotate from a deteriorating earnings name with crowded-short squeeze risk into an accelerating earnings-surprise name with insider buying and a quant buy signal."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "LDJQ",
+          "weight_pct": 5,
+          "size": "5% of nav",
+          "entry_method": "Market buy at today's close of 5% of nav at 60.52, adding to the existing 18% position from cash"
+        },
+        "risk_management": {
+          "stop_loss": "LDJQ close below 55 (about -9%)",
+          "target": "LDJQ 68 (about +12%)",
+          "what_invalidates": "A macro growth shock that drags earnings expectations lower, or a failure of the surprise trend in the next report, would invalidate the add."
+        },
+        "rationale": "A 10.23 beat that improved from 9.19 with five insider buys and rising consensus, plus a crowded short side with a 0.492 long-short ratio, supports adding to the position."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "CZLQ: micro long against crowd short",
+        "symbol": "CZLQ",
+        "sided_with": "micro",
+        "ruling": "Long. The surprise accelerated from 6.06 to 9.26 with three insider buys, and the quant factor signal is a buy with a score of 0.814. Crowded-long funding of 0.159 is modest and is a sizing constraint, not a reason to fade a fundamental improvement.",
+        "desk_direction": "long"
+      },
+      {
+        "topic": "KZNH: crowd long against micro short",
+        "symbol": "KZNH",
+        "sided_with": "micro",
+        "ruling": "Short. The miss deepened to -11.35 from -8.42, four insiders sold, and consensus fell -9.05, and all three analysts now agree on the short. The crowd's squeeze risk from -0.279 funding and 28.5% OI growth argues for trimming rather than exiting, and the quant hold is consistent with reducing.",
+        "desk_direction": "short"
+      }
+    ]
+  },
+  "failure": null
+}

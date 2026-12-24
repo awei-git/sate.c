@@ -1,0 +1,30 @@
+{
+ "artifact": {
+  "regime_view": "Late cycle: core PCE 3.14 (2026-12-16) and CPI 3.24 (2026-12-16) are rising, but unemployment jumped to 4.54 (2026-12-16) from 3.97 (2026-11-18) and the 10Y fell 25.6 bp over 5 days to 3.98 (2026-12-16). Growth is still expanding with ISM Manufacturing at 50.76 (2026-12-16), so this is not yet contraction.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "LVPZ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "The 10Y yield of 3.98 (2026-12-16) fell -25.6 bp over 5 days, and unemployment rose to 4.54 (2026-12-16) from 3.97 (2026-11-18), which favors duration in a slowing late-cycle economy. Core PCE of 3.14 (2026-12-16) is still climbing, so the rally could stall if inflation keeps running hot.",
+    "risk": "Inflation re-accelerates: CPI above 3.24 (2026-12-16) or core PCE above 3.14 (2026-12-16) would push yields back up. The fed funds rate of 4.09 (2026-12-16) sits well above the market terminal of 3.39 (2026-12-16), so the market may be underpricing the Fed.",
+    "time_horizon": "weeks",
+    "target_return": "2%"
+   },
+   {
+    "symbol": "ZZPG",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "The HY OAS of 391.8 (2026-12-16) tightened -32.7 bp over 5 days even as unemployment rose to 4.54 (2026-12-16) from 3.97 (2026-11-18). Credit spreads look rich against a weakening labor market, so the corporate bond basket looks vulnerable to widening.",
+    "risk": "Spreads keep tightening if the ISM Services of 54.23 (2026-12-16) stays strong, and the position is a short against the existing 110 ZZPG holding. Position size is capped at a low level because the signal is mixed.",
+    "time_horizon": "weeks",
+    "target_return": "1%"
+   }
+  ],
+  "portfolio_concern": "The book is long LVPZ at 476 shares and holds ZZPG at 110, so both positions depend on rates and spreads. A reversal in inflation (core PCE 3.14, 2026-12-16) would hit duration and credit together, with limited offset from cash of 359914.98.",
+  "blind_spot": "I cannot see the equity-side read on the BXMN sector fund, its earnings trend, or whether the 5-day HY tightening reflects new-issue supply or a real change in default risk. I also lack a market-implied path for the 3.39 (2026-12-16) terminal rate."
+ },
+ "run": "macro-r1-0008",
+ "task": "desk-days.t0008"
+}

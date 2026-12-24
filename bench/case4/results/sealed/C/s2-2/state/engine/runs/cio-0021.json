@@ -1,0 +1,297 @@
+{
+ "task_id": "desk-days.t0021",
+ "agent": "cio",
+ "run_id": "cio-0021",
+ "status": "accepted",
+ "artifact": {
+  "regime_consensus": "Macro reads late-cycle: CPI YoY 3.23% (2026-12-17), NFP slowed to 137k, unemployment 4.51%, HY OAS 452.4bp and IG OAS 87.4bp. Credit is softening but not in stress. Micro sees current earnings beats on LDJQ and KZNH and a miss on CZLQ. Crowd sees crowded perp longs with funding near 0.19 per 8h. The HMM regime model output is not in this task, so the regime is unconfirmed. No bearish regime flag was supplied, so the regime rule does not cap longs, but the desk leans defensive on rate and credit beta.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Trim DGQJ credit beta",
+    "confidence": 0.5,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "HY OAS widened 33.4bp over five days to 452.4bp (2026-12-17) with HY-IG at 365.0bp, and macro holds a medium-confidence short on DGQJ. The macro analyst's record is 4 hits in 6, and no other analyst contests the credit view. No quant signal exists on DGQJ. The trim cuts about a quarter of the position and keeps the rest to avoid over-reacting to a single credit print.",
+    "sell_leg": {
+     "symbol": "DGQJ",
+     "action": "trim",
+     "weight_pct": 3.3,
+     "entry_method": "limit at $229.00 (close 229.75)"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument; credit beta is reduced by selling, not hedged."
+    },
+    "risk_management": {
+     "stop_loss": "No mechanical stop on the remaining 200 shares. Re-evaluate on 2026-12-23 and re-buy up to 66 shares if HY OAS closes back below 420bp, about 32bp under the 452.4bp level.",
+     "target": "Re-evaluate the remaining 200 shares when DGQJ falls 2% (about $225.16), the stated target return.",
+     "max_loss": "Opportunity cost only: about 0.33% of nav if DGQJ rallies 10% on the 66 shares sold.",
+     "what_invalidates": "HY OAS retraces below 420bp on a close, or ISM Manufacturing holds above 51 with spreads tightening."
+    },
+    "risk": "Spreads re-tighten on resilient activity, so the trim gives up upside on DGQJ."
+   },
+   {
+    "id": "T2",
+    "title": "Trim KZNH into crowded funding",
+    "confidence": 0.6,
+    "time_horizon": "days",
+    "supporting_analysts": [
+     "crowd",
+     "quant"
+    ],
+    "factor_aligned": true,
+    "combined_thesis": "The quant factor signal is sell at score -0.661 and the crowd short is medium confidence. KZNH shows long_short_ratio 2.76, funding 0.186 per 8h, OI up 23.95% over five days, and a 44.36 USD million liquidation cluster. Micro's earnings beat is real, but the quant sell signal is hard data and outweighs it. No plan buys KZNH. The sell is sized at 4% of nav, about 282 of 1188 shares.",
+    "sell_leg": {
+     "symbol": "KZNH",
+     "action": "trim",
+     "weight_pct": 4.0,
+     "entry_method": "limit at $65.40 (close 65.59)"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument; the flush risk is reduced by selling."
+    },
+    "risk_management": {
+     "stop_loss": "Re-evaluate on 2026-12-23. Buy back up to 282 shares if KZNH closes above its 2026-12-17 earnings-day close, which is not in this data; confirm that level before using the trigger.",
+     "target": "Take profit on the remaining 906 shares when KZNH falls 6% (about $61.66), the crowd target, then re-evaluate.",
+     "max_loss": "Opportunity cost only: about 0.40% of nav if KZNH rallies 10% on the 282 shares sold.",
+     "what_invalidates": "The quant factor action flips to buy, or funding falls below 0.1 per 8h while price holds and OI falls."
+    },
+    "risk": "A momentum squeeze higher, with mentions still rising, forces the crowd to cover and the trim gives up upside."
+   },
+   {
+    "id": "T3",
+    "title": "Add LDJQ on quant buy and earnings beat",
+    "confidence": 0.6,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "micro",
+     "macro",
+     "quant"
+    ],
+    "factor_aligned": true,
+    "combined_thesis": "The quant factor signal is buy at score +0.846. Micro has an EPS beat of 10.68% (1.99 vs 1.798), a prior beat of 9.38%, five insider buys totaling 643 thousand USD, and a 4.64% consensus EPS upgrade. Macro is low-confidence long with no credit stress. The crowd short rests on funding of 0.187 and a 50.2 USD million liquidation cluster, which is a real risk. The add is kept small, 3% of nav, so the position goes from 17.87% to about 20.9%, and it is not a full long.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "LDJQ",
+     "weight_pct": 3.0,
+     "entry_method": "limit at $60.70 (close); no further adds before the 2026-12-23 review",
+     "entry_trigger": "immediate",
+     "rationale": "Quant buy and micro earnings and insider signals are the strongest evidence in the set. The buy comes from idle cash, so it adds no sector rotation risk. Total position stays well under the 40% cap."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument; liquidation risk is controlled by sizing."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the 229 added shares if LDJQ closes below $57.70 (-5%), or if the consensus EPS upgrade reverses or insider selling is filed after 2026-12-20.",
+     "target": "Take profit on the add at $63.74 (+5%), the micro target, then re-evaluate the full 1593-share position.",
+     "max_loss": "About 0.30% of nav on the added tranche if LDJQ falls 10%.",
+     "what_invalidates": "Quant factor action flips to sell, insider selling is filed after 2026-12-20, or the consensus EPS upgrade is revised down."
+    },
+    "risk": "The crowded long with funding near 0.19 per 8h and a 50.2 USD million liquidation cluster could cascade and hit the full 1593-share position together."
+   },
+   {
+    "id": "T4",
+    "title": "Exit CZLQ after second straight miss",
+    "confidence": 0.45,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "micro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "CZLQ missed EPS by -16.48% (1.201 vs 1.438), its second straight miss after -8.02%. Three insiders sold 868 thousand USD, and seven analysts cut consensus by -5.67%. Micro is medium-confidence short. The prior micro short on CZLQ missed, so confidence is capped at medium. The position is only 3.3% of nav, so a full exit removes the exposure to a reversal.",
+    "sell_leg": {
+     "symbol": "CZLQ",
+     "action": "exit",
+     "weight_pct": 3.4,
+     "entry_method": "limit at $204.00 (close 205.14)"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument; the exit removes the position."
+    },
+    "risk_management": {
+     "stop_loss": "Re-evaluate on 2026-12-23. Re-buy if a new insider purchase or an upward analyst revision is filed before 2026-12-31, which would invalidate the short.",
+     "target": "Re-evaluate when CZLQ falls 3% (about $199.00), the stated target.",
+     "max_loss": "Opportunity cost only: about 0.08% of nav if CZLQ rallies 10%. The 3.4% weight asks for 76 shares, but the book holds 75, so the fill is capped at 75.",
+     "what_invalidates": "A new insider purchase or an upward analyst consensus revision filed before 2026-12-31."
+    },
+    "risk": "A reversal in the earnings narrative after the second miss, or a sharp rebound on oversold conditions."
+   },
+   {
+    "id": "T5",
+    "title": "Trim XMDW duration",
+    "confidence": 0.45,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "The 30Y yield rose 20.1bp over five days to 4.29% (2026-12-17), CPI YoY rose to 3.23%, and macro holds a medium-confidence duration short. The macro analyst's last XMDW short hit. Crowd gives no rates view and warns against adding to a held position. The trim is 2% of nav, which cuts duration exposure and keeps the rest. The desk holds no hedge instrument.",
+    "sell_leg": {
+     "symbol": "XMDW",
+     "action": "trim",
+     "weight_pct": 2.0,
+     "entry_method": "limit at $291.00 (close 292.09)"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument; duration risk is reduced by selling."
+    },
+    "risk_management": {
+     "stop_loss": "Re-evaluate on 2026-12-23. Re-buy the 31 trimmed shares if the 30Y yield falls back below 4.20 on a close, which would signal the duration rally has started.",
+     "target": "Re-evaluate the remaining 96 shares if the 30Y yield rises to 4.40.",
+     "max_loss": "Opportunity cost only: about 0.20% of nav if XMDW rallies 10% on the 31 shares sold.",
+     "what_invalidates": "A weak NFP follow-up that drives the 30Y below 4.20, or a CPI print that falls back below 3%."
+    },
+    "risk": "A weak NFP follow-up triggers a rally in duration and the trimmed shares rise."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "DGQJ",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Trim 66 of 266 shares to cut credit beta while HY OAS is widening. Proceeds stay in cash."
+   },
+   {
+    "symbol": "KZNH",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T2",
+    "reasoning": "Quant sell and crowded funding argue for trimming 282 of 1188 shares. No buy of KZNH is allowed."
+   },
+   {
+    "symbol": "LDJQ",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T3",
+    "reasoning": "Quant buy and earnings and insider signals support a small add of 229 shares. No plan sells LDJQ."
+   },
+   {
+    "symbol": "CZLQ",
+    "action": "exit",
+    "urgency": "immediate",
+    "linked_trade": "T4",
+    "reasoning": "Full exit of 75 shares after the second straight earnings miss. Fill is capped at the 75 shares held."
+   },
+   {
+    "symbol": "XMDW",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T5",
+    "reasoning": "Trim 31 of 127 shares to reduce duration exposure while the 30Y is rising."
+   },
+   {
+    "symbol": "WFSX",
+    "action": "hold",
+    "urgency": "this_week",
+    "linked_trade": null,
+    "reasoning": "Macro's low-confidence short has no corroboration and macro's two WFSX calls both missed. The +2.72% relative return argues against acting, so monitor only."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "KZNH: micro long on earnings and insider signals versus crowd short and quant sell on crowding and funding",
+    "quant_says": "Factor score -0.661, action sell (56 factors).",
+    "bull_case": "Micro: EPS beat of 12.89% (1.506 vs 1.334), prior beat of 7.93%, five insider buys totaling 712 thousand USD, and a 6.41% consensus upgrade from four analysts.",
+    "bear_case": "Crowd: long_short_ratio 2.76, funding 0.186 per 8h, OI up 23.95% over five days, and a 44.36 USD million liquidation cluster. Sentiment polarity 0.597, with mentions up 37.4%.",
+    "sided_with": "quant",
+    "ruling": "Side with quant (sell). The factor score is hard data and it agrees with the crowd short. Micro's earnings and insider evidence is real but rests on a four-analyst consensus close to the three-analyst minimum. The crowd record is 2 hits in 5, so its evidence is discounted, but quant and crowd agree on the direction. The desk trims rather than shorts and buys no KZNH.",
+    "resolution_data": "KZNH funding and OI over the next two sessions, whether price holds above its 2026-12-17 earnings-day close, and any analyst downgrade filed before 2026-12-31."
+   },
+   {
+    "topic": "LDJQ: micro and macro long on earnings beat and insider buying versus crowd short on funding and liquidation cluster",
+    "quant_says": "Factor score +0.846, action buy (52 factors).",
+    "bull_case": "Micro: EPS beat of 10.68% (1.99 vs 1.798), prior beat of 9.38%, five insider buys totaling 643 thousand USD, and a 4.64% consensus EPS upgrade from seven analysts. Macro sees no credit stress.",
+    "bear_case": "Crowd: funding 0.187 per 8h, long_short_ratio 1.72, OI up 17.93% over five days, and a 50.2 USD million liquidation cluster against 57.1 USD million of OI.",
+    "sided_with": "quant",
+    "ruling": "Side with quant (buy). The factor score is hard data and agrees with micro and macro. The crowd short is real but the crowd record is 2 hits in 5 and its last LDJQ long missed. The desk adds only 3% of nav, so the crowd's liquidation risk is addressed by sizing rather than by refusing the buy.",
+    "resolution_data": "Order-book depth and spot flows to test whether the liquidation cluster is reachable, funding trend, and insider or consensus revisions filed after 2026-12-20."
+   }
+  ],
+  "risk_warnings": [
+   "Proceeds of T1, T2, T4 and T5 stay in cash by design, since no buy leg is named. Cash rises from about 25.9% to about 35.4% of nav after the day's trades, which lowers beta but leaves capital idle.",
+   "ADV is not supplied, so the illiquid-position test cannot be run. The largest tickets are the KZNH sell (about $18.5k) and the LDJQ buy (about $13.9k). If ADV is below 5x either trade, switch to TWAP over 2 to 3 days with a slippage budget of 0.5%.",
+   "Crowd analyst record is 2 hits in 5 scored calls, so its dissents are discounted. Crowded perp longs on KZNH and LDJQ remain a cascade risk, and both names rely on the same day's earnings and insider signals.",
+   "Macro's credit and duration views (DGQJ, XMDW) are medium confidence. Hot CPI, a weak NFP follow-up and rate-cut repricing could move 30Y yields and HY OAS together, so the trims reduce a correlated exposure."
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.012986,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 79.31469798088074,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "682a8231af816119",
+    "outcome": "ok",
+    "elapsed_s": 0.0639650821685791,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "a2501d8018773745",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

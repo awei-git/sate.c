@@ -1,0 +1,47 @@
+{
+  "value": {
+    "summary": "RWBQ is ruled short: crowd's record leads the desk, and the quant sell signal and micro's revised downgrade-plus-miss evidence both point the same way. TTLX is ruled long on micro's beat, rising estimates and insider buying, with quant holding; crowd's crowding concern is real but low conviction. Only the TTLX add trades today, because the book holds no RWBQ and the other calls rest on benched or non-trading analysts.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.35,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "micro"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "TTLX",
+          "weight_pct": 5,
+          "size": "5% of nav",
+          "entry_method": "Buy at today's close, about 69 shares, bringing the position from 5.4% to roughly 10.4% of nav."
+        },
+        "risk_management": {
+          "stop_loss": "Exit the added shares if TTLX closes below the prior session's low or falls about 5% from today's close.",
+          "target": "Close the add at about +6% from entry, or after two sessions if the target is not reached.",
+          "what_invalidates": "A guidance cut or revision reversal, quant's TTLX score moving to sell, or a liquidation cascade through the 40.01 long cluster with funding staying elevated."
+        },
+        "rationale": "The beat, rising estimates and insider buying support adding to TTLX, while the crowded-long reversal risk argues against sizing above a modest add."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "RWBQ: crowd long against micro short",
+        "symbol": "RWBQ",
+        "sided_with": "crowd",
+        "ruling": "Short. Crowd has the stronger record (7 of 12, not on a miss streak) against micro's 4 of 9, and quant's sell signal (-0.754, coverage 55) agrees with the short. Micro's miss, worsening trend and 7-analyst downgrade are a fundamental reason the short can keep working, and micro itself conceded the squeeze case rests on crowding data, not a catalyst. The book holds no RWBQ, so this ruling cannot be traded today and no RWBQ buy is permitted.",
+        "desk_direction": "short"
+      },
+      {
+        "topic": "TTLX: micro long against crowd short",
+        "symbol": "TTLX",
+        "sided_with": "micro",
+        "ruling": "Long (hold and add). Micro's beat (8.73 vs 6.45 prior), upward revisions (+8.99) and insider buying are fundamental and independent of crowding, and quant's hold signal (0.161) does not support exiting. Crowd's short rests on crowded longs with a 40.01 liquidation cluster, but crowd itself calls it low conviction and crowding alone is a weak one-day timing signal. Micro's record is weaker, so the position is sized modestly.",
+        "desk_direction": "long"
+      }
+    ]
+  },
+  "failure": null
+}

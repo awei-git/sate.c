@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "macro": "Your GTHQ long, RLQM short and WXTH short are on symbols where I hold no position, so I am not opposed to any of them. The duration call is consistent with the 10Y move, but headline CPI at 3.79 is a real risk to it, as you note. RLQM and WXTH rest on macro levels I cannot verify, and your own record shows shorts missing, so I would weight them lightly. I have no direct objection to your calls, but the desk should not treat macro as confirming my earnings-based longs.",
+   "crowd": "On TQQD I hold a long and you hold a short, and I am giving way. The EPS beat is real, but it is one day of data, and I rated my conviction low. Your positioning evidence is concrete: long_short_ratio 2.35, funding 0.217 paid by longs, and a 49.53 liquidation cluster on the crowded side. A crowded long into a large liquidation cluster is a plausible squeeze-down path, which outweighs a beat that is already priced into a crowd this stretched. Your TQQD long did score a hit, which I take as a reason to check the signal on this symbol, but it does not outweigh the current crowding. On LZJV, your long agrees with my long, so there is no opposition there. Your FXNM short does not oppose any call I make, since I am standing aside on FXNM."
+  },
+  "revised_top3": [
+   {
+    "symbol": "TQQD",
+    "direction": "short",
+    "note": "gave way: crowd long_short_ratio 2.35, funding 0.217 paid by longs and a 49.53 liquidation cluster outweigh a one-day EPS beat held at low conviction"
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "long",
+    "note": "held: EPS surprise 7.32 accelerating from 5.35, insider buying and analyst revisions agree, and the crowd is also short, so the squeeze case supports the long"
+   }
+  ]
+ },
+ "failure": null
+}

@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "",
+   "micro": ""
+  },
+  "revised_top3": [
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "note": "held: crowd signal is the most extreme in the set (funding 0.272, long_short 2.43, 38.53 long-side liquidation cluster), and micro's beat is the smallest, so fundamentals don't clearly outweigh the crowding."
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "note": "gave way: micro's fundamentals are stronger here (surprise up to 9.76 from 5.57, estimates up 9.09%, 704k insider buying) and my crowd read is moderate with a recent miss."
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "note": "held (low conviction): crowd is short with long_short 0.352, funding -0.136 and a 45.3 short-side liquidation cluster, so squeeze risk supports the long; micro's fundamental case is independent support, not the reason."
+   }
+  ]
+ },
+ "failure": null
+}

@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "QGVP and CFQN both beat estimates again, with larger surprises than their previous quarters, and insiders are buying in both names while analyst consensus estimates are rising. FBQN missed again, insiders are selling, and analyst consensus is falling. My recent long calls have missed more often than they hit, so I am keeping conviction moderate on the longs and low on the short.",
+  "trades": [
+   {
+    "symbol": "QGVP",
+    "direction": "long",
+    "thesis": "surprise_pct of 16.78 beats the previous_surprise_pct of 8.84, insiders bought a total_usd_thousands of 621, and consensus_eps_change_pct of 7.69 shows analysts raising estimates.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "long",
+    "thesis": "surprise_pct of 12.21 is above previous_surprise_pct of 9.45, insiders bought a total_usd_thousands of 632, and consensus_eps_change_pct of 6.83 shows analysts moving estimates up.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "short",
+    "thesis": "surprise_pct of -10.51 is a miss that is worse than previous_surprise_pct of -9.15, insiders sold a total_usd_thousands of 753, and consensus_eps_change_pct of -8.88 shows analysts cutting estimates.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

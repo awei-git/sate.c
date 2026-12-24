@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "micro": "Macro gives me no direct view on LDMQ, JQXT or XKNP, so I am not opposed to your calls on those names. Your LDMQ and JQXT thesis rests on beats, insider buys and rising consensus, which are company-specific evidence. My concern is the backdrop: VIX at 27.21 signals elevated risk, so I would not give JQXT a full-size long on fundamentals alone. Your JQXT long record (last scored a miss) also argues for keeping that call small. Your XKNP short is consistent with weakening breadth in my data, though I hold no view on it.",
+   "crowd": "Your JQXT short cuts against the micro long, and I find the crowding evidence worth weighing: a 2.22 long-short ratio and positive funding fit a stretched long side. But your record is 3 hits in 7, with the last two scored calls both misses, so I give it limited weight. Your RVQS long is a single-market momentum read, which I cannot test from macro data. I see no macro reason to oppose it, but I would not size it. I agree with you on standing aside from LDMQ and XKNP given the mixed record."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QHQJ",
+    "direction": "short",
+    "note": "held: the 10Y rally has priced easing that the 2.76 terminal versus 4.18 policy rate and rising core PCE (2.98) suggest may be stretched; no micro or crowd call opposes it."
+   },
+   {
+    "symbol": "HBQF",
+    "direction": "short",
+    "note": "held: the sector fund is lagging the basket by 2.73%, ISM manufacturing at 48.8 is in contraction and VIX at 27.21 points to elevated risk; no micro or crowd call opposes it."
+   }
+  ]
+ },
+ "failure": null
+}

@@ -1,0 +1,72 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "crowd",
+    "trade": "JQXT long",
+    "why": "My micro data supports this. JQXT reported EPS of 1.401 against a 1.172 estimate, a 19.54% surprise that is up from a 9.08% beat. Five insiders bought 675 thousand dollars and 6 analysts raised consensus EPS by 4.43%. The crowd view that JQXT is crowded short, with long_short_ratio 0.352, funding -0.136 per 8 hours and a 45.3 million USD liquidation cluster on the short side, adds a plausible squeeze path that fits the fundamental long. I agree on direction. The crowd view affects timing, not the weeks-horizon thesis."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "XKNP short",
+    "why": "The crowd short is a days-horizon flush bet, and I hold a weeks-horizon long. My data points the other way on fundamentals: EPS of 2.273 beat the 2.096 estimate by 8.44%, up from a 5.22% beat, four insiders bought 683 thousand dollars, and 5 analysts raised consensus EPS by 8.27%. I agree that crowding is real (long_short_ratio 2.43, funding 0.272, open interest up 26.69% to 58.1 million USD). I disagree that it overrides the earnings and insider signal over weeks.",
+    "my_data_says": "Four insiders bought 683 thousand dollars, the EPS beat was 8.44% (above the 5% strong threshold), and 5 analysts raised consensus EPS by 8.27%. None of these recent signals is invalidated by funding or positioning data. My invalidation is any insider sale filing within 30 days or an EPS print below 2.096."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "LDMQ short",
+    "why": "The crowd short hedges my LDMQ long on a days horizon, and the crowd is right about near-term risk. The fundamental case for the long is stronger over weeks. My data shows consecutive beats (5.57% then 9.76%), five insiders buying 704 thousand dollars, and 7 analysts raising consensus EPS by 9.09%. Those are the same-day signals that drive my high-confidence long, and a crowded long with funding 0.169 does not change the reported numbers.",
+    "my_data_says": "Actual EPS of 1.901 beat the 1.732 estimate by 9.76%, following a 5.57% beat, so the beats are consecutive. Five insiders bought 704 thousand dollars, and 7 analysts raised consensus EPS by 9.09%. My invalidation is any later insider sale filing or a next EPS result below 1.732."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "LDMQ long",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "The thesis itself is unchanged. The crowd data shows LDMQ crowded long (long_short_ratio 2.42, funding 0.169 per 8 hours) with a 20.28 million USD liquidation cluster on the long side, and mentions up 42.1% to 172. That raises near-term reversal risk to a position that already holds 9559 shares and is the book's largest exposure. I am lowering confidence to reflect that concentration and timing risk, not a change in the earnings or insider read."
+   },
+   {
+    "trade": "XKNP long",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Unchanged. The crowd short flags a days-horizon flush risk (long_short_ratio 2.43, funding 0.272), which I treat as an entry-timing risk for the weeks-horizon long rather than a thesis break. Insider and EPS signals still anchor the trade."
+   },
+   {
+    "trade": "JQXT long",
+    "old_confidence": "high",
+    "new_confidence": "high",
+    "reason": "Unchanged. The crowd squeeze setup supports the long on timing, and the earnings and insider signals were already strong."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether the crowded long positioning in LDMQ (long_short_ratio 2.42, funding 0.169 per 8 hours, 20.28 million USD liquidation cluster) overrides the consecutive EPS beats and insider cluster that back my long, and whether the crowd's LDMQ short is a valid hedge.",
+   "who_is_right": "Both are right on different horizons. Over weeks, I am more likely right: the two consecutive beats (5.57% and 9.76%), five insiders buying 704 thousand dollars, and 7 analysts raising consensus EPS by 9.09% are company-level signals that positioning data does not contradict. On the next few days, the crowd is more likely right that a long-side flush can hit the largest holding. That is why I lowered LDMQ conviction to medium rather than exiting.",
+   "what_to_watch": "LDMQ open interest and funding over the next five days (a sustained fall in funding with rising open interest would signal the flush has occurred), any insider sale filing for LDMQ, and whether the next reported EPS comes in at or above the 1.732 estimate."
+  },
+  "revised_top3": [
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "EPS of 1.401 beat the 1.172 estimate by 19.54%, up from a 9.08% beat. Five insiders bought 675 thousand dollars, and 6 analysts raised consensus EPS by 4.43%. The crowd view that JQXT is crowded short (long_short_ratio 0.352, funding -0.136, 45.3 million USD short-side liquidation cluster) supports a squeeze path. Invalidated by an insider sale filing or at least 3 of 6 analysts cutting estimates within 30 days."
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Consecutive EPS beats (5.57% then 9.76%, actual 1.901 against 1.732), five insiders buying 704 thousand dollars, and 7 analysts raising consensus EPS by 9.09%. Confidence is reduced from high because LDMQ is crowded long (long_short_ratio 2.42, funding 0.169) with a 20.28 million USD long-side liquidation cluster, and the 9559-share position is the book's largest exposure. Invalidated by a later insider sale filing or a next EPS result below 1.732."
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "EPS of 2.273 beat the 2.096 estimate by 8.44%, up from a 5.22% beat. Four insiders bought 683 thousand dollars, and 5 analysts raised consensus EPS by 8.27%. The crowd's days-horizon flush risk (long_short_ratio 2.43, funding 0.272, 38.53 million USD liquidation cluster) is an entry-timing concern, not a thesis break. Confidence is medium given four insiders and a 273-share position. Invalidated by any insider sale within 30 days or an EPS print below 2.096."
+   }
+  ]
+ },
+ "run": "micro-r2-0012",
+ "task": "desk-days.t0012"
+}

@@ -1,0 +1,47 @@
+{
+  "value": {
+    "view": "Inflation is re-accelerating while the labor market softens, and the rates rally looks ahead of the inflation data. Credit is tight and volatility is contained, so the book has no clear directional edge and conviction stays low across all three calls.",
+    "trades": [
+      {
+        "symbol": "LVPZ",
+        "direction": "short",
+        "thesis": "The 10Y yield fell 25.6 bp over the five days, and LVPZ beat its government bond basket by 3.47 percent. Core PCE rose to 3.14 from 2.55, and CPI rose to 3.24 from 2.67, which argues against a further duration rally. The market terminal of 3.39 sits 23.2 bp below the dots, so the futures pricing may already be too dovish.",
+        "evidence": [
+          25.6,
+          3.47,
+          3.14,
+          3.24,
+          23.2
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "ZZPG",
+        "direction": "long",
+        "thesis": "HY OAS tightened by 32.7 bp over five days, and ZZPG beat its corporate bond basket by 1.82 percent, so credit momentum is positive. The HY minus IG gap of 306.4 bp and the IG OAS of 85.4 show spreads are not stretched, and the VIX term structure is in contango at 21.52, which supports carry.",
+        "evidence": [
+          32.7,
+          1.82,
+          306.4,
+          85.4,
+          21.52
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "BXMN",
+        "direction": "short",
+        "thesis": "BXMN lagged its broad equity basket by 3.04 percent over five days. Unemployment rose to 4.54 from 3.97, and the VIX sits at 21.52. The ISM manufacturing index slipped to 50.76 from 51.97, which points to slowing growth, although services at 54.23 still show expansion.",
+        "evidence": [
+          -3.04,
+          4.54,
+          3.97,
+          21.52,
+          50.76
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

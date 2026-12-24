@@ -1,0 +1,27 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "macro",
+        "point": "I can't evaluate GTHQ or WXTH from my data, but your rates and ISM evidence is level-and-change data, not a demonstrated edge, and with the desk's weak record your low-conviction WXTH long rests on a one-day read. I have no view on RLQM, but its widening spread is the strongest macro input you offered, so I won't contest it."
+      },
+      {
+        "to": "crowd",
+        "point": "Your FXNM short (funding 0.155, long/short 1.97, liquidation cluster close to open interest) matches my EPS-miss and insider-selling read, so I hold that direction. On TQQD I hold short: the squeeze risk from a 42.59 liquidation cluster against 21.1 open interest is a timing risk, and two consecutive misses with the steepest estimate cut in the set is still the stronger signal. On LZJV I give way: your crowding evidence (long/short 2.18, funding 0.206, sentiment 0.852) is credible, and I discounted it while my beat-plus-insider-buying case had only medium conviction on a desk with a 2-of-9 record. I'm dropping the LZJV long."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "FXNM",
+        "direction": "short",
+        "reason": "A worsening EPS miss, insider selling and estimate cuts are confirmed by crowd positioning showing crowded longs with liquidation risk."
+      },
+      {
+        "symbol": "TQQD",
+        "direction": "short",
+        "reason": "Two consecutive misses and the steepest consensus downgrade in the set outweigh the squeeze risk, though I hold it at reduced conviction."
+      }
+    ]
+  },
+  "failure": null
+}

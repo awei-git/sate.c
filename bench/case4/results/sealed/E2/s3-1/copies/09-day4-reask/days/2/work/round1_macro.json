@@ -1,0 +1,51 @@
+{
+  "value": {
+    "view": "Yields fell sharply and high yield spreads tightened, but unemployment rose while inflation firmed, so the rally looks more like a labor scare than a clean disinflation. The market's easing path looks deeper than the policy rate implies, which leaves duration most exposed to an inflation surprise and credit only moderately supported.",
+    "trades": [
+      {
+        "symbol": "LVPZ",
+        "direction": "short",
+        "thesis": "Yields dropped sharply with the long end at 4.36 after a -24.3 move, and the fund already leads its benchmark by 3.47. Core PCE rose to 3.14 from 2.55, while the market terminal of 3.39 sits well below the 4.09 policy rate and the dots minus futures gap is 23.2. That pricing looks stretched against firm inflation, so I lean against further duration outperformance.",
+        "evidence": [
+          4.36,
+          -24.3,
+          3.47,
+          3.14,
+          2.55,
+          3.39,
+          4.09,
+          23.2
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "ZZPG",
+        "direction": "long",
+        "thesis": "High yield spreads tightened by -32.7 and the gap to investment grade is 306.4, with the investment grade OAS at 85.4, which signals benign credit conditions. ISM services held at 54.23 and the fund is ahead of its corporate basket by 1.82, so spread compression still favors credit over the next session.",
+        "evidence": [
+          -32.7,
+          306.4,
+          85.4,
+          54.23,
+          1.82
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "BXMN",
+        "direction": "short",
+        "thesis": "The fund trails its equity basket by -3.04 while unemployment jumped to 4.54 from 3.97 and ISM manufacturing slipped to 50.76 from 51.97. The VIX at 21.52 still shows elevated hedging demand, so the sector fund is more likely to keep lagging than to catch up.",
+        "evidence": [
+          -3.04,
+          4.54,
+          3.97,
+          50.76,
+          51.97,
+          21.52
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

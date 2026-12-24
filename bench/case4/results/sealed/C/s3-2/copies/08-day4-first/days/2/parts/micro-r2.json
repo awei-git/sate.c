@@ -1,0 +1,60 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "crowd",
+    "trade": "RWBQ short",
+    "why": "My data supports this short: EPS surprise_pct was -15.46 on 2026-12-16 after -6.13 the prior quarter, and 3 insiders sold 979 (total_usd_thousands) on the same day, the strongest-tier insider signal. Crowd data adds that RWBQ longs are crowded (long_short_ratio 1.93, funding 0.214), so the company-level and positioning signals point the same way."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "QCCC long",
+    "why": "My company-level data points down. QCCC's EPS surprise_pct was -9.87 on 2026-12-16 after -9.05 the prior quarter, four insiders sold 832 (total_usd_thousands) on the same day, and 3 analysts cut consensus_eps_change_pct to -7.64. Crowd's squeeze case rests on positioning alone: negative funding (-0.196), long_short_ratio 0.414, and a 41.53 liquidation cluster. Positioning can produce a short-term bounce, but it does not change the earnings or insider facts.",
+    "my_data_says": "EPS surprise_pct -9.87 (2026-12-16, prior quarter -9.05); 4 insiders sold 832 (total_usd_thousands) on 2026-12-16 (strongest tier); 3 analysts cut consensus_eps_change_pct to -7.64 (meets the 3+ threshold)."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "QCCC short",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "The crowd view shows shorts crowded (funding -0.196, long_short_ratio 0.414) with a 41.53 liquidation cluster on the short side, so a squeeze back up over days is a real risk to a short held on weeks-horizon fundamentals. I keep the short because the company-level signals are unchanged, but I reduce conviction to medium. Note that the book holds 48 long shares of QCCC, so this short would close or reduce that position."
+   },
+   {
+    "trade": "TTLX short",
+    "old_confidence": "medium",
+    "new_confidence": "low",
+    "reason": "Crowd data shows TTLX shorts crowded (funding -0.188, long_short_ratio 0.557) with open interest up 27.55%, which raises squeeze risk. My fundamental signals are unchanged (EPS surprise_pct -14.75, 3 insiders sold 898 (total_usd_thousands), 7 analysts cut consensus_eps_change_pct to -6.25), but a squeeze could hit before the weeks-horizon thesis plays out. The book also holds 74 long shares, so sizing stays small."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Direction of QCCC: crowd says long on a short-squeeze setup; micro says short on two consecutive misses and insider selling.",
+   "who_is_right": "Micro is more likely right over the weeks horizon. Its signals are company-level, dated 2026-12-16, not decaying, and reach the strongest tier on both insiders (4 sellers) and analysts (3 cuts). Crowd is probably right about a short-term squeeze over days, since funding and liquidation clusters can drive a bounce regardless of earnings. The two analysts are answering different questions, and the disagreement is mostly about horizon.",
+   "what_to_watch": "An insider purchase filing for QCCC within 2 weeks, a consensus upgrade from the 3 analysts, or a funding flip from -0.196 to positive with a rising price. A buy filing or consensus upgrade would support crowd's long and invalidate my short; a funding flip alone would only warn of a squeeze."
+  },
+  "revised_top3": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "EPS surprise_pct -15.46 on 2026-12-16 after -6.13, a second consecutive miss past the 5% strong threshold. Three insiders sold 979 (total_usd_thousands) the same day, and 7 analysts cut consensus_eps_change_pct to -5.11. Crowd data confirms crowded longs (long_short_ratio 1.93, funding 0.214). Invalidated if the price closes above the 2026-12-16 level on a day with a raised consensus, or if guidance within 2 weeks reverses the miss."
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS surprise_pct -9.87 on 2026-12-16 after -9.05, a second consecutive miss past 5%. Four insiders sold 832 (total_usd_thousands) the same day, the strongest insider tier, and 3 analysts cut consensus_eps_change_pct to -7.64. Confidence reduced from high because crowd data shows crowded shorts (funding -0.196, liquidation cluster 41.53), so a squeeze over days is possible. Invalidated by an insider purchase filing within 2 weeks or a further consensus upgrade before the next scored day."
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "EPS surprise_pct -14.75 on 2026-12-16 after -6.01, a second consecutive miss past 5%. Three insiders sold 898 (total_usd_thousands) the same day, and 7 analysts moved consensus_eps_change_pct to -6.25. Confidence reduced from medium because crowd data shows crowded shorts (funding -0.188, long_short_ratio 0.557, open interest up 27.55%). The book holds 74 long shares, so this call runs against an existing position and sizing stays small. Invalidated by an insider buy filing within 2 weeks or a consensus revision back above zero before the next scored day."
+   }
+  ]
+ },
+ "run": "micro-r2-0012",
+ "task": "desk-days.t0012"
+}

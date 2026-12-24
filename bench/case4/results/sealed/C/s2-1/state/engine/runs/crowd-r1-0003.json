@@ -1,0 +1,88 @@
+{
+ "task_id": "desk-days.t0003",
+ "agent": "crowd-r1",
+ "run_id": "crowd-r1-0003",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Crowded positioning is split across the board: CZLQ is crowded long (long_short_ratio 1.89, funding_pct 0.159), while LDJQ and KZNH are crowded short (long_short_ratio 0.492 and 0.567, funding_pct -0.192 and -0.279). Every name has open interest rising over 5 days and liquidation clusters sitting on the crowded side, so squeezes and cascades are both live risks.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "CZLQ-PERP shows crowded longs: long_short_ratio is 1.89, funding_pct is 0.159 per 8-hour period, and oi_change_5d_pct is 18.93, with momentum_5d_index_points at 18.1 on an upside chase narrative. The liquidation_cluster_usd of 22.27 sits on the long side, and volume_24h_usd_millions of 11.58 is thin, so a flush could be sharp.",
+    "risk": "Upside chase momentum continues and the long side keeps adding, pushing into the liquidation cluster and squeezing the short.",
+    "time_horizon": "days",
+    "target_return": "4%"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "KZNH-PERP is crowded short: funding_pct is -0.279, long_short_ratio is 0.567, and oi_change_5d_pct is 28.53. The liquidation_cluster_usd of 28.38 sits on the short side, so a short squeeze is the more likely fast move, though the downside chase narrative (sentiment_polarity -0.723) argues against it.",
+    "risk": "The downside chase persists, with momentum_5d_index_points at -22.8 and mentions_change_24h_pct at 39.5, and the short side is not forced to cover.",
+    "time_horizon": "days",
+    "target_return": "3%"
+   },
+   {
+    "symbol": "ZMLQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "The ZMLQ yes contract rose from 34.86 to yes_price_pct 42.07 in one day on volume_24h_usd_thousands of 65.8. A move that thin and that fast looks like it has overshot a launch that is unconfirmed by the crowd narrative, so fading the spike is the contrarian read.",
+    "risk": "A real launch announcement or a shift in the timeline pushes the yes price higher and keeps it there.",
+    "time_horizon": "days",
+    "target_return": "3%"
+   }
+  ],
+  "portfolio_concern": "The book holds LDJQ 1364 and KZNH 1179 units, the two largest positions, and both show crowded short positioning (funding_pct -0.192 and -0.279, oi_change_5d_pct 25.19 and 28.53). If those are shorts, they are one correlated crowded-short cluster exposed to a squeeze, and the book has no offset in the trades above beyond the small KZNH long call.",
+  "blind_spot": "Spot flows and order book depth, which would show whether the liquidation clusters of 33.07 on LDJQ and 28.38 on KZNH are likely to be hit or whether sellers are absorbing the move."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.00266,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 12.472925186157227,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "dc63c281b29fc3c8",
+    "outcome": "ok",
+    "elapsed_s": 0.06594514846801758,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "89ea3d1a5848bb4b",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

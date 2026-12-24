@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "micro": "The micro case is the most concrete of the three. RWBQ and TTLX show surprises worsening sharply from the prior quarter, consensus cuts, and insider selling, and those are fundamentals I can't test from macro data. I don't hold a view on either name, so I have nothing to oppose. My macro read is consistent with it, since core PCE rising to 3.14 and unemployment at 4.54 weigh on margins and demand, but I can't link that to a specific company. Your record is 1 hit in 3 scored, so I'd like to see the evidence for the QCCC short beyond the persistent miss before I'd lean on it.",
+   "crowd": "The crowd case rests on positioning, not fundamentals: RWBQ's long/short ratio of 1.93 with a liquidation cluster, and TTLX and QCCC crowded short with negative funding. I don't have the positioning data, so I can't test it. I'd treat the RWBQ and TTLX shorts as overlapping with micro's fundamental case, which makes them stronger, while QCCC's short rests on thinner ground. On FZML, a move from 37.88 to 44.43 is a price move and not a thesis. I hold no view there, so I'm not opposing it, but I'd want the launch-probability evidence before I'd call it. Your record is 2 hits in 4 scored."
+  },
+  "revised_top3": [
+   {
+    "symbol": "ZZPG",
+    "direction": "long",
+    "note": "held: credit leadership and HY spread tightening remain the clearest signal in the data I have, and the 1.82 relative return supports it."
+   },
+   {
+    "symbol": "BXMN",
+    "direction": "short",
+    "note": "held: core PCE and unemployment point to margin and demand pressure, though conviction stays low because the link to the company itself is indirect."
+   }
+  ]
+ },
+ "failure": null
+}

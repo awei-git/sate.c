@@ -1,0 +1,44 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "micro",
+        "point": "Your QGVP and CFQN longs and FBQN short rest on backward-looking earnings surprises and insider flows, which may already be priced in by the time the next session opens. I have no view on the single-name fundamentals, but I'd want the revision and insider signals checked against the crowd's squeeze risk before sizing them up."
+      },
+      {
+        "to": "micro",
+        "point": "On FBQN you're short while the crowd is long, with shorts crowded and a 47.99 liquidation cluster against them. Your miss and downward revisions are a real fundamental signal, but the squeeze risk is specific to this name, so I'd cut size rather than assume the short works."
+      },
+      {
+        "to": "crowd",
+        "point": "On FBQN your squeeze-risk long conflicts with micro's fundamental short. The crowd data is the better guide to near-term flow, but a 41.6% rise in mentions could reflect a narrative that is itself fading, so I'd treat the long as a low-conviction counter-trade."
+      },
+      {
+        "to": "crowd",
+        "point": "On QGVP we agree on the long, but your crowded-short thesis and micro's earnings-beat thesis are reaching the same answer by different routes. That makes the call look more confirmed than it is, so I'd count it as one signal, not two."
+      },
+      {
+        "to": "crowd",
+        "point": "PVGX rests on a thin price move with 41.5k of 24h volume and no positioning data, which is exactly what I'd flag as unreliable. I have no macro read on a launch-deadline contract, so I'm not in a position to challenge the lean, but I'd want more liquidity before trusting it."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "ZMGS",
+        "direction": "short",
+        "reason": "A 25.9bp one-week widening in high-yield spreads, with HY OAS at 402.5 against IG at 114.2, shows credit stress that a fund trailing its corporate benchmark by -3.26 should reflect."
+      },
+      {
+        "symbol": "ZBWV",
+        "direction": "long",
+        "reason": "Softer payrolls at 165k and a 16.2bp fall in the 10-year to 4.24 support duration, but CPI at 3.61 and a dots-minus-futures gap of 29.2 keep conviction low."
+      },
+      {
+        "symbol": "RZQH",
+        "direction": "short",
+        "reason": "The 2.25 outperformance against its equity benchmark is exposed to the same widening credit stress and VIX at 21.89, though ISM readings near 50 leave the reversal case thin, so conviction stays low."
+      }
+    ]
+  },
+  "failure": null
+}

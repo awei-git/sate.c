@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "LDJQ and CZLQ both beat estimates again, with surprises widening versus the prior period and insiders buying, while analyst consensus moved up. KZNH missed estimates by a larger margin than last time, insiders sold, and consensus was cut, so the data points in opposite directions across the three names.",
+  "trades": [
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "thesis": "EPS surprise of 10.23 improved from 9.19 previously, insiders filed buys totaling 692 thousand USD, and analyst consensus EPS rose 6.79 percent.",
+    "conviction": "high"
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "long",
+    "thesis": "EPS surprise of 9.26 accelerated from 6.06 previously, insiders filed buys totaling 875 thousand USD, and analyst consensus EPS rose 4.64 percent.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "short",
+    "thesis": "EPS surprise of -11.35 worsened from -8.42 previously, insiders filed sells totaling 682 thousand USD, and analyst consensus EPS fell 9.05 percent.",
+    "conviction": "high"
+   }
+  ]
+ },
+ "failure": null
+}

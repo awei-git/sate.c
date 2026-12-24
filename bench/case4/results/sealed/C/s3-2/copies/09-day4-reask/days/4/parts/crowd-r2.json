@@ -1,0 +1,71 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "QCCC short",
+    "why": "The crowd data shows a one-sided long build: long_short_ratio 2.59, funding 0.239 per 8h, and oi_change_5d_pct 22.4. Micro's same-day miss of -13.04%, its insider sale of 883k, and the 3-analyst downward revision give a catalyst for that crowded long to unwind. Liquidation_cluster_usd of 26.89 sits against the crowded side, so the signals agree."
+   },
+   {
+    "analyst": "micro",
+    "trade": "RWBQ short",
+    "why": "The crowd data shows RWBQ crowded short with negative funding, which is consistent with the direction micro takes from the miss, the 801k insider cluster, and the -7.31% consensus cut. I agree on direction only; the sizing point is in disagreements."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "TTLX long",
+    "why": "TTLX is a crowded long, and a long adds to the liquidation exposure I am tracking. Micro's insider buying and upward revision are real, but they do not reduce the crowding risk on the long side.",
+    "my_data_says": "long_short_ratio 2.14, funding 0.254 per 8h, liquidation_cluster_usd 40.01 on the crowded side, momentum_5d_index_points 15.1, volume_24h_usd_millions 29.63. The crowd is one-sided, so a long here is positioned against the liquidation cluster."
+   },
+   {
+    "analyst": "micro",
+    "trade": "RWBQ short",
+    "why": "High confidence overstates the setup. Earnings, insider, and consensus all point down, but the crowd is already short with negative funding. Shorts are paying to hold, and a squeeze or a positive guidance reversal would hit a crowded short hard.",
+    "my_data_says": "RWBQ is crowded short with negative funding. That is a squeeze risk, which argues for medium confidence and reduced sizing rather than high."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "QCCC short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Micro's same-day miss, insider sales, and downward revision confirm the catalyst for a crowded long to unwind. The crowding read is unchanged, so conviction stays medium with reduced sizing. My earlier QCCC short missed, so I keep it modest."
+   },
+   {
+    "trade": "TTLX short",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro's five insider buys and 8.99% consensus upgrade weigh against a fade. Crowding still supports a short-term liquidation risk for the long side, but the momentum and volume data also argue that a further run-up is plausible. The fade stays low confidence."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "TTLX direction: my crowd short against micro's long",
+   "who_is_right": "Micro is more likely right on a weeks horizon. Beats, insider buying, and upward revisions are fundamental and directional evidence. My crowd read works on a days horizon, where the risk is a liquidation cascade against crowded longs. The two analysts are describing different horizons, so the disagreement is about timing rather than direction. The crowd read is the better guide to risk sizing on the long.",
+   "what_to_watch": "TTLX-PERP long_short_ratio and funding over the next 2-3 days. If the ratio falls and funding normalizes, the crowd is unwinding and my short gains support. If the ratio stays above 2 and OI keeps rising, the long is more exposed. Insider filings from the 5 buyers by 2027-01-17 would also settle the fundamental side."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "QCCC-PERP is a crowded long: long_short_ratio 2.59, funding 0.239 per 8h, oi_change_5d_pct 22.4, and liquidation_cluster_usd 26.89 sits against the crowd. Micro's same-day miss of -13.04%, insider sales of 883k, and a 3-analyst revision cut provide the catalyst for an unwind. Reduced size because a continued upside chase would squeeze the short, and the prior QCCC short scored a miss."
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "RWBQ is crowded short with negative funding, which gives squeeze risk, so I hold the short at medium rather than the high micro assigns. Micro's -13.29% miss, the 801k insider cluster, and the -7.31% consensus cut all point down on the same day, and the crowd is not yet unwinding. Size should stay modest until shorts begin to cover."
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "This is a low-confidence fade of a crowded long: long_short_ratio 2.14, funding 0.254 per 8h, and liquidation_cluster_usd 40.01. Micro's insider buying and upward revision are strong against the short, and momentum_5d_index_points of 15.1 with volume of 29.63 shows the trend is still up. The position stays small and is a hedge against the 94-share TTLX long on the book, not a standalone bet."
+   }
+  ]
+ },
+ "run": "crowd-r2-0027",
+ "task": "desk-days.t0027"
+}

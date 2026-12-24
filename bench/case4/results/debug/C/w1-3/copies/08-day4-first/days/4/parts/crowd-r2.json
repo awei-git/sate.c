@@ -1,0 +1,54 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "XKNP short",
+    "why": "My crowd data shows XKNP longs crowded: long_short_ratio 2.34, funding_pct 0.197, oi_change_5d_pct 24.33, and a liquidation_cluster_usd of 36.87 on the long side. Micro's independent signals point the same way: an EPS miss of -8.54% (second straight miss), three insider sells totaling 649, and a -7.25% consensus EPS cut. The fundamental and positioning reads agree, so I hold my XKNP short and raise its confidence. Sizing stays REDUCED because the upside chase could still squeeze shorts before the miss is priced."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "LDMQ short",
+    "why": "Micro's short is a fundamental call (EPS miss of -9.82%, five insider sells, -5.34% consensus cut), and I do not dispute those facts. My data disagrees on positioning: LDMQ shorts are the crowded side, with long_short_ratio below 1, negative funding, and sentiment_polarity of -0.865 in a downside chase. A crowded short with a liquidation_cluster_usd of 20.23 is squeeze-prone, so adding to it stacks risk on the side most likely to be forced to cover. Micro also notes the 9070-share LDMQ long, so the short is a netted hedge, and I would not add to the crowded side on top of that.",
+    "my_data_says": "LDMQ long_short_ratio below 1 with negative funding and a downside chase (sentiment_polarity -0.865), plus a liquidation_cluster_usd of 20.23 on the crowded short side."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "XKNP short",
+    "old_confidence": "medium",
+    "new_confidence": "high",
+    "reason": "Micro's independent EPS miss, second straight miss, insider sells, and consensus cuts confirm the bearish thesis my crowd data already flagged. Two separate data sets now point the same way, so I raise conviction. Sizing stays reduced because of the squeeze risk from the crowded long side."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "LDMQ direction: micro's fundamental short versus the crowd squeeze risk on that same short",
+   "who_is_right": "Micro is more likely right on the direction of the fundamental call, because five insider sells and a -9.82% EPS miss are strong company-level evidence. The crowd view is more likely right on timing and cost: the short side is crowded and squeeze-prone, so entering a new short now carries a real chance of a sharp upward move before any downside plays out. My read is that the fundamental bearish case is valid but the entry is poor, so I hold a long bias on LDMQ with low confidence until the crowd side clears.",
+   "what_to_watch": "LDMQ long_short_ratio and funding_pct over the next few sessions. If the ratio stays below 1 and funding stays negative, the crowded short is confirmed and squeeze risk stays high. If funding turns positive or the ratio moves above 1 while the price holds, the squeeze risk has passed and micro's short becomes the cleaner trade."
+  },
+  "revised_top3": [
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "Longs are crowded at a long_short_ratio of 2.34 with funding_pct 0.197 and oi_change_5d_pct 24.33, and the liquidation_cluster_usd of 36.87 sits on that side. Micro's EPS miss (-8.54%, second straight), three insider sells, and -7.25% consensus cut confirm the bearish case independently. Sizing is REDUCED because the upside chase (sentiment_polarity 0.638, mentions_change_24h_pct 41.6) could push price through the long liquidation cluster and squeeze the short."
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "Shorts are crowded at a long_short_ratio of 0.408 with funding_pct -0.229, and the liquidation_cluster_usd of 25.09 sits on the short side, so a squeeze is the likely path. Micro's -11.32% EPS miss and -5.91% consensus cut are real, and micro's track-record note on JQXT is a reason to keep confidence low. The downside chase (sentiment_polarity -0.819, momentum_5d -14.9) may still continue, so this stays a low-conviction contrarian call."
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "LDMQ shorts are the crowded side (long_short_ratio below 1, negative funding, sentiment_polarity -0.865, liquidation_cluster_usd 20.23), so squeeze risk is the main near-term path. Micro's fundamental short (EPS miss -9.82%, five insider sells) is likely right on direction, but adding to a crowded short is poor timing. I lean long on the squeeze-risk read, at low confidence, and I would revisit once LDMQ funding turns positive."
+   }
+  ]
+ },
+ "run": "crowd-r2-0027",
+ "task": "desk-days.t0027"
+}

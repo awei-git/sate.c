@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "Yields rose sharply across the curve, with the 10Y at 4.51 and up 29.6 bp over the past week, which weighs on duration. Credit spreads tightened, with HY OAS down 52.3 bp, supporting the credit fund, while the labor and inflation prints are mixed enough that I hold the equity view loosely.",
+    "trades": [
+      {
+        "symbol": "GTHQ",
+        "direction": "short",
+        "thesis": "The 10Y yield is at 4.51 and has risen 29.6 bp over the past week, and the 30Y is at 4.62, so long-end pressure is building. GTHQ already trails its government bond benchmark at -1.41 over the past week, and rising yields suggest that lag continues into the next trading day.",
+        "evidence": [
+          "4.51",
+          "29.6",
+          "4.62",
+          "-1.41"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "RLQM",
+        "direction": "long",
+        "thesis": "HY OAS fell 52.3 bp over the past week to 385.2, and the HY minus IG spread is 280.4, so risk appetite in credit is improving. RLQM has already beaten its corporate bond basket by 1.36, and tightening spreads should support that outperformance next session.",
+        "evidence": [
+          "-52.3",
+          "385.2",
+          "280.4",
+          "1.36"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "WXTH",
+        "direction": "short",
+        "thesis": "Core PCE is still elevated at 3.19 and the 10Y yield has jumped 29.6 bp, which tightens financial conditions for equities. ISM services slipped to 51.09, a sign of cooling activity. Still, WXTH has beaten its equity basket by 2.67 this week, so I hold this call loosely.",
+        "evidence": [
+          "3.19",
+          "29.6",
+          "51.09",
+          "2.67"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

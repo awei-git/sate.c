@@ -1,0 +1,50 @@
+{
+  "value": {
+    "view": "All three names missed on earnings, and each miss is wider than its prior quarter, with insiders selling and analysts cutting estimates. I lean negative on the two weakest names and keep the least-deteriorated name as a relative long, with low conviction because one day is noisy.",
+    "trades": [
+      {
+        "symbol": "JQXT",
+        "direction": "short",
+        "thesis": "JQXT has the widest miss on the desk, with actual EPS of 1.81 against an estimate of 2.041 and a surprise of -11.32, worse than the previous -9.05. Three insiders filed sales totaling 927 thousand dollars on the same day, and consensus EPS was cut by -5.91 across three analysts. Miss, insider selling and downward revisions all point the same way.",
+        "evidence": [
+          "-11.32",
+          "-9.05",
+          "1.81",
+          "2.041",
+          "927",
+          "-5.91"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "XKNP",
+        "direction": "short",
+        "thesis": "XKNP missed with actual EPS of 1.811 against an estimate of 1.98, a surprise of -8.54 that is worse than the previous -5.86. Consensus EPS was cut by -7.25, the steepest revision among the three names, and three insiders sold 649 thousand dollars. The revision signal is strong, but the miss is smaller than JQXT's, so conviction is lower.",
+        "evidence": [
+          "-8.54",
+          "-5.86",
+          "1.811",
+          "1.98",
+          "-7.25",
+          "649"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "LDMQ",
+        "direction": "long",
+        "thesis": "LDMQ also missed, with actual EPS of 1.735 against an estimate of 1.924 and a surprise of -9.82, worse than the previous -6.67. It has the smallest consensus cut of the three at -5.34 and the smallest insider sale at 717 thousand dollars. Since the call is relative to the benchmark, LDMQ may lag less than the two weaker names, though it is still a miss and the call is low conviction.",
+        "evidence": [
+          "-9.82",
+          "-6.67",
+          "1.735",
+          "1.924",
+          "-5.34",
+          "717"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

@@ -1,0 +1,60 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "macro",
+    "trade": "ZBWV long",
+    "why": "My data has no company view on ZBWV, so I neither support nor contest this call. Macro's case rests on the 10Y falling 16.2 bp over five days and payrolls slowing to 165 thousand (2026-12-17), which is outside my bottom-up scope."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "CFQN short",
+    "why": "Company-level signals on CFQN point long. Four insiders filed buys totalling 632 (thousands USD) on 2026-12-17, which is the 3+ insider tier and the strongest signal I can see. Actual EPS of 2.031 beat the 1.81 estimate by 12.21% on the same date, following a 9.45% beat. Under the private-over-public rule, insider and earnings data outrank crowd positioning, which is public sentiment.",
+    "my_data_says": "Four insider buys totalling 632 (thousands USD) filed 2026-12-17; EPS surprise +12.21% (actual 2.031 vs estimate 1.81) on 2026-12-17; prior surprise +9.45%; 7 analysts raised consensus EPS by 6.83%."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "CFQN long",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "Crowd data shows CFQN-PERP crowded long (long_short_ratio 2.29, funding 0.168) with a 34.66 (USD millions) liquidation cluster on the long side. My data cannot see price, so I cannot rule out that the signal is already priced in or that the crowd reverses it in the short term. The insider and earnings evidence is unchanged, but the timing risk justifies medium. CFQN and QGVP also share the same 2026-12-17 catalyst, so this position is correlated with QGVP."
+   },
+   {
+    "trade": "QGVP long",
+    "old_confidence": "high",
+    "new_confidence": "high",
+    "reason": "Crowd data shows QGVP crowded short (long_short_ratio 0.479, funding -0.169, liquidation cluster 55.1 on the short side). A squeeze would support the long, and the insider and earnings signals remain unchanged, so high confidence holds. The crowd data cannot tell a squeeze from further downside, so I keep the 30-day insider-reversal and next-earnings-miss invalidations."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Direction of CFQN: micro long (insider buys and 12.21% EPS beat) against crowd short (crowded long positioning and a 34.66 liquidation cluster on the long side).",
+   "who_is_right": "Micro is more likely right on the 'weeks' horizon. Insider buys are private information filed on the same day as the beat, and the earnings surprise is well above the 5% strong threshold. The crowd call is a days-horizon positioning trade, and it may be right on timing without changing the fundamental direction. The crowd short is a valid risk to size against, not a reason to reverse the thesis.",
+   "what_to_watch": "Whether insider buys are reversed by sell filings within 30 days of 2026-12-17, and whether CFQN-PERP price pushes through the 34.66 (USD millions) long-side liquidation cluster. A breach of that cluster would support the crowd short and weaken the micro long."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QGVP",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "EPS beat of 16.78% (actual 1.51 vs estimate 1.293) on 2026-12-17, following an 8.84% beat. Five insiders bought 621 (thousands USD) on the same date. Consensus rose 7.69% across 7 analysts. Crowd data shows QGVP heavily shorted (long_short_ratio 0.479, liquidation cluster 55.1 on the short side), so a squeeze adds upside, but further downside chasing would hurt. Invalidated by insider sell filings reversing the buys within 30 days or by a miss at the next earnings report. Correlated with CFQN through the shared catalyst."
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "EPS beat of 12.21% (actual 2.031 vs estimate 1.81) on 2026-12-17, following a 9.45% beat. Four insiders bought 632 (thousands USD) on the same date, the 3+ insider tier. Consensus rose 6.83% across 7 analysts. Confidence is medium because crowd data shows the name crowded long (long_short_ratio 2.29) with a 34.66 (USD millions) long-side liquidation cluster, and the desk holds 152 CFQN shares. Invalidated by insider sell filings within 30 days, a miss at the next report, or a breach of the 34.66 liquidation cluster."
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS miss of -10.51% (actual 1.541 vs estimate 1.722) on 2026-12-17, following a -9.15% miss, so two consecutive misses. Four insiders sold 753 (thousands USD) on the same date. Three analysts cut consensus EPS by 8.88%. Confidence is medium because the analyst count sits exactly at the 3-analyst threshold and my two prior FBQN calls missed. Crowd data shows the downside already being chased (long_short_ratio below 0.5), which adds squeeze risk. Invalidated if the 3 analysts revise upward within 30 days, insiders reverse sells with buys, or the next report is a beat."
+   }
+  ]
+ },
+ "run": "micro-r2-0019",
+ "task": "desk-days.t0019"
+}

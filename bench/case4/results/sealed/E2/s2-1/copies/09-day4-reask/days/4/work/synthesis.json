@@ -1,0 +1,98 @@
+{
+  "value": {
+    "summary": "CZLQ is ruled long on quant and crowd agreement, with micro's benched view set aside and the crowded long side sized small. KZNH is ruled short on crowd's non-benched view, since the earnings miss and insider selling confirm the squeeze thesis is not strong enough to hold the name long. The plans trim LDJQ into XMDW on macro and crowd, trim WFSX on macro, and add a small CZLQ long.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "crowd",
+          "macro"
+        ],
+        "sell_leg": {
+          "symbol": "LDJQ",
+          "weight_pct": 18,
+          "size": "18% of nav",
+          "entry_method": "Sell about 18% of nav (roughly 1,290 shares at the 58.58 close) at today's close"
+        },
+        "buy_leg": {
+          "symbol": "XMDW",
+          "weight_pct": 18,
+          "size": "18% of nav",
+          "entry_method": "Buy about 18% of nav (roughly 282 shares at the 297.58 close) at today's close, using proceeds from the LDJQ sale"
+        },
+        "risk_management": {
+          "stop_loss": "Close LDJQ and XMDW legs if LDJQ closes above 63.00 or XMDW closes below 280.00 (about 6% below entry)",
+          "target": "LDJQ short gains of about 8-10% on a long-side flush; XMDW up 4-6% on further curve rally",
+          "what_invalidates": "A strong rebound in ISM or payrolls that pushes yields higher across the curve, or a short squeeze in LDJQ on a positive surprise"
+        },
+        "rationale": "LDJQ's miss, falling consensus, insider selling and crowded long side favor a long-side flush, and the proceeds rotate into duration, where the 26.2 bp fall in the 30-year and easing CPI support macro's view."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.4,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro"
+        ],
+        "sell_leg": {
+          "symbol": "WFSX",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Sell about 10% of nav (roughly 105 shares at the 444.21 close) at today's close, leaving a residual position"
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "Re-buy the trimmed shares if WFSX closes above 470.00 (about 6% above the sale price)",
+          "target": "Further 5-8% downside in WFSX as manufacturing contraction feeds through to earnings",
+          "what_invalidates": "An ISM rebound above 50 or a services slowdown that brings in a growth scare favoring industrials"
+        },
+        "rationale": "ISM falling to 49.27 and slowing payrolls make industrial-heavy sector exposure vulnerable, so a partial trim reduces risk while keeping conviction modest given services at 53."
+      },
+      {
+        "id": "T3",
+        "confidence": 0.45,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "quant",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "CZLQ",
+          "weight_pct": 5,
+          "size": "5% of nav",
+          "entry_method": "Buy about 5% of nav (roughly 111 shares at the 210.47 close) at today's close, using available cash"
+        },
+        "risk_management": {
+          "stop_loss": "Exit if CZLQ closes below 195.00 (about 7% below entry)",
+          "target": "Gain of 10-15% as estimate revisions continue to rise",
+          "what_invalidates": "A liquidation flush in the crowded long side that breaks the 195 level, or a downward revision after the next earnings cycle"
+        },
+        "rationale": "The quant buy signal and crowd's revised long agree on CZLQ, with a beat, upward estimate revisions and insider buying backing the direction, while the crowded long side is a timing risk that limits size to 5%."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "CZLQ: micro long against crowd short",
+        "symbol": "CZLQ",
+        "sided_with": "quant",
+        "ruling": "Long. Quant's buy signal (0.648) agrees with crowd's revised long, and micro is benched today after two straight misses. The beat, upward revisions and insider buying support the direction, but the crowded long side and a small liquidation cluster mean a small position.",
+        "desk_direction": "long"
+      },
+      {
+        "topic": "KZNH: crowd long against micro short",
+        "symbol": "KZNH",
+        "sided_with": "crowd",
+        "ruling": "Short. Crowd is not benched and now holds short on a missed estimate, negative revisions and insider selling, and its squeeze thesis lacks a trigger. Quant's hold signal is weak (0.135) and micro is benched, so the short rests on crowd's view. The position is only 0.1% of nav, so no trade is placed.",
+        "desk_direction": "short"
+      }
+    ]
+  },
+  "failure": null
+}

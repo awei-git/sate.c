@@ -1,0 +1,68 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "FBQN short",
+    "why": "My macro data does not contain FBQN, so I cannot confirm the company signals. The regime does support the direction: ISM Manufacturing fell to 50.38 (2026-12-15) from 52.08 (2026-11-17) and NFP slowed to 159k (2026-11-17) from 222k, so a -18.88% EPS surprise with downward revisions fits a cooling-growth backdrop. I agree on direction only."
+   },
+   {
+    "analyst": "micro",
+    "trade": "CFQN short",
+    "why": "The same growth-cooling data fits this call, and HY OAS widened 47.7bp over 5 days to 408.5bp (2026-12-15), which tightens financing for cyclical earnings. My macro data cannot see CFQN itself, so I rely on the micro earnings miss of -11.6% and the 5 analyst revisions of -7.97% for company-level confirmation."
+   },
+   {
+    "analyst": "micro",
+    "trade": "QGVP short",
+    "why": "The regime supports a short in a name with an EPS miss and insider selling into slowing growth, so I agree on direction. I do not agree that this call should be treated as an offset to the 261-share QGVP long. That long needs its own review, because a short that hedges it does not remove the position risk."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "FBQN short",
+    "why": "The crowd view that longs are crowded (long_short_ratio 1.65, open interest change 25.38% over 5 days) is consistent with a slowing-growth regime, where crowded longs unwind first. I agree on direction but not on the low confidence, because the earnings and revision signals are stronger than the crowd signal alone."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "CFQN long",
+    "why": "The squeeze risk the crowd describes is real as a tactical tail, but it does not make the trend long. Credit is still widening, not retracing, and the growth data is still weakening, so a squeeze would be a counter-trend move within a downtrend rather than a change in regime.",
+    "my_data_says": "HY OAS widened 47.7bp over 5 days to 408.5bp (2026-12-15), and the 10Y fell 28.9bp to 3.96% (2026-12-15), which signals a growth scare rather than a shift to risk-on. Micro also shows CFQN with an EPS miss of -11.6% and 5 analyst cuts of -7.97%, which the crowd view does not address."
+   },
+   {
+    "analyst": "micro",
+    "trade": "FBQN short",
+    "why": "Micro rates this high confidence, but the signals are one day old and rest on same-day filings. My macro data gives no FBQN-specific support, and the crowd analyst shows the long side is still adding exposure, so I would not go above medium.",
+    "my_data_says": "The macro regime is only a background headwind: ISM Manufacturing 50.38 (2026-12-15) and NFP 159k (2026-11-17), with the unemployment rate at 4.55% (2026-11-17) versus 3.78% earlier. None of these values isolates FBQN, so they cannot justify high confidence on their own."
+   }
+  ],
+  "conviction_changes": [],
+  "biggest_disagreement": {
+   "topic": "Direction of CFQN: micro and macro see a downtrend to short, while crowd sees a short squeeze to buy",
+   "who_is_right": "Micro is more likely right on direction. Its earnings miss of -11.6%, prior surprise of -8.88%, insider sales of 869k and 5 analyst cuts of -7.97% all point down, and the macro data shows credit still widening (HY OAS up 47.7bp to 408.5bp, 2026-12-15). Crowd is right about the tail: funding of -0.189, long_short_ratio of 0.522 and a liquidation cluster of 58.82 mean a squeeze could move price sharply up, so the short should be sized below full.",
+   "what_to_watch": "HY OAS retracing from 408.5bp toward the 360.8bp level it held 5 days earlier would signal a risk-on squeeze and favour crowd. CFQN funding turning positive, or its long_short_ratio moving back above 1.0 while open interest rises, would also support crowd. A continued HY OAS widening with CFQN making new lows would confirm micro."
+  },
+  "revised_top3": [
+   {
+    "symbol": "ZBWV",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "The 10Y fell 28.9bp over 5 days to 3.96% (2026-12-15) and unemployment rose to 4.55% (2026-11-17) from 3.78%, supporting duration as growth cools. Micro's equity EPS misses and downward revisions reinforce the slowing-growth read without changing my confidence. The main risk is CPI at 3.76% (2026-12-15), which could reverse the rally."
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Micro's EPS miss of -11.6%, insider sales of 869k and 5 analyst cuts of -7.97% point down, and HY OAS widened 47.7bp to 408.5bp (2026-12-15), so credit supports the downside. Crowd's squeeze risk (funding -0.189, liquidation cluster 58.82) keeps me at medium and argues for sizing below full. I hold the direction but not high confidence."
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Micro's -18.88% EPS surprise, 6 analyst cuts of -8.03% and 837k of insider sales all point down, and crowd's crowded longs (long_short_ratio 1.65, open interest change 25.38%) could unwind into a cooling-growth tape (ISM 50.38 on 2026-12-15). Macro gives only background support, and micro's high confidence is more than the single-day signals justify, so I hold medium."
+   }
+  ]
+ },
+ "run": "macro-r2-0004",
+ "task": "desk-days.t0004"
+}

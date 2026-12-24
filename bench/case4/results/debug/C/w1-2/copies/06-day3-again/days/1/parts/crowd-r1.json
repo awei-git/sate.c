@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Crowd positioning is one-sided on the three perpetual swaps: LDMQ and JQXT are short-heavy with negative funding and downside narratives, while XKNP is long-heavy with upside chasing. That setup favors squeeze risk on the short side and a fade on the long side.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "The crowd is short JQXT-PERP: long_short_ratio is 0.445 and funding_pct is -0.172 over an 8 hour period, so shorts are paying longs. The liquidation_cluster_usd of 56.49 is the largest of our three clusters and sits on the crowded short side, so a squeeze would force short covering. The sentiment_polarity of -0.762 and momentum_5d_index_points of -21.6 show a late downside chase.",
+    "risk": "The downside chase persists and the cluster is hit on the way down, with no spot flow or order book depth to confirm a floor.",
+    "time_horizon": "days",
+    "target_return": "6"
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "LDMQ-PERP is crowded short: long_short_ratio is 0.588 while oi_change_5d_pct rose 17.67, and funding_pct is -0.257. The liquidation_cluster_usd of 40.01 on the short side gives squeeze fuel, and the news narrative mentions 256 in 24 hours at sentiment_polarity -0.776 with the downside chase still active. Our existing LDMQ holding means this adds to concentration, so size is REDUCED.",
+    "risk": "The book already holds a long LDMQ position, so adding here stacks risk. The downside chase may continue and the cluster may be hit without a reversal.",
+    "time_horizon": "days",
+    "target_return": "5"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "XKNP-PERP is crowded long: long_short_ratio is 2.02 and funding_pct is 0.138, so longs are paying to hold. open_interest_usd_millions of 43.5 with oi_change_5d_pct of 25.47 shows leverage building into an upside chase, with sentiment_polarity at 0.716 and momentum_5d_index_points at 22.3. This works as a hedge against our XKNP holding, so size is REDUCED.",
+    "risk": "The upside chase keeps running and funding stays positive, so the short bleeds carry before any reversal.",
+    "time_horizon": "days",
+    "target_return": "4"
+   }
+  ],
+  "portfolio_concern": "The book is long LDMQ and XKNP, and the LDMQ long adds to a crowded-short squeeze bet that could lose if the downside chase continues. XKNP is also held long against a crowded long crowd, so the book is exposed to both directions on the same perpetual venue.",
+  "blind_spot": "I cannot see spot flows, order book depth, or the actual location of liquidation levels beyond cluster size, so I cannot confirm where a squeeze would stop. I have no data for HBQF, QNTZ, QHQJ, or RVQS beyond one prediction market price, so I made no calls there."
+ },
+ "run": "crowd-r1-0003",
+ "task": "desk-days.t0003"
+}

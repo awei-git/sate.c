@@ -1,0 +1,32 @@
+{
+ "view": {
+  "view": "All three perpetual swaps show crowded positioning with extreme funding and sentiment, which raises the risk of a sharp reversal once the crowded side is squeezed. I fade the crowd on QCCC and TTLX and take a smaller contrarian long on RWBQ. The FZML prediction market has moved up sharply on thin volume, so I follow that move with low conviction.",
+  "trades": [
+   {
+    "symbol": "QCCC",
+    "direction": "long",
+    "thesis": "I fade the crowd here. The long_short_ratio of 0.454 and funding_pct of -0.129 show shorts crowded and paying to hold, while liquidation_cluster_usd of 29.96 sits against that short side, so a squeeze is the risk. Sentiment_polarity of -0.795 on a downside chase tells me the move may be overdone.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "long",
+    "thesis": "Crowded shorts again: long_short_ratio of 0.561 and funding_pct of -0.254, with open_interest_usd_millions rising 26.1 percent over five days. Liquidation_cluster_usd of 32.44 on the short side gives squeeze fuel, but the downside chase narrative with sentiment_polarity of -0.605 keeps this a lower-conviction contrarian trade.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "thesis": "I fade the long crowd. long_short_ratio of 1.75 and funding_pct of 0.271 show longs crowded and paying, with open_interest_usd_millions up 27.71 percent over five days. Liquidation_cluster_usd of 38.78 sits on that long side, and sentiment_polarity of 0.718 on an upside chase suggests the rally is exposed to a long flush.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "FZML",
+    "direction": "long",
+    "thesis": "Following the market's repricing: yes_price_pct moved from 38.48 to 53.41 over the last observation, which I read as new information about the launch. Volume_24h_usd_thousands is only 58.1, so the move is thin and the conviction is low.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

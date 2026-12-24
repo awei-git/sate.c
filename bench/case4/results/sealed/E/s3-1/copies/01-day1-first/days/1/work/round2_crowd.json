@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "Macro's trades (LVPZ short, ZZPG long) don't touch my three names, so I have no conflict with them. Their credit-over-duration framing fits my read that QCCC and RWBQ are squeeze-prone short crowds, but I don't rely on it for any call here.",
+   "micro": "On TTLX, micro's insider buying of 615k and the widening beat are real fundamental support, but the positioning is still extreme: long_short_ratio 1.75, funding 0.271, momentum 29.7, and liquidation clusters of 38.78 sit against the crowded longs. An upside chase into a crowded long is the setup I fade, so I hold the short at medium conviction. On RWBQ, micro's insider selling of 856k, the deeper miss and downward consensus revisions are hard evidence that the downside has a fundamental cause. My long rested only on a squeeze of crowded shorts at low conviction, and that squeeze is weaker against a deteriorating earnings trend, so I give way to short. QCCC is where micro and I agree, and I keep the long."
+  },
+  "revised_top3": [
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "note": "held: the crowded long at 1.75 ratio and 0.271 funding with an upside chase outweighs the insider buying and beat-widening evidence."
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "note": "gave way: insider selling and downward revisions after a deeper miss persuade me that the downside has a fundamental basis, which weakens the squeeze case for my low-conviction long."
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "long",
+    "note": "held and agreed with micro: crowded shorts at 0.454 ratio and negative funding, with a squeeze risk against the downside chase, plus insider buying and upward revisions."
+   }
+  ]
+ },
+ "failure": null
+}

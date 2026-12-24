@@ -1,0 +1,73 @@
+{
+  "value": {
+    "summary": "LDMQ is ruled short because micro and crowd now agree on a fundamental deterioration, and the squeeze risk is handled by sizing rather than by going long. JQXT is ruled long because micro and crowd both moved to long, the quant buy signal agrees, and the earlier short rested on only three analysts. The plans trim the existing LDMQ position and open a moderate JQXT long.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "LDMQ",
+          "weight_pct": 15,
+          "size": "15% of nav",
+          "entry_method": "Sell about 15% of nav (roughly 7,556 shares) at today's close at 12.08."
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "Cover the trimmed portion if the close rises above 13.30 (about +10% from 12.08), since a squeeze would be the main way the thesis fails.",
+          "target": "Reduce the remaining position further if the close falls to about 10.87 (about -10%), as the fundamental deterioration gets priced in.",
+          "what_invalidates": "A positive EPS revision or a reversal in analyst consensus, or a crowded-short squeeze driven by news rather than positioning."
+        },
+        "rationale": "Micro and crowd both support a short on LDMQ given the worsening EPS surprise, consensus cut, and insider selling, so trimming the 29.5% position reduces exposure while keeping a residual short-side view."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.35,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "quant",
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "JQXT",
+          "weight_pct": 8,
+          "size": "8% of nav",
+          "entry_method": "Buy about 8% of nav at today's close at 482.49, funded from existing cash."
+        },
+        "risk_management": {
+          "stop_loss": "Exit if the close falls below about 458.37 (about -5%).",
+          "target": "Take profit around 530.74 (about +10%).",
+          "what_invalidates": "A further downward EPS revision or a confirmed break in the squeeze setup, such as shorts rebuilding while funding stays negative."
+        },
+        "rationale": "Micro and crowd have both moved to long on JQXT and quant's buy signal agrees, so a moderate long captures a possible squeeze of the one-sided short crowd."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "LDMQ: crowd long against micro short",
+        "symbol": "LDMQ",
+        "sided_with": "micro",
+        "ruling": "Micro and crowd both end on short, and micro's EPS surprise deterioration (-6.67 to -9.82), consensus cut, and insider selling are fundamental evidence that positioning alone does not overturn. Quant's buy signal is the only dissent and it lacks a fundamental basis. Crowded-short squeeze risk is real, so the short is sized modestly.",
+        "desk_direction": "short"
+      },
+      {
+        "topic": "JQXT: crowd long against micro short",
+        "symbol": "JQXT",
+        "sided_with": "quant",
+        "ruling": "Micro and crowd have both moved to long, and quant's buy signal (0.525, coverage 49) agrees with them. The earlier short rested on only three analysts, and the crowd's one-sided short with negative funding makes a squeeze a real risk. The long is sized moderately because the fundamental miss is still on the record.",
+        "desk_direction": "long"
+      }
+    ]
+  },
+  "failure": null
+}

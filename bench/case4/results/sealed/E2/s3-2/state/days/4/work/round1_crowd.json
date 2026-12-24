@@ -1,0 +1,58 @@
+{
+  "value": {
+    "view": "Three of the four names show crowded, one-sided positioning, with high funding and large liquidation clusters on the crowded side, so I lean against the crowd on each. The prediction-market yes price has risen into the deadline, which suggests the crowd is chasing a launch outcome that has not yet been confirmed. Conviction is low to medium throughout because my data comes from one source and I cannot see what the other desk analysts see.",
+    "trades": [
+      {
+        "symbol": "QCCC",
+        "direction": "short",
+        "thesis": "The long side is heavily crowded: long_short_ratio is 2.59 with funding_pct at 0.239, and the upside-chase narrative carries sentiment_polarity of 0.697. The liquidation_cluster_usd of 26.89 sits above open_interest_usd_millions of 20.6, so a move down could force liquidations on the crowded longs.",
+        "evidence": [
+          "2.59",
+          "0.239",
+          "26.89",
+          "20.6",
+          "0.697"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "RWBQ",
+        "direction": "long",
+        "thesis": "The short side is crowded: long_short_ratio is 0.347 with funding_pct at -0.176, and sentiment_polarity is -0.695. The liquidation_cluster_usd of 58.9 against open_interest_usd_millions of 67.2 means a squeeze higher could force a large amount of short covering.",
+        "evidence": [
+          "0.347",
+          "-0.176",
+          "58.9",
+          "67.2",
+          "-0.695"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "TTLX",
+        "direction": "short",
+        "thesis": "Longs are crowded: long_short_ratio is 2.14 and funding_pct is 0.254, with the upside narrative at sentiment_polarity 0.663 and mentions_24h at 445. The liquidation_cluster_usd of 40.01 is large relative to open_interest_usd_millions of 26.6, which leaves room for a long squeeze, though the signal is weaker than in QCCC.",
+        "evidence": [
+          "2.14",
+          "0.254",
+          "40.01",
+          "26.6",
+          "445"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "FZML",
+        "direction": "short",
+        "thesis": "The crowd has bid the launch-by-deadline contract up from yes_price_pct of 33.92 to 40.91 in a single day, which looks like chasing rather than new information. With the deadline close, a yes price this high leaves little room for a confirmed launch, though volume of 34.6 is thin and the signal is weak.",
+        "evidence": [
+          "33.92",
+          "40.91",
+          "34.6"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "Yields fell across the curve, with the 10Y at 4.24 and down 16.2bp over five days, while payrolls slowed to 165 and ISM manufacturing eased to 50.54. High-yield spreads widened 25.9bp and the HY-minus-IG gap reached 288.3bp, and VIX sits at 21.89. Growth is softening and credit is turning defensive, though CPI rising to 3.61 keeps the rates signal mixed.",
+  "trades": [
+   {
+    "symbol": "ZBWV",
+    "direction": "long",
+    "thesis": "The ten-year yield at 4.24 is down 16.2bp over five days and the thirty-year at 4.67 fell 26.1bp, so duration is rallying as payrolls slow and ISM readings ease. Core inflation cooling in the core PCE reading supports the duration bid, though the rise in CPI argues against a strong conviction.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "thesis": "High-yield OAS widened 25.9bp over five days and the HY-minus-IG gap is 288.3bp against an investment-grade OAS of 114.2, so lower-quality credit is under pressure while the fund already trails its basket by 3.26 percent. Rising volatility at a VIX of 21.89 supports underweighting corporate credit.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "RZQH",
+    "direction": "short",
+    "thesis": "Widening high-yield spreads of 25.9bp and a VIX of 21.89 point to a defensive tape, and softer ISM readings of 50.54 and 50.21 weaken the earnings backdrop. The fund's recent 2.25 outperformance is a counterweight, so the conviction is low.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

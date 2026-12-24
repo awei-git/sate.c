@@ -1,0 +1,136 @@
+{
+ "task_id": "desk-days.t0011",
+ "agent": "macro-r2",
+ "run_id": "macro-r2-0011",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "QGVP long",
+    "why": "Micro's data shows two straight EPS beats (surprise 11.45 after 6.87) and a 792k insider buy cluster. My macro view does not cover single-name fundamentals, so I have no contrary evidence. Macro regime is late-cycle with easing inflation (CPI 2.92, core PCE 2.23 on 2026-12-16), which is not hostile to earnings-driven equity names."
+   },
+   {
+    "analyst": "micro",
+    "trade": "FBQN long",
+    "why": "Surprise of 10.41 after 5.37 and the largest insider total (943k) support the long. The macro backdrop does not argue against it. Rising unemployment (4.78 on 2026-12-16) is a risk to cyclicals, but I have no data showing FBQN is cyclical, so I defer to micro on the name-level call."
+   },
+   {
+    "analyst": "micro",
+    "trade": "CFQN long",
+    "why": "Surprise of 10.75 after 6.62 and four insider buys (634k) is a consistent signal. Consensus change of 6.76 only just clears the threshold, so medium confidence is appropriate. Macro does not contradict it."
+   },
+   {
+    "analyst": "macro",
+    "trade": "ZBWV long",
+    "why": "I agree with my own thesis as framed by the crowd and micro analysts' silence on it. Note this is my own trade, so it is listed here only as a check: the 10Y at 3.87 (2026-12-16, -14.7bp over 5 days) and unemployment at 4.78 both point to duration support. Risk is a hot CPI print."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "QGVP short",
+    "why": "Crowd's short is a positioning call on a name where micro has the strongest fundamental signal (two straight beats, 792k insider buying). Macro does not have data to rule on the name, but a funding and liquidation-cluster short against a fundamental long with four insider buys is a timing bet, not a thesis. Macro regime (easing inflation, falling yields) is supportive of risk assets in the near term, which weakens the short.",
+    "my_data_says": "10Y yield 3.87 (2026-12-16, -14.7bp 5d) and CPI 2.92 / core PCE 2.23 (2026-12-16) show easing rates, a backdrop that tends to support crowded longs rather than trigger a flush. HY OAS 406.1 (2026-12-16, +23.8bp 5d) is the only sign of stress, and it is not extreme."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "PVGX long",
+    "why": "Crowd's long is a thin-volume momentum bet (volume_24h 46.1k). My macro data cannot assess a launch-deadline event, but the crowd analyst's own confidence is low and the move is thin, so I give it no weight.",
+    "my_data_says": "No macro data bears on PVGX directly. Macro risk (unemployment rise from 3.72 to 4.78 between 2026-11-18 and 2026-12-16) would tend to weigh on risk sentiment, which is a further reason not to size this up."
+   },
+   {
+    "analyst": "micro",
+    "trade": "ZMGS long",
+    "why": "Micro has no company data on ZMGS and holds a 414-share long into rising HY OAS. The book's credit exposure is the risk here. My macro short on ZMGS is the hedge against this exposure, so micro's implied long is directly opposed to my trade.",
+    "my_data_says": "HY OAS 406.1 (2026-12-16, +23.8bp 5d) and unemployment 4.78 (2026-12-16) point to spread widening. The 30Y at 4.66 (2026-12-16) is the counter-signal that could tighten spreads, so the disagreement is live."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "ZMGS short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Crowd and micro do not contradict the short directly. The book's existing 414-share long is the same exposure. Holding medium: the spread-widening signal is real, but the 30Y rally at 4.66 is a live squeeze risk I cannot resolve."
+   },
+   {
+    "trade": "ZBWV long",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "No analyst challenged the duration thesis. Crowd and micro have no data on ZBWV. Confidence unchanged."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether QGVP is a long (micro: two beats and 792k insider buying) or a short (crowd: funding 0.193, long_short_ratio 2.78, liquidation cluster 31.03m sits on the long side)",
+   "who_is_right": "Micro is more likely right on the name-level thesis, since the fundamental signal is stronger and the crowd's evidence is positioning, which tends to be a timing signal rather than a thesis. Macro supports the long because easing rates and inflation are a supportive backdrop. The crowd's cascade risk is real, though, so sizing on QGVP should be watched rather than increased.",
+   "what_to_watch": "QGVP open interest and funding relative to the 2026-12-16 level, and HY OAS (406.1 on 2026-12-16). A flush would show as funding turning sharply negative while the price holds, or HY OAS widening past roughly 430bp, which would signal a broader risk-off that hits the crowded long."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QGVP",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Micro's two straight EPS beats (surprise 11.45 after 6.87) and 792k insider buying support the long. Crowd's crowded-long signal (funding 0.193, LSR 2.78) raises cascade risk, so I reduce conviction from high to medium and would not add size. Macro backdrop (CPI 2.92, core PCE 2.23, 2026-12-16) is not hostile."
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Micro's surprise of 10.41 after 5.37 and the largest insider total (943k) support the long. Macro has no name-level data to contradict it. Medium rather than high because the broader late-cycle backdrop (unemployment 4.78 on 2026-12-16) is a risk to earnings-sensitive names."
+   },
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "HY OAS 406.1 (2026-12-16, +23.8bp 5d) and unemployment rising to 4.78 (2026-12-16) point to further spread widening. The short hedges the book's 414-share ZMGS long. Risk is a 30Y rally at 4.66 tightening spreads, which I cannot resolve from macro data alone."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.002904,
+   "model_calls": 2.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 11.53192925453186,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "5392b7e4f5ef104b",
+    "outcome": "ok",
+    "elapsed_s": 0.06318402290344238,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "c0ef22e4c2a38be3",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

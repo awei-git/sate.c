@@ -1,0 +1,58 @@
+{
+  "value": {
+    "view": "All three perpetual swaps show a lopsided short crowd, with negative funding and liquidation clusters sitting on that crowded side, so the main risk is a squeeze higher. The launch contract has jumped sharply on thin volume and looks stretched, so I lean against it with low conviction.",
+    "trades": [
+      {
+        "symbol": "QGVP",
+        "direction": "long",
+        "thesis": "The crowd is heavily short: long_short_ratio is 0.537 and funding_pct is -0.199, while liquidation_cluster_usd of 41.7 sits against the crowded side. Open interest rose 27.01 over five days into a downside chase with sentiment_polarity at -0.829, so a short squeeze is the main risk. Conviction is low because the 24.6 rise in mentions could also mean the selling continues.",
+        "evidence": [
+          "long_short_ratio 0.537",
+          "funding_pct -0.199",
+          "liquidation_cluster_usd 41.7",
+          "oi_change_5d_pct 27.01",
+          "sentiment_polarity -0.829"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "CFQN",
+        "direction": "long",
+        "thesis": "This has the most extreme crowd skew on the desk: long_short_ratio is 0.371, with funding_pct at -0.206 and liquidation_cluster_usd at 31.17 on the short side. The downside chase is weaker here, with sentiment_polarity at -0.538 and social momentum_5d_index_points at -15.3, so a squeeze looks more likely to start from this crowd. Conviction is medium because volume_24h_usd_millions of 34.16 shows the market is active.",
+        "evidence": [
+          "long_short_ratio 0.371",
+          "funding_pct -0.206",
+          "liquidation_cluster_usd 31.17",
+          "sentiment_polarity -0.538",
+          "momentum_5d_index_points -15.3"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "FBQN",
+        "direction": "long",
+        "thesis": "Short crowding is clear: long_short_ratio is 0.353, funding_pct is -0.226, and liquidation_cluster_usd of 41.6 is against the crowded side. Open interest rose 27.39 over five days and mentions_change_24h_pct jumped 31.9 in the downside chase, which suggests late sellers are piling in. Conviction is medium because social momentum_5d_index_points of -24.1 still points lower.",
+        "evidence": [
+          "long_short_ratio 0.353",
+          "funding_pct -0.226",
+          "liquidation_cluster_usd 41.6",
+          "oi_change_5d_pct 27.39",
+          "mentions_change_24h_pct 31.9"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "PVGX",
+        "direction": "short",
+        "thesis": "The yes_price_pct rose from 38.99 to 60.05 in a single day on volume_24h_usd_thousands of only 31.3, so the move looks thin and fragile. The launch-by-month-end outcome is uncertain, and fading a sharp jump on light volume could pay if the price gives back part of the gain. Conviction is low because momentum in a prediction market can persist.",
+        "evidence": [
+          "yes_price_pct 60.05",
+          "yes_price_pct 38.99",
+          "volume_24h_usd_thousands 31.3"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

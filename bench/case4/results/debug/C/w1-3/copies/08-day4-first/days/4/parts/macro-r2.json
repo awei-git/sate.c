@@ -1,0 +1,82 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "LDMQ short",
+    "why": "My data does not contradict this. My own blind spot is the rate sensitivity of the 9070 LDMQ shares, so I agree the existing long concentration is a risk I cannot size from macro data. I have no macro evidence for the earnings-driven short itself. Net exposure should decide it, as micro notes."
+   },
+   {
+    "analyst": "micro",
+    "trade": "XKNP short",
+    "why": "I have no macro evidence on single-name earnings, so I neither support nor refute the short. Macro does not argue for broad selling: HY OAS of 426.6bp tightened 19.2bp over 5 days (2026-12-21), which is a supportive tape for the thesis of a post-miss drift to fade. This is a non-contradiction, not an endorsement."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "JQXT long",
+    "why": "This is outside my data. I cannot see JQXT positioning or flows. I note that a squeeze-style long into a stock with micro's three-for-three miss record and a -11.32% surprise is a crowd call, not a macro one. I take no position on it."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "XKNP short",
+    "why": "The crowd short is directionally consistent with micro, but my data argues against the squeeze timing it fears being crowded into. The tape is supported by HY tightening, which can extend an upside chase before it flushes.",
+    "my_data_says": "HY OAS 426.6bp, tightened 19.2bp over 5 days (2026-12-21); IG-HY gap 301.5bp (2026-12-21). Risk appetite is improving, not deteriorating, which raises the chance that the long liquidation cluster of 36.87 is not reached quickly."
+   },
+   {
+    "analyst": "micro",
+    "trade": "LDMQ short",
+    "why": "Micro treats a short on a 9070-share holding as a hedge to net. My data cannot tell whether the rate backdrop hedges or adds to that exposure. A 30Y yield up 29.7bp over 5 days (2026-12-21) could hit a long-duration equity holding in the same direction as the short, so netting may understate risk.",
+    "my_data_says": "30Y at 4.65 up 29.7bp over 5 days (2026-12-21). CPI of 3.59 (2026-12-21) versus 2.72 (2026-11-23, about four weeks old and potentially stale). Duration exposure is rising, so the hedge logic depends on LDMQ's rate sensitivity, which I cannot see."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "QHQJ short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Micro and crowd do not cover QHQJ, so their views do not move it. The 5-day move in the 30Y is fresh, but the CPI change compares against 2026-11-23, which is about four weeks old, so I keep medium and do not raise it. The cited 2026-12-21 dates are after today's environment date of 2026-12-20, so these values must be verified before any reliance."
+   },
+   {
+    "trade": "QNTZ long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Crowd and micro do not cover QNTZ. HY tightening supports the trade, but the crowd's squeeze-risk concern on the broader tape could mean the credit rally is crowded. The signal is unchanged, so confidence stays low."
+   },
+   {
+    "trade": "HBQF short",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro's company-level misses and the crowd's squeeze risk on XKNP do not bear on the sector fund's relative return. The ISM and unemployment readings are also four weeks old, so confidence stays low."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether single-name shorts into a tightening credit backdrop (XKNP, LDMQ) are sound, given that HY spreads are tightening and the 30Y is rising",
+   "who_is_right": "Crowd is more likely right on XKNP squeeze mechanics, because the crowded long positioning (long_short_ratio 2.34, funding 0.197, liquidation cluster 36.87) is a direct observation, and my tightening-spread read supports the squeeze path. Micro is more likely right on the fundamental miss, because three consecutive misses and insider sells are company-specific facts I cannot see. On LDMQ, neither view resolves the rate-sensitivity question, which is outside both analysts' data.",
+   "what_to_watch": "HY OAS direction over the next 5 trading days, and whether XKNP closes above its 5% invalidation level before the 10-day window ends. A continued HY tightening with an XKNP move toward the 36.87 long liquidation cluster would favor crowd and weaken the micro short. A 30Y retracement with HY widening would favor micro."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QHQJ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "The 30Y at 4.65 (2026-12-21) is up 29.7bp over 5 days, and CPI at 3.59 (2026-12-21) remains above the 2.72 reading of 2026-11-23, so duration faces inflation pressure. The 2026-11-23 comparison is about four weeks old and potentially stale. The dates must be verified because they fall after today's environment date."
+   },
+   {
+    "symbol": "QNTZ",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "HY OAS tightened 19.2bp over 5 days to 426.6bp (2026-12-21), and the IG-HY gap of 301.5bp leaves room to compress further. Micro and crowd offer no QNTZ view, so this rests only on the credit move. A growth slowdown with ISM Services at 52.68 (2026-12-21) would end it."
+   },
+   {
+    "symbol": "HBQF",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "ISM Manufacturing at 48.36 (2026-12-21, from 49.99 on 2026-11-23) is below 50, and unemployment rose to 4.66 (2026-12-21). The comparison data is about four weeks old. HY tightening argues against a broad equity sell-off, so this stays a low-confidence short."
+   }
+  ]
+ },
+ "run": "macro-r2-0025",
+ "task": "desk-days.t0025"
+}

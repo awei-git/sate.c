@@ -1,0 +1,30 @@
+{
+ "artifact": {
+  "regime_view": "Crowd positioning is stretched on both sides: TTLX longs are crowded with funding_pct 0.271 and long_short_ratio 1.75, while QCCC and RWBQ shorts are crowded with negative funding.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "TTLX-PERP (8h funding period) shows funding_pct 0.271 and long_short_ratio 1.75, so the long side is crowded. oi_change_5d_pct 27.71 and liquidation_cluster_usd 38.78 mean a long squeeze down could cascade. The upside chase in news (mentions_24h 449) is a late-crowd signal.",
+    "risk": "Momentum can persist: social momentum_5d_index_points 29.7 and sentiment_polarity 0.718 may keep pulling in new longs and push funding higher before any unwind.",
+    "time_horizon": "days",
+    "target_return": "-5"
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "RWBQ-PERP (8h funding period) has funding_pct -0.254 and long_short_ratio 0.561, so shorts are crowded and a squeeze is possible. The downside chase is extreme, with mentions_change_24h_pct 27.9 and sentiment_polarity -0.605, which may already be priced. A contrarian long is a low-confidence bet.",
+    "risk": "The downside narrative is accelerating (oi_change_5d_pct 26.1), so shorts may add rather than cover and the price could fall further.",
+    "time_horizon": "days",
+    "target_return": "3"
+   }
+  ],
+  "portfolio_concern": "The book holds 122 TTLX, the most crowded long in the data (funding_pct 0.271, long_short_ratio 1.75). A long squeeze would hit that position directly.",
+  "blind_spot": "Spot flows, order book depth and the actual liquidation levels behind liquidation_cluster_usd, so I cannot tell whether the long-side cluster is near enough to trigger."
+ },
+ "run": "crowd-r1-0003",
+ "task": "desk-days.t0003"
+}

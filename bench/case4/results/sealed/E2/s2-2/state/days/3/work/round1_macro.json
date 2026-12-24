@@ -1,0 +1,45 @@
+{
+  "value": {
+    "view": "Growth is cooling while inflation has firmed, and high-yield credit is starting to price stress, so I lean against duration and credit. Equities are still beating their basket, which I read as a lagging signal rather than a reason to chase.",
+    "trades": [
+      {
+        "symbol": "XMDW",
+        "direction": "short",
+        "thesis": "Yields are rising, with yield_pct at 4.19 and 4.29, and the duration fund already trails its government basket at -3.35. Unemployment_pct has risen to 4.51 and cpi_yoy_pct to 3.23, which argues against the rate-cut pricing implied by market_terminal_pct of 3.13 against ffr_pct of 4.02.",
+        "evidence": [
+          -3.35,
+          4.19,
+          4.29,
+          4.51,
+          3.23,
+          3.13,
+          4.02
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "DGQJ",
+        "direction": "short",
+        "thesis": "Credit is the weak link: hy_oas_change_5d_bp of 33.4 and hy_minus_ig_bp of 365.0 show high-yield spreads widening, and the credit fund already lags its corporate basket at -2.81. Spread momentum of this kind tends to persist into the next session.",
+        "evidence": [
+          33.4,
+          365.0,
+          -2.81
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "WFSX",
+        "direction": "short",
+        "thesis": "The sector fund is beating its equity basket at 2.72, but high-yield spreads at hy_oas_bp of 452.4 and vix_index of 22.37 suggest that the equity rally is exposed to a risk-off turn. The call is weak because relative momentum is still positive.",
+        "evidence": [
+          2.72,
+          452.4,
+          22.37
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

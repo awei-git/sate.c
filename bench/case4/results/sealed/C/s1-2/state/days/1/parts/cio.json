@@ -1,0 +1,164 @@
+{
+ "artifact": {
+  "regime_consensus": "Analysts and the quant block agree the environment is late cycle with growth slowing faster than inflation is cooling. Macro cites unemployment at 4.55, NFP at 159, HY OAS at 408.5 after a 47.7bp widening, and a 10Y at 3.96 that has fallen 28.9bp over 5 days. Micro and crowd see fresh EPS misses and insider selling across FBQN, CFQN and QGVP, with crowd positioning split by name. The quant block gives QGVP a buy score of +0.868 and CFQN a buy score of +0.523. No HMM regime output was provided, so the regime read rests on macro data and the factor scores. Analysts disagree on CFQN and QGVP, and the desk's paper book cannot short, so bearish views can only be expressed by trimming held names or not buying.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Trim ZMGS and rotate into CFQN starter long",
+    "confidence": 0.45,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "quant",
+     "crowd",
+     "macro"
+    ],
+    "factor_aligned": true,
+    "combined_thesis": "ZMGS is held at 14.99% of nav with only low-confidence macro support for a short, and micro and crowd do not cover it, so its credit thesis is unconfirmed. Trimming 7% of nav cuts that unconfirmed exposure. The proceeds fund a 3% starter long in CFQN, which carries quant buy +0.523 and a crowded-short setup (funding -0.189, long/short 0.522, liquidation cluster 58.82 on the short side). Micro's earnings and insider short is the main counterweight, so the CFQN position is kept small.",
+    "sell_leg": {
+     "symbol": "ZMGS",
+     "action": "trim",
+     "weight_pct": 7,
+     "entry_method": "limit at $156.50"
+    },
+    "buy_leg": {
+     "symbol": "CFQN",
+     "weight_pct": 3,
+     "entry_method": "limit at $219.00",
+     "entry_trigger": "immediate",
+     "rationale": "Quant factor buy is the only hard-data signal on CFQN. Crowd's crowded-short squeeze setup is the mechanism that would deliver the move. The desk cannot short, so the micro short is expressed only by not adding size beyond this starter."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instruments."
+    },
+    "risk_management": {
+     "stop_loss": "Exit CFQN if it closes below $204.00 (about -6.6% from $218.34), or if an insider sell cluster of 3 or more filings appears before 2027-01-15 together with a consensus cut of 3 or more analysts.",
+     "target": "Take profit on CFQN at $227.00 (about +4%) or re-evaluate when funding turns positive with long/short above 1.",
+     "max_loss": "About 0.2% of nav on the CFQN starter at the stop. Trimming ZMGS realises no loss at the planned limit.",
+     "what_invalidates": "CFQN factor score turning to sell, or an insider buy filing on CFQN, or a consensus upward revision by 3 or more analysts."
+    },
+    "risk": "CFQN is a quant and crowd buy against a fresh EPS miss (-11.6%, second consecutive miss) and four insider sells totalling $869K, so a fundamental leg lower could follow the squeeze."
+   },
+   {
+    "id": "T2",
+    "title": "Add ZBWV duration in a scaled tranche",
+    "confidence": 0.5,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "Macro's medium-confidence duration long rests on a 10Y at 3.96 after a 28.9bp fall, a market terminal of 2.95 sitting 42.2bp below the dots, and unemployment at 4.55. Micro and crowd do not test rates, so the call stands on macro alone. The add is sized at 3% of nav, which takes ZBWV from 16.92% to about 19.9%, and is scaled in to avoid entering just before the CPI print.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "ZBWV",
+     "weight_pct": 3,
+     "entry_method": "scale in over 3 days",
+     "entry_trigger": "immediate",
+     "rationale": "Adds to the highest-conviction macro view, which is rate-sensitive and independent of the credit names the desk is trimming. Cash of about $271.7k covers the buy without any sell."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instruments."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the ZBWV add if ZBWV closes below $444.70 (about -5% from $468.12), or if CPI prints above 3.76 and the 10Y rises above 4.10.",
+     "target": "Take profit at $482.00 (about +3%) or re-evaluate when the 10Y falls to 3.60 or the market terminal moves toward the dots.",
+     "max_loss": "About 0.15% of nav on the add at the stop, excluding the existing 196-share holding.",
+     "what_invalidates": "A CPI print above 3.76, or a market terminal rising back toward the dots, or unemployment falling sharply."
+    },
+    "risk": "A hot CPI print lifts the front end and reverses the duration rally, and the book already holds 196 ZBWV shares, so the add increases the exposure to that single risk."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "ZMGS",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Trim 7% of nav at a limit of $156.50 to cut the unconfirmed low-confidence credit short. The remaining 276 shares stay on as the macro view's residual."
+   },
+   {
+    "symbol": "CFQN",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Buy a 3% starter at a limit of $219.00, supported by quant buy +0.523 and crowded-short positioning. The micro short is respected through the small size."
+   },
+   {
+    "symbol": "ZBWV",
+    "action": "add",
+    "urgency": "this_week",
+    "linked_trade": "T2",
+    "reasoning": "Scale in 3% of nav over 3 days on the macro duration view. Hold the initial tranche until the CPI print is known."
+   },
+   {
+    "symbol": "QGVP",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Quant buy +0.868 is the strongest hard signal on the desk and outweighs micro's fundamental short. Micro's five-insider sell cluster and -11.1% miss are a warning to monitor, not a reason to trade. Crowd's cascade concern is downside for a long, so watch for a funding flip. No plan adds to QGVP."
+   },
+   {
+    "symbol": "FBQN",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The book holds no FBQN and cannot short it, so the analysts' short view is expressed only by not buying. Micro and crowd agree on the direction, and no buy is planned."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "CFQN direction: micro short on the EPS miss and insider sells versus crowd long on the crowded-short squeeze, with quant buy +0.523",
+    "quant_says": "Buy, composite score +0.523 across 53 factors.",
+    "bull_case": "Crowd: CFQN is crowded short (funding -0.189, long/short 0.522). The largest liquidation cluster of the three names (58.82) sits on the short side, so a squeeze upward is the likely cascade. Sentiment is late-stage downside chase.",
+    "bear_case": "Micro: EPS 1.494 against 1.69 (-11.6%, strong), following -8.88% last quarter. Four insiders sold $869K on 2026-12-15 and five analysts cut consensus EPS by -7.97%. Earnings and insider signals are fresh and point down over weeks.",
+    "sided_with": "quant",
+    "ruling": "I side with quant. Desk rules treat the factor composite as hard data that outweighs narrative, and the +0.523 buy score is consistent with crowd's squeeze mechanism. The micro short cannot be executed on a paper book that does not short, so its only expression is not buying. The tie is broken by the factor score together with crowded-short positioning. Because micro's fundamental concern is real, the position is limited to a 3% starter with a $204 stop, and it is not added to until the funding, insider or consensus data resolve the conflict.",
+    "resolution_data": "CFQN funding turning above zero with long/short rising above 1 while price holds, or an insider buy filing or a consensus upward revision by 3 or more analysts (supports the long). An insider sell cluster of 3 or more with a further consensus cut, or the factor score turning to sell (supports exiting)."
+   }
+  ],
+  "risk_warnings": [
+   "Shorts cannot be executed on this paper book. The short views on FBQN, QGVP and CFQN are expressed only by not buying or by trimming, so the desk is structurally long-biased against its own analysts' bearish calls.",
+   "ZBWV add and existing holding both carry rate risk. A CPI print above 3.76 could lift the front end and reverse the rally across 19.9% of nav.",
+   "Liquidity: no ADV data was provided, so the illiquid-position rule cannot be applied. Sizes are kept small (3% and 7% of nav), and fills at the stated limits are assumed rather than verified.",
+   "Correlation: the analysts flagged that the three EPS-miss names share one catalyst. Only CFQN is bought here and no FBQN or QGVP exposure is added, which limits concentration of that single event.",
+   "QGVP concentration at 17.97% of nav with a quant buy against micro's short. If the factor score turns to sell, the position has no hedge and must be reviewed first."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "CFQN",
+    "watch_for": "Funding turning above zero with long/short above 1, or an insider buy filing, or a consensus upward revision by 3 or more analysts. Also watch whether the liquidation cluster spikes near $218.",
+    "if_triggered": "If funding and long/short turn bullish and price holds, add to the CFQN position toward 5% of nav. If the price closes below $204.00 or an insider sell cluster of 3 or more appears with a further consensus cut, exit the starter."
+   },
+   {
+    "symbol": "ZBWV",
+    "watch_for": "The CPI print above 3.76, and the 10Y yield relative to 3.96.",
+    "if_triggered": "If CPI prints above 3.76 and the 10Y rises above 4.10, stop the remaining scale-in and exit the add. If CPI is soft and the 10Y falls toward 3.60, hold the full tranche toward the $482 target."
+   },
+   {
+    "symbol": "QGVP",
+    "watch_for": "Quant factor action flipping from buy to sell, or funding turning negative with long/short staying below 1 and price falling.",
+    "if_triggered": "If the factor action flips to sell, reduce QGVP by 5% of nav at a limit near the close. If the crowd squeeze signal breaks toward a downside cascade, review the holding that day."
+   },
+   {
+    "symbol": "ZMGS",
+    "watch_for": "HY OAS moving back below 408.5 or the HY-IG spread narrowing from 282.1.",
+    "if_triggered": "If credit spreads reverse, the remaining 276 ZMGS shares are at risk, so exit them. If spreads keep widening, hold the remainder for the macro thesis."
+   },
+   {
+    "symbol": "FBQN",
+    "watch_for": "An insider buy filing or a consensus upward revision by 3 or more analysts, and any price move toward the crowded-long flush zone.",
+    "if_triggered": "There is no position and no short can be executed, so take no action. If the crowded-long flush starts with no reversal in insider data, record it as confirmation of the micro and crowd view for future calls."
+   }
+  ]
+ },
+ "run": "cio-0007",
+ "task": "desk-days.t0007"
+}

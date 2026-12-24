@@ -1,0 +1,95 @@
+{
+ "task_id": "desk-days.t0006",
+ "agent": "crowd-r2",
+ "run_id": "crowd-r2-0006",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "FBQN short",
+    "why": "My data is crowded long: funding_pct 0.177, long_short_ratio 1.65, and liquidation_cluster_usd 21.14 on the long side. Micro's fresh EPS miss (-18.88%), four insider sells totaling $837K, and six-analyst consensus cut (-8.03%) all point the same way. Crowd positioning and fundamentals agree, so this is the cleanest trade on the desk. It is still one bet with CFQN and QGVP, since all three share the 2026-12-15 catalyst."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "CFQN short",
+    "why": "The short is already crowded. Shorts are paying to hold, and the largest liquidation cluster of the three names (58.82) sits on the short side, so a squeeze up is the likely cascade. Micro's fundamentals may be right over weeks, but the crowd leaves little room for a fresh short to be added without squeeze risk over days.",
+    "my_data_says": "funding_pct -0.189, long_short_ratio 0.522, liquidation_cluster_usd 58.82 on the crowded short side, sentiment_polarity -0.859 (late-stage downside chase)"
+   },
+   {
+    "analyst": "micro",
+    "trade": "QGVP short",
+    "why": "Micro's earnings and insider signals are strong, but QGVP is crowded short with negative funding and long/short below 1. Adding a short into that setup carries squeeze risk. Also, the book already holds 261 long shares, so this short would be a flip that needs the long closed first. I do not support a new short on crowd grounds.",
+    "my_data_says": "funding_pct negative, long_short_ratio below 1, liquidation_cluster_usd 37.98 against the crowded short side, momentum -19.5, mentions_change_24h_pct 34.6"
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "FBQN short",
+    "old_confidence": "medium",
+    "new_confidence": "high",
+    "reason": "Micro's fresh earnings miss and sell cluster independently confirm the crowded-long setup I already saw. The two data sets agree, so I raise conviction."
+   },
+   {
+    "trade": "CFQN long",
+    "old_confidence": "medium",
+    "new_confidence": "low",
+    "reason": "Micro's fresh fundamentals (EPS miss, four insider sells, consensus cut) make a sustained rally less likely. The squeeze case still holds on a days horizon, but it is now a tactical bounce trade, not a view on direction."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether the CFQN and QGVP short calls from micro hold up given the crowded short positioning that my data shows",
+   "who_is_right": "Micro is more likely right on direction over weeks, because its earnings and insider signals are fresh and no longer decaying. I am more likely right on timing: a crowded short with negative funding is vulnerable to a squeeze over days, so entering new shorts now carries squeeze risk even if the fundamentals are negative. Correction to my round 1: for a long in a crowded-short cluster, the cascade runs upward (a squeeze), not downward. My round 1 portfolio concern on QGVP had this backwards.",
+   "what_to_watch": "Funding on CFQN and QGVP turning positive with long_short_ratio rising above 1 while price holds, or insider buy filings or a consensus upward revision by 3+ analysts. Either would resolve the direction in favour of the squeeze, and a further consensus cut with no positioning change would favour micro's shorts."
+  }
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.004148,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 22.802639722824097,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "c212296b40a2cc1f",
+    "outcome": "ok",
+    "elapsed_s": 0.06661701202392578,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "ecd210567d0d5fb5",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

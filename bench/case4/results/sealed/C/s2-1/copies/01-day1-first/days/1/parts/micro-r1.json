@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Company-level data only. All three names reported on 2026-12-15 with surprises in the same direction as their previous quarter, and insider and analyst moves agree with each name's earnings sign. This is a single-day snapshot, so I treat it as medium evidence about stock-specific momentum rather than a market regime.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "LDJQ reported actual EPS of 1.627 against an estimate of 1.476, a 10.23% beat on 2026-12-15, following a previous surprise of 9.19%. Five insiders filed buys totaling 692 (total_usd_thousands) on 2026-12-15, and five analysts lifted consensus EPS by 6.79%, so the earnings, insider and consensus signals all clear their thresholds and agree.",
+    "risk": "LDJQ is already a held position, so this add concentrates the book. Invalidated if an insider sell filing appears or consensus gives back the 6.79% revision.",
+    "time_horizon": "weeks",
+    "target_return": "3%"
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "CZLQ reported actual EPS of 1.782 against an estimate of 1.631, a 9.26% beat on 2026-12-15, extending a previous beat of 6.06%. Three insiders bought 875 (total_usd_thousands) on 2026-12-15, the strongest insider tier, and four analysts raised consensus by 4.64%.",
+    "risk": "Only four analysts revised, so the consensus leg is thin. Invalidated if a downgrade cluster reverses the 4.64% revision or an insider sell filing follows within a month.",
+    "time_horizon": "weeks",
+    "target_return": "4%"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "KZNH missed with actual EPS of 1.632 against an estimate of 1.841, a -11.35% surprise on 2026-12-15, after a previous surprise of -8.42%, a second straight miss. Four insiders filed sales totaling 682 (total_usd_thousands) on 2026-12-15, and five analysts cut consensus EPS by 9.05%.",
+    "risk": "The book already holds KZNH long, so this call runs against a held position, which is why confidence is medium. Invalidated if the next session closes higher or an insider buy filing appears.",
+    "time_horizon": "weeks",
+    "target_return": "-5%"
+   }
+  ],
+  "portfolio_concern": "The book is long LDJQ and KZNH. The LDJQ call adds to a held name, and the KZNH short runs against a held long, so the desk would trade both directions in KZNH; resolve this before sizing. My data has no prices, so I cannot value positions in dollars. The only dollar figure I can cite is cash of 170121.76. DGQJ and WFSX are also held, and I have no micro data on either.",
+  "blind_spot": "Prices, volumes and guidance for these names, plus any company data on DGQJ, WFSX, XMDW and ZMLQ. I made no calls on those four because I have no company data for them."
+ },
+ "run": "micro-r1-0002",
+ "task": "desk-days.t0002"
+}

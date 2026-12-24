@@ -1,0 +1,103 @@
+{
+ "task_id": "desk-days.t0019",
+ "agent": "micro-r2",
+ "run_id": "micro-r2-0019",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "JQXT short",
+    "why": "The crowd view rests on positioning over days (long_short_ratio 2.22, funding 0.272, crowded longs) and predicts a flush. My data is company-level and points up over weeks. A flush can happen inside a weeks-long uptrend, so the two views do not necessarily contradict each other, but on the direction I hold, the company data outweighs crowded positioning.",
+    "my_data_says": "JQXT beat by 10.07% (actual 1.519 vs estimate 1.38), following an 8.15% beat last quarter. Three insiders bought 796 thousand dollars on 2026-12-18. Seven analysts raised consensus by 6.12%."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "XKNP long",
+    "why": "The crowd sees a short squeeze risk from crowded shorts (long_short_ratio 0.433, funding -0.157, sentiment -0.791). That risk is real on a days horizon, but it does not touch the company-level evidence of a consecutive-miss pattern and heavy insider selling, which is what anchors my weeks-horizon short. The squeeze is a timing risk, not a thesis invalidator.",
+    "my_data_says": "XKNP missed by 13.17% (actual 1.583 vs estimate 1.823), after an 8.08% miss last quarter. Four insiders sold 942 thousand dollars on 2026-12-18, the largest insider dollar amount in today's data. Three analysts cut consensus by 5.09%."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "LDMQ long",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "The earnings beat (15.99%) and three-insider buying (629 thousand dollars on 2026-12-18) still stand. The crowd view flags that LDMQ calls missed on both scored days and that the book already holds 8553 shares, with a liquidation cluster of 37.59 on the crowded side. Adding to the largest position under those conditions warrants medium, not high."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "JQXT direction: my long (earnings beat plus insider buying) against the crowd's short (crowded longs and an expected flush).",
+   "who_is_right": "On a weeks horizon, I am more likely right. Three insiders buying 796 thousand dollars and a 10.07% beat are company-level signals with more private information behind them than crowded positioning. The crowd view is more likely right on a days horizon, since positioning can unwind before the fundamentals show up in price. Both views could be correct in sequence, with a short-term flush followed by a longer uptrend.",
+   "what_to_watch": "Whether JQXT closes below the 2026-12-18 close in the next session (my invalidation level), and whether the long_short_ratio of 2.22 and funding of 0.272 start to unwind. A flush that holds the 2026-12-18 close would support the crowd's short-term call without breaking my weeks thesis."
+  },
+  "revised_top3": [
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "XKNP missed by 13.17% (actual 1.583 vs estimate 1.823), after an 8.08% miss last quarter, a consecutive-miss pattern. Four insiders sold 942 thousand dollars on 2026-12-18, and three analysts cut consensus by 5.09%. The crowd's squeeze risk (funding -0.157, sentiment -0.791) is a days-horizon timing risk. Invalidation: a next-quarter beat of at least 5%, or a consensus turn positive within 30 days."
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "LDMQ beat by 15.99% (actual 1.407 vs estimate 1.213), its second straight beat after 8.75% last quarter. Three insiders bought 629 thousand dollars on 2026-12-18, and five analysts raised consensus by 9.01%. Confidence is reduced from high because the book already holds 8553 shares, the crowd flags LDMQ calls as having missed on both scored days, and the liquidation cluster of 37.59 adds risk. Invalidation: a miss on the next earnings print, or a consensus cut below 0 within 30 days."
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "JQXT beat by 10.07% (actual 1.519 vs estimate 1.38), following an 8.15% beat last quarter. Three insiders bought 796 thousand dollars on 2026-12-18, and seven analysts raised consensus by 6.12%. The crowd's short call (crowded longs, flush risk over days) is a near-term risk, not a weeks-horizon invalidator. Confidence stays at medium because the desk has missed twice on JQXT. Invalidation: a close below the 2026-12-18 close in the next session, or a second consecutive quarter of consensus reversal."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.004708,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 26.045217990875244,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "8a810ffcb3efc65e",
+    "outcome": "ok",
+    "elapsed_s": 0.07198405265808105,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "9491362799018933",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

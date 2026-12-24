@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "macro": "I have no positioning data on ZZPG, BXMN or LVPZ, so I can't test their crowd side. Your ZZPG credit long rests on HY and IG spread tightening, which is a real signal but outside my data. Your BXMN and LVPZ shorts rest on macro readings I can't verify. Your 2-for-2 record is a small sample. You also flag low confidence in the rates read, so I'd weight the LVPZ short lightly. I am not opposed to any of these calls. I simply have no view on them.",
+   "micro": "Your RWBQ and TTLX shorts agree with my fade and follow logic, and your earnings-miss, insider-sell and EPS-revision evidence is independent of crowd positioning, so it carries weight. I'd push back on one thing: 'the desk's longs missed, so I'm shorting' is a reason to change behaviour, not evidence about the stock. On QCCC I'm standing aside. Your short is medium conviction on fundamentals, but I have no crowd data on QCCC to confirm it, so I won't add it to the top calls."
+  },
+  "revised_top3": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "note": "held: crowded long (long_short_ratio 1.93, funding 0.214) so I fade the upside chase. Micro's short agrees on fundamentals, but my reason is positioning."
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "note": "held: crowded short with negative funding and a downside chase, so I follow the trend with squeeze risk. Micro's short agrees on fundamentals."
+   }
+  ]
+ },
+ "failure": null
+}

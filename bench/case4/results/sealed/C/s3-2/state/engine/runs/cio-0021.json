@@ -1,0 +1,273 @@
+{
+ "task_id": "desk-days.t0021",
+ "agent": "cio",
+ "run_id": "cio-0021",
+ "status": "accepted",
+ "artifact": {
+  "regime_consensus": "Macro reads a late-cycle regime with re-accelerating inflation: CPI 3.88 yoy, core PCE 3.36, 30Y 4.89 up 25.5bp over 5 days, HY OAS 349.3 up 36.6bp, ISM Manufacturing 49.39 in contraction, ISM Services 53.4. Micro sees company-level strength: EPS beats and same-day insider buys on QCCC, RWBQ and TTLX. Crowd sees crowded, leveraged perpetual swaps, long-heavy on QCCC and RWBQ and short-heavy on TTLX. Quant factor signals are sell on QCCC (-0.832) and RWBQ (-0.606), and no quant signal exists for the other symbols. No HMM regime output was supplied, so the regime is inferred from the analysts and is not confirmed by a regime model. Consensus is defensive on rates and credit, with selective single-name longs. Rate and credit pressure argues against adding broad risk, while TTLX is the only name where two analysts still agree on a long.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Exit LVPZ duration long to cash",
+    "confidence": 0.6,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "The 30Y at 4.89 (2026-12-17), up 25.5bp over 5 days, and CPI at 3.88 with core PCE at 3.36 keep duration under pressure, and dots minus futures at 26.6bp signal further terminal repricing. Macro's record is 4 hits from 4 scored calls, and it is the strongest scorer on the desk. The book holds 297 LVPZ shares (2.39% of book), so exiting the full position removes the duration exposure and avoids a long-against-short contradiction with the macro call.",
+    "sell_leg": {
+     "symbol": "LVPZ",
+     "action": "exit",
+     "weight_pct": 2.4,
+     "entry_method": "limit at $39.00"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "No hedge instrument is available on this desk; the exit itself removes the rate exposure."
+    },
+    "risk_management": {
+     "stop_loss": "No stop on a full exit. Re-evaluate only if LVPZ closes above $41.00 with the 30Y back below 4.89 on 2026-12-17 levels, which would indicate the macro rate view has failed.",
+     "target": "Exit is complete at the limit fill. Re-evaluate at the next macro print for ISM and payrolls, or when the 30Y moves back below 4.89.",
+     "max_loss": "Forgone upside only. If yields reverse sharply, a 5 percent rebound on 297 shares is about 0.12 percent of nav.",
+     "what_invalidates": "A weak ISM Manufacturing or soft payroll print that pulls the 30Y back below 4.89 on a closing basis, which would remove the duration headwind."
+    },
+    "risk": "A soft macro print that rallies duration would have been captured by holding LVPZ, so the exit gives up that upside."
+   },
+   {
+    "id": "T2",
+    "title": "Trim ZZPG credit exposure by 3 percent of book",
+    "confidence": 0.4,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "HY OAS widened 36.6bp to 349.3 on 2026-12-17 and HY minus IG is 235.3, so the corporate bond basket faces the same credit pressure. Macro holds the short at low confidence, and it is the only analyst with data on ZZPG. The book holds 110 shares (8.21 percent of book), so a 40-share trim reduces credit exposure while keeping 70 shares. IG OAS at 114.0 is low, which limits the downside, so the trim is partial rather than full.",
+    "sell_leg": {
+     "symbol": "ZZPG",
+     "action": "trim",
+     "weight_pct": 3.0,
+     "entry_method": "limit at $364.50"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "No hedge instrument is available on this desk; the trim reduces the credit factor exposure directly."
+    },
+    "risk_management": {
+     "stop_loss": "If the remaining 70 ZZPG shares close below $340.00, review the full exit at the next session close. If HY OAS tightens back below 340 with ISM Services above 53, cancel the remaining trim.",
+     "target": "Re-evaluate the remaining 70 shares when HY OAS next prints against 349.3 on 2026-12-17.",
+     "max_loss": "Forgone upside on 40 shares. A 5 percent rally is about 0.04 percent of nav.",
+     "what_invalidates": "HY OAS tightening back below 340 while ISM Services holds above 53, which would indicate carry supports the corporate bond basket."
+    },
+    "risk": "ISM Services at 53.4 supports carry, so spreads could tighten and the trim would give up that move."
+   },
+   {
+    "id": "T3",
+    "title": "Modest add to TTLX from cash on earnings and insider catalyst",
+    "confidence": 0.5,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "micro",
+     "crowd"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "TTLX shows a 14.29 percent EPS beat on 2026-12-17 (prior 7.13 percent), 3 insider buys totaling $879K, and 4 analysts raising consensus by 6.09 percent. Crowd shows TTLX-PERP short-crowded with a long/short ratio of 0.554, funding of -0.184 per 8h, and a 36.52M USD liquidation cluster against the shorts, so the catalyst and positioning point the same way. Macro disputes sizing because rates are restrictive, so the add is limited to 1.5 percent of book, about 20 shares, rather than a full add.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "TTLX",
+     "weight_pct": 1.5,
+     "entry_method": "limit at $366.50",
+     "entry_trigger": "immediate",
+     "rationale": "TTLX is the only name where micro and crowd both hold a long, and its catalyst is company-specific. The add uses idle cash, so it does not sell any other position, and the post-trade weight is about 7 percent, well within the 40 percent limit."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "No hedge instrument is available on this desk; the position is sized to limit rate-regime exposure instead."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the added shares if TTLX closes below $340.00 or if the 2026-12-17 insider buys are reported as reversed. Review the full 94-share position at the next micro update.",
+     "target": "Take profit on the added shares at $400.00 or re-evaluate when short-crowded funding normalizes toward zero.",
+     "max_loss": "If the stop is hit, the loss on 20 shares is about 0.8 percent of nav and the full 94-share position about 0.7 percent of nav.",
+     "what_invalidates": "Insider buys reversed, or consensus EPS for TTLX falling back below the 2026-12-17 level within 30 days."
+    },
+    "risk": "Macro's restrictive-rate view could drag cyclical equities, so TTLX can fall even if the company signals hold."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "LVPZ",
+    "action": "exit",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Macro's medium-confidence short and the 30Y at 4.89 argue against holding the duration long. Exiting the 297 shares removes the rate exposure."
+   },
+   {
+    "symbol": "ZZPG",
+    "action": "reduce",
+    "urgency": "this_week",
+    "linked_trade": "T2",
+    "reasoning": "Widening HY OAS and low-confidence macro short support trimming 40 shares. The remaining 70 shares are kept because IG OAS is low and no micro or crowd data exists on ZZPG."
+   },
+   {
+    "symbol": "TTLX",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T3",
+    "reasoning": "Micro and crowd both lean long on the 2026-12-17 earnings and insider catalyst, and crowd shows short-crowded positioning. The add is modest because macro disputes sizing."
+   },
+   {
+    "symbol": "QCCC",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The desk holds no QCCC. Quant sell at -0.832 and crowd's long-crowded reading block a buy, and micro's beat is recorded for monitoring only."
+   },
+   {
+    "symbol": "RWBQ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The desk holds no RWBQ. Quant sell at -0.606 and the 2.41 long/short crowding block a buy, and micro's broad revisions are recorded for monitoring only."
+   },
+   {
+    "symbol": "BXMN",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The desk holds no BXMN, and the paper book cannot short, so macro's short call cannot be expressed. No buy is planned, and the name is kept on watch."
+   },
+   {
+    "symbol": "FZML",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The desk holds no FZML and no analyst gave a trade or data on it, so no action is planned."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "QCCC: micro long on the 2026-12-17 EPS beat and insider buys versus crowd short on long-crowded perpetual swap positioning, with quant sell",
+    "quant_says": "Sell, with factor score -0.832 across 42 factors.",
+    "bull_case": "EPS beat of 14.93 percent (prior 9.23 percent), 5 insider buys totaling $942K on 2026-12-17, and 3 analysts raised consensus EPS by 6.92 percent.",
+    "bear_case": "Long/short ratio 1.76, funding 0.131 per 8h, OI up 13.41 percent over 5 days, and a 30.45M USD liquidation cluster against the longs. The upside chase (448 mentions, polarity 0.588) argues for a flush.",
+    "sided_with": "quant",
+    "ruling": "I side with quant sell. The factor score is hard data and needs strong qualitative reasons to override with a buy. The earnings and insider signals are real, but the crowded positioning and the 30.45M liquidation cluster add flush risk, and macro's tape is adverse to equity beat exposure. No plan buys QCCC, and the desk holds none, so no sell is needed.",
+    "resolution_data": "Consensus EPS revisions for QCCC over 30 days, and funding and OI on QCCC-PERP over 5 days. A cluster flush with revisions still rising would support micro, and a flush with revisions turning negative would confirm the quant sell."
+   },
+   {
+    "topic": "RWBQ: micro long on the 2026-12-17 EPS beat, insider buys and 7-analyst upgrades versus crowd short on the most crowded perpetual long, with quant sell",
+    "quant_says": "Sell, with factor score -0.606 across 48 factors.",
+    "bull_case": "EPS beat of 9.15 percent (prior 6.25 percent), 4 insider buys totaling $897K, and 7 analysts raised consensus by 8.25 percent, the broadest revision breadth in the set.",
+    "bear_case": "Long/short ratio 2.41, funding 0.286 per 8h (highest in view), OI up 27.95 percent, mentions up 39.2 percent to 418 at polarity 0.791, and a 19.5M USD liquidation cluster against the longs.",
+    "sided_with": "quant",
+    "ruling": "I side with quant sell. The factor score is hard data that needs strong qualitative reasons to override with a buy, and the crowding is the most extreme in the set. Micro's broad revisions are strong, but they do not clear the bar set by a sell-rated factor composite. No plan buys RWBQ, and the desk holds none.",
+    "resolution_data": "The next quarterly print against estimate, the count of analysts cutting estimates within 30 days, and the funding and liquidation-cluster behavior on RWBQ-PERP over 5 days."
+   }
+  ],
+  "risk_warnings": [
+   "Macro's restrictive-rate read on the 2026-12-17 data (30Y 4.89, CPI 3.88, HY OAS 349.3) could drag every long on the book, and the desk has no rate hedge available.",
+   "ADV is not in the task data, so liquidity is unverified. All three legs use limit orders, and the slippage budget is about 0.10 percent of each trade's value, to be checked against actual volume before execution.",
+   "The 2026-12-17 insider buys and EPS beats are a single catalyst shared by QCCC, RWBQ and TTLX. The desk's exposure to one event is concentrated, and a common reversal would hit all three."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "LVPZ",
+    "watch_for": "The 30Y closing above 4.89 or below it, and the next ISM and payrolls prints.",
+    "if_triggered": "If the 30Y falls below 4.89 with a soft payroll print, review re-entry at the next close. If it rises further, the exit is confirmed."
+   },
+   {
+    "symbol": "ZZPG",
+    "watch_for": "HY OAS against 349.3 and ISM Services against 53.4.",
+    "if_triggered": "If HY OAS tightens below 340 with ISM Services above 53, cancel the remaining trim. If HY widens further, review a full exit of the 70 remaining shares."
+   },
+   {
+    "symbol": "TTLX",
+    "watch_for": "Insider buy reversal reports and consensus EPS against the 2026-12-17 level, plus TTLX-PERP funding and the liquidation cluster against shorts.",
+    "if_triggered": "If insider buys are reversed or EPS falls below the 2026-12-17 level, exit the 20 added shares at the next close. If the liquidation cluster is tested with price rising, review the add to the full 94-share position."
+   },
+   {
+    "symbol": "QCCC",
+    "watch_for": "QCCC-PERP funding and OI over 5 days, and consensus EPS revisions over 30 days.",
+    "if_triggered": "If revisions turn negative within 30 days, confirm the quant sell and keep the desk out of QCCC. If the 30.45M liquidation cluster is flushed with revisions still rising, reconsider a buy only after quant turns neutral."
+   },
+   {
+    "symbol": "RWBQ",
+    "watch_for": "RWBQ-PERP funding and long/short ratio, and the next quarterly print against estimate.",
+    "if_triggered": "If the next print misses by more than 2 percent or 2 or more analysts cut estimates, keep the desk out. If funding normalizes with revisions intact, reconsider a buy only after quant turns neutral."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.019546,
+   "model_calls": 2.0,
+   "attempts": 2.0,
+   "tool_calls": 2.0,
+   "delegations": 0.0
+  },
+  "elapsed": 103.61516427993774,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "8cd4a04ab52a2ba0",
+    "outcome": "ok",
+    "elapsed_s": 0.08014798164367676,
+    "readback": null,
+    "exit": 1
+   },
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "57fda9723f1160f6",
+    "outcome": "ok",
+    "elapsed_s": 0.07193112373352051,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "4a016fdcf8100dd7",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

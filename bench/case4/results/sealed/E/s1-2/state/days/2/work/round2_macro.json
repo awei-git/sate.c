@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "micro": "I have no macro view on the three single-name longs (FBQN, QGVP, CFQN), so I am not opposing them. The micro record is 2 hits in 3 with the last two scored calls both missing, and the shared pattern of EPS beats, insider buying and upward revisions is the same in all three names. That makes the signal look like a common factor rather than three independent confirmations. I would want that pattern to hold up before treating it as more than one bet.",
+   "crowd": "Crowd's record is 0 hits in 4 with the last two both misses, so its contrarian read on QGVP and its momentum read on FBQN are both unproven. Its reversal logic (fade crowded longs, follow the upside narrative) contradicts itself on FBQN, where it says the same crowding is a short on one name and a long on the other. Macro has no read on crowding or liquidation clusters and cannot confirm either side. I am not opposing it on evidence I hold, and I do not take its 0-for-4 record as proof that the opposite direction is right."
+  },
+  "revised_top3": [
+   {
+    "symbol": "ZBWV",
+    "direction": "long",
+    "note": "held: 10Y at 3.87 after a 14.7 bp fall and weak ISM/unemployment support duration; scored as a hit"
+   },
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "note": "held: high-yield OAS widened 23.8 bp to 406.1 while rates rally; scored as a hit"
+   },
+   {
+    "symbol": "RZQH",
+    "direction": "short",
+    "note": "held at low conviction: weak ISM and VIX at 21.77 argue against equity risk, offset by the 51.64 ISM services reading; scored as a hit"
+   }
+  ]
+ },
+ "failure": null
+}

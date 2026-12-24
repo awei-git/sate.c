@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "Yields rose and credit spreads widened while volatility stayed calm, which favors selling duration and credit over equities. The gap between the market terminal and the policy rate leaves room for further repricing if core inflation keeps firm.",
+    "trades": [
+      {
+        "symbol": "GTHQ",
+        "direction": "short",
+        "thesis": "Yields rose across the curve, with the 10Y at 3.94, and the fund lagged its government bond basket by -2.51. The market terminal of 2.99 sits well below the policy rate of 3.75, so the curve prices easing that core PCE at 2.76 and a 30Y at 4.18 may not support.",
+        "evidence": [
+          3.94,
+          -2.51,
+          2.99,
+          2.76
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "RLQM",
+        "direction": "short",
+        "thesis": "High-yield spreads widened to 448.7, and the high-yield minus investment-grade gap reached 354.2, with the high-yield spread up 34.4 in the period. The fund trailed its corporate bond basket by -3.19 even though the VIX is only 16.13, so credit is repricing without an equity volatility signal.",
+        "evidence": [
+          448.7,
+          34.4,
+          16.13,
+          -3.19
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "WXTH",
+        "direction": "long",
+        "thesis": "The sector fund lagged its equity basket by -2.06, but the VIX at 16.13 in contango and ISM manufacturing at 51.62 show no regime stress, so the lag looks relative rather than the start of a broad selloff. Services at 53.39 is softer, which keeps this call low conviction.",
+        "evidence": [
+          -2.06,
+          16.13,
+          51.62,
+          53.39
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

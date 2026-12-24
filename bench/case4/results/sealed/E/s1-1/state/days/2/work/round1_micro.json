@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "All three names show a clear earnings beat, insider buying and upward analyst revisions, which together point to a long bias. My last short calls against similar beats went against me, so I am reading this set the other way. Conviction is held at medium given that record.",
+  "trades": [
+   {
+    "symbol": "QGVP",
+    "direction": "long",
+    "thesis": "Surprise of 11.45 beats the prior 6.87, insiders bought 792 thousand USD in the filing, and consensus EPS was revised up 8.28.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "long",
+    "thesis": "Surprise of 10.75 beats the prior 6.62, insiders bought 634 thousand USD, and consensus EPS was revised up 6.76.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "thesis": "Surprise of 10.41 beats the prior 5.37, insiders bought 943 thousand USD, and consensus EPS was revised up 5.17.",
+    "conviction": "medium"
+   }
+  ]
+ },
+ "failure": null
+}

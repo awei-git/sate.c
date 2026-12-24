@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "Yields rose across the curve, with the 10Y at 4.19 and the 30Y at 4.29, while high-yield spreads widened to 452.4 bp (hy_oas_change_5d_bp 33.4). Inflation firmed (cpi_yoy_pct 3.23), payrolls slowed to 137 and unemployment rose to 4.51, a mixed mix that argues for pressure on duration and credit. The equity sector fund's recent outperformance is not clearly supported by the rest of the data, so I stand aside there.",
+  "trades": [
+   {
+    "symbol": "XMDW",
+    "direction": "short",
+    "thesis": "XMDW trails its government bond basket by relative_return_5d_pct -3.35 while the 10Y is at 4.19 and the 30Y is at 4.29, and cpi_yoy_pct rose to 3.23 from 2.88. Rising yields and firmer inflation point to further underperformance of the duration fund.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "DGQJ",
+    "direction": "short",
+    "thesis": "DGQJ is already down relative_return_5d_pct -2.81 against its corporate bond basket, and hy_minus_ig_bp 365.0 with hy_oas_change_5d_bp 33.4 shows credit spreads widening. Slowing payrolls at 137 and unemployment at 4.51 raise the risk of further credit underperformance.",
+    "conviction": "medium"
+   }
+  ]
+ },
+ "failure": null
+}

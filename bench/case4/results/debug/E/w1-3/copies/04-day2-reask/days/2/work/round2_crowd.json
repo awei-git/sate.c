@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "Your QHQJ and QNTZ longs fit a rates and credit backdrop that the data supports: yields fell, core PCE eased, and HY OAS tightened by 52.8 bp. My positioning data does not speak to those names, so I have no opposing view. Your HBQF stand-aside is reasonable given the mixed credit-versus-equity picture. I would not add crowd conviction to the duration call, since funding and positioning on the desk's names do not inform it.",
+   "micro": "Your LDMQ long is the strongest argument you have made against my short. Surprise improved from 5.57 to 9.76, consensus EPS rose 9.09%, and the 704k insider buy is the largest in the set. A crowded long with fundamental revisions moving up can keep running, and my crowd signal alone is a weak timing tool, so I give way on LDMQ. On XKNP I hold. Insider buying of 683k and rising estimates are real, but your signal is identical in direction and sign across all three names, so it does not separate XKNP from the others. Meanwhile XKNP's open interest rose 26.69% over five days with funding at 0.272, and the 38.53 liquidation cluster sits on the crowded long side. Your JQXT long matches my own lean, and I agree with it."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "note": "gave way: micro's surprise improvement, upward EPS revisions and the largest insider buy outweigh my crowded-long fade at low conviction"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "note": "held: crowded long build-up with OI up 26.69% and funding at 0.272 over a liquidation cluster on the long side; micro's uniform signal does not distinguish XKNP"
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "note": "micro and crowd agree: crowded short with a 45.3 liquidation cluster on the short side and rising estimates create squeeze risk"
+   }
+  ]
+ },
+ "failure": null
+}

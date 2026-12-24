@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "Macro's rate and credit read is coherent, and its 4-of-6 record is respectable. Its DGQJ and XMDW shorts don't oppose any of my names, so I have no direct conflict. I do note that rising yields and widening high-yield spreads are a headwind for CZLQ, my short, which supports keeping that position and not reversing it. I would still ask macro to show the basis for the 25.6 bp dot-to-futures gap, since it carries much of the terminal-rate argument.",
+   "crowd": "Crowd flags real positioning risk: LDJQ's long_short_ratio is 1.72 and KZNH's is 2.76, with positive funding and liquidation clusters on the crowded side. I take that seriously as a fragility signal. But crowd's record is 2 hits in 5 scored calls, and its KZNH long has gone 1 hit and 1 miss, so its positioning read has not been reliably predictive here. My edge rests on the earnings surprise, insider buying and rising consensus, which have been more reliable on these names. I hold LDJQ and KZNH long. For KZNH, I accept the crowding risk by keeping conviction at medium, given only 4 analysts and the extreme 2.76 ratio."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "note": "held: surprise 10.68 improving on 9.38, insider buys of 643k, consensus up 4.64 percent. Crowd is short on crowded-long positioning (ratio 1.72), which I judge less reliable than the earnings and insider evidence."
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "note": "held at medium conviction: surprise 12.89 up from 7.93, insider buys of 712k, consensus up 6.41 percent. Crowd's 2.76 long_short_ratio and liquidation cluster are a real squeeze risk, and only 4 analysts cover it, so size is limited."
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "note": "held at medium conviction: miss of -16.48 is worse than -8.02, insider sales of 868k, consensus down 5.67 percent. Macro's rising-yield backdrop adds mild support. Crowd agrees on direction but its record on this name is weak, so I do not lean on it."
+   }
+  ]
+ },
+ "failure": null
+}

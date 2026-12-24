@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "Yields fell across the curve over five days, with the 2Y down -28.5 bp and the 10Y at 4.37, while core PCE eased to 2.97 from 3.33. Credit spreads tightened (HY OAS change -52.8 bp) and growth data firmed (ISM services 54.98), so the backdrop is supportive of duration and credit. I am standing aside on HBQF because my last equity call missed and the data does not clearly favor equities over credit.",
+  "trades": [
+   {
+    "symbol": "QHQJ",
+    "direction": "long",
+    "thesis": "Yields fell over five days, with the yield at 4.37 after a change of -19.6 bp, and core PCE eased to 2.97 from 3.33. The market terminal of 3.43 sits well below the policy rate of 4.01, so the rate-cut pricing supports the government bond basket, though the dots-minus-futures gap of 29.1 is a risk if the market reprices hawkishly.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "QNTZ",
+    "direction": "long",
+    "thesis": "The high-yield to investment-grade spread is 224.3 and the HY OAS change is -52.8, so credit has tightened and the fund's relative return of 2.34 shows momentum. Investment-grade OAS is already tight at 103.5, which limits upside, so conviction is only low.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

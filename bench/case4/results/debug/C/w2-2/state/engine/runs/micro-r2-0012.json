@@ -1,0 +1,103 @@
+{
+ "task_id": "desk-days.t0012",
+ "agent": "micro-r2",
+ "run_id": "micro-r2-0012",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "crowd",
+    "trade": "LZJV long",
+    "why": "The crowd view has LZJV-PERP crowded short (long_short_ratio 0.481, funding_pct -0.132, sentiment_polarity -0.862), which makes a contrarian squeeze plausible. My company-level data supports the same direction on different evidence: an EPS beat of 7.32% (actual 2.111 vs 1.967 estimate, up from 5.35% last quarter), 4 insiders filing buys totaling 836 on 2026-12-17, and 6 analysts raising consensus EPS by 6.29%. The crowd's reasoning is short-term positioning, and mine is fundamental, so the direction is supported by two independent sources."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "FXNM short",
+    "why": "The crowd short rests on positioning (funding_pct 0.278, long_short_ratio 2.14) over a days horizon. My signal is company-level and runs over weeks, and the crowd's data does not show the fundamentals reversing. A crowded long can unwind on positioning alone, so the crowd is probably right about the next few days' path, but it does not contradict the multi-week earnings and insider thesis.",
+    "my_data_says": "FXNM actual EPS 1.795 vs 1.59 estimate, a 12.89% surprise, up from 9.03 last quarter. 5 insiders filed buys totaling 839 (thousands USD) on 2026-12-17, the strongest insider tier. 5 analysts raised consensus EPS by 5.07%. None of these has reversed as of 2026-12-20."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "FXNM long",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "The crowd data shows FXNM is the most crowded long here (long_short_ratio 2.14, liquidation_cluster_usd 20.52) and FXNM is the book's largest holding at 3385 shares. Even if the fundamentals hold, a liquidation cascade could hit this position first. My own data is unchanged, but the execution and sizing risk justifies lowering conviction from high to medium."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "FXNM direction over the coming weeks: micro is long on the earnings beat and insider buys, while the crowd is short on extreme long-side positioning.",
+   "who_is_right": "Micro is more likely right on the weeks-long thesis, because the earnings surprise (12.89%), insider cluster (839) and analyst revisions (+5.07%) are company-level facts that positioning does not override. The crowd is more likely right on the near-term path, since a funding and liquidation squeeze can push price down before fundamentals show. I am therefore keeping the long but at medium conviction.",
+   "what_to_watch": "FXNM next-day excess return on 2026-12-18 (my thesis fails if it is at or below zero), whether FXNM-PERP funding_pct normalizes from 0.278 or stays elevated, and any insider sales filed after 2026-12-17."
+  },
+  "revised_top3": [
+   {
+    "symbol": "FXNM",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Earnings beat of 12.89% (1.795 vs 1.59, up from 9.03 last quarter), 5 insider buys totaling 839 on 2026-12-17 and consensus revised up 5.07% by 5 analysts. Confidence is cut from high to medium because the crowd shows the most crowded long here (long_short_ratio 2.14, funding_pct 0.278), and FXNM is the largest book position at 3385 shares. This is one of three longs on the same 2026-12-17 catalyst. Fails if the 2026-12-18 excess return is at or below zero or insiders file sales after 2026-12-17."
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Earnings beat of 12.74% (2.036 vs 1.806, up from 7.26 last quarter), 5 insider buys totaling 691 on 2026-12-17 and consensus revised up 5.96% by 4 analysts. Only 4 analysts are revising, which is at the threshold of meaningful. This shares the same 2026-12-17 catalyst as FXNM and LZJV, so it is correlated with them. Fails if fewer than 3 analysts keep revising upward by 2026-12-31 or the next-day excess return is at or below zero."
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Earnings beat of 7.32% (2.111 vs 1.967, up from 5.35 last quarter), 4 insider buys totaling 836 on 2026-12-17 and consensus revised up 6.29% by 6 analysts, the broadest revision breadth in the set. The crowd's extreme short positioning (funding_pct -0.132, sentiment_polarity -0.862) adds squeeze support. Correlated with FXNM and TQQD on the same catalyst. Fails if the next-day excess return is at or below zero or the surprise fades toward 5.35."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003952,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 19.624037265777588,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "b75000b3406ba9a7",
+    "outcome": "ok",
+    "elapsed_s": 0.06863737106323242,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "c315d1cbb7c2b3fe",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

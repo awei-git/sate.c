@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "All three perpetual swaps show a crowded position with a sizeable liquidation cluster on the crowded side, and funding points the same way, so the main risk is a squeeze against that side. We fade the crowded side on LDJQ and KZNH, which are crowded short, and on CZLQ, which is crowded long. ZMLQ's prediction price is too thin to give a clear direction.",
+  "trades": [
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "thesis": "Fading a crowded short. The long_short_ratio of 0.492 shows shorts dominate, funding_pct of -0.192 means shorts are paying to hold, and liquidation_cluster_usd of 33.07 sits against that crowded short side. Sentiment_polarity of -0.866 on a downside chase suggests the move may be overextended.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "thesis": "Fading a crowded long. The long_short_ratio of 1.89 shows longs dominate, funding_pct of 0.159 means longs are paying to hold, and liquidation_cluster_usd of 22.27 sits against that crowded long side. The upside chase narrative with sentiment_polarity of 0.549 is a reason for caution, not for chasing.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "thesis": "Fading a crowded short. The long_short_ratio of 0.567 shows shorts dominate, funding_pct of -0.279 means shorts are paying to hold, and liquidation_cluster_usd of 28.38 sits against that crowded short side. The social_sentiment momentum_5d_index_points of -22.8 shows the downside move may be exhausted.",
+    "conviction": "medium"
+   }
+  ]
+ },
+ "failure": null
+}

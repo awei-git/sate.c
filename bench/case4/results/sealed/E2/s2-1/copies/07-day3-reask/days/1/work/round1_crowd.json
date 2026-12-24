@@ -1,0 +1,55 @@
+{
+  "value": {
+    "view": "Shorts crowd LDJQ and KZNH, while longs crowd CZLQ, and each book carries a liquidation cluster on the crowded side. I lean toward squeezes against the crowded positions and hold the weakest view on the prediction contract, where the price has risen on thin volume.",
+    "trades": [
+      {
+        "symbol": "LDJQ",
+        "direction": "long",
+        "thesis": "Shorts are crowded: long_short_ratio is 0.492 and funding_pct is -0.192, with liquidation_cluster_usd at 33.07 on the short side. sentiment_polarity of -0.866 shows the downside chase is already heavy, so a squeeze is more likely than further downside.",
+        "evidence": [
+          0.492,
+          -0.192,
+          33.07,
+          -0.866
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "CZLQ",
+        "direction": "short",
+        "thesis": "Longs are crowded: long_short_ratio is 1.89 and funding_pct is 0.159, with liquidation_cluster_usd at 22.27 on the long side. Mentions are up 25.6 percent on an upside chase, which tends to mark the point where crowded longs get flushed.",
+        "evidence": [
+          1.89,
+          0.159,
+          22.27,
+          25.6
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "KZNH",
+        "direction": "long",
+        "thesis": "funding_pct at -0.279 is the most negative in the set and long_short_ratio is 0.567, so shorts pay heavily to hold. liquidation_cluster_usd at 28.38 sits against the crowd. momentum_5d_index_points of -22.8 is strong bearish drift, so I hold this with low conviction because the trend can run longer than the squeeze.",
+        "evidence": [
+          -0.279,
+          0.567,
+          28.38,
+          -22.8
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "ZMLQ",
+        "direction": "short",
+        "thesis": "yes_price_pct rose from 34.86 to 42.07 on volume_24h_usd_thousands of only 65.8, so the move rests on little trading. Deadline launch markets often fade as the date nears, but my view is weak because I see only this one contract's data.",
+        "evidence": [
+          42.07,
+          34.86,
+          65.8
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

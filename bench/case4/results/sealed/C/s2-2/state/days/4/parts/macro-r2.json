@@ -1,0 +1,76 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "LDJQ short",
+    "why": "My data cannot test LDJQ's earnings. It does show that the macro backdrop is fragile for crowded longs: HY OAS fell 48.7bp over 5 days to 440.5bp on 2026-12-18, and unemployment rose to 4.46% from 4.13% (2026-11-20 to 2026-12-18). A credit reversal would hit crowded longs first. I agree with reducing the desk's LDJQ long, but on macro risk grounds, not on the earnings read."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "LDJQ short",
+    "why": "I agree the crowded long (long_short_ratio 2.71) is exposed to a reversal, and my credit data supports that risk: a widening of HY OAS from 440.5bp on 2026-12-18 would tend to unwind leveraged longs. I give this low weight because the crowd signal is short-horizon and I cannot see the funding or liquidation mechanics."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "CZLQ short",
+    "why": "Crowded positioning raises reversal risk in a market where rate volatility is elevated, with the MOVE index at 99.5 on 2026-12-18. I agree the near-term squeeze risk is real. I do not agree that it overrides a multi-week view, since VIX at 25.93 on 2026-12-18 in contango is not stress."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "CZLQ short",
+    "why": "The crowd short assumes a cascade is likely if price stalls. My macro data shows a risk-tolerant backdrop: HY OAS tightened 48.7bp over 5 days to 440.5bp (2026-12-18) and VIX is in contango at 25.93 (2026-12-18). Those conditions tend to sustain momentum over days rather than break it, so I do not think macro supports a short on a squeeze-prone name.",
+    "my_data_says": "HY OAS 440.5bp, 5-day change -48.7bp (2026-12-18); VIX 25.93 in contango (2026-12-18). Neither signals stress that would force a cascade."
+   },
+   {
+    "analyst": "micro",
+    "trade": "CZLQ long",
+    "why": "The micro long rests on an EPS beat, insider buying and upward revisions, which I cannot see. My data does not confirm a sustained equity rally. Tighter HY spreads help, but the rate backdrop is volatile (MOVE 99.5 on 2026-12-18), and that volatility can reverse a positioning-led rally.",
+    "my_data_says": "MOVE 99.5 (2026-12-18) signals two-way rate risk; HY OAS 440.5bp, down 48.7bp over 5 days (2026-12-18) is a tailwind that could fade."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "XMDW long",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "No analyst view touches duration directly. The crowd and micro risk flags on crowded longs do not change the 2Y move (3.47% on 2026-12-18, down 22.4bp over 5 days) or the terminal gap to the FFR of 4.22%. Position size should stay within the 15% correlated-duration cap, since the book already holds XMDW 96 shares."
+   },
+   {
+    "trade": "WFSX short",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Neither micro nor crowd provides evidence on WFSX. Falling yields and tighter HY spreads cut against the equity-weakness argument, so the low conviction stays."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether CZLQ is a long on fundamentals (micro: EPS beat 9.24%, insider buying of $955K) or a short on positioning (crowd: long_short_ratio 2.27, liquidation cluster 32.59)",
+   "who_is_right": "Both can be right on different horizons. The crowd analyst is more reliable on the days-scale squeeze risk, since positioning data is what it sees. The micro analyst is more reliable on the weeks-scale direction, since earnings and insider data are what it sees. I cannot judge CZLQ's fundamentals, so I defer on direction and lean toward the crowd's timing warning: size any CZLQ long small until the squeeze risk clears.",
+   "what_to_watch": "CZLQ's close on the next scored session relative to the 2026-12-18 close, and whether HY OAS holds near 440.5bp (2026-12-18). A HY widening back above that level would support the crowd's cascade view."
+  },
+  "revised_top3": [
+   {
+    "symbol": "XMDW",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Duration still favored by macro: the 2Y at 3.47% (2026-12-18, down 22.4bp over 5 days) and a market terminal of 2.88% against an FFR of 4.22% (2026-12-18). Unemployment rose to 4.46% (2026-12-18) from 4.13% (2026-11-20). Risk is a hot CPI or stronger ISM Services (53.03, 2026-12-18) reversing the move."
+   },
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Two analysts agree on the negative pattern, and macro adds a risk overlay: HY OAS at 440.5bp (2026-12-18) after a 48.7bp tightening leaves room to widen, and crowded longs are the most exposed to that. Macro has no equity data, so this rests on positioning and risk-off sensitivity. Shortening the existing long reduces the book's exposure to that risk."
+   },
+   {
+    "symbol": "WFSX",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Cooling payrolls (154 thousand, 2026-12-18, from 199 thousand, 2026-11-20) and ISM Manufacturing at 49.27 (2026-12-18) point to slowing earnings momentum. VIX at 25.93 in contango (2026-12-18) shows no stress yet, so this stays a small, low-conviction position. The risk is a rally on falling yields, which tightened HY spreads already signal."
+   }
+  ]
+ },
+ "run": "macro-r2-0025",
+ "task": "desk-days.t0025"
+}

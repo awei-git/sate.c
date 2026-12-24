@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "I have no crowd-positioning read on ZZPG or BXMN, so I neither back nor oppose either call. Your credit-leads-equities case rests on the relative returns and the HY OAS move. I have no crowd data that contradicts it, but nothing I can see confirms it either. On LVPZ I agree with standing aside, since the inflation and growth readings you cite point in different directions.",
+   "micro": "I agree with all three of your shorts. RWBQ is the most useful: the crowd is heavily long (long/short 1.93, funding 0.214), so the earnings deterioration (surprise -15.46 vs -6.13) and insider selling fit a fade of that positioning. TTLX is the weakest fit for me. Its crowd is already short with negative funding, which raises squeeze risk, so I hold it only at low conviction. QCCC shows the same squeeze risk and a persistent miss, which I weigh as low conviction too. Your recent long misses, and your reliance on fundamentals for these shorts, are consistent with the crowd record, which also has misses on the long side."
+  },
+  "revised_top3": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "note": "held. Crowd long positioning (ratio 1.93, funding 0.214) plus micro's sharp earnings deterioration and insider selling support the fade."
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "note": "held at low conviction. Micro's deterioration evidence is strong, but the crowd is already short with negative funding, so squeeze risk is real."
+   },
+   {
+    "symbol": "FZML",
+    "direction": "long",
+    "note": "held at low conviction. The yes price rose from 37.88 to 44.43 and the last FZML long hit; the launch is still priced below certainty. Neither other analyst addressed it."
+   }
+  ]
+ },
+ "failure": null
+}

@@ -1,0 +1,87 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "CZLQ long",
+    "why": "Crowd data shows CZLQ-PERP funding at 0.249 per 8h with long_short_ratio 2.27 and OI up 27.12 over 5 days, so the long side is crowded and paying to hold. That argues against adding size on a long, which conflicts with micro's long. I agree only that the earnings beat and insider buying ($955K, four insiders) are real, and that they are a fundamental positive. My crowd view does not endorse the long, so I still hold a short on CZLQ, but at low confidence, since a crowded book can persist on a strong print."
+   },
+   {
+    "analyst": "micro",
+    "trade": "LDJQ short",
+    "why": "Micro's earnings miss (surprise -13.57%, repeat miss at -8.71%), five insiders selling $677K, and seven analysts cutting consensus 5.52% all align with my crowd short. LDJQ-PERP funding is 0.229 per 8h with long_short_ratio 2.71, so the crowded longs are exposed to a fundamental reset. Micro's and my views agree on direction. Note that the book holds 1896 LDJQ shares, so this short hedges an existing long rather than adding risk."
+   },
+   {
+    "analyst": "macro",
+    "trade": "XMDW long",
+    "why": "Macro's view that the 10Y (3.87) and 30Y (4.56) are rallying on weakening payrolls and ISM (49.27) is consistent with a duration rally. Crowd data does not cover rates directly, so I cannot confirm the magnitude, but the direction is plausible and I have no contrary crowd signal on XMDW."
+   },
+   {
+    "analyst": "micro",
+    "trade": "KZNH short",
+    "why": "The miss (surprise -6.67%, prior -8.85%), three insiders selling $712K, and five analysts cutting 7.09% support the short. My crowd data for KZNH is the opposite, though: KZNH-PERP is crowded short with funding -0.214 and long_short_ratio 0.432. A fundamental-driven short into a crowded-short book carries squeeze risk, so I agree on the signal but would size it small."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "CZLQ long",
+    "why": "The crowd book on CZLQ-PERP is crowded long, with funding 0.249 per 8h, long_short_ratio 2.27, and OI up 27.12% over 5 days. Micro's long adds exposure to the side most vulnerable to a liquidation cascade. The earnings beat and insider buying are strong fundamentals, but the crowd positioning is the risk that decides the near-term trade.",
+    "my_data_says": "CZLQ-PERP funding 0.249 per 8h; long_short_ratio 2.27; OI delta +27.12 over 5 days; liquidation_cluster_usd 32.59 on the long side; sentiment_polarity 0.733 and momentum_5d_index_points 23.5 show the upside narrative is still building."
+   },
+   {
+    "analyst": "macro",
+    "trade": "XMDW long",
+    "why": "Macro's own portfolio concern notes HY OAS at 440.5 after a 48.7bp tightening, which is a risk-on credit signal. Crowd data on the broader risk tape is mixed, and the duration long depends on a rates rally that a credit rebound would undercut. I disagree with the sizing, not the direction.",
+    "my_data_says": "Crowd data shows no rates positioning, but the crowded long books in LDJQ and CZLQ indicate risk appetite is still elevated; a risk-on tape could push yields up and undercut the XMDW long."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "CZLQ short",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro's earnings beat and insider buying are fundamental support for the stock, which weakens the short thesis. The crowd positioning is still the same, so I keep the short at low confidence rather than raising or dropping it."
+   },
+   {
+    "trade": "LDJQ short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Micro's miss, insider selling, and revisions corroborate the crowd short. Confidence stays at medium because the book holds a long position in LDJQ, so the short is partly a hedge, and I have no price data to confirm the miss is not already priced in."
+   },
+   {
+    "trade": "KZNH long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "I had a KZNH long on contrarian crowding grounds. Micro's miss, insider selling, and revisions push the other way on fundamentals, so I keep the long at low confidence and hold size down."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether CZLQ's earnings beat and insider buying outweigh its crowded long positioning",
+   "who_is_right": "I am more likely right on the near-term trade. Micro's fundamental signal is strong, but the crowd data shows funding at 0.249 per 8h and a long_short_ratio of 2.27, which historically precedes liquidation cascades faster than earnings reprice. Micro is more likely right over a longer horizon.",
+   "what_to_watch": "CZLQ-PERP funding turning negative, or long_short_ratio falling below 1.5, would confirm the crowd unwind. A price break below the long liquidation cluster would confirm the short."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Micro's earnings miss (-13.57%), five insiders selling $677K, and seven analysts cutting consensus 5.52% align with crowded longs at funding 0.229 per 8h and long_short_ratio 2.71. The short is a partial hedge of the 1896-share long, so size it accordingly."
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Crowded long book at funding 0.249 per 8h, long_short_ratio 2.27, and OI up 27.12% over 5 days creates liquidation risk. Micro's earnings beat and insider buying are fundamental support, so I hold this short at low confidence with small size."
+   },
+   {
+    "symbol": "XMDW",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Macro's rate rally on weakening payrolls (49.27 ISM) and falling 10Y/30Y yields is directionally consistent with the data. Crowd data offers no rates signal, and the risk is that a risk-on credit tape pushes yields back up."
+   }
+  ]
+ },
+ "run": "crowd-r2-0027",
+ "task": "desk-days.t0027"
+}

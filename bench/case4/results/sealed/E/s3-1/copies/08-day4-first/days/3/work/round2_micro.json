@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "Macro's record is the strongest on the desk (5 of 5 hits), and its shorts on LVPZ, BXMN and ZZPG sit outside my micro names, so I have no evidence to test or oppose them. The inflation and yield backdrop is taken from macro's data, which I cannot see, so I am not adopting it. Its ZZPG short is low conviction and I would not size it up. I am not opposed to any macro call on the desk's symbols.",
+   "crowd": "I agree with the crowd on RWBQ and TTLX shorts, where my own round-1 view was also short. I stay opposed on QCCC: the crowd's short rests on long-heavy positioning and liquidation clusters, while the micro data shows a beat, insider buying and upward revisions. My own QCCC short scored as a miss, which argues against fading it. Crowd's 3 of 5 record is weaker than macro's. TTLX carries squeeze risk from the liquidation cluster against the shorts, so I hold that short at low conviction."
+  },
+  "revised_top3": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "note": "held. Shared with crowd. Consensus-crowding read, with a 2 of 2 recent short hit record on this name."
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "note": "held. Shared with crowd. Low conviction, given the squeeze risk from the liquidation cluster on the short side."
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "long",
+    "note": "held against crowd's short. Beat, insider buying and upward revisions support a long; the crowd's positioning signal is not a fundamental reason to short. Low conviction, since my recent QCCC long missed."
+   }
+  ]
+ },
+ "failure": null
+}

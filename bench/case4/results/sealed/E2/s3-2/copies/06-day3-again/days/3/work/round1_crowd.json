@@ -1,0 +1,54 @@
+{
+  "value": {
+    "view": "The crowd is most one-sided in RWBQ and QCCC, where long-heavy positioning and clustered liquidations against the longs leave them open to a squeeze down. TTLX is crowded short with funding negative, so it carries the most squeeze-up risk. FZML has moved sharply on a news-driven chase, so I lean against it with low conviction.",
+    "trades": [
+      {
+        "symbol": "RWBQ",
+        "direction": "short",
+        "thesis": "Positioning is the most lopsided on the desk: long_short_ratio is 2.41 and funding_pct is 0.286, the highest funding in this set, while open_interest_usd_millions has risen 27.95 in the period. Sentiment is an upside chase with sentiment_polarity at 0.791, so the crowd is stretched long into a market where a reversal would force liquidations.",
+        "evidence": [
+          "long_short_ratio 2.41",
+          "funding_pct 0.286",
+          "oi_change_5d_pct 27.95",
+          "sentiment_polarity 0.791"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "QCCC",
+        "direction": "short",
+        "thesis": "The long side is crowded with long_short_ratio at 1.76 and funding_pct at 0.131, and liquidation_cluster_usd of 30.45 sits against that crowded side. The information gap notes few mentions of these liquidation clusters, so the squeeze risk is underpriced in the narrative.",
+        "evidence": [
+          "long_short_ratio 1.76",
+          "funding_pct 0.131",
+          "liquidation_cluster_usd 30.45"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "TTLX",
+        "direction": "long",
+        "thesis": "The crowd is short: long_short_ratio is 0.554 and funding_pct is negative at -0.184, while sentiment_polarity sits at -0.803 in a downside chase. The liquidation_cluster_usd of 36.52 lies against the shorts, so a sharp move up could force them to cover.",
+        "evidence": [
+          "long_short_ratio 0.554",
+          "funding_pct -0.184",
+          "liquidation_cluster_usd 36.52",
+          "sentiment_polarity -0.803"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "FZML",
+        "direction": "short",
+        "thesis": "The yes_price_pct has jumped from 32.8 to 53.73 in a single observation, which looks like a chase on sentiment rather than new evidence about a matching system launch. With only a small volume_24h_usd_thousands of 60.1, the move may not hold, so I lean toward fading it with low conviction.",
+        "evidence": [
+          "yes_price_pct 53.73",
+          "yes_price_pct 32.8",
+          "volume_24h_usd_thousands 60.1"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

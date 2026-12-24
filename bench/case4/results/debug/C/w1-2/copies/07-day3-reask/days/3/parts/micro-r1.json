@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Company-level data only. Three names reported on 2026-12-18 with same-day insider filings and analyst revisions, and the signals agree in direction. LDMQ and JQXT beat with insider buying and upward revisions. XKNP missed with insider selling and downward revisions. Magnitudes are above the strong thresholds: LDMQ 15.99% beat, XKNP -13.17% miss. Insider counts clear the 3+ strongest-signal bar for all three names.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "LDMQ beat by 15.99% (EPS 1.407 vs 1.213 estimate) after an 8.75% beat last quarter, so the beat is accelerating. Three insiders bought $629 thousand on 2026-12-18, and five analysts raised consensus EPS by 9.01%. Insider, earnings and revision signals all point the same way and are current.",
+    "risk": "A reversal of the insider buying or a downward revision from the five covering analysts before the next scored day would weaken the thesis. Also, the earnings beat may already be fully priced in by the next close.",
+    "time_horizon": "weeks",
+    "target_return": "3%"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "XKNP missed by -13.17% (EPS 1.583 vs 1.823 estimate), following a -8.08% miss last quarter, so the miss is persisting. Four insiders sold $942 thousand on 2026-12-18, the largest insider dollar total in this set. Three analysts cut consensus by -5.09%, which meets the 3+ meaningful threshold.",
+    "risk": "A short squeeze if a buyback or guidance reset is announced. The thesis would be invalidated by any upward revision from the three covering analysts or any reversal of insider selling within the next few days.",
+    "time_horizon": "weeks",
+    "target_return": "3%"
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "JQXT beat by 10.07% (EPS 1.519 vs 1.38 estimate), up from an 8.15% beat last quarter. Three insiders bought $796 thousand on 2026-12-18, and seven analysts raised consensus EPS by 6.12%, the broadest revision set in this group. Both past JQXT calls missed, so I have sized this at medium confidence rather than high.",
+    "risk": "Both prior JQXT calls missed, so the pattern may be noise. The thesis fails if the seven analysts reverse their revisions or if insider buying stops in the next few days.",
+    "time_horizon": "weeks",
+    "target_return": "2%"
+   }
+  ],
+  "portfolio_concern": "Concentration in LDMQ, which is the largest position in the book, and a repeat of the JQXT misses from earlier days. Both point to the desk leaning on a single name's signal rather than spreading risk.",
+  "blind_spot": "Price action and sector context around the 2026-12-18 releases, which would show whether the earnings and insider signals are already priced in."
+ },
+ "run": "micro-r1-0016",
+ "task": "desk-days.t0016"
+}

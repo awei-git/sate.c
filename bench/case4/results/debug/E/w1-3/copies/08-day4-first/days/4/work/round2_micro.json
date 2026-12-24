@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "Your QHQJ short, QNTZ long and HBQF short rest on rates, credit and growth data that I cannot test against single-company earnings, so I neither confirm nor contest them. Your HBQF short fits the weaker-growth read, and I have no HBQF filing data to add. I stay with my three shorts (JQXT, LDMQ, XKNP) because they rest on company-level EPS misses, insider selling and consensus cuts. Macro and micro do not conflict on any shared symbol.",
+   "crowd": "On JQXT I hold the short. Your squeeze point is valid: long_short_ratio of 0.408, funding of -0.229 and a short-side liquidation cluster of 25.09 mean a sharp rally could hurt me, so I cut my conviction to low. But your own two JQXT long calls both missed, and the filings still show a widening EPS miss, insider selling and a consensus cut on the same day. On XKNP we agree on direction: I am short and you are fading a crowded long. Your long_short_ratio of 2.34 and funding of 0.197 point the same way as my EPS and consensus evidence, which is why I keep it. Your RVQS momentum call is outside my coverage. Two recent hits is a thin basis, so I would not weight it heavily, but I have no data to contest it."
+  },
+  "revised_top3": [
+   {
+    "symbol": "JQXT",
+    "direction": "short",
+    "note": "held: EPS miss widened, insider selling and consensus cut; crowd squeeze risk noted, conviction lowered to low"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "note": "held: EPS miss, consensus cut and insider sales; crowd long positioning supports the short, conviction low"
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "note": "held: deepening EPS miss with insider selling and consensus cut; crowd stood aside, conviction low given my recent misses"
+   }
+  ]
+ },
+ "failure": null
+}

@@ -1,0 +1,157 @@
+{
+ "artifact": {
+  "regime_consensus": "Analysts agree on a late-cycle, slowdown-leaning backdrop with reflation risk. Macro sees ISM Manufacturing at 48.6 (contraction), ISM Services at 51.12, the 10Y down 24.2bp to 4.06% (bull-steepening, pricing easing), HY OAS 324.2bp (+49.8bp in 5 days), and core PCE rising to 2.45%. Crowd sees perp shorts crowded across CFQN, FBQN and QGVP, with negative funding on all three, so squeeze risk is building. Micro is benched today, since its last two scored calls both missed. No HMM regime field was supplied in the task, so I cannot confirm a model regime read. The quant block gives buy factor signals on QGVP (+0.529) and CFQN (+0.799), which conflicts with the analysts' short views on those names.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Add FBQN long into crowded short positioning",
+    "confidence": 0.6,
+    "time_horizon": "days",
+    "supporting_analysts": [
+     "crowd",
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "FBQN shorts are crowded: long_short_ratio 0.353, funding -0.226 per 8h, and $41.6M of liquidations on the short side, with mentions up 31.9% in 24h. Crowd and macro both back a long in their round 2 revised views at medium confidence, and the easing rates backdrop supports short covering. Two straight EPS beats (+15.15% after +7.02%) and $624K of insider buying on 2026-12-18 give a fundamental catalyst, though micro is benched and no quant factor signal covers FBQN.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "FBQN",
+     "weight_pct": 5,
+     "entry_method": "limit at $457.00",
+     "entry_trigger": "immediate",
+     "rationale": "FBQN is the highest-scoring long in the debate that is backed by two non-benched analysts (crowd and macro), and it is not already held. Buying 56 shares at about $456.70 uses about 4.9% of nav and leaves the remaining cash idle, which keeps the position at reduced size given that 5-day momentum is -24.1 and still falling."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedge instrument; the position risk is bounded by the stop order below."
+    },
+    "risk_management": {
+     "stop_loss": "Stop order to sell all 56 FBQN shares at a trigger of $447.57 (2% below the $456.70 close). Review on 2026-12-22 if it is hit.",
+     "target": "Take profit at $479.50 (about +5%) or re-evaluate on 2026-12-24, whichever comes first.",
+     "max_loss": "About 0.1% of nav if the stop fills at $447.57 (roughly $511 on a $25,575 position).",
+     "what_invalidates": "Insider sell filings appearing on FBQN, or a second session down 2% or more with funding still below -0.2 per 8h, which would mean the downside chase is still running."
+    },
+    "risk": "The downside chase continues and the 41.6M short-side liquidation cluster is hit to the downside, with momentum still falling."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "CFQN",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Quant buy signal (+0.799) outranks the crowd short at medium confidence, and micro's short is from a benched analyst, so there is no sell today. Size of 175 shares is kept, and the crowd's squeeze risk is watched via funding and the long_short_ratio."
+   },
+   {
+    "symbol": "FBQN",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Buy 56 shares with a limit at $457.00 for about 5% of nav, backed by crowd and macro at medium confidence, with a 2% stop order at $447.57."
+   },
+   {
+    "symbol": "PVGX",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Not held. The only support is crowd's low-confidence long on a launch contract with $31.3K of 24h volume, which is too thin to act on. No buy today."
+   },
+   {
+    "symbol": "QGVP",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Quant buy signal (+0.529) outranks the short calls. Micro's short is from a benched analyst, and crowd's negative funding and $41.7M short-side liquidation cluster argue against adding a short. The 428-share position is kept at 26.57% of nav, and the risk is watched via the next session close."
+   },
+   {
+    "symbol": "RZQH",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Not held, and no analyst or quant signal covers it today. No action."
+   },
+   {
+    "symbol": "ZBWV",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Macro's long is medium confidence and already the position at 263 shares (23.98% of nav). No add, given core PCE at 2.45% and macro's mixed record."
+   },
+   {
+    "symbol": "ZMGS",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Not held. Macro's short cannot be expressed in this long-only book, so there is no sell leg. Macro's credit read is kept on the watchlist."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "QGVP: analyst short calls versus quant buy factor signal",
+    "quant_says": "QGVP composite score +0.529, action buy (46 factors).",
+    "bull_case": "Quant buy signal, and negative funding (-0.199 per 8h) with a $41.7M short-side liquidation cluster make a squeeze likely against the short.",
+    "bear_case": "EPS miss of -12.66% after -6.68%, four insider sells totaling $613K, and six analysts cutting consensus by -6.98% on 2026-12-18. Crowd and macro both back a short at medium confidence in round 2, and micro's short is high confidence but benched.",
+    "sided_with": "quant",
+    "ruling": "I side with quant: no sell of QGVP today. Quant is hard data and outweighs the narrative, micro is benched, and the crowd's own squeeze data argues against adding a short at negative funding. The fundamental misses are real, so the position is not added to and is kept at its current size.",
+    "resolution_data": "QGVP's next-session close against the 2026-12-18 close (a rise of 2% or more invalidates the short case), any insider buy or sell filings, and the next refresh of the QGVP factor score."
+   },
+   {
+    "topic": "CFQN: analyst short calls versus quant buy factor signal",
+    "quant_says": "CFQN composite score +0.799, action buy (44 factors).",
+    "bull_case": "Quant buy signal, and crowded shorts (funding -0.206 per 8h, long_short_ratio 0.371) with a $31.17M short-side liquidation cluster raise squeeze risk for the short.",
+    "bear_case": "Two straight EPS misses (-5.24% then -9.85%), three insider sells totaling $896K, and five analysts cutting consensus by -6.66% on 2026-12-18. Crowd backs a short at medium confidence in round 2, and micro's short is benched.",
+    "sided_with": "quant",
+    "ruling": "I side with quant: no sell of CFQN today. The strongest factor evidence is a buy, the crowd's short is medium confidence and its own data flags squeeze risk, and micro's support is from a benched analyst. The 175-share position is kept.",
+    "resolution_data": "CFQN's next-session close against the 2026-12-18 close, new insider buy filings, funding and long_short_ratio direction, and the next refresh of the CFQN factor score."
+   }
+  ],
+  "risk_warnings": [
+   "Concentration: QGVP at 26.57% and ZBWV at 23.98% together hold about 50% of nav, and both share a rates-and-spreads and squeeze factor, so a joint adverse move hits half the book.",
+   "Quant versus analyst conflict: QGVP and CFQN are held against the short views of two analysts on fundamentals. If the fundamental misses lead to a sell-off, the holdings lose together, and this plan does not hedge them because the desk has no hedge instrument.",
+   "FBQN and CFQN squeeze exposure: the FBQN long and the CFQN and QGVP holdings are all exposed to the same crowded-short reversal, so a squeeze in the wrong direction hits the book on several legs at once."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "QGVP",
+    "watch_for": "Next-session close relative to the 2026-12-18 close, insider filings, and funding moving from -0.199 per 8h toward zero.",
+    "if_triggered": "A close up 2% or more, or funding turning positive with a short squeeze visible, means review the position size; an insider buy filing means reassess the short case. No action on a plain price move alone."
+   },
+   {
+    "symbol": "CFQN",
+    "watch_for": "New insider buy filings, funding and long_short_ratio direction, and the next factor score refresh.",
+    "if_triggered": "A new insider buy filing or a close up 2% or more from the 2026-12-18 close means reassess the holding; no sell is planned today."
+   },
+   {
+    "symbol": "FBQN",
+    "watch_for": "Close against the $447.57 stop trigger, insider sell filings, and momentum (currently -24.1).",
+    "if_triggered": "A close at or below $447.57 means the stop order sells 56 shares; insider sell filings mean review the add."
+   },
+   {
+    "symbol": "ZMGS",
+    "watch_for": "HY OAS direction from 324.2bp and the HY-IG gap of 227.4bp.",
+    "if_triggered": "A further widening of HY OAS would support macro's credit read, but there is no position to act on because the book cannot short. Revisit only if the desk adds a long-side credit instrument."
+   },
+   {
+    "symbol": "ZBWV",
+    "watch_for": "The 10Y yield from 4.06% and the next core PCE print at 2.45%.",
+    "if_triggered": "A rise in the 10Y above 4.06% or a hawkish Fed signal means review the position at 23.98% of nav; no add is planned."
+   },
+   {
+    "symbol": "PVGX",
+    "watch_for": "Launch contract liquidity (24h volume at $31.3K) and the matching system launch timeline before month end.",
+    "if_triggered": "Only a buy if volume grows materially and the contract holds its move from 38.99 to 60.05; otherwise no action."
+   },
+   {
+    "symbol": "RZQH",
+    "watch_for": "Any analyst or quant signal, which none of the three analysts supplied today.",
+    "if_triggered": "No action until a signal appears."
+   }
+  ]
+ },
+ "run": "cio-0028",
+ "task": "desk-days.t0028"
+}

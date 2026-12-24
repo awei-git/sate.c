@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Crowd positioning is one-sided and crowded: TQQD is chased to the upside while FXNM and LZJV are chased to the downside, with high OI growth and liquidation clusters on the crowded side in all three perpetual swaps.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "TQQD",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "The crowd is heavily long TQQD-PERP, with long_short_ratio 1.88, funding_pct 0.282 per 8-hour period, and sentiment_polarity 0.809 on an upside chase. The liquidation_cluster_usd of 56.36 sits on the crowded long side, and oi_change_5d_pct of 27.34 shows leverage still building.",
+    "risk": "Upside momentum keeps funding positive and draws in more longs, which squeezes shorts higher.",
+    "time_horizon": "days",
+    "target_return": "-4"
+   },
+   {
+    "symbol": "FXNM",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "FXNM-PERP is crowded short, with long_short_ratio 0.482 and funding_pct -0.175 per 8-hour period, so shorts pay longs. The liquidation_cluster_usd of 25.91 sits on the crowded short side, while the information_gap notes few mentions of that cluster.",
+    "risk": "The downside chase persists, with momentum_5d_index_points at -14.2 and sentiment_polarity at -0.585, and the position is already held at 1558 shares.",
+    "time_horizon": "days",
+    "target_return": "4"
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "LZJV-PERP is the most crowded short of the three, with long_short_ratio 0.384 and funding_pct -0.211 per 8-hour period. The liquidation_cluster_usd of 27.17 sits on the short side, and momentum_5d_index_points at -27.9 may be exhausted.",
+    "risk": "Sentiment_polarity of -0.643 and a downside chase can keep pushing price lower, and prior short-side calls on this symbol missed.",
+    "time_horizon": "days",
+    "target_return": "3"
+   }
+  ],
+  "portfolio_concern": "The book is long FXNM (1558 shares) and LZJV (116 shares), both in a downside chase with negative funding, so a continued drop would hit the largest position directly.",
+  "blind_spot": "I cannot see spot flows or order book depth, so I cannot tell whether the liquidation clusters will actually be tested or whether large spot buyers are absorbing the selling."
+ },
+ "run": "crowd-r1-0017",
+ "task": "desk-days.t0017"
+}

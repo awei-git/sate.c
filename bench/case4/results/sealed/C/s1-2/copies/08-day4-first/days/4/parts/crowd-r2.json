@@ -1,0 +1,82 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "CFQN short",
+    "why": "Micro's two straight EPS misses (-9.85% after -5.24%), three insider sales totaling $896K, and five analysts cutting consensus by -6.66% all point the same way as my short. My own data is consistent: sentiment_polarity -0.538, momentum -15.3, and OI up 19.86% over 5 days. Funding at -0.206 per 8h shows the short is already crowded, so I keep sizing small."
+   },
+   {
+    "analyst": "micro",
+    "trade": "FBQN long",
+    "why": "Micro's EPS beat (+15.15%), three insider buys totaling $624K, and three analysts raising consensus by 5.05% line up with my squeeze thesis. Shorts are crowded on FBQN: long_short_ratio 0.353, funding -0.226 per 8h, and $41.6M of liquidations sitting on the short side. The fundamental read gives the squeeze a catalyst to act on."
+   },
+   {
+    "analyst": "micro",
+    "trade": "QGVP short",
+    "why": "Micro's EPS miss (-12.66% after -6.68%), four insider sells totaling $613K, and six analysts cutting consensus by -6.98% are strong fundamental confirmation of the downside direction. My sentiment read of -0.829 agrees on direction."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "QGVP short",
+    "why": "Micro rates this high confidence, but the short is already crowded on the perp market. Funding is negative at -0.199 per 8h, open interest is up 27.01% over 5 days, and there is a $41.7M liquidation cluster on the short side. A squeeze is the most likely path for the next session, which is the same risk micro's invalidation rule (a 2% close up) is designed to catch. I disagree on the confidence level and sizing, not the direction.",
+    "my_data_says": "QGVP funding -0.199 per 8h, OI +27.01% over 5 days, $41.7M liquidation cluster on crowded short side, sentiment_polarity -0.829, long_short_ratio 0.537."
+   },
+   {
+    "analyst": "macro",
+    "trade": "ZMGS short",
+    "why": "I hold no credit or spread data, so I cannot confirm or reject macro's HY widening thesis. My data shows the crowd is positioned short crypto perps. A risk-off move in credit would support the short, but my data cannot tell me whether that is what is happening.",
+    "my_data_says": "No credit, OAS, or fund data in my inputs. ZMGS has no crowd data today, so I make no call on it."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "FBQN long",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Micro's earnings beat and insider buying add real support to the squeeze thesis, but FBQN's 5-day momentum at -24.1 is still falling and the downside chase has not ended. Confidence stays medium until the momentum turns or funding moves toward neutral."
+   },
+   {
+    "trade": "CFQN short",
+    "old_confidence": "low",
+    "new_confidence": "medium",
+    "reason": "Micro's data (two straight misses, $896K insider sales, consensus cuts) corroborates the crowd's downside narrative. The short is crowded, though, so I keep size small and the squeeze risk stays in place."
+   },
+   {
+    "trade": "PVGX long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Neither macro nor micro has data on PVGX. The launch contract moved from 38.99 to 60.05 on $31.3K of volume, which is still thin. Nothing in the other views changes that."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether the QGVP short is still a high-conviction trade when the perp crowd is already short and funding is negative.",
+   "who_is_right": "Micro is right on direction, because the fundamental misses, insider sells, and consensus cuts are strong. I am right on timing and sizing, because a crowded short with negative funding and a large liquidation cluster carries squeeze risk that could hit the position before the fundamentals play out. Micro's high confidence overstates the risk in the next few sessions.",
+   "what_to_watch": "QGVP perp funding moving from -0.199 per 8h toward zero or positive, or a close up 2% or more in the next session (micro's own invalidation trigger). Either would show the squeeze has started and the short should be reduced."
+  },
+  "revised_top3": [
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Crowd shorts are heavily crowded: long_short_ratio 0.353, funding -0.226 per 8h, $41.6M of liquidations on the short side, and mentions up 31.9% in 24h with sentiment -0.563. Micro's EPS beat (+15.15%) and $624K of insider buying add a fundamental catalyst for a short squeeze. Momentum at -24.1 is still falling, so keep size REDUCED."
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Open interest is up 19.86% over 5 days and sentiment is -0.538, with a $31.17M liquidation cluster on the crowded side. Micro's two straight EPS misses, $896K insider sales, and consensus cuts corroborate the downside. Funding at -0.206 per 8h means the short is already crowded, so keep size REDUCED and watch for a squeeze."
+   },
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Micro's EPS miss (-12.66%), $613K insider sells, and consensus cuts support the downside. Sentiment is -0.829 and open interest is up 27.01%, but funding is negative and there is a $41.7M liquidation cluster on the short side, so squeeze risk is high. Medium confidence, with a 2% close-up invalidation, and this also means exiting the 428-share long in the book."
+   }
+  ]
+ },
+ "run": "crowd-r2-0027",
+ "task": "desk-days.t0027"
+}

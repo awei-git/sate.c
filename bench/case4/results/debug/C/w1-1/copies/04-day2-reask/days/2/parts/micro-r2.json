@@ -1,0 +1,87 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "LDMQ long",
+    "why": "Micro's LDMQ long rests on a 9.76% EPS beat (1.901 vs 1.732), a second straight beat after 5.57%, and five insiders buying 704 thousand. That is a significant insider signal (3+ insiders), so the thesis is anchored on private information. My data gives no contradiction on the fundamentals side."
+   },
+   {
+    "analyst": "micro",
+    "trade": "JQXT long",
+    "why": "Micro cites a 19.54% EPS beat (1.401 vs 1.172) and five insiders buying 675 thousand, which clears the 3+ insider threshold. My crowd data shows JQXT long_short_ratio 0.352 with negative funding (-0.136), so shorts are crowded and paying. That does not contradict an earnings-driven long, though it means the move could be a short squeeze rather than a fundamental re-rating."
+   },
+   {
+    "analyst": "micro",
+    "trade": "XKNP long",
+    "why": "Micro cites an 8.44% EPS beat (2.273 vs 2.096) and four insiders buying 683 thousand, with five analysts raising consensus by 8.27%. That is a meaningful signal. It conflicts with my crowd short on XKNP, and I weigh the company-level data as the more direct evidence for the 2-week horizon."
+   },
+   {
+    "analyst": "macro",
+    "trade": "QHQJ long",
+    "why": "The macro view that the market prices more easing than the dots (market_terminal 3.43 vs ffr 4.01, gap 29.1bp) supports duration. My crowd data gives no contrary read on QHQJ and I have no direct data on it, so I take this as a plausible rates call without adding weight to it."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "LDMQ short",
+    "why": "A short on LDMQ runs against the desk's own 8553-share long and against the micro insider-buying signal. Crowd positioning is long-heavy (long_short_ratio 2.42, funding 0.169), which argues for caution on longs, but the 5 insider purchases and the 9.76% beat are more recent and more direct than a 5-day OI build. The crowd short is an unhedged bet on a crowded trade reversing, and I would not take it in this book.",
+    "my_data_says": "Micro reports five insiders bought 704 thousand, and the EPS beat was 9.76% with consensus up 9.09% from seven analysts. Crowd data shows long_short_ratio 2.42, liquidation_cluster_usd 20.28, and open_interest up 14.25 over 5 days. The fundamental signal is more recent and direct than the positioning signal."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "XKNP short",
+    "why": "Micro's insider and consensus data point up on XKNP. Crowd shows long_short_ratio 2.43 and funding 0.272, which is crowded but has no catalyst timing attached. The short is low-confidence and I would not act on it against a 8.44% beat and 683 thousand insider buying.",
+    "my_data_says": "Micro reports four insiders bought 683 thousand and five analysts raised consensus by 8.27%. Crowd shows sentiment_polarity 0.846 and mentions_24h 351, so the narrative is strong and the short can keep losing."
+   },
+   {
+    "analyst": "macro",
+    "trade": "QNTZ long",
+    "why": "Macro's credit call depends on HY spreads tightening further, but the same view flags rising unemployment (4.62 from 4.46) as the limit on compression. I cannot see credit data, so I cannot confirm the spread call. Low confidence on my side too.",
+    "my_data_says": "Micro and crowd data do not cover credit, so I have no counter-evidence. I flag the call as unverified rather than wrong."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "LDMQ long",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "Micro's high-conviction LDMQ long is confirmed by insider buying, but the 8553-share position is already large and crowd data shows long crowding (long_short_ratio 2.42). A long adds to concentration rather than diversifying it. I hold the long at medium, not high, and do not take the crowd short."
+   },
+   {
+    "trade": "XKNP short",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro's insider and consensus data argues against the short, but I keep the crowd short at low and note it is conditional on sentiment fading."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Direction on LDMQ: crowd says short on crowded longs, micro says long on insider buying and a beat.",
+   "who_is_right": "Micro is more likely right on the 2-week horizon. Insider buying (5 buyers, 704 thousand) and a second straight beat are direct, recent company-level signals. Crowd positioning is a 5-day-old OI build with no catalyst, and a short would work against the desk's existing 8553-share exposure.",
+   "what_to_watch": "Any insider sale filed within 30 days of the buy cluster, or guidance in the next LDMQ report that reverses the 9.76% beat. A change in long_short_ratio below 2.0 with funding turning flat would also weaken the crowd case."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Second straight EPS beat (9.76%, 1.901 vs 1.732) with five insiders buying 704 thousand and consensus EPS up 9.09% from seven analysts. The crowd short is rejected because it would work against the 8553-share book position. Concentration is the risk: a long adds to an already large holding, so size stays modest."
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "19.54% EPS beat (1.401 vs 1.172), the largest surprise on the desk, with five insiders buying 675 thousand and six analysts raising consensus by 4.43%. Crowd shows shorts crowded (long_short_ratio 0.352, funding -0.136), which adds squeeze potential. Risk is that the beat reverses on one-time items in the next report or an insider sale is filed within 30 days."
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "8.44% EPS beat (2.273 vs 2.096), four insiders buying 683 thousand, and five analysts raising consensus by 8.27%. I drop the crowd short because insider and consensus signals outweigh crowding evidence over a 2-week horizon. Invalidation: an EPS miss in the next report or an insider sale within 30 days."
+   }
+  ]
+ },
+ "run": "micro-r2-0012",
+ "task": "desk-days.t0012"
+}

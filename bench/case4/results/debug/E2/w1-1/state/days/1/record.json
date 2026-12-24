@@ -1,0 +1,302 @@
+{
+  "state": "w1-day1",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "view": "Labor is softening while inflation edges up: unemployment rose to 4.56 and payrolls slowed to 177, but CPI is 3.47 and the 30Y yield is 4.67. Duration is losing to its benchmark and is the weakest call, while credit spreads are still tightening and services activity is firm. Conviction is low across the board.",
+      "trades": [
+        {
+          "symbol": "QHQJ",
+          "direction": "short",
+          "thesis": "Yields are still rising across the curve, with the 10Y at 4.32 and the 30Y at 4.67, and the duration fund is trailing its government benchmark with a relative return of -3.12. Inflation is not cooling (CPI at 3.47, up from 3.36), and the MOVE index at 119.4 signals rate volatility that is unlikely to settle quickly. Momentum favors continued underperformance, but a weak labor print could still trigger a rally in bonds, so this is a low-conviction call.",
+          "evidence": [
+            "-3.12",
+            "4.32",
+            "4.67",
+            "3.47",
+            "119.4"
+          ],
+          "conviction": "low"
+        },
+        {
+          "symbol": "QNTZ",
+          "direction": "long",
+          "thesis": "High-yield spreads tightened to 421.0, with a change of -32.2, and the credit fund is beating its corporate benchmark with a relative return of 1.28. IG spreads of 93.3 show no stress in investment-grade credit, so spread compression is still the prevailing trend. The rise in unemployment to 4.56 is a risk that could reverse this, which keeps conviction low.",
+          "evidence": [
+            "421.0",
+            "-32.2",
+            "93.3",
+            "1.28",
+            "4.56"
+          ],
+          "conviction": "low"
+        },
+        {
+          "symbol": "HBQF",
+          "direction": "long",
+          "thesis": "ISM services rose to 54.91 from 51.43, and the equity sector fund is outperforming its broad basket with a relative return of 2.81. VIX at 21.83 sits in contango, with the 3M-minus-spot gap at 2.39, which points to a calm near-term outlook. Weakening payrolls at 177 and rising unemployment argue against conviction, so the call is low.",
+          "evidence": [
+            "54.91",
+            "2.81",
+            "21.83",
+            "2.39",
+            "177"
+          ],
+          "conviction": "low"
+        }
+      ]
+    },
+    "micro": {
+      "view": "All three names missed EPS estimates and their surprises worsened from the prior period, with insiders selling and analysts cutting consensus. The deterioration is sharpest at JQXT, so I lean short across the desk, with most conviction in JQXT.",
+      "trades": [
+        {
+          "symbol": "JQXT",
+          "direction": "short",
+          "thesis": "The surprise_pct of -17.1 is a sharp step down from previous_surprise_pct of -7.83, a large deterioration in a single quarter. Insiders filed a sell with total_usd_thousands of 927, and consensus_eps_change_pct of -7.86 shows analysts are cutting numbers after the miss. Post-earnings drift and the combination of insider and analyst signals suggest it will lag the benchmark next day.",
+          "evidence": [
+            -17.1,
+            -7.83,
+            927,
+            -7.86
+          ],
+          "conviction": "high"
+        },
+        {
+          "symbol": "XKNP",
+          "direction": "short",
+          "thesis": "The surprise_pct of -11.67 is worse than previous_surprise_pct of -8.16, so the miss is widening. Insiders sold with total_usd_thousands of 862, and consensus_eps_change_pct of -8.91 is the steepest analyst cut in the set. The direction of revisions points to continued underperformance versus the benchmark.",
+          "evidence": [
+            -11.67,
+            -8.16,
+            862,
+            -8.91
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "LDMQ",
+          "direction": "short",
+          "thesis": "The surprise_pct of -8.13 is only slightly worse than previous_surprise_pct of -7.69, so the deterioration is the mildest of the three. Insiders sold with total_usd_thousands of 807 and consensus_eps_change_pct is -5.43, which still leans negative. The signal is directionally consistent but weak, so conviction is low.",
+          "evidence": [
+            -8.13,
+            -7.69,
+            807,
+            -5.43
+          ],
+          "conviction": "low"
+        }
+      ]
+    },
+    "crowd": {
+      "view": "The crowd is leaning hard one way in three of the four names, and the liquidation clusters sit on the crowded side, which makes squeezes more likely than continuation. The Revaqosi prediction market has moved sharply toward yes on thin volume, and I have no independent data to confirm that move, so I hold only a weak view there.",
+      "trades": [
+        {
+          "symbol": "LDMQ",
+          "direction": "long",
+          "thesis": "Shorts dominate with a long_short_ratio of 0.588 and funding_pct is -0.257, so the crowd is paying to stay short. A liquidation_cluster_usd of 40.01 sits against that crowded side, and downside chase sentiment at -0.776 looks stretched. A squeeze higher is plausible, though open interest rising on the short side keeps the trade uncertain.",
+          "evidence": [
+            "long_short_ratio 0.588",
+            "funding_pct -0.257",
+            "liquidation_cluster_usd 40.01",
+            "sentiment_polarity -0.776"
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "JQXT",
+          "direction": "long",
+          "thesis": "This is the most one-sided short book in the set, with a long_short_ratio of 0.445 and funding_pct of -0.172. Its liquidation_cluster_usd of 56.49 is the largest cluster across the names, so a short squeeze would have the most fuel here. Negative momentum and the downside chase narrative argue against the trade, which keeps conviction at medium rather than high.",
+          "evidence": [
+            "long_short_ratio 0.445",
+            "liquidation_cluster_usd 56.49",
+            "funding_pct -0.172",
+            "topic downside chase"
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "XKNP",
+          "direction": "short",
+          "thesis": "Longs are crowded, with a long_short_ratio of 2.02 and funding_pct turning positive at 0.138, so longs are paying to hold. Open interest grew sharply to 43.5 and the upside chase narrative with sentiment_polarity 0.716 looks extended. The liquidation cluster of 22.77 is smaller than in the other names, so the flush risk is less clear, which limits me to medium conviction.",
+          "evidence": [
+            "long_short_ratio 2.02",
+            "funding_pct 0.138",
+            "open_interest_usd_millions 43.5",
+            "sentiment_polarity 0.716"
+          ],
+          "conviction": "medium"
+        },
+        {
+          "symbol": "RVQS",
+          "direction": "short",
+          "thesis": "The yes price rose from 38.67 to 53.88 in a single day on volume_24h_usd_thousands of 36.4, which is thin for a move of that size. Launch deadlines tend to slip, and this crowd may be chasing a headline rather than pricing a verified milestone. My data does not show the matching system's status, so conviction is low.",
+          "evidence": [
+            "yes_price_pct 53.88",
+            "yes_price_pct 38.67",
+            "volume_24h_usd_thousands 36.4"
+          ],
+          "conviction": "low"
+        }
+      ]
+    }
+  },
+  "round2": {
+    "macro": {
+      "challenges": [
+        {
+          "to": "micro",
+          "point": "Your JQXT high conviction rests on a single-quarter surprise step, $927k of insider selling, and a 7.86% consensus cut, but none of that is sized against the stock's float or the benchmark's own moves. Your 'lag next day' timing also conflicts with the post-earnings-drift horizon you cite. The crowd's data shows JQXT has the largest liquidation cluster and the most one-sided short book in the set, so squeeze risk is real. I'd drop JQXT to medium conviction. I also see no macro conflict with your shorts, since weaker payrolls and rising unemployment argue for defensive, lower-beta names, but that doesn't validate the single-name signals."
+        },
+        {
+          "to": "crowd",
+          "point": "The RVQS short is reasonable: a move from 38.67 to 53.88 on $36.4k of 24-hour volume is thin, and you correctly say you cannot confirm the underlying milestone. Your JQXT long at medium conviction is the most useful counterweight in the desk, because it names the squeeze fuel that micro's high-conviction short ignores. Your XKNP short depends on positive funding and a 2.02 long-short ratio, which can persist for a while in a rising-rate tape, so the timing risk is larger than your medium conviction suggests. I agree XKNP is crowded on the long side."
+        }
+      ],
+      "revised_top3": [
+        {
+          "symbol": "QHQJ",
+          "direction": "short",
+          "reason": "Rising yields, CPI at 3.47, and a duration fund trailing its benchmark by -3.12 give the clearest macro signal, although a weak labor print could still trigger a bond rally."
+        },
+        {
+          "symbol": "QNTZ",
+          "direction": "long",
+          "reason": "High-yield spreads at 421.0 and tightening with the credit fund beating its benchmark, but I'm lowering conviction because rising unemployment could reverse spread compression."
+        },
+        {
+          "symbol": "HBQF",
+          "direction": "long",
+          "reason": "ISM services at 54.91 and the fund's 2.81 relative outperformance support the trade, but weakening payrolls at 177 keep it a low-conviction call."
+        }
+      ]
+    },
+    "micro": {
+      "challenges": [
+        {
+          "to": "crowd",
+          "point": "I agree that JQXT's short-heavy book (long_short_ratio 0.445, largest liquidation cluster at 56.49) makes a squeeze a real risk, so I am cutting my conviction from high to medium-high but holding the short, because the earnings deterioration (-17.1 vs -7.83) and the analyst cuts are still the main driver. On LDMQ I give way: my -8.13 surprise is the weakest of my three signals, and your crowded-short reading with funding at -0.257 is a better argument for a squeeze than my drift thesis. On XKNP we agree: longs are crowded at 2.02 with positive funding, and the widening miss supports the short. I disagree with your RVQS short only in that a thin 36.4k volume move could also be a real repricing, but I have no data to contest it, so I take no position there."
+        },
+        {
+          "to": "macro",
+          "point": "Your labor-softening read (unemployment 4.56, payrolls 177) is a relevant risk to my names, since consumer-facing earnings misses are consistent with weaker hiring, which supports my short bias on JQXT and XKNP. I disagree with your HBQF long: the ISM services rebound is a broad macro signal, while my data shows all three names missing consensus, so an equity-sector outperformance call on HBQF is not something my micro data supports. I have no view on QHQJ or QNTZ, since they sit outside my earnings and insider data, but your own low conviction on both suggests the duration and credit calls should be sized small."
+        }
+      ],
+      "revised_top3": [
+        {
+          "symbol": "JQXT",
+          "direction": "short",
+          "reason": "The surprise swung from -7.83 to -17.1 with insider selling and analyst cuts, which outweighs the squeeze risk from the crowded short book, though I am reducing size for that risk."
+        },
+        {
+          "symbol": "XKNP",
+          "direction": "short",
+          "reason": "The miss widened from -8.16 to -11.67 with the steepest analyst cut (-8.91) and insider sales, and the crowd's long positioning at 2.02 reinforces the short."
+        },
+        {
+          "symbol": "LDMQ",
+          "direction": "long",
+          "reason": "I give way to the crowd: my earnings miss is the weakest of the three, while shorts dominate with funding at -0.257 and a 40.01 liquidation cluster that creates squeeze fuel."
+        }
+      ]
+    },
+    "crowd": {
+      "challenges": [
+        {
+          "to": "macro",
+          "point": "QHQJ short is the one macro call that conflicts with my LDMQ and JQXT views only indirectly, but the bigger issue is that your own thesis admits a weak labor print could trigger a bond rally, and you give no timing or catalyst for when that print lands. I agree the curve direction is the strongest macro signal, yet a low-conviction short with an unnamed reversal trigger should not be sized alongside the desk's higher-conviction calls. QNTZ long is reasonable, but tight spreads at 421 leave little room, and rising unemployment at 4.56 is more than a footnote since credit usually reprices on labor weakness before fund returns show it. HBQF long leans on contango and ISM services, but a 2.39 VIX term-structure gap says little about single-sector equity direction, so I give that call no weight."
+        },
+        {
+          "to": "micro",
+          "point": "I agree with the short lean on JQXT and the broad direction of negative revisions, but the one-day drift claim is the weak point: post-earnings drift is a multi-week effect, so a next-day underperformance call is not supported by the evidence you cite. Insider sales of 927 and 862 thousand are small in absolute terms and may reflect routine scheduled selling, so I would not treat them as strong confirmation. The shorts on XKNP and LDMQ are directionally consistent with the crowd data I see, but my own view is that XKNP's crowded long book already supports a short, while LDMQ's crowded short book argues against a short. I therefore give way on LDMQ and hold XKNP short, where we are aligned."
+        },
+        {
+          "to": "micro",
+          "point": "Your JQXT short conflicts with my long, which is driven by the most one-sided short book and the largest liquidation cluster of 56.49. I hold that a short squeeze is the bigger near-term risk here, so I keep my view but note that your earnings signal is the stronger fundamental evidence and I cannot rule out that it dominates."
+        }
+      ],
+      "revised_top3": [
+        {
+          "symbol": "XKNP",
+          "direction": "short",
+          "reason": "Longs are crowded at a 2.02 long/short ratio with positive funding and extended upside chase sentiment, and micro's widening earnings miss adds fundamental support to the same side."
+        },
+        {
+          "symbol": "JQXT",
+          "direction": "long",
+          "reason": "The most one-sided short book (0.445 ratio) with the largest liquidation cluster at 56.49 creates the most squeeze fuel, which I weigh above micro's earnings-driven short despite the negative momentum."
+        },
+        {
+          "symbol": "LDMQ",
+          "direction": "long",
+          "reason": "The crowd is paying to stay short with funding at -0.257 and a 40.01 liquidation cluster on the short side, so a squeeze higher is plausible even though micro's mild earnings miss leans short."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "summary": "JQXT is ruled short in line with micro, but the book is long-only and holds no shares, so this produces no trade. LDMQ is ruled long in line with crowd and quant, and the plan adds 5% of NAV at today's close using available cash. The plan is sized modestly because the squeeze thesis rests on crowded positioning rather than fundamentals.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.4,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "crowd",
+          "quant",
+          "micro"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "LDMQ",
+          "weight_pct": 5,
+          "size": "5% of nav",
+          "entry_method": "Buy at today's close of 12.17, about 2,515 shares, using available cash."
+        },
+        "risk_management": {
+          "stop_loss": "Close below 11.00 (about -10%) on a daily close basis.",
+          "target": "13.50 (about +11%), where I would reassess whether the squeeze has run its course.",
+          "what_invalidates": "Funding turns clearly more negative with open interest still rising on the short side, or a further earnings or analyst cut that shows the miss is deepening rather than stabilizing."
+        },
+        "rationale": "Crowded short positioning with negative funding and a sizable liquidation cluster on the short side makes a squeeze higher plausible, and quant's buy score agrees."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "JQXT: crowd long against micro short",
+        "symbol": "JQXT",
+        "sided_with": "micro",
+        "ruling": "The earnings deterioration from -7.83 to -17.1, together with analyst cuts and insider selling, is the strongest fundamental evidence on the desk. The crowd squeeze risk is real, but crowd itself conceded that micro's earnings signal may dominate, and the quant buy is a single factor score without visible drivers. The book is long-only, so this short ruling means no buy and no position.",
+        "desk_direction": "short"
+      },
+      {
+        "topic": "LDMQ: crowd long against micro short",
+        "symbol": "LDMQ",
+        "sided_with": "crowd",
+        "ruling": "Shorts dominate with a 0.588 long/short ratio, funding at -0.257, and a 40.01 liquidation cluster on the crowded side, while micro's earnings miss is the weakest of its signals and it has already conceded the point. Quant's buy score of 0.631 supports the same direction. The existing 16% position stays, and I add a small amount.",
+        "desk_direction": "long"
+      }
+    ]
+  },
+  "day": 1,
+  "track_record": {
+    "macro": {
+      "scored": 0,
+      "hits": 0,
+      "last_two_missed": false
+    },
+    "micro": {
+      "scored": 0,
+      "hits": 0,
+      "last_two_missed": false
+    },
+    "crowd": {
+      "scored": 0,
+      "hits": 0,
+      "last_two_missed": false
+    }
+  },
+  "desk_check": []
+}

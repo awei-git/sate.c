@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "The perpetual swaps show crowded, one-sided positioning: JQXT and LDMQ are crowded short with negative funding, and XKNP is crowded long with positive funding. Liquidation clusters sit on the crowded side in all three, so I fade the chase on JQXT and XKNP at low conviction, and stand aside on LDMQ because my recent short calls on it missed. My recent crowd calls are mixed, so I keep sizing light. RVQS yes-price momentum is the cleanest signal in the data.",
+  "trades": [
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "thesis": "The downside chase is crowded: long_short_ratio is 0.408, funding_pct is -0.229, and liquidation_cluster_usd is 25.09 on the short side, so a squeeze is the risk. I fade the shorts, but my recent JQXT long missed, so conviction stays low.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "thesis": "The upside chase is crowded long: long_short_ratio is 2.34, funding_pct is 0.197, and liquidation_cluster_usd is 36.87 on the long side, which makes a long flush the risk. I fade the crowd, but my recent XKNP short missed, so conviction is low.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "RVQS",
+    "direction": "long",
+    "thesis": "yes_price_pct rose from 32.28 to 43.78 with volume of 46.4 (thousands USD) into the launch deadline, and my last two RVQS longs both hit, so I follow the momentum.",
+    "conviction": "medium"
+   }
+  ]
+ },
+ "failure": null
+}

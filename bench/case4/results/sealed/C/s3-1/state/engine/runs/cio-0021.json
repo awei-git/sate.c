@@ -1,0 +1,234 @@
+{
+ "task_id": "desk-days.t0021",
+ "agent": "cio",
+ "run_id": "cio-0021",
+ "status": "accepted",
+ "artifact": {
+  "regime_consensus": "Macro reads a late-cycle regime with inflation re-accelerating (CPI yoy 3.88 on 2026-12-17), yields up over five days (10Y +22.3bp, 30Y +25.5bp), and HY OAS widening 36.6bp to 349.3bp. Macro and crowd both see stretched positioning; micro sees company-level beats and insider buying. The HMM regime model is not in this task, so no regime input is used. Quant flags sell on QCCC and RWBQ only, and nothing for LVPZ, TTLX, ZZPG or BXMN. Track records weigh the analysts: crowd 4/4 hits, micro 3/6 with its last two not both missed, macro 2/5 with its last two both missed, so macro's duration and credit calls get reduced size.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Rotate duration exposure in LVPZ into TTLX on the earnings and insider catalyst",
+    "confidence": 0.5,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro",
+     "micro",
+     "crowd"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "The 10Y (4.01, +22.3bp 5d) and 30Y (4.89, +25.5bp 5d) rose on 2026-12-17 while CPI yoy of 3.88 leaves no basis for the cuts the 2.88 market terminal prices against an ffr of 4.15, so trimming the 834-share LVPZ duration position reduces rate exposure. TTLX has a 14.29% earnings beat, three insider buys totaling 879 thousand, and crowd shorts paying negative funding of -0.184, so the 39-share add rotates into a company-level catalyst. Macro's objection to adding into widening HY is noted and sizing is held at 3% of book, not larger.",
+    "sell_leg": {
+     "symbol": "LVPZ",
+     "action": "trim",
+     "weight_pct": 3,
+     "entry_method": "limit at $39.32"
+    },
+    "buy_leg": {
+     "symbol": "TTLX",
+     "weight_pct": 3,
+     "entry_method": "limit at $365.80",
+     "entry_trigger": "immediate",
+     "rationale": "Micro and crowd both support the long direction on 2026-12-17 data; the LVPZ sale proceeds fund it, so duration risk falls while the TTLX position grows from 122 to 161 shares."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument; duration risk is reduced by the LVPZ trim instead."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the new TTLX shares if TTLX closes below $344.05 (about -6%), or if any insider sell is filed within 30 days of 2026-12-17.",
+     "target": "Re-evaluate the TTLX position at $395 (about +8%), or when the next scored day confirms or refutes the short-side crowd squeeze.",
+     "max_loss": "About 0.2% of nav on the new 39 TTLX shares at the -6% stop; the LVPZ sale carries no added loss.",
+     "what_invalidates": "A next-day excess return on TTLX below zero, which would show the short-side history is still informative, or any insider sell filed within 30 days of 2026-12-17."
+    },
+    "risk": "A weak ISM manufacturing or NFP print revives cut pricing and rallies long bonds, so the LVPZ trim lost duration while TTLX falls with widening credit."
+   },
+   {
+    "id": "T2",
+    "title": "Trim ZZPG on the high-yield versus investment-grade widening",
+    "confidence": 0.35,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "HY OAS widened 36.6bp over five days to 349.3bp, and hy_minus_ig_bp is 235.3 against ig_oas_bp of 114.0, so high-yield risk is widening relative to investment grade on 2026-12-17. Macro's ZZPG short is low confidence and macro's last two calls both missed, so the trim is small at 2% of book, leaving 57 shares. No micro or crowd signal supports or refutes the call.",
+    "sell_leg": {
+     "symbol": "ZZPG",
+     "action": "trim",
+     "weight_pct": 2,
+     "entry_method": "limit at $364.84"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument; credit exposure is reduced by the ZZPG trim."
+    },
+    "risk_management": {
+     "stop_loss": "Re-buy the 26 trimmed ZZPG shares if ZZPG closes above $380 with hy_oas_change_5d_bp turning negative on the next print. Exit the remaining 57 shares if ZZPG closes below $340 (about -7%).",
+     "target": "Re-evaluate the remaining 57 shares when hy_minus_ig_bp narrows back toward the level of 2026-12-17 or when the next HY OAS print is in.",
+     "max_loss": "Remaining 57 shares at about -7% stop is about 0.3% of nav; full loss to zero on 57 shares is about 4.3% of nav.",
+     "what_invalidates": "hy_oas_change_5d_bp turning negative on the next print, or hy_minus_ig_bp narrowing, which would reverse the spread-widening thesis."
+    },
+    "risk": "Spread compression if rate-cut expectations return, which would lift ZZPG and leave the trim behind."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "LVPZ",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Trim 371 of 834 shares at $39.32 to cut duration as the 10Y and 30Y rose on 2026-12-17 with no basis for cut pricing. Holds 463 shares after the trade."
+   },
+   {
+    "symbol": "TTLX",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Buy 39 shares at a $365.80 limit funded by the LVPZ sale, taking the position from 122 to 161 shares on micro and crowd support."
+   },
+   {
+    "symbol": "ZZPG",
+    "action": "reduce",
+    "urgency": "this_week",
+    "linked_trade": "T2",
+    "reasoning": "Trim 26 of 83 shares at $364.84 on HY-IG widening. Holds 57 shares; macro's low-confidence short and weak record keep the trim small."
+   },
+   {
+    "symbol": "QCCC",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "No position held. Quant sell and crowd short on the QCCC conflict block any buy; micro's long is overridden by the factor signal."
+   },
+   {
+    "symbol": "RWBQ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "No position held. Quant sell blocks any buy under the RWBQ ruling; micro's long is overridden by the factor signal."
+   },
+   {
+    "symbol": "BXMN",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "No position held. Macro's short is low confidence, micro sees no signal, and services at 53.4 offsets the call, so no trade is placed."
+   },
+   {
+    "symbol": "FZML",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "No position held and no analyst gave a call on it."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "QCCC: micro long on earnings and insider buying versus crowd short on upside-chase positioning, with quant sell",
+    "quant_says": "Factor composite score -0.832, action sell, across 42 factors.",
+    "bull_case": "Micro: surprise_pct 14.93 above the 5% strong threshold after a prior 9.23 beat, five insiders bought 942 thousand, and three analysts raised consensus 6.92%.",
+    "bear_case": "Crowd: funding 0.131, long_short_ratio 1.76, upside-chase mentions +26.1%, and a 5-day momentum index of 15.9 still rising. Quant sell agrees the setup is weak on factors.",
+    "sided_with": "quant",
+    "ruling": "I side with quant. The factor signal is hard data and outweighs the narrative in the round 2 debate, and crowd's stretched positioning reinforces it. No plan buys QCCC. The desk holds no QCCC, so the ruling costs nothing today. Micro's fresh beat is real but has not survived the factor test.",
+    "resolution_data": "Next scored day QCCC excess return, change in QCCC-PERP funding and long_short_ratio, and any insider sell filings within 30 days of 2026-12-17."
+   },
+   {
+    "topic": "RWBQ: micro long on earnings and insider buying versus crowd short on stretched longs, with quant sell",
+    "quant_says": "Factor composite score -0.606, action sell, across 48 factors.",
+    "bull_case": "Micro: surprise_pct 9.15 up from 6.25, four insiders bought 897 thousand, and seven analysts raised consensus 8.25%.",
+    "bear_case": "Crowd: funding 0.286, long_short_ratio 2.41, OI up 27.95% to 79.5 million, upside-chase mentions +39.2%, and a 19.5 million long liquidation cluster. Quant sell reflects the same weakness.",
+    "sided_with": "quant",
+    "ruling": "I side with quant. The factor signal is hard data and it agrees with the crowd's positioning evidence, so it outweighs micro's company-level beat. No plan buys RWBQ. The desk holds no RWBQ, so the ruling costs nothing today.",
+    "resolution_data": "Next scored day RWBQ excess return, RWBQ-PERP funding and OI path against the 19.5 million long liquidation cluster, and any insider sell filings within 30 days of 2026-12-17."
+   }
+  ],
+  "risk_warnings": [
+   "Hawkish repricing: CPI yoy 3.88 and the 2.88 market terminal against an ffr of 4.15 mean cut pricing could unwind, pushing yields higher and hitting the TTLX add.",
+   "Credit: HY OAS widened 36.6bp in five days to 349.3bp; if it keeps widening, the remaining 57 ZZPG shares and the new TTLX shares fall together.",
+   "Track record: macro's last two calls both missed, so macro-driven sizing is kept small; micro's record is 3/6 and the desk's last two scored calls missed, so new trades stay at 2-3% of book.",
+   "Blind spots: LVPZ and ZZPG duration and credit composition is unknown, and whether NAVs already reflect the 2026-12-17 moves cannot be verified, so the LVPZ and ZZPG trims are sized conservatively."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "LVPZ",
+    "watch_for": "ISM manufacturing reading against the 49.39 level and the NFP print; the 30Y yield against 4.89 and its 5-day change.",
+    "if_triggered": "If ISM or NFP is weak and the 30Y falls back, consider re-buying part of the 371 trimmed LVPZ shares; if yields rise further, hold the 463 remaining shares without adding."
+   },
+   {
+    "symbol": "TTLX",
+    "watch_for": "Insider sell filings within 30 days of 2026-12-17, the next-day excess return, and close against $344.05 and $395.",
+    "if_triggered": "Insider sells or a close below $344.05 trigger exit of the 39 new shares; a close at $395 triggers re-evaluation of the 161-share position."
+   },
+   {
+    "symbol": "ZZPG",
+    "watch_for": "The next hy_oas_change_5d_bp print and hy_minus_ig_bp against 235.3; the ZZPG close against $340 and $380.",
+    "if_triggered": "A negative HY OAS print with ZZPG above $380 triggers a re-buy of the 26 trimmed shares; a close below $340 triggers exit of the remaining 57 shares."
+   },
+   {
+    "symbol": "QCCC",
+    "watch_for": "QCCC-PERP funding and long_short_ratio, the momentum index against 15.9, and any insider sell filings.",
+    "if_triggered": "If funding falls toward zero and the momentum index rolls over, revisit the quant-sell ruling; otherwise no buy is placed."
+   },
+   {
+    "symbol": "RWBQ",
+    "watch_for": "RWBQ-PERP funding and OI against 79.5 million, the 19.5 million long liquidation cluster, and insider sell filings within 30 days.",
+    "if_triggered": "A flush beginning (funding toward zero, long_short_ratio falling, OI flat) confirms the quant sell; insider sells also confirm the sell. No buy is placed either way."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.008765,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 41.932697057724,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "15bf046cb2f68b50",
+    "outcome": "ok",
+    "elapsed_s": 0.07077693939208984,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "3d1a260b90fca532",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

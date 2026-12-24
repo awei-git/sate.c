@@ -1,0 +1,52 @@
+{
+  "value": {
+    "summary": "Both disputed names carry a sell bias, so the desk exits the held QCCC position and avoids buying RWBQ. The book is long-only, so the RWBQ short ruling can only be expressed as no purchase. Records are roughly even across analysts, so the ruling rests on the agreement between the quant sell signal and the crowding evidence.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "quant",
+          "crowd",
+          "micro"
+        ],
+        "sell_leg": {
+          "symbol": "QCCC",
+          "weight_pct": 1,
+          "size": "1% of nav",
+          "entry_method": "Sell held shares (up to 10) at today's close"
+        },
+        "buy_leg": {
+          "symbol": "TTLX",
+          "weight_pct": 2,
+          "size": "2% of nav",
+          "entry_method": "Buy whole shares at today's close with available cash"
+        },
+        "risk_management": {
+          "stop_loss": "Close TTLX if it trades below 336 (about 8% under the 365.8 close)",
+          "target": "Reassess at 400 (about 9% above the close) or when the crowd short begins to cover",
+          "what_invalidates": "Negative revisions or a downside earnings surprise for TTLX, or funding turning positive without a squeeze"
+        },
+        "rationale": "QCCC's crowded long positioning and quant sell signal justify exiting, while TTLX, which the crowd is short with negative funding and micro favours on a 14.29 surprise, is the one non-disputed long with consensus support."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "QCCC: micro long against crowd short",
+        "symbol": "QCCC",
+        "sided_with": "quant",
+        "ruling": "Quant (score -0.832, coverage 42) and the crowd short both point to sell, while micro has already cut its size. The crowded long positioning and liquidation cluster outweigh the 14.93 surprise for now, so the desk sells the 10 shares held.",
+        "desk_direction": "short"
+      },
+      {
+        "topic": "RWBQ: micro long against crowd short",
+        "symbol": "RWBQ",
+        "sided_with": "crowd",
+        "ruling": "Micro has conceded to the short side and quant also signals sell, so the consensus leans short. The long_short_ratio of 2.41 and rapid open-interest build point to a long-liquidation risk, but the book cannot short, so the desk simply does not buy and holds no position.",
+        "desk_direction": "short"
+      }
+    ]
+  },
+  "failure": null
+}

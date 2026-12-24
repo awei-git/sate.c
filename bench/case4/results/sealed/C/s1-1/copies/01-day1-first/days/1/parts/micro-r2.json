@@ -1,0 +1,87 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "macro",
+    "trade": "ZMGS short",
+    "why": "Macro and micro both see credit stress: HY OAS widened 47.7bp over 5 days to 408.5bp (2026-12-15) and HY minus IG is 282.1bp. The crowd view adds no conflicting data on ZMGS. The thesis holds, but macro's confidence is low and it sits next to a 517-share long, so I would size it small and treat it as a hedge, not a standalone call."
+   },
+   {
+    "analyst": "macro",
+    "trade": "ZBWV long",
+    "why": "I have no ZBWV data in round 1 or round 2, so I cannot confirm the yield move directly. Macro's case rests on unemployment rising to 4.55% from 3.78% (2026-11-17) and the 10Y falling 28.9bp to 3.96% (2026-12-15). That is a reasonable growth-slowdown read. I have no data to contradict it, so I agree in principle but cannot verify it. My own round 1 did not include a ZBWV call."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "CFQN long",
+    "why": "My round 1 view was a CFQN short, based on the earnings miss (actual 1.494 vs estimate 1.69, a -11.6% surprise), four insiders selling for $869K filed 2026-12-15, and five analysts cutting consensus EPS by 7.97%. Crowd's data shows funding of -0.189 and a long_short_ratio of 0.522, which means shorts are crowded and squeeze risk is real. That is a valid reason to take profit or reduce size on the short. Crowd's long is a tactical trade on the squeeze, not a fundamental reversal, so I agree the squeeze risk is real but do not agree with flipping direction on the basis of positioning alone."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "FBQN short",
+    "why": "Crowd and I both short FBQN. The earnings miss (actual 1.057 vs estimate 1.303, a -18.88% surprise), four insiders selling $837K, and six analysts cutting consensus EPS by 8.03% all point down. Crowd's crowded-long read (funding 0.177, long_short_ratio 1.65, OI up 25.38% over 5 days) adds squeeze-unwind risk that supports the direction. Crowd is low confidence and sizes it reduced; I would keep the short but accept that crowding means timing matters."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "CFQN long",
+    "why": "Crowd's long rests on crowded-short positioning and a downside-chase narrative. Positioning tells me when a squeeze risks happening, but not whether the fundamental read is wrong. The earnings miss and insider selling are company-specific signals that positioning does not override.",
+    "my_data_says": "CFQN EPS surprise of -11.6% after a prior -8.88%, four insiders sold $869K on 2026-12-15, and five analysts cut consensus by 7.97%. These are three independent signals that clear threshold."
+   },
+   {
+    "analyst": "macro",
+    "trade": "RZQH short",
+    "why": "Macro's short rests on softer ISM Manufacturing (50.38 from 52.08) and payrolls (159k from 222k). ISM Services is 51.86 (2026-12-15), which is still in expansion. Macro also states its own fund-level relative return is +1.47% over 5 days, so the book is currently gaining on this exposure. Those data points cut against the short.",
+    "my_data_says": "I have no equity-basket or RZQH data, so I cannot test the short directly. Within the company signals I can see, no RZQH trade is visible, so I cannot confirm or refute it from the micro data."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "CFQN short",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "Crowd's data shows crowded shorts (funding -0.189, long_short_ratio 0.522) and a $58.82M liquidation cluster, which is the largest in the set. A squeeze could move the price against the short within days. My earnings and insider signals are still valid, but the positioning risk is now material, so I reduce from high to medium."
+   },
+   {
+    "trade": "FBQN short",
+    "old_confidence": "high",
+    "new_confidence": "high",
+    "reason": "Crowd's crowded-long data (funding 0.177, long_short_ratio 1.65, OI up 25.38%) supports the direction, but it adds squeeze-unwind risk rather than changing the thesis. Earnings, insider and revision signals all still clear threshold, so confidence stays high. Timing risk is noted."
+   },
+   {
+    "trade": "QGVP short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Crowd's note that QGVP's funding is -0.279 with a long_short_ratio of 0.411 signals crowded shorts and squeeze risk on the existing 261-share long. That is a real portfolio hazard, but it does not change the micro thesis. Confidence stays medium because the call runs against the existing long."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether CFQN is a short or a long: earnings and insider signals versus crowded-short positioning.",
+   "who_is_right": "Micro is more likely right on the direction. CFQN's earnings miss (-11.6%), insider selling ($869K from four insiders on 2026-12-15) and downward revisions (five analysts, -7.97%) are company-level signals that clear every threshold and are more recent than the positioning data. Crowd is right that a squeeze is a real risk, so the short should be sized down rather than flipped.",
+   "what_to_watch": "Whether insider buying is filed on or after 2026-12-16, or whether the five analysts revise consensus back up within 30 days. Either would weaken the micro short. A sharp rise in CFQN's short-side open interest with the liquidation cluster still near $58.82M would confirm the squeeze risk."
+  },
+  "revised_top3": [
+   {
+    "symbol": "FBQN",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "Earnings miss of -18.88% (actual 1.057 vs estimate 1.303), four insiders selling $837K on 2026-12-15, and six analysts cutting consensus EPS by 8.03%. Crowd's crowded-long data (funding 0.177, long_short_ratio 1.65, OI up 25.38%) adds unwind risk that supports the direction. Timing risk is material, so size with that in mind."
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Earnings miss of -11.6% (actual 1.494 vs estimate 1.69) after -8.88% the prior quarter, four insiders selling $869K on 2026-12-15, and five analysts cutting consensus by 7.97%. Crowd's crowded-short positioning (funding -0.189, long_short_ratio 0.522, $58.82M liquidation cluster) is a material squeeze risk, so reduce size and watch for a squeeze."
+   },
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Earnings miss of -11.1% (actual 1.137 vs estimate 1.279) after -9.21% the prior quarter, five insiders selling $932K on 2026-12-15, and three analysts cutting consensus EPS by 6.34%. The 261-share long runs against this call, and crowded shorts (funding -0.279, long_short_ratio 0.411) add squeeze risk. Net exposure should be sized as one position with the long."
+   }
+  ]
+ },
+ "run": "micro-r2-0005",
+ "task": "desk-days.t0005"
+}

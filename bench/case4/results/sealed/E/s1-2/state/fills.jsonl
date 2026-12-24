@@ -1,0 +1,11 @@
+{"id": "d1-T1-sell", "day": 1, "symbol": "QGVP", "side": "sell", "shares": 130, "price": 373.37, "value": 48538.1}
+{"id": "d1-T2-sell", "day": 1, "symbol": "ZMGS", "side": "sell", "shares": 275, "price": 157.16, "value": 43219}
+{"id": "d1-T3-buy", "day": 1, "symbol": "ZBWV", "side": "buy", "shares": 57, "price": 468.12, "value": 26682.84}
+{"id": "d2-T1-sell", "day": 2, "symbol": "ZMGS", "side": "sell", "shares": 216, "price": 150.18, "value": 32438.88}
+{"id": "d2-T1-buy", "day": 2, "symbol": "QGVP", "side": "buy", "shares": 45, "price": 355.03, "value": 15976.35}
+{"id": "d2-T2-buy", "day": 2, "symbol": "ZBWV", "side": "buy", "shares": 56, "price": 483.28, "value": 27063.68}
+{"id": "d3-T1-buy", "day": 3, "symbol": "CFQN", "side": "buy", "shares": 126, "price": 212.94, "value": 26830.44}
+{"id": "d3-T2-buy", "day": 3, "symbol": "ZBWV", "side": "buy", "shares": 33, "price": 481.68, "value": 15895.44}
+{"id": "d3-T3-sell", "day": 3, "symbol": "ZMGS", "side": "sell", "shares": 26, "price": 148.15, "value": 3851.9}
+{"id": "d4-T1-sell", "day": 4, "symbol": "QGVP", "side": "sell", "shares": 164, "price": 322.75, "value": 52931}
+{"id": "d4-T2-buy", "day": 4, "symbol": "FBQN", "side": "buy", "shares": 58, "price": 456.7, "value": 26488.6}

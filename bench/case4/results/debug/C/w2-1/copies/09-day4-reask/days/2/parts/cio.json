@@ -1,0 +1,175 @@
+{
+ "artifact": {
+  "regime_consensus": "Late cycle with slowing growth and sticky inflation. ISM Manufacturing is 49.89 (2026-12-17), CPI YoY rose to 3.79 from 3.25 (2026-11-19, about four weeks old), core PCE eased to 2.52, and unemployment rose to 3.97. Macro, micro and crowd do not agree on a regime. The HMM regime model is not in this task, and no regime or HHI figure is supplied, so no regime-based limit applies. The factor models are sell on FXNM (-0.762) and TQQD (-0.779). Analysts agree that the book's risk-on exposure is concentrated and that crowded longs in FXNM and TQQD carry squeeze risk.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Trim crowded FXNM and rotate into LZJV",
+    "confidence": 0.6,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "quant",
+     "crowd",
+     "micro"
+    ],
+    "factor_aligned": true,
+    "combined_thesis": "The FXNM factor signal is sell (-0.762), and crowd reports FXNM-PERP crowded long (long_short_ratio 2.14, oi_change_5d_pct 16.48) against a 2588-share book position already at 12.56% of nav. Micro's 12.89% beat and $839K of insider buying are real, so the position is kept, not exited. LZJV has micro and crowd support at medium confidence: a 7.32% beat, four insider buys totalling $836K, six upward revisions, and a crowded short with negative funding that could squeeze. LZJV is the one name where the analysts agree on direction.",
+    "sell_leg": {
+     "symbol": "FXNM",
+     "action": "trim",
+     "weight_pct": 5,
+     "entry_method": "limit at $39.40"
+    },
+    "buy_leg": {
+     "symbol": "LZJV",
+     "weight_pct": 4,
+     "entry_method": "market",
+     "entry_trigger": "immediate",
+     "rationale": "LZJV is not contested and has micro and crowd support, and it is not a crowded long. Micro's earnings and insider signals are the anchor, and crowd's short-squeeze read supports the direction. The 4% size is modest because the desk's hit rate is 1 in 3 and the position shares the same catalyst as FXNM."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument. Concentration is reduced by the FXNM trim instead."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the remaining FXNM shares (about 1558) at market if FXNM closes below $37.50 on any session. Exit the new LZJV shares (65) if LZJV closes below $465.00.",
+     "target": "Re-evaluate the FXNM remainder when FXNM-PERP long_short_ratio falls below 2.0 or when the position gains 5%. Re-evaluate LZJV at the 30-day mark after 2026-12-17.",
+     "max_loss": "If both stops hit, the loss is about 0.7% of nav: about 0.41% on FXNM and about 0.25% on LZJV.",
+     "what_invalidates": "FXNM insiders file net sales before the next earnings event, or the 7.32% LZJV surprise is revised below 5%, or any LZJV insider sale is filed within 30 days of 2026-12-17."
+    },
+    "risk": "A shared earnings catalyst. If the same-day beats are revised or the sector narrative reverses, FXNM and LZJV fall together, and the trim cuts exposure but does not remove the correlation."
+   },
+   {
+    "id": "T2",
+    "title": "Trim WXTH on soft cyclical demand",
+    "confidence": 0.3,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "Macro's short on WXTH rests on ISM at 49.89 and unemployment at 3.97 (both 2026-12-17). Macro rates the call low confidence, and the VIX of 26.48 in contango shows the stress is not acute. Micro accepts it as an outside-scope idea and crowd has no WXTH data. The position is 11.12% of nav, so a partial trim is the proportionate action.",
+    "sell_leg": {
+     "symbol": "WXTH",
+     "action": "trim",
+     "weight_pct": 3,
+     "entry_method": "limit at $221.00"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument. The trim reduces cyclical exposure directly."
+    },
+    "risk_management": {
+     "stop_loss": "Re-evaluate the remaining 300 WXTH shares if ISM Manufacturing returns above 50 on the next print. Buy back the 110 sold shares at market if WXTH closes above $240.00 on two consecutive sessions.",
+     "target": "Re-evaluate the rest of the position at the next ISM and unemployment releases.",
+     "max_loss": "The trim itself carries no loss. Opportunity cost on the 110 sold shares, if WXTH rallies to $240, is about $2,000 or 0.25% of nav.",
+     "what_invalidates": "ISM Manufacturing moves back above 50, or VIX falls and the curve shows acute strength in cyclicals."
+    },
+    "risk": "The thesis is macro-only and low confidence. A stable or rising ISM would make the trim a mistake without any company-level evidence to offset it."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "FXNM",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "The factor signal is sell and crowd reports a crowded long with a 2.14 ratio, so the 2588-share position is trimmed by 5% of nav. The core position is kept on the strong earnings and insider signals."
+   },
+   {
+    "symbol": "LZJV",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Micro and crowd agree on the long direction, and the earnings, insider and revision data support a 4% buy of 65 shares."
+   },
+   {
+    "symbol": "WXTH",
+    "action": "reduce",
+    "urgency": "this_week",
+    "linked_trade": "T2",
+    "reasoning": "Macro's low-confidence short on soft cyclicals supports a 3% trim, with no analyst contradicting it."
+   },
+   {
+    "symbol": "GTHQ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "No analyst call was made on GTHQ in round 2. The book holds 14.16% of nav as duration exposure, and macro's concern about rate sensitivity is reviewed at the next CPI print."
+   },
+   {
+    "symbol": "RLQM",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Macro cut its RLQM long to low confidence, and the 5.86% position is kept while the HY-IG spread gap is watched. No new buy is placed."
+   },
+   {
+    "symbol": "TQQD",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The book holds no TQQD shares. The factor signal is sell and two of three analysts are short, so no plan buys it. The desk has no short instrument, so the short view is expressed only by not buying."
+   },
+   {
+    "symbol": "XDMN",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The book holds no XDMN shares, and no analyst or factor view was given on it. No plan trades it."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "TQQD: micro long on earnings and insider buying versus crowd and macro short on crowded positioning",
+    "quant_says": "Factor action sell with score -0.779 across 45 factors.",
+    "bull_case": "Micro's 12.74% EPS beat, five insiders buying $691K on 2026-12-17, and a 5.96% upward revision from four analysts. This is a same-day private-information signal set.",
+    "bear_case": "Crowd reports long_short_ratio 2.35, funding 0.217 on the 8-hour period, a liquidation cluster of 49.53 on the long side, and news mentions up 38.5% with polarity 0.795. Macro notes CPI at 3.79 and ISM at 49.89.",
+    "sided_with": "quant",
+    "ruling": "Side with the quant sell. The factor signal is hard data, and macro and crowd both state short, so the short side has three analysts' support against micro's one. Micro's insider evidence is real, but the 2.35 crowding and the 49.53 liquidation cluster make squeeze risk the binding constraint at a days-to-weeks horizon. No plan buys TQQD, and the desk holds none, so the call is expressed by not buying. Micro's conviction has already been cut to medium, and the evidence is not strong enough to override the factor sell.",
+    "resolution_data": "TQQD-PERP long_short_ratio and funding_pct over the next 1-3 sessions. Insider sales filed within 30 days of 2026-12-17. The 2Y yield against the 3.45 implied terminal. A reading that the long_short_ratio has fallen below 2.0 with funding flat would weaken the short side."
+   }
+  ],
+  "risk_warnings": [
+   "Earnings concentration: FXNM and LZJV share the 2026-12-17 catalyst, so a common miss or revision would hit both. The desk's record is 1 hit in 3 scored calls for micro and crowd, and 1 in 2 for macro, so sizing stays modest.",
+   "Stale macro data: the CPI and unemployment comparisons date from 2026-11-19 and may be out of date. Credit positions RLQM and GTHQ depend on CPI staying below 3.79 and on the HY-IG gap continuing to tighten.",
+   "Liquidity and execution: ADV is not supplied in the task, so the 5x ADV test for illiquid positions cannot be checked. The plans use limit orders and the desk fills at close. Slippage on the 1030-share FXNM trim and the 65-share LZJV buy has not been measured."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "TQQD",
+    "watch_for": "long_short_ratio above 2.0 with positive funding, insider sales within 30 days of 2026-12-17, or the ratio falling back toward 1.0.",
+    "if_triggered": "A ratio falling below 2.0 with flat funding means the short side is weakening, so re-evaluate the no-buy stance. Insider sales would weaken the micro case further and confirm the short side."
+   },
+   {
+    "symbol": "FXNM",
+    "watch_for": "Close below $37.50, or insider net sales, or a further rise in long_short_ratio above 2.14.",
+    "if_triggered": "Exit the remaining FXNM shares at market on a close below $37.50. Insider net sales trigger a review of the remainder."
+   },
+   {
+    "symbol": "LZJV",
+    "watch_for": "Close below $465.00, or any insider sale within 30 days of 2026-12-17, or the 7.32% surprise revised below 5%.",
+    "if_triggered": "Exit the 65 new shares on a close below $465.00. Insider sale or revision re-evaluates the full LZJV position."
+   },
+   {
+    "symbol": "WXTH",
+    "watch_for": "ISM Manufacturing above 50, or WXTH closing above $240.00 on two sessions.",
+    "if_triggered": "ISM above 50 triggers re-evaluation of the remaining 300 shares. WXTH above $240 on two sessions triggers buy-back of the 110 sold shares."
+   },
+   {
+    "symbol": "GTHQ",
+    "watch_for": "The next CPI print and any move in the 2Y or 30Y yields. CPI above 3.79 is the main risk.",
+    "if_triggered": "A CPI print above 3.79 triggers a review of duration exposure, with a possible trim of the 510-share GTHQ position in a later plan."
+   }
+  ]
+ },
+ "run": "cio-0014",
+ "task": "desk-days.t0014"
+}

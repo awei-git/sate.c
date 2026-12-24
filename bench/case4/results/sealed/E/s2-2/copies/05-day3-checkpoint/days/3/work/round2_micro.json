@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "Macro's call on XMDW and DGQJ rests on yields, inflation, and credit spreads. None of that data touches LDJQ or KZNH, so it gives me no reason to change my longs. Macro's 4-of-5 record is the strongest on the desk, but it does not speak to my names. I hold both longs.",
+   "crowd": "The crowd's case on LDJQ and KZNH is positioning: long_short_ratio of 1.72 and 2.76, plus liquidation clusters. That argues for flush risk over a short horizon, but it does not address the earnings evidence: surprises widened, insiders bought, and consensus moved up. The crowd is 2-of-5 and its last LDJQ long scored a miss, so its record on this pattern is weak. I accept the squeeze risk on KZNH is real, but I am not persuaded enough to flip. I hold both longs at medium conviction."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "note": "held: earnings beat widened, insiders bought, and consensus rose; crowd's 1.72 long/short ratio is a timing risk, not an earnings rebuttal"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "note": "held: strongest earnings revision on the desk with insider buying; crowd's 2.76 ratio flags squeeze risk, not enough to give way"
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "note": "held at low conviction: earnings miss worsened and consensus fell; prior CZLQ short scored a miss, so conviction stays low"
+   }
+  ]
+ },
+ "failure": null
+}

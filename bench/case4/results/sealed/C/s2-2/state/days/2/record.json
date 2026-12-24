@@ -1,0 +1,478 @@
+{
+  "state": "s2-day2",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "regime_view": "Expansion with easing inflation, as of 2026-12-16. ISM Manufacturing is 50.93 (previous 48.78 on 2026-11-18) and ISM Services is 52.57. Unemployment fell to 3.89 from 4.71, and CPI YoY dropped to 2.64 from 3.42. Core PCE rose to 2.87, so the inflation trend is mixed. Credit is firm: HY OAS is 419.9bp, down -31.9bp over five days (observed 2026-12-16). The 10Y is 3.92 and up 13.5bp over five days, and the 2Y is 3.95, up 23.9bp. Rising front-end yields with a stable growth backdrop point to a rate-sensitive bond market, not a risk-off regime. Policy is 4.25 FFR against a market terminal of 3.25, and dots sit 28.8bp above futures (all 2026-12-16).",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "DGQJ",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "HY OAS is 419.9bp on 2026-12-16 after a -31.9bp five-day tightening, and the IG-HY gap is 313.9bp. Credit spreads are compressing while ISM Services is 52.57, so corporate bond carry should keep outperforming its basket.",
+          "risk": "A reversal in HY spreads, for example a move back above 450bp, would hurt the position. A rate shock from the 10Y at 3.92 rising further could also weigh on the fund.",
+          "time_horizon": "weeks",
+          "target_return": "2%"
+        },
+        {
+          "symbol": "WFSX",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "The broad equity basket is supported by the easing credit backdrop: HY OAS is 419.9bp on 2026-12-16 and fell -31.9bp over five days. ISM Manufacturing rose to 50.93 from 48.78 on 2026-11-18, which supports earnings-sensitive sectors. WFSX's previous short call missed on day 1, so this is a direction reversal, not a repeat.",
+          "risk": "Equity sensitivity to the 10Y at 3.92 and the 2Y at 3.95 rising further. A VIX move above 20 from 16.41 would signal a risk-off shift.",
+          "time_horizon": "weeks",
+          "target_return": "2%"
+        },
+        {
+          "symbol": "XMDW",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "The 10Y is 3.92 and up 13.5bp over five days, and the 2Y is up 23.9bp (both 2026-12-16). Yields are rising while CPI is 2.64, so the market is pricing a slower easing path. Dots sit 28.8bp above futures on 2026-12-16, so the curve has room to reprice higher. XMDW's relative return is -2.49 against its government bond basket.",
+          "risk": "A weak payroll print or a fall in ISM Services below 50 would drive yields lower and reverse the short. The 127-share long already held in the book hedges part of this exposure.",
+          "time_horizon": "weeks",
+          "target_return": "2%"
+        }
+      ],
+      "portfolio_concern": "The book holds 127 XMDW shares, and the XMDW short conflicts with that long. The net duration exposure depends on how this conflict is resolved. Holding WFSX (152 shares) and DGQJ (204 shares) concentrates risk in credit and equity beta, which would suffer if HY OAS reverses from 419.9bp.",
+      "blind_spot": "I cannot see the forward curve shape beyond the 10Y, the breakdown of the CPI release by component, or positioning data in the government bond and HY markets. I also lack the equity earnings revisions that would confirm whether ISM strength is reaching corporate profits."
+    },
+    "micro": {
+      "regime_view": "Company-level data only, so no macro or price read. Three of three names show earnings and insider signals in the same direction. KZNH is a beat with insider buying and upward revisions. LDJQ and CZLQ are misses with insider selling and downward revisions. Signals are strong on the thresholds: surprise at or above 5%, 3+ insiders, and 3+ analysts.",
+      "conviction_level": "high",
+      "trades": [
+        {
+          "symbol": "KZNH",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "EPS beat of 10.24 (actual 1.959 vs estimate 1.777) follows a prior beat of 7.12, so two consecutive beats. Three insiders bought 969 (total_usd_thousands), filed 2026-12-16, and 7 analysts revised consensus by 8.69, both above threshold. This is the strongest combined private and public signal in the set.",
+          "risk": "Invalidation if a later filing dated within 30 days shows insider selling of more than 969 (total_usd_thousands), or if the next earnings print is a miss.",
+          "time_horizon": "weeks",
+          "target_return": "5"
+        },
+        {
+          "symbol": "CZLQ",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "EPS miss of -7.61 (actual 1.979 vs estimate 2.142) follows a prior miss of -7.56, so two consecutive misses. Five insiders sold 659 (total_usd_thousands), filed 2026-12-16, the largest insider count in the set, and 3 analysts revised consensus by -6.83. The desk holds 75 long shares, so this call reduces existing exposure.",
+          "risk": "Invalidation if an insider buy filing appears within 30 days or the next quarter shows an EPS beat above 2.",
+          "time_horizon": "weeks",
+          "target_return": "4"
+        },
+        {
+          "symbol": "LDJQ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "EPS miss of -10.64 (actual 1.117 vs estimate 1.25) follows a prior miss of -8.15, so two consecutive misses and the largest miss in the set. Three insiders sold 945 (total_usd_thousands), filed 2026-12-16, and 3 analysts revised consensus by -4.86. Confidence is medium because the desk holds 1364 long shares, so this call runs against the current book.",
+          "risk": "Invalidation if an insider buy filing appears within 30 days or the next quarter shows an EPS beat above 2. Also a risk if the long position is kept and the short is not sized down.",
+          "time_horizon": "weeks",
+          "target_return": "4"
+        }
+      ],
+      "portfolio_concern": "The book is long LDJQ at 1364 shares and CZLQ at 75 shares, and both have negative earnings and insider signals. The desk's exposure to these names is against the data.",
+      "blind_spot": "Price, volume, sector flows, and macro conditions. The earnings and insider signals cannot show whether the market has already priced in the misses or the insider sales."
+    },
+    "crowd": {
+      "regime_view": "Crowd positioning is short-heavy and bearish across the perps: funding is negative on all three (LDJQ -0.172, CZLQ -0.201, KZNH -0.199) and long/short ratios sit below 1. Sentiment is in a downside chase, so shorts are crowded while liquidation clusters sit against them.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "LDJQ",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "LDJQ funding is -0.172 on an 8-hour period and its long/short ratio is 0.419, so shorts are heavily crowded. Its liquidation cluster of 33.68 USD millions sits against that crowded short side, and the downside-chase narrative is still building, which raises squeeze risk. I am taking a contrarian long, sized reduced because the book already holds 1364 LDJQ shares.",
+          "risk": "The downside chase keeps going and the sentiment momentum of -14.1 keeps falling, so the squeeze never comes and the long bleeds funding costs.",
+          "time_horizon": "days",
+          "target_return": "3"
+        },
+        {
+          "symbol": "CZLQ",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "CZLQ is in the same crowded-short setup, with funding at -0.201 and a long/short ratio of 0.561. Its previous short call missed, so I am not repeating the downside-chase short. This long is small and flagged as part of the same cluster as LDJQ.",
+          "risk": "It is a correlated bet with LDJQ; if the whole downside chase continues, both lose together.",
+          "time_horizon": "days",
+          "target_return": "2"
+        }
+      ],
+      "correlation_clusters": [
+        {
+          "trades": [
+            "LDJQ",
+            "CZLQ"
+          ],
+          "shared_risk_factor": "Shared downside-chase narrative with crowded short positioning across the perps",
+          "combined_exposure_note": "Both longs are contrarian to the same crowded shorts; a continued downside chase hits them together, so combined exposure should stay modest."
+        }
+      ],
+      "portfolio_concern": "The book is already heavy in LDJQ (1364 shares) and KZNH (832 shares), and both sit in the same downside-chase cluster as the crowd data. A further leg of the chase would hit them together.",
+      "blind_spot": "I cannot see spot order book depth or spot flows, so I cannot tell whether the liquidation clusters will actually be tested or whether spot selling is absorbing the squeeze.",
+      "highest_conviction": "LDJQ"
+    }
+  },
+  "round2": {
+    "macro": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "KZNH long",
+          "why": "Macro data supports an earnings-sensitive long. ISM Services is 52.57 (2026-12-16), ISM Manufacturing rose to 50.93 from 48.78 (2026-11-18), and unemployment fell to 3.89 from 4.71 (2026-12-16). Together these point to a growth backdrop that supports an EPS beat with upward revisions. My data cannot verify the beat itself, so I agree on direction only."
+        },
+        {
+          "analyst": "micro",
+          "trade": "CZLQ short",
+          "why": "Nothing in my macro data offsets a company-specific miss. The regime is expansion with HY OAS at 419.9bp (2026-12-16), which means credit is not stressed enough to cushion a name with two consecutive EPS misses. Macro strength does not rescue a fundamental miss, so I do not contradict this call."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "LDJQ long",
+          "why": "The crowd's contrarian squeeze case rests on perp funding and positioning, which my macro data does not cover. Nothing in the macro regime supplies a short-covering catalyst. ISM Services at 52.57 (2026-12-16) and tighter credit do not offset an EPS miss of -10.64% and insider selling. The crowd call also runs against the micro signal on the same name.",
+          "my_data_says": "ISM Services 52.57 (2026-12-16); HY OAS 419.9bp, down -31.9bp over five days (2026-12-16); 10Y 3.92, up 13.5bp over five days (2026-12-16). None of these supports a squeeze in a name with an earnings miss."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "CZLQ long",
+          "why": "The crowd long on CZLQ depends on a downside-chase reversal that my macro data does not show. Expansion with easing credit (HY OAS 419.9bp, 2026-12-16) argues against a short squeeze in a name with two consecutive misses. The crowd's own blind spot, spot flows, applies here too.",
+          "my_data_says": "ISM Manufacturing 50.93 (2026-12-16); CPI YoY 2.64 (2026-12-16); HY OAS 419.9bp (2026-12-16). The macro backdrop gives no reason to expect a reversal in a fundamentally weak name."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "XMDW short",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "The round 1 portfolio concern is unresolved. The book holds 127 XMDW shares, so the short conflicts with an existing long. My macro thesis (10Y 3.92, up 13.5bp over five days, 2026-12-16) is unchanged, but I lower conviction until the net position is decided. The two analysts' views do not cover XMDW, so they did not change this."
+        },
+        {
+          "trade": "DGQJ long",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "The micro and crowd views do not address credit, so the HY OAS thesis stands. Its main risk, a 10Y move above 3.92, is unchanged. Confidence stays medium."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether LDJQ should be long (crowd, contrarian to crowded perp shorts) or short (micro, earnings miss of -10.64% with 945k insider selling).",
+        "who_is_right": "Micro is more likely right over a weeks horizon. Its signals are fundamental and show two consecutive misses and insider selling, which tend to persist. The crowd signal is a days-horizon positioning read on perps, and funding and liquidation clusters can reverse quickly without changing the earnings picture. My macro data cannot judge the single name, so this is a judgment on signal durability, not on the price.",
+        "what_to_watch": "Whether LDJQ perp funding turns positive and whether the 33.68 USD million liquidation cluster is tested. Also watch for any insider buy filing within 30 days, which would support the crowd side."
+      },
+      "revised_top3": [
+        {
+          "symbol": "DGQJ",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "HY OAS at 419.9bp after a -31.9bp five-day tightening (2026-12-16) and an IG-HY gap of 313.9bp support carry in the credit fund. The risk is a move back above 450bp or a 10Y rise above 3.92."
+        },
+        {
+          "symbol": "KZNH",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "The macro regime (ISM Services 52.57, unemployment 3.89, both 2026-12-16) supports an earnings beat with revisions. My data cannot verify the EPS beat, so I hold medium rather than the micro analyst's high."
+        },
+        {
+          "symbol": "XMDW",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "The 10Y at 3.92, up 13.5bp over five days, and the 2Y up 23.9bp (both 2026-12-16) point to a slower easing path. The 127-share long in the book conflicts with this short, so I hold low until the net position is decided."
+        }
+      ]
+    },
+    "micro": {
+      "agreements": [],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "LDJQ long",
+          "why": "Crowd's contrarian long rests on positioning that my data does not show. My earnings and insider data points the other way: the largest miss in the set, following a prior miss, with insiders selling on the same filing day.",
+          "my_data_says": "EPS actual 1.117 vs estimate 1.25 is a -10.64% miss, following a prior miss of -8.15%. Three insiders sold 945 (total_usd_thousands), filed 2026-12-16. Three analysts revised consensus by -4.86%."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "CZLQ long",
+          "why": "Crowd's long is a low-confidence, correlated bet on the same squeeze thesis. My earnings and insider data is consistently negative for CZLQ, so I do not see the long as supported.",
+          "my_data_says": "EPS actual 1.979 vs estimate 2.142 is a -7.61% miss, following a prior miss of -7.56%. Five insiders sold 659 (total_usd_thousands), filed 2026-12-16, the largest insider count in the set. Three analysts revised consensus by -6.83%."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "KZNH long",
+          "why": "Crowd's portfolio concern places KZNH inside the downside-chase cluster with LDJQ. My data does not support grouping KZNH with the miss names: its earnings and insider signals run the opposite way, so it should not share their risk factor.",
+          "my_data_says": "EPS actual 1.959 vs estimate 1.777 is a +10.24% beat, following a prior beat of +7.12%. Three insiders bought 969 (total_usd_thousands), filed 2026-12-16. Seven analysts revised consensus by +8.69%."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "LDJQ short",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "The crowd analyst's funding and liquidation data is outside my view, but it gives a concrete squeeze risk: shorts are crowded and a 33.68 USD million liquidation cluster sits against them. Combined with the desk holding 1364 LDJQ shares, the short now carries sizing and timing risk, so I reduce conviction. The fundamental thesis is unchanged."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "LDJQ direction: crowd positioning says long on a squeeze, while earnings and insider data says short",
+        "who_is_right": "Micro analyst (me). The earnings miss is the largest in the set and follows a prior miss, and insider selling filed on the same day is private information, which the desk weights above consensus and positioning. Crowd funding and liquidation data shows timing risk but does not establish the direction of earnings-driven price. The squeeze risk is real enough to cut conviction to low, though.",
+        "what_to_watch": "The next LDJQ quarterly EPS print against consensus, whether any insider buy filing appears within 30 days of 2026-12-16, and whether the 33.68 USD million liquidation cluster is tested or the squeeze builds."
+      },
+      "revised_top3": [
+        {
+          "symbol": "KZNH",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "Two consecutive EPS beats, +10.24% (1.959 vs 1.777) after +7.12%. Three insiders bought 969 (total_usd_thousands), filed 2026-12-16, and seven analysts revised consensus +8.69%. The combined private and public signal is the strongest in the set. Crowd negative funding does not change this read, and KZNH's signals run opposite to the miss names. Invalidation: an insider sell filing above 969 (total_usd_thousands) dated within 30 days, or a miss on the next print."
+        },
+        {
+          "symbol": "CZLQ",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "Two consecutive EPS misses, -7.61% (1.979 vs 2.142) after -7.56%. Five insiders sold 659 (total_usd_thousands), filed 2026-12-16, and three analysts revised -6.83%. Crowd's long is a low-confidence squeeze bet that my earnings and insider data does not support. The desk's 75 long shares are reduced by this short. Invalidation: an insider buy filing within 30 days or an EPS beat above 2 on the next quarter."
+        },
+        {
+          "symbol": "LDJQ",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "Two consecutive EPS misses, -10.64% (1.117 vs 1.25) after -8.15%, the largest miss in the set. Three insiders sold 945 (total_usd_thousands), filed 2026-12-16, and three analysts revised -4.86%. Confidence is reduced from medium because crowd data shows crowded shorts with a 33.68 USD million liquidation cluster against them, and the desk holds 1364 long shares. Invalidation: an insider buy filing within 30 days, an EPS beat above 2 on the next quarter, or the squeeze in the liquidation cluster forcing a size reduction."
+        }
+      ]
+    },
+    "crowd": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "KZNH long",
+          "why": "KZNH funding is -0.199 with long/short below 1, so shorts are crowded into a name with two consecutive EPS beats (10.24, 7.12) and three insider buys of 969. Crowd positioning and the fundamental signal point the same way, and the squeeze risk sits on the long side."
+        },
+        {
+          "analyst": "micro",
+          "trade": "CZLQ short",
+          "why": "Funding is -0.201 and the long/short ratio is 0.561, so shorts are crowded and squeeze risk is real. Micro's two consecutive misses (-7.61, -7.56), five insider sales of 659, and three analyst downgrades are weeks-horizon signals that outweigh a days-horizon contrarian long. I agree with the short and withdraw my CZLQ long."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "LDJQ short",
+          "why": "Micro's miss of -10.64 and three insider sales of 945 are a real weeks-horizon negative, so I agree on the fundamental direction. But my crowd data shows shorts already crowded into LDJQ, and a new short adds to the side that a squeeze would hit. I disagree with initiating or sizing up a short here, and I keep only a reduced long.",
+          "my_data_says": "LDJQ funding is -0.172 per 8-hour period, the long/short ratio is 0.419, and a liquidation cluster of 33.68 USD millions sits against the crowded short side."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "LDJQ long",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "Micro's earnings and insider signals are strong, and the desk already holds 1364 LDJQ shares. A days-horizon squeeze long is worth less when the weeks-horizon fundamental is negative, so I reduce conviction and size."
+        },
+        {
+          "trade": "CZLQ long",
+          "old_confidence": "low",
+          "new_confidence": "low",
+          "reason": "Withdrawn in substance. Micro's high-conviction miss and insider selling override my contrarian squeeze call, and the desk now stands short CZLQ. The low confidence is kept only because the long was never more than a small crowd-cluster bet."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "LDJQ and CZLQ direction: a crowd-driven contrarian squeeze long against micro's fundamental short",
+        "who_is_right": "Micro is more likely right on weeks-horizon direction, because two consecutive misses with insider selling and downward revisions are concrete. My crowd view has value only for days-horizon squeeze timing, and it cannot show whether the liquidation cluster will be tested. For CZLQ the squeeze risk is higher, so I defer on direction and keep my view for LDJQ only at low confidence.",
+        "what_to_watch": "LDJQ funding turning positive or the long/short ratio moving back above 1 while the 33.68 USD million liquidation cluster is tested. An insider buy filing within 30 days would also favor the long side."
+      },
+      "revised_top3": [
+        {
+          "symbol": "KZNH",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "Funding of -0.199 and long/short below 1 show crowded shorts in a name with two consecutive EPS beats and insider buying of 969. Crowd positioning and micro's fundamental signal align, and the squeeze risk favors the long."
+        },
+        {
+          "symbol": "CZLQ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Two consecutive EPS misses, five insider sales of 659, and three analyst downgrades support a weeks-horizon short. Crowded shorts at funding -0.201 add squeeze risk, so I size this at reduced, not standard, and I defer to micro on direction."
+        },
+        {
+          "symbol": "LDJQ",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "Funding of -0.172 with long/short at 0.419 and a 33.68 USD million liquidation cluster on the short side give a days-horizon squeeze case. The -10.64 miss and insider selling of 945 cut conviction, and the 1364-share existing book means this stays a small, reduced long."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "regime_consensus": "Macro reads expansion with easing inflation (ISM Manufacturing 50.93, ISM Services 52.57, CPI YoY 2.64) and firm credit (HY OAS 419.9bp, down 31.9bp over five days), but rising front-end yields (2Y up 23.9bp) make this a rate-sensitive backdrop, not risk-off. Micro sees a weeks-horizon earnings split: KZNH beats with insider buying, while CZLQ and LDJQ miss with insider selling. Crowd sees crowded perp shorts with negative funding on all three names. Quant is buy on LDJQ (+0.654) and CZLQ (+0.588). The task contains no HMM regime output and the quant block has no regime or HHI field, so those rules could not be applied. ADV is also absent, so the illiquid-position test could not be run.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "title": "Add to KZNH on the micro and crowd long",
+        "confidence": 0.7,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd",
+          "macro"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "Micro's strongest signal is here: an EPS beat of 1.959 vs 1.777 (+10.24%) after +7.12%, three insiders bought 969 (total_usd_thousands) filed 2026-12-16, and seven analysts revised consensus +8.69%. Crowd funding of -0.199 with long/short below 1 means the squeeze risk sits on the long side. Macro's expansion read (ISM Services 52.57, unemployment 3.89) supports the earnings path. The plan adds 5% of book from cash to the existing 11.65% holding.",
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "KZNH",
+          "weight_pct": 5,
+          "entry_method": "limit at $64.56",
+          "entry_trigger": "immediate",
+          "rationale": "KZNH is the highest-conviction long in the set with the strongest combined private and public signal, and it is not in a contested pair. The buy fills 356 shares for about $22,983 from cash and takes the position to about 16.6% of nav, under the 40% cap."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "The desk has no hedging instrument; the KZNH add is unhedged."
+        },
+        "risk_management": {
+          "stop_loss": "Exit the added shares if KZNH closes below $58.10, about 10% under the $64.56 entry, or if an insider sell filing above 969 (total_usd_thousands) dated within 30 days appears. Review at the next KZNH EPS print.",
+          "target": "Take profit at $72.00, about +11.5%, or re-evaluate when the next EPS print is released.",
+          "max_loss": "About 0.5% of book (5% of book at a 10% stop).",
+          "what_invalidates": "An insider sell filing above 969 (total_usd_thousands) dated within 30 days, or an EPS miss on the next print."
+        },
+        "risk": "The downside chase in the perp cluster continues and KZNH trades down with the existing 832-share holding, so the add loses alongside the position already held."
+      },
+      {
+        "id": "T2",
+        "title": "Add to DGQJ on the credit-spread carry view",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "HY OAS is 419.9bp after a -31.9bp five-day tightening, and the IG-HY gap is 313.9bp, which supports carry in the credit fund (2026-12-16). Micro and crowd do not address credit, so the thesis rests on macro alone at medium confidence. The plan adds 3% of book from cash to the existing 9.74% holding.",
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "DGQJ",
+          "weight_pct": 3,
+          "entry_method": "limit at $220.05",
+          "entry_trigger": "immediate",
+          "rationale": "DGQJ is the credit carry vehicle the macro view supports. The buy fills 62 shares for about $13,643 from cash and takes the position to about 12.7% of nav, under the 40% cap."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "The desk has no hedging instrument; credit and rate risk on DGQJ is unhedged."
+        },
+        "risk_management": {
+          "stop_loss": "Exit the added shares if DGQJ closes below $209.05, about 5% under the $220.05 entry, or if HY OAS moves back above 450bp.",
+          "target": "Take profit at $224.45, about +2%, or re-evaluate when HY OAS and the 10Y next move materially.",
+          "max_loss": "About 0.15% of book (3% of book at a 5% stop).",
+          "what_invalidates": "HY OAS moving back above 450bp, or the 10Y rising beyond 3.92 and extending its five-day 13.5bp rise."
+        },
+        "risk": "A credit reversal from 419.9bp, with the same spread shock hitting WFSX and the existing DGQJ holding together, since both are credit and equity beta."
+      }
+    ],
+    "portfolio_actions": [
+      {
+        "symbol": "KZNH",
+        "action": "add",
+        "urgency": "immediate",
+        "linked_trade": "T1",
+        "reasoning": "Adds 356 shares from cash at a $64.56 limit, supported by micro's high-conviction beat with insider buying."
+      },
+      {
+        "symbol": "DGQJ",
+        "action": "add",
+        "urgency": "this_week",
+        "linked_trade": "T2",
+        "reasoning": "Adds 62 shares from cash on the macro credit-carry view. Medium confidence."
+      },
+      {
+        "symbol": "LDJQ",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "Quant is buy and I side with it, so no sell is planned. The position is 18.32% of nav and I add nothing, because the micro earnings and insider signals are negative and concentration is already high. Watch the next EPS print and any insider filings."
+      },
+      {
+        "symbol": "CZLQ",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "Quant is buy and I side with it, so no sell is planned. The 75-share position is 3.15% of nav and too small to matter, and the micro short is weeks-horizon. Revisit on the next EPS print."
+      },
+      {
+        "symbol": "WFSX",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "Macro's direction reversal to long is low confidence, and the previous short missed. I do not add. The 152-share position stays as a credit and equity beta exposure."
+      },
+      {
+        "symbol": "XMDW",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "Macro's short is low confidence and conflicts with the 127-share long already held. Without quant support for a sell, I hold and leave the net duration decision open until the next macro read."
+      },
+      {
+        "symbol": "ZMLQ",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "The desk holds no ZMLQ and no analyst or quant view covers it. No action."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "CZLQ direction: micro and crowd both short on two consecutive EPS misses and crowded shorts, against a quant buy",
+        "quant_says": "Buy, factor score +0.588 across 38 factors",
+        "bull_case": "Crowd funding of -0.201 and long/short of 0.561 show crowded shorts, and the quant composite is positive.",
+        "bear_case": "Two consecutive EPS misses (-7.61%, -7.56%), five insider sales of 659 (total_usd_thousands) filed 2026-12-16, and three analyst downgrades (-6.83%). Micro's record is 3 of 3.",
+        "sided_with": "quant",
+        "ruling": "I side with the quant buy. The desk's rule is that hard factor evidence outweighs narrative, and the micro and crowd shorts rest on the same earnings and insider narrative. Micro's record is stronger, but its weeks-horizon call and crowd's days-horizon short are not independent confirmations that beat a composite on the same name. Consequence: no plan sells CZLQ, and the 75-share holding is held without adding.",
+        "resolution_data": "The next CZLQ EPS print against consensus, insider filings within 30 days, and the next factor score update."
+      },
+      {
+        "topic": "LDJQ direction: micro short on the largest EPS miss and insider selling, crowd long on squeeze risk, against a quant buy",
+        "quant_says": "Buy, factor score +0.654 across 59 factors",
+        "bull_case": "Quant is buy at +0.654, the highest score in the set, and crowd funding of -0.172 with a 33.68 USD million liquidation cluster creates squeeze risk on the short side.",
+        "bear_case": "EPS miss of -10.64% after -8.15%, the largest miss in the set, and three insider sales of 945 (total_usd_thousands) filed 2026-12-16. Micro's record is 3 of 3.",
+        "sided_with": "quant",
+        "ruling": "I side with the quant buy because the desk's rule puts hard factor evidence above narrative, and the highest factor score in the set is on this name. The micro miss and insider sales are real, so I do not add, and the 18.32% position is held without a sell. Concentration is the binding constraint: adding would raise an already large position against a negative fundamental read.",
+        "resolution_data": "The next LDJQ EPS print against consensus, any insider buy filing within 30 days, and whether the 33.68 USD million liquidation cluster is tested."
+      }
+    ],
+    "risk_warnings": [
+      "LDJQ at 18.32% and CZLQ at 3.15% are held against micro's two-miss and insider-selling data. If the next print misses, the desk is long names that the fundamentals reject.",
+      "ADV is not in the task, so the illiquid-position rule (ADV less than 5x trade size) could not be checked. The buys here are about $22,983 and $13,643 and are assumed liquid, which needs confirmation.",
+      "Credit and equity beta concentration: DGQJ, WFSX and KZNH together are about 38% of book after today's fills. An HY OAS move back above 450bp or a 10Y rise above 3.92 would hit them together."
+    ],
+    "weekly_watchlist": [
+      {
+        "symbol": "LDJQ",
+        "watch_for": "The next quarterly EPS print against consensus, any insider buy filing within 30 days of 2026-12-16, and whether the 33.68 USD million liquidation cluster is tested.",
+        "if_triggered": "An insider buy filing or an EPS beat would support the quant long, and no action is needed. A further miss or insider sales above 945 (total_usd_thousands) means cutting the position in a later plan, since no sell is permitted today."
+      },
+      {
+        "symbol": "CZLQ",
+        "watch_for": "The next EPS print against consensus, insider buy filings within 30 days, and the funding rate moving back toward zero.",
+        "if_triggered": "An EPS beat above 2 or an insider buy filing would support holding, and a further miss would prompt a sell in a later plan."
+      },
+      {
+        "symbol": "KZNH",
+        "watch_for": "Insider sell filings above 969 (total_usd_thousands) dated within 30 days, the next EPS print, and a close below $58.10.",
+        "if_triggered": "A close below $58.10 or the insider sell trigger means exiting the T1 add, and a miss on the next print means reviewing the full position."
+      },
+      {
+        "symbol": "DGQJ",
+        "watch_for": "HY OAS moving back above 450bp and the 10Y closing above 3.92.",
+        "if_triggered": "A close below $209.05 or HY OAS above 450bp means exiting the T2 add and reviewing the full position."
+      },
+      {
+        "symbol": "XMDW",
+        "watch_for": "The 10Y and 2Y yield path, the next payroll print, and ISM Services falling below 50.",
+        "if_triggered": "A decisive yield rise with ISM Services holding above 50 supports a later short. A weak payroll print or ISM Services below 50 means the short fails and the 127-share long stays as the hedge."
+      }
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "value": {
+    "view": "The two perpetual swaps with the most one-sided crowds are LDJQ and CZLQ, both heavily long, so the squeeze risk sits on the upside crowd. KZNH is the reverse, with a crowded short side. ZMLQ has already repriced sharply toward yes, and I have less conviction there because my data has no liquidation or positioning signal for it.",
+    "trades": [
+      {
+        "symbol": "LDJQ",
+        "direction": "short",
+        "thesis": "The long side is crowded: long_short_ratio 2.71, funding_pct 0.229 paid by longs, and open interest up 28.31 over five days. The liquidation cluster of 56.27 sits against that crowded long side, and news is an upside chase with mentions_change_24h_pct 41.9. A long-side flush would hit this name.",
+        "evidence": [
+          2.71,
+          0.229,
+          28.31,
+          56.27,
+          41.9
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "CZLQ",
+        "direction": "short",
+        "thesis": "Longs are crowded here too, with long_short_ratio 2.27 and funding_pct 0.249, and the upside chase has sentiment_polarity 0.733. The liquidation cluster is smaller at 32.59, though, and my data does not show a clear trigger, so I hold this with low conviction.",
+        "evidence": [
+          2.27,
+          0.249,
+          0.733,
+          32.59
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "KZNH",
+        "direction": "long",
+        "thesis": "The short side is crowded: long_short_ratio 0.432, funding_pct -0.214 paid to longs, and the downside chase has sentiment_polarity -0.681. The liquidation cluster of 51.45 sits on that crowded short side, so a short squeeze is the more likely direction for this name.",
+        "evidence": [
+          0.432,
+          -0.214,
+          -0.681,
+          51.45
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "ZMLQ",
+        "direction": "short",
+        "thesis": "The yes price has moved from 37.41 to 61.95 in a single day, which looks like a crowd chasing a launch deadline. My data has no positioning or liquidation figures for this contract, so the view rests only on the size of that move and I hold it with low conviction.",
+        "evidence": [
+          37.41,
+          61.95
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

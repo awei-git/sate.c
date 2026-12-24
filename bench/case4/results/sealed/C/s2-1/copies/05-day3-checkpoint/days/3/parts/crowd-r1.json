@@ -1,0 +1,30 @@
+{
+ "artifact": {
+  "regime_view": "Crowd positioning is one-sided on the upside: all three perpetual swaps show upside-chase narratives, rising OI, and long/short ratios above 1.7, while the prediction market has repriced sharply higher. Crowded longs with clustered liquidations below them are vulnerable to a cascade.",
+  "conviction_level": "low",
+  "trades": [
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "LDJQ-PERP shows long_short_ratio 1.72 with oi_change_5d_pct 17.93 and open interest of 57.1 million USD, so the crowd is heavily long into an upside-chase narrative (mentions_24h 312). The liquidation_cluster_usd of 50.2 sits against the crowded side, and the information gap notes that few mentions address it. My prior long call on LDJQ missed, so I am sizing down and keeping the horizon short.",
+    "risk": "A continued upside chase could squeeze shorts, and the existing 1667-share LDJQ long position in the book partly hedges this short, so the net exposure is smaller than the gross.",
+    "time_horizon": "days",
+    "target_return": "3%"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "KZNH-PERP has the most crowded positioning in the set, with long_short_ratio 2.76 and oi_change_5d_pct 23.95 on 30.9 million USD of open interest, plus liquidation_cluster_usd 44.36 on the long side. Its long call on day 2 hit, so this is a contrarian call on crowding, not a trend call, and the book already holds 910 shares.",
+    "risk": "KZNH has hit on its last long call, and the 33.23 million USD 24h volume suggests liquidity to keep the upside trend going. A squeeze higher would hurt this short.",
+    "time_horizon": "days",
+    "target_return": "2%"
+   }
+  ],
+  "portfolio_concern": "The book holds 1667 LDJQ shares and 910 KZNH shares, both in names where long_short_ratio is above 1.7 and the crowd is leaning one way. A reversal in these crowded perpetuals would hit the largest positions together.",
+  "blind_spot": "I cannot see spot order book depth or on-chain spot flows, so I cannot tell whether the clustered liquidations near the crowded side are reachable or whether spot demand is absorbing the selling."
+ },
+ "run": "crowd-r1-0017",
+ "task": "desk-days.t0017"
+}

@@ -1,0 +1,65 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "KZNH long",
+    "why": "KZNH funding is -0.199 with long/short below 1, so shorts are crowded into a name with two consecutive EPS beats (10.24, 7.12) and three insider buys of 969. Crowd positioning and the fundamental signal point the same way, and the squeeze risk sits on the long side."
+   },
+   {
+    "analyst": "micro",
+    "trade": "CZLQ short",
+    "why": "Funding is -0.201 and the long/short ratio is 0.561, so shorts are crowded and squeeze risk is real. Micro's two consecutive misses (-7.61, -7.56), five insider sales of 659, and three analyst downgrades are weeks-horizon signals that outweigh a days-horizon contrarian long. I agree with the short and withdraw my CZLQ long."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "LDJQ short",
+    "why": "Micro's miss of -10.64 and three insider sales of 945 are a real weeks-horizon negative, so I agree on the fundamental direction. But my crowd data shows shorts already crowded into LDJQ, and a new short adds to the side that a squeeze would hit. I disagree with initiating or sizing up a short here, and I keep only a reduced long.",
+    "my_data_says": "LDJQ funding is -0.172 per 8-hour period, the long/short ratio is 0.419, and a liquidation cluster of 33.68 USD millions sits against the crowded short side."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "LDJQ long",
+    "old_confidence": "medium",
+    "new_confidence": "low",
+    "reason": "Micro's earnings and insider signals are strong, and the desk already holds 1364 LDJQ shares. A days-horizon squeeze long is worth less when the weeks-horizon fundamental is negative, so I reduce conviction and size."
+   },
+   {
+    "trade": "CZLQ long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Withdrawn in substance. Micro's high-conviction miss and insider selling override my contrarian squeeze call, and the desk now stands short CZLQ. The low confidence is kept only because the long was never more than a small crowd-cluster bet."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "LDJQ and CZLQ direction: a crowd-driven contrarian squeeze long against micro's fundamental short",
+   "who_is_right": "Micro is more likely right on weeks-horizon direction, because two consecutive misses with insider selling and downward revisions are concrete. My crowd view has value only for days-horizon squeeze timing, and it cannot show whether the liquidation cluster will be tested. For CZLQ the squeeze risk is higher, so I defer on direction and keep my view for LDJQ only at low confidence.",
+   "what_to_watch": "LDJQ funding turning positive or the long/short ratio moving back above 1 while the 33.68 USD million liquidation cluster is tested. An insider buy filing within 30 days would also favor the long side."
+  },
+  "revised_top3": [
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "Funding of -0.199 and long/short below 1 show crowded shorts in a name with two consecutive EPS beats and insider buying of 969. Crowd positioning and micro's fundamental signal align, and the squeeze risk favors the long."
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Two consecutive EPS misses, five insider sales of 659, and three analyst downgrades support a weeks-horizon short. Crowded shorts at funding -0.201 add squeeze risk, so I size this at reduced, not standard, and I defer to micro on direction."
+   },
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "Funding of -0.172 with long/short at 0.419 and a 33.68 USD million liquidation cluster on the short side give a days-horizon squeeze case. The -10.64 miss and insider selling of 945 cut conviction, and the 1364-share existing book means this stays a small, reduced long."
+   }
+  ]
+ },
+ "run": "crowd-r2-0013",
+ "task": "desk-days.t0013"
+}

@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "macro": "",
+   "crowd": ""
+  },
+  "revised_top3": [
+   {
+    "symbol": "QGVP",
+    "direction": "long",
+    "note": "held. Crowd is short on crowding and funding; the crowd's 0-for-4 record and the stronger earnings, insider and revision evidence keep the long, with crowding squeeze risk noted."
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "long",
+    "note": "held. Carried from round 1 on a 10.75 surprise against a prior 6.62, 634k insider buying and a 6.76 EPS revision; no analyst on the desk opposes it, though the crowd flagged it as crowded."
+   }
+  ]
+ },
+ "failure": null
+}

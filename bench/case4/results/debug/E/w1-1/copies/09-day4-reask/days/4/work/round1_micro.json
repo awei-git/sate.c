@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "All three names missed EPS estimates, with misses deeper than their prior quarters, and insiders sold while analysts cut consensus. My recent long calls on these names missed, so I am reading this set as bearish and taking shorts rather than longs. Conviction is limited because the earlier short on XKNP also missed.",
+  "trades": [
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "thesis": "Actual EPS of 1.735 missed the 1.924 estimate by a surprise_pct of -9.82, worse than the previous_surprise_pct of -6.67. Five insiders filed sales totaling 717 thousand USD, and consensus_eps_change_pct moved to -5.34 across 6 analysts.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "short",
+    "thesis": "The surprise_pct of -11.32 is the weakest of the three and deteriorated from the previous_surprise_pct of -9.05. Three insiders sold 927 thousand USD in total, and consensus_eps_change_pct of -5.91 shows estimates still being cut.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "thesis": "Actual EPS of 1.811 missed the 1.98 estimate by a surprise_pct of -8.54, a larger miss than the previous_surprise_pct of -5.86. Consensus_eps_change_pct of -7.25 across 5 analysts is the steepest downgrade in the set, and insiders sold 649 thousand USD.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

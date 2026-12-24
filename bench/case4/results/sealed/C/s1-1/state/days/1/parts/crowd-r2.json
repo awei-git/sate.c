@@ -1,0 +1,82 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "CFQN short",
+    "why": "Micro sees an EPS miss of -11.6% after a prior -8.88%, four insiders selling for $869k, and 5 analysts cutting consensus EPS by 7.97%. That is a clean earnings-and-revision signal. My data shows CFQN shorts already crowded (funding -0.189, long_short_ratio 0.522) with the largest liquidation cluster in the set (58.82), so the fundamental short and the crowd long are in direct conflict. I agree the fundamental deterioration is real, but a short here carries squeeze risk I flagged, so I would size it small."
+   },
+   {
+    "analyst": "micro",
+    "trade": "FBQN short",
+    "why": "Micro's EPS miss (-18.88%, worse than prior -8.94%), insider selling ($837k) and a -8.03% consensus cut all point the same way. My crowd data agrees on direction: FBQN longs are crowded (funding 0.177, long_short_ratio 1.65, OI up 25.38% over 5 days), so the crowd is positioned for the wrong outcome. This is the strongest overlap between the two views."
+   },
+   {
+    "analyst": "macro",
+    "trade": "ZBWV long",
+    "why": "Macro's read that the 10Y fell 28.9bp to 3.96% and unemployment rose to 4.55% supports duration gains. My data does not cover rates directly, so I cannot confirm the yield move, but nothing in the crowd data contradicts a long duration view. I would hold this with medium confidence and keep an eye on the CPI risk macro flagged."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "QGVP short",
+    "why": "Micro's EPS miss (-11.1%), five insider sales ($932k) and a -6.34% consensus cut give a fundamental short case. My crowd data points the other way for the holding: QGVP funding is -0.279 with long_short_ratio 0.411, so shorts are already crowded and a squeeze is the main hazard. Micro also flags a 261-share long that this call would offset, which I cannot see from crowd data. The fundamental signal is credible, but the crowded short makes adding to it risky at this point.",
+    "my_data_says": "QGVP funding -0.279, long_short_ratio 0.411 (crowded shorts), mentions_change_24h_pct 34.6 with a downside chase narrative."
+   },
+   {
+    "analyst": "macro",
+    "trade": "ZMGS short",
+    "why": "Macro's HY OAS widening (+47.7bp to 408.5bp) is a real credit signal, but macro itself rates its confidence as low and admits it cannot see ZMGS holdings, spread sensitivity or flows. The book already holds 517 ZMGS long, so this short partly offsets an existing position and adds ambiguity. My crowd data does not cover credit, so I cannot confirm the spread call either way. I disagree with taking a fresh short size on a low-confidence thesis that conflicts with the book.",
+    "my_data_says": "No crowd data on ZMGS in this round; the short relies entirely on macro's credit read, which the analyst itself flags as low confidence."
+   },
+   {
+    "analyst": "macro",
+    "trade": "RZQH short",
+    "why": "Macro's growth-slowdown short in the broad equity basket is weakly supported: ISM Services is 51.86 and the fund's 5-day relative return is +1.47%, both of which argue against a short. My crowd data has no equity-basket positioning, so I cannot confirm the crowding case. Macro itself rates this low confidence.",
+    "my_data_says": "No crowd data on RZQH; macro's own counter-evidence (ISM Services 51.86, relative return +1.47%) points against the short."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "CFQN long",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Micro's EPS miss and insider selling strengthen the case that the downside chase has a real fundamental driver, which raises the risk the crowded short-side positioning keeps building rather than squeezing. I keep the crowd long only as a reduced-size, short-horizon squeeze bet, so confidence stays medium, but I now see less room for the squeeze to resolve upward."
+   },
+   {
+    "trade": "FBQN short",
+    "old_confidence": "low",
+    "new_confidence": "medium",
+    "reason": "Micro's EPS miss (-18.88%), four insider sales and downward revisions line up with the crowded-long positioning I observed (funding 0.177, long_short_ratio 1.65). Independent signals agree on direction, so I raise my conviction from low to medium."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether the crowded short in CFQN and QGVP is a squeeze trap or a valid fundamental short that will keep falling.",
+   "who_is_right": "Micro is right on direction for the fundamental miss and insider selling, since those are company-level signals with specific values. I am right that the crowded short positioning (negative funding, low long_short_ratio, largest liquidation cluster in CFQN) raises squeeze risk, so the short should be sized small. The two views are compatible: micro is right about the trade, crowd is right about the sizing and the timing.",
+   "what_to_watch": "Spot flows and order book depth in CFQN and QGVP over the next few days: if shorts are being covered into the liquidation cluster, the squeeze case wins; if selling keeps absorbing supply with funding staying negative, the fundamental short case wins."
+  },
+  "revised_top3": [
+   {
+    "symbol": "FBQN",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS miss of -18.88% after a prior -8.94%, four insider sales totaling $837k, and a -8.03% consensus EPS cut all agree with crowded longs (funding 0.177, long_short_ratio 1.65, OI up 25.38% over 5 days). Signals converge on a short, sized reduced because the liquidation cluster (21.14) is modest."
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS miss of -11.6% after a prior -8.88%, four insider sales ($869k), and a -7.97% consensus cut support a fundamental short, but shorts are crowded (funding -0.189, long_short_ratio 0.522) and the liquidation cluster (58.82) is the largest in the set. Sized small to reflect squeeze risk; the short thesis holds only if shorts keep being absorbed without a cascade up."
+   },
+   {
+    "symbol": "ZBWV",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Macro's 10Y decline to 3.96% and unemployment rise to 4.55% support duration gains. Crowd data does not cover rates, so this rests on macro's read; the CPI at 3.76% is the main risk to watch."
+   }
+  ]
+ },
+ "run": "crowd-r2-0006",
+ "task": "desk-days.t0006"
+}

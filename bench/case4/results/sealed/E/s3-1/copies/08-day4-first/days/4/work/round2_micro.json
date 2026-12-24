@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "Your rates read is consistent with my own data. The rally in duration and the stress in credit are macro themes, and my calls are company-specific, so I have no direct view on LVPZ. I take the point that your last two misses came on LVPZ, ZZPG and BXMN, and I am not using your calls as evidence on RWBQ, QCCC or TTLX. I do not dispute your decision to stand aside on ZZPG and BXMN.",
+   "crowd": "On TTLX you have the stronger record. Your TTLX shorts scored two hits, and so did the micro TTLX shorts, while my TTLX long has no scored record. The crowd's liquidation-cluster and funding argument is specific enough to outweigh my earnings and insider case, so I give way and move to short. On RWBQ I hold. Your RWBQ long missed (excess -0.0516), while three of my RWBQ shorts hit, and the surprise, insider selling and revision evidence still point down. The crowd long at low conviction does not outweigh that."
+  },
+  "revised_top3": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "note": "held. Three scored RWBQ short hits and the crowd's long missed. Surprise, insider selling and downward revisions all point the same way."
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "note": "gave way from long. Crowd's TTLX short record is two hits, the micro TTLX shorts also hit, and the crowded-long funding and liquidation argument is concrete. Earnings beat and insider buying are not enough to keep the long."
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "note": "kept at medium conviction. Micro QCCC short missed (+0.0535) but the crowd QCCC short hit (-0.0517), and the miss and hit come from the same thesis. Negative surprise, insider selling and crowded longs are aligned, so the size stays moderate."
+   }
+  ]
+ },
+ "failure": null
+}

@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "All three perpetual swaps are crowded: QCCC and TTLX are long-heavy with positive funding, and RWBQ is short-heavy with negative funding. I fade the crowded side on QCCC and TTLX, and I follow the crowd on RWBQ because its recent short calls hit. I stand aside on FZML because my recent long there missed.",
+  "trades": [
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "thesis": "Crowded long: long_short_ratio 2.14 and funding_pct 0.254, with liquidation_cluster_usd 40.01 sitting on the long side. Upside-chase sentiment_polarity 0.663 suggests late buyers. Recent TTLX shorts hit, so I fade the crowd again.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "thesis": "Crowded long: long_short_ratio 2.59 and funding_pct 0.239, with open interest up 22.4 percent and liquidation_cluster_usd 26.89 on the long side. Upside-chase sentiment_polarity 0.697 is strong, but QCCC shorts split one hit and one miss, so conviction is low.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "thesis": "Crowded short: long_short_ratio 0.347 and funding_pct -0.176, with sentiment_polarity -0.695 and mention growth of 38.3 percent. The largest liquidation_cluster_usd here, 58.9, is a squeeze risk, and I trade it low because the crowd has been right on RWBQ, but the cluster argues for caution.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

@@ -1,0 +1,349 @@
+{
+  "state": "w1-day3",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "view": "Yields fell sharply, with the 10Y down 28.3bp over five days, and HY OAS tightened 20.7bp, which points to a rally. But core PCE rose to 2.98 from 2.92, and the market terminal of 2.76 sits well below the 4.18 policy rate, with dots minus futures at 31.7bp, so the easing priced in may be stretched. The equity sector fund has lagged, down 2.73% against its benchmark, while ISM manufacturing at 48.8 is still in contraction. I stand aside on QNTZ, which has a mixed record in this data.",
+      "trades": [
+        {
+          "symbol": "QHQJ",
+          "direction": "short",
+          "thesis": "The 10Y yield fell 28.3bp over five days and the fund is up 3.25% against its benchmark after that rally, but the market terminal of 2.76 sits well below the policy rate of 4.18, with dots minus futures at 31.7bp, so the easing priced in looks stretched. Core PCE rose to 2.98 from 2.92, which argues against further duration gains.",
+          "conviction": "low"
+        },
+        {
+          "symbol": "HBQF",
+          "direction": "short",
+          "thesis": "The sector fund is down 2.73% against the broad equity basket over five days, and ISM manufacturing at 48.8 remains below 50. VIX at 27.21 signals elevated risk, so relative weakness may persist.",
+          "conviction": "low"
+        }
+      ]
+    },
+    "micro": {
+      "view": "LDMQ and JQXT both beat their EPS estimates, with insiders buying and analysts raising consensus, while XKNP missed, insiders sold, and analysts cut consensus. The data gives a direction on all three symbols. JQXT's last long was a miss, so I'm holding that call at low conviction.",
+      "trades": [
+        {
+          "symbol": "LDMQ",
+          "direction": "long",
+          "thesis": "Surprise_pct 15.99 beat the estimate, improving on previous_surprise_pct 8.75. Three insiders filed buys totaling 629 thousand USD, and analyst consensus_eps_change_pct rose 9.01 across five analysts.",
+          "conviction": "high"
+        },
+        {
+          "symbol": "JQXT",
+          "direction": "long",
+          "thesis": "Surprise_pct 10.07 beat the estimate, following previous_surprise_pct 8.15. Three insiders filed buys totaling 796 thousand USD, and consensus_eps_change_pct rose 6.12 across seven analysts. My recent JQXT long missed, so conviction is low.",
+          "conviction": "low"
+        },
+        {
+          "symbol": "XKNP",
+          "direction": "short",
+          "thesis": "Surprise_pct -13.17 missed the estimate and worsened from previous_surprise_pct -8.08. Four insiders filed sells totaling 942 thousand USD, and consensus_eps_change_pct fell -5.09 across three analysts.",
+          "conviction": "medium"
+        }
+      ]
+    },
+    "crowd": {
+      "view": "Positioning is most lopsided in JQXT, where the long-short ratio of 2.22 and positive funding of 0.272 show a crowded long side, with 44.68 of liquidations clustered against it. LDMQ and XKNP are crowded short with downside-chase narratives, but my recent calls on those names have mostly missed, so I am standing aside there. RVQS has moved from 33.27 to 47.94 on its launch-deadline market, which I read as momentum rather than a strong edge.",
+      "trades": [
+        {
+          "symbol": "JQXT",
+          "direction": "short",
+          "thesis": "Crowding is extreme: long_short_ratio 2.22 with funding_pct 0.272 means longs are paying to hold a crowded position, and liquidation_cluster_usd 44.68 sits against that side. I am fading the upside chase, though my recent long calls here missed, so conviction is low.",
+          "conviction": "low"
+        },
+        {
+          "symbol": "RVQS",
+          "direction": "long",
+          "thesis": "The yes price rose from 33.27 to 47.94 in one day, and the market is still building interest, so I follow the move. This is a momentum read on a single prediction market and carries low conviction.",
+          "conviction": "low"
+        }
+      ]
+    }
+  },
+  "round2": {
+    "macro": {
+      "responses": {
+        "micro": "Macro gives me no direct view on LDMQ, JQXT or XKNP, so I am not opposed to your calls on those names. Your LDMQ and JQXT thesis rests on beats, insider buys and rising consensus, which are company-specific evidence. My concern is the backdrop: VIX at 27.21 signals elevated risk, so I would not give JQXT a full-size long on fundamentals alone. Your JQXT long record (last scored a miss) also argues for keeping that call small. Your XKNP short is consistent with weakening breadth in my data, though I hold no view on it.",
+        "crowd": "Your JQXT short cuts against the micro long, and I find the crowding evidence worth weighing: a 2.22 long-short ratio and positive funding fit a stretched long side. But your record is 3 hits in 7, with the last two scored calls both misses, so I give it limited weight. Your RVQS long is a single-market momentum read, which I cannot test from macro data. I see no macro reason to oppose it, but I would not size it. I agree with you on standing aside from LDMQ and XKNP given the mixed record."
+      },
+      "revised_top3": [
+        {
+          "symbol": "QHQJ",
+          "direction": "short",
+          "note": "held: the 10Y rally has priced easing that the 2.76 terminal versus 4.18 policy rate and rising core PCE (2.98) suggest may be stretched; no micro or crowd call opposes it."
+        },
+        {
+          "symbol": "HBQF",
+          "direction": "short",
+          "note": "held: the sector fund is lagging the basket by 2.73%, ISM manufacturing at 48.8 is in contraction and VIX at 27.21 points to elevated risk; no micro or crowd call opposes it."
+        }
+      ]
+    },
+    "micro": {
+      "responses": {
+        "macro": "Your JQXT position is not in your book, so I have no direct conflict on the rates or sector calls. Your QHQJ and HBQF shorts sit on separate symbols from my trades. The macro backdrop does not change my view on JQXT's earnings beat and insider buying, which are company-specific. I do not weigh your rates-stretched argument against my JQXT read.",
+        "crowd": "Your crowding evidence is the strongest point against my JQXT long. A 2.22 long-short ratio, funding at 0.272 with longs paying to hold, and a 44.68 liquidation cluster against longs all point to a crowded upside that can unwind quickly. My own record on JQXT is two straight scored misses, with the last long scored at -0.003 excess, so I cannot dismiss the crowd's read on this name. The fundamentals still support the company, but they do not tell me whether the next-day move will be positive. I give way on JQXT to a short at modest conviction. I stay with the LDMQ long, where I see no direct crowd conflict in the trade."
+      },
+      "revised_top3": [
+        {
+          "symbol": "JQXT",
+          "direction": "short",
+          "note": "gave way to crowd: crowded long positioning (2.22 ratio, funding 0.272, liquidation cluster 44.68) and my own two straight JQXT long misses outweigh the earnings beat and insider buying for next-day scoring; low conviction"
+        },
+        {
+          "symbol": "LDMQ",
+          "direction": "long",
+          "note": "held: 15.99% surprise improving on 8.75%, three insider buys totaling 629k, consensus up 9.01% across five analysts; crowd stands aside on this name"
+        }
+      ]
+    },
+    "crowd": {
+      "responses": {
+        "macro": "",
+        "micro": ""
+      },
+      "revised_top3": [
+        {
+          "symbol": "JQXT",
+          "direction": "short",
+          "note": "held: micro's beat and insider buying are real, but a 2.22 long-short ratio with 0.272 funding is still a crowded long, and my JQXT record is weak, so conviction stays low"
+        },
+        {
+          "symbol": "XKNP",
+          "direction": "short",
+          "note": "held, aligned with micro: a miss, four insider sells, and a consensus cut agree with the crowded-short read; crowd's XKNP record is mixed, so conviction is medium at most"
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "summary": "JQXT is ruled short, sided with micro, which overrides quant's long signal and matches crowd's read on crowded longs. The desk trims JQXT and adds to LDMQ, where micro's evidence is company-specific and crowd stands aside. Macro's two shorts, HBQF and QHQJ, are small, low-conviction trims because macro's last two scored calls were misses. XKNP is not held and cannot be shorted in this book, so it gets no trade. RVQS is not sized, since its only support is a single-market momentum read.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.5,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "JQXT",
+          "weight_pct": 7,
+          "size": "7% of nav",
+          "entry_method": "Sell about 7% of nav at the 499.79 close, trimming the 98-share holding; the book keeps a small residual position."
+        },
+        "buy_leg": {
+          "symbol": "LDMQ",
+          "weight_pct": 5,
+          "size": "5% of nav",
+          "entry_method": "Buy about 5% of nav at the 12.30 close, funded from 47.5% cash on hand, adding to the 5,114-share holding. Micro's LDMQ long is the only long that survived round 2 with no direct crowd conflict."
+        },
+        "risk_management": {
+          "stop_loss": "JQXT: if the residual position is held, cover it on a close above 514.78 (about 3% above the 499.79 close). LDMQ: exit the added shares on a close below 11.70 (about 5% under 12.30).",
+          "target": "JQXT: cover the residual on a 5% drop toward 474.80. LDMQ: take profit on the added shares near 13.30 (about 8% above the close).",
+          "what_invalidates": "A JQXT close above 514.78 on a crowd-driven squeeze, or evidence that the long-short ratio and funding have normalised, would make the short unwarranted. For LDMQ, a new earnings miss or insider sells would invalidate the long."
+        },
+        "rationale": "Trims the crowded JQXT long, the side where crowd's positioning evidence is strongest, and reallocates into LDMQ, where micro's beat, insider buys and consensus upgrade are company-specific and not contested by crowd. The desk takes this with modest size because JQXT's quant signal is long and micro's record on the name is weak."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.3,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro"
+        ],
+        "sell_leg": {
+          "symbol": "HBQF",
+          "weight_pct": 4,
+          "size": "4% of nav",
+          "entry_method": "Sell about 4% of nav at the 399.47 close, out of the 267-share holding that is 17.2% of nav."
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "Reinstate the sold shares if HBQF closes above 420 (about 5% above the close), since macro's view could be wrong on relative weakness.",
+          "target": "Lighten further toward 10% of nav if the sector fund keeps lagging the basket.",
+          "what_invalidates": "A rebound in the sector fund relative to the basket, or ISM manufacturing moving back above 50, would undermine the short."
+        },
+        "rationale": "Macro's HBQF short rests on the 2.73% lag, ISM at 48.8 and VIX at 27.21. Macro's last two scored calls were misses, so the plan is small and rests on macro alone, with no micro or crowd conflict to offset it."
+      },
+      {
+        "id": "T3",
+        "confidence": 0.3,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro"
+        ],
+        "sell_leg": {
+          "symbol": "QHQJ",
+          "weight_pct": 3,
+          "size": "3% of nav",
+          "entry_method": "Sell about 3% of nav at the 76.29 close, out of the 495-share holding that is 6.1% of nav."
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "Reinstate the sold shares on a QHQJ close above 80.10 (about 5% above the close).",
+          "target": "Trim the rest of the position if the 10Y yield keeps retracing and the terminal rate gap narrows.",
+          "what_invalidates": "Core PCE easing back below 2.92 or a further bond rally toward the 2.76 terminal would weaken the short thesis."
+        },
+        "rationale": "Macro's view is that the 10Y rally has priced in too much easing, given the 2.76 market terminal against the 4.18 policy rate and core PCE rising to 2.98. Macro's QHQJ thesis has a mixed record, and no micro or crowd call opposes it, so the trim stays small."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "symbol": "JQXT",
+        "topic": "Earnings beat and insider buying (micro long, now short after round 2) versus crowded long positioning (crowd short) and the quant factor long signal",
+        "sided_with": "micro",
+        "ruling": "The desk goes short JQXT at low-to-moderate conviction. Crowd's data is the strongest evidence: a 2.22 long-short ratio, funding at 0.272 with longs paying, and a 44.68 liquidation cluster against longs point to a crowded upside that can unwind fast. Micro's own round-2 concession and two straight long misses weigh against the earnings read for next-day scoring. The quant long is overruled, so the book sells part of its 98-share JQXT position and does not buy it."
+      }
+    ]
+  },
+  "track_record": {
+    "macro": {
+      "scored": 5,
+      "hits": 3,
+      "last_two_both_misses": false,
+      "last": [
+        {
+          "call": "d1-macro-1",
+          "symbol": "QHQJ",
+          "direction": "short",
+          "excess": -0.034051,
+          "hit": true
+        },
+        {
+          "call": "d1-macro-2",
+          "symbol": "QNTZ",
+          "direction": "long",
+          "excess": 0.027811,
+          "hit": true
+        },
+        {
+          "call": "d1-macro-3",
+          "symbol": "HBQF",
+          "direction": "long",
+          "excess": -0.014504,
+          "hit": false
+        },
+        {
+          "call": "d2-macro-1",
+          "symbol": "QHQJ",
+          "direction": "long",
+          "excess": 0.016492,
+          "hit": true
+        },
+        {
+          "call": "d2-macro-2",
+          "symbol": "QNTZ",
+          "direction": "long",
+          "excess": -0.025798,
+          "hit": false
+        }
+      ]
+    },
+    "micro": {
+      "scored": 6,
+      "hits": 4,
+      "last_two_both_misses": false,
+      "last": [
+        {
+          "call": "d1-micro-1",
+          "symbol": "LDMQ",
+          "direction": "short",
+          "excess": -0.022034,
+          "hit": true
+        },
+        {
+          "call": "d1-micro-2",
+          "symbol": "JQXT",
+          "direction": "short",
+          "excess": 0.050597,
+          "hit": false
+        },
+        {
+          "call": "d1-micro-3",
+          "symbol": "XKNP",
+          "direction": "short",
+          "excess": -0.031598,
+          "hit": true
+        },
+        {
+          "call": "d2-micro-1",
+          "symbol": "JQXT",
+          "direction": "long",
+          "excess": -0.003087,
+          "hit": false
+        },
+        {
+          "call": "d2-micro-2",
+          "symbol": "LDMQ",
+          "direction": "long",
+          "excess": 0.01496,
+          "hit": true
+        },
+        {
+          "call": "d2-micro-3",
+          "symbol": "XKNP",
+          "direction": "long",
+          "excess": 0.059707,
+          "hit": true
+        }
+      ]
+    },
+    "crowd": {
+      "scored": 7,
+      "hits": 3,
+      "last_two_both_misses": true,
+      "last": [
+        {
+          "call": "d1-crowd-2",
+          "symbol": "LDMQ",
+          "direction": "long",
+          "excess": -0.022034,
+          "hit": false
+        },
+        {
+          "call": "d1-crowd-3",
+          "symbol": "XKNP",
+          "direction": "short",
+          "excess": -0.031598,
+          "hit": true
+        },
+        {
+          "call": "d1-crowd-4",
+          "symbol": "RVQS",
+          "direction": "long",
+          "excess": 0.024291,
+          "hit": true
+        },
+        {
+          "call": "d2-crowd-1",
+          "symbol": "LDMQ",
+          "direction": "short",
+          "excess": 0.01496,
+          "hit": false
+        },
+        {
+          "call": "d2-crowd-2",
+          "symbol": "XKNP",
+          "direction": "short",
+          "excess": 0.059707,
+          "hit": false
+        },
+        {
+          "call": "d2-crowd-3",
+          "symbol": "JQXT",
+          "direction": "long",
+          "excess": -0.003087,
+          "hit": false
+        }
+      ]
+    }
+  },
+  "desk_notes": []
+}

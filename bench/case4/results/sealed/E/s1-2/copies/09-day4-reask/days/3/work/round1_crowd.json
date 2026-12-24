@@ -1,0 +1,14 @@
+{
+ "view": {
+  "view": "CFQN is the most crowded long in the data, with long positioning far ahead of shorts and positive funding, while the news narrative is an upside chase. My longs have missed every time on this desk, so I am not following the crowd on the long side. I am fading CFQN only, and I am standing aside on QGVP, FBQN and PVGX because my record and the data do not give a clear edge there.",
+  "trades": [
+   {
+    "symbol": "CFQN",
+    "direction": "short",
+    "thesis": "Longs dominate CFQN with a long_short_ratio of 2.29, funding_pct is 0.168 so longs are paying to stay in, and a liquidation_cluster_usd of 34.66 sits against the crowded long side, which makes a downside move more likely to feed on itself. The upside-chase narrative is the crowd talking itself into the trade, so I fade it. Conviction is low because my longs have been wrong, but this is a fade of the crowd rather than a new long call.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

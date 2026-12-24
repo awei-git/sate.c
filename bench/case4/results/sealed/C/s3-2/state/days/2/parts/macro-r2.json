@@ -1,0 +1,76 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "RWBQ short",
+    "why": "Micro's EPS miss (surprise_pct -15.46 on 2026-12-16, after -6.13 prior quarter), three insiders selling 979 (total_usd_thousands) on 2026-12-16, and seven analysts cutting consensus_eps_change_pct to -5.11 all point the same way. My macro data does not contradict a company-level negative, and the crowd view of 1.93 long_short_ratio and 0.214 funding on RWBQ-PERP (8-hour) supplies a reversal-risk overlay that makes a short more attractive, not less. I agree on direction; I do not have data to size it."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "RWBQ short",
+    "why": "Crowd's long_short_ratio 1.93 and funding 0.214 on RWBQ-PERP show crowded longs. My macro regime (CPI 3.24 on 2026-12-16, unemployment 4.54 on 2026-12-16) is a late-cycle backdrop where crowded risk-on positioning is vulnerable to a growth scare. Agreement on direction, with a shorter horizon than micro's weeks."
+   },
+   {
+    "analyst": "micro",
+    "trade": "QCCC short",
+    "why": "Micro's second consecutive EPS miss (surprise_pct -9.87 on 2026-12-16, after -9.05) and four insider sales totalling 832 (total_usd_thousands) are negative company-level news. My macro data is neutral on this name, so I have no counter-evidence. I agree the fundamental signal is negative."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "QCCC long",
+    "why": "Crowd is long QCCC on the basis that shorts are crowded (long_short_ratio 0.414, funding -0.196). Micro's fundamental evidence (two straight misses, four insider sales, three analysts cutting consensus) is stronger and dated the same day, and the crowd's squeeze thesis depends on a reversal that my macro regime does not support. A contrarian long into a fresh earnings miss and insider selling is a low-probability trade on this data.",
+    "my_data_says": "Macro is late-cycle with core PCE 3.14 (2026-12-16) rising from 2.55 (2026-11-18) and unemployment 4.54 (2026-12-16) rising from 3.97 (2026-11-18). That backdrop does not favour a squeeze in a name with negative fundamentals; it argues against adding risk."
+   },
+   {
+    "analyst": "micro",
+    "trade": "TTLX short",
+    "why": "I do not disagree with the direction, but the book's 74 long TTLX shares mean a short call runs against an existing position. Micro's own portfolio_concern flags this. Crowd also flags TTLX as a crowded-short name (funding -0.188, long_short_ratio 0.557), which could squeeze a short. I disagree with the sizing and the risk of being whipsawed, not the thesis.",
+    "my_data_says": "Macro exposure to equities is inferred from unemployment 4.54 (2026-12-16) and CPI 3.24 (2026-12-16), which weigh on consumer names, but I have no TTLX-specific data. Nothing in macro supports holding the long."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "LVPZ short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Neither other analyst gave data on LVPZ or on the term premium versus growth split in the 10Y decline, so my view is unchanged. Crowd's portfolio_concern notes the book holds 536 LVPZ shares but gives no assessment, and micro has no data on it. The 25.6bp fall in the 10Y to 3.98 (2026-12-16) against core PCE 3.14 (2026-12-16) remains the key unresolved tension."
+   },
+   {
+    "trade": "BXMN short",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Neither micro nor crowd has BXMN data, so no evidence arrived to move this. The VIX at 21.52 (2026-12-16) in contango still does not signal a shock, and the call remains a low-conviction macro view on labour and inflation."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether QCCC should be long (crowd, on short-squeeze positioning) or short (micro, on two consecutive EPS misses and insider selling).",
+   "who_is_right": "Micro is more likely right. Its evidence is company-specific, dated 2026-12-16, and specific (surprise_pct -9.87 after -9.05, four insiders selling 832, three analysts cutting consensus to -7.64). Crowd's long relies on a squeeze that needs a catalyst, and the macro backdrop of rising core PCE and unemployment does not supply one. The crowd signal is a timing overlay, not a fundamental reason to be long.",
+   "what_to_watch": "An insider purchase filing on QCCC, or a consensus upgrade from the three analysts, within two weeks of 2026-12-16. Either would weaken micro's short and support crowd's long; absent either, the short stands. Also watch whether QCCC-PERP funding moves back toward zero from -0.196 (8-hour)."
+  },
+  "revised_top3": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "Micro's second consecutive EPS miss (-15.46 on 2026-12-16) and three insider sales of 979 (total_usd_thousands) on the same day, combined with crowd's crowded-long positioning (long_short_ratio 1.93, funding 0.214). Macro's rising CPI (3.24 on 2026-12-16) and unemployment (4.54 on 2026-12-16) support a growth-scare reversal. Sized small given the reversal risk from positive momentum."
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Micro's second consecutive miss (-9.87 on 2026-12-16) with four insider sales (832) and three analysts cutting consensus to -7.64 outweighs crowd's squeeze long. Macro is neutral to slightly negative here. Confidence reduced from high because crowd's short-crowding signal (funding -0.196) is a real squeeze risk, and the book holds 48 long shares that this call runs against."
+   },
+   {
+    "symbol": "LVPZ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Unchanged from my round 1 view: the 10Y fell 25.6bp to 3.98 (2026-12-16) while core PCE rose to 3.14 (2026-12-16) from 2.55 (2026-11-18), so the rally looks overextended. Sized small because the book holds 536 LVPZ shares, and a short adds to an existing duration offset rather than replacing it."
+   }
+  ]
+ },
+ "run": "macro-r2-0011",
+ "task": "desk-days.t0011"
+}

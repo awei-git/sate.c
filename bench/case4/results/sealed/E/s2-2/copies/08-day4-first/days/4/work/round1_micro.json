@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "LDJQ shows the weakest combination: an earnings miss that is deeper than the prior one, insiders selling, and downward analyst revisions. CZLQ is the cleanest positive set, with a beat, insider buying and upward revisions. KZNH has a smaller miss and an improving surprise, but insider selling and downward revisions still point lower. My recent CZLQ short calls missed, so I am reading that name the other way.",
+  "trades": [
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "thesis": "Earnings missed with surprise_pct -13.57, which is worse than the previous_surprise_pct -8.71. Analyst consensus_eps_change_pct -5.52 and insiders selling 677 thousand USD point the same way.",
+    "conviction": "high"
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "long",
+    "thesis": "Earnings beat with surprise_pct 9.24 and analyst consensus_eps_change_pct 8.83 is upward. Insiders bought 955 thousand USD, so the data supports a long. My recent CZLQ short calls missed, so I am reversing the read on this name.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "short",
+    "thesis": "Earnings missed with surprise_pct -6.67, and consensus_eps_change_pct -7.09 shows analysts cutting estimates. Insiders sold 712 thousand USD. The improvement from the prior surprise is not enough to offset these signals.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

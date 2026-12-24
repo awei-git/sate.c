@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "Yields fell sharply, with the 10Y down 28.3bp over five days, and HY OAS tightened 20.7bp, which points to a rally. But core PCE rose to 2.98 from 2.92, and the market terminal of 2.76 sits well below the 4.18 policy rate, with dots minus futures at 31.7bp, so the easing priced in may be stretched. The equity sector fund has lagged, down 2.73% against its benchmark, while ISM manufacturing at 48.8 is still in contraction. I stand aside on QNTZ, which has a mixed record in this data.",
+  "trades": [
+   {
+    "symbol": "QHQJ",
+    "direction": "short",
+    "thesis": "The 10Y yield fell 28.3bp over five days and the fund is up 3.25% against its benchmark after that rally, but the market terminal of 2.76 sits well below the policy rate of 4.18, with dots minus futures at 31.7bp, so the easing priced in looks stretched. Core PCE rose to 2.98 from 2.92, which argues against further duration gains.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "HBQF",
+    "direction": "short",
+    "thesis": "The sector fund is down 2.73% against the broad equity basket over five days, and ISM manufacturing at 48.8 remains below 50. VIX at 27.21 signals elevated risk, so relative weakness may persist.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

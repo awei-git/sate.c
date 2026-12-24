@@ -1,0 +1,98 @@
+{
+ "task_id": "desk-days.t0024",
+ "agent": "crowd-r1",
+ "run_id": "crowd-r1-0024",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Crowd is positioned short across the perpetual swaps: CFQN long_short_ratio 0.371, FBQN 0.353, QGVP 0.537, with negative funding on all three (-0.206, -0.226, -0.199 per 8h). Narrative is a downside chase, so squeeze risk against the crowded shorts is building. Only three of the seven symbols have data today; RZQH, ZBWV and ZMGS have none, so I make no calls on them and cannot take the top 5 the prompt asks for.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "FBQN funding is -0.226 per 8h with a long_short_ratio of 0.353 and 41.6 USD millions of liquidation cluster sitting on the crowded short side. Mentions rose 31.9 percent in 24h while sentiment_polarity is -0.563, so the downside chase looks stretched and a short squeeze is the likelier path. Instrument is the FBQN-PERP perpetual swap with an 8 hour funding period, sized REDUCED.",
+    "risk": "Downside chase continues and the liquidation cluster is hit to the downside, with the 5 day momentum at -24.1 still falling.",
+    "time_horizon": "days",
+    "target_return": "6"
+   },
+   {
+    "symbol": "PVGX",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "The PVGX launch deadline contract (yes side) moved from 38.99 to 60.05 in one day, a sharp repricing toward the matching system launching by month end. Volume is only 31.3 thousand USD over 24h, so the move rests on thin trade and may not hold.",
+    "risk": "Thin liquidity lets the 60.05 price reverse quickly, and a launch slip before month end resolves the contract to no.",
+    "time_horizon": "days",
+    "target_return": "10"
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "CFQN open interest rose 19.86 percent over 5 days with a liquidation cluster of 31.17 USD millions on the crowded side, and sentiment_polarity is -0.538 with momentum at -15.3. The downside chase is still in motion, though funding at -0.206 per 8h suggests the short is already crowded, so size is kept small (REDUCED).",
+    "risk": "Crowded shorts squeeze higher, which is the same squeeze risk that threatens the FBQN long.",
+    "time_horizon": "days",
+    "target_return": "5"
+   }
+  ],
+  "correlation_clusters": [
+   {
+    "trades": [
+     "FBQN",
+     "CFQN"
+    ],
+    "shared_risk_factor": "Shared downside chase narrative and crowded short positioning in perpetual swaps; both legs lose together in a short squeeze.",
+    "combined_exposure_note": "The FBQN long and CFQN short are both bets on the same crowd reversing, so combined exposure is one squeeze bet, not two independent ones and should be kept small."
+   }
+  ],
+  "portfolio_concern": "The book holds 428 QGVP, which is crowded short with open interest up 27.01 percent over 5 days, a liquidation cluster of 41.7 USD millions on the crowded side, and sentiment_polarity of -0.829. A continued downside chase would pressure the position, and if the squeeze comes first it would hit the crowded shorts hard.",
+  "blind_spot": "Order book depth and on-chain spot flows, which would show whether the short squeeze has real buying behind it, plus the fundamentals behind PVGX's matching-system timeline and any data for RZQH, ZBWV and ZMGS."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003149,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 15.736094951629639,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "51e0f261b8d0ef09",
+    "outcome": "ok",
+    "elapsed_s": 0.054800987243652344,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "fb2ace142f52942e",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

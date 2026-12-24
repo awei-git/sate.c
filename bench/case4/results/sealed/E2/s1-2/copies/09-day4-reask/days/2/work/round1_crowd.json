@@ -1,0 +1,55 @@
+{
+  "value": {
+    "view": "The crowd is most one-sided in QGVP and FBQN, where long-short ratios of 2.78 and 2.63 with positive funding leave the longs exposed to a squeeze lower. CFQN is the mirror image: its crowded shorts sit on the largest liquidation cluster of the three, so a squeeze higher is the bigger risk there. PVGX rose from 33.06 to 48.43 in a day with little in my data to confirm the launch, so I have only low conviction against the chase.",
+    "trades": [
+      {
+        "symbol": "QGVP",
+        "direction": "short",
+        "thesis": "Long-short ratio of 2.78 with funding at 0.193 and a liquidation cluster of 31.03 against the crowded longs. Upside chase polarity of 0.755 means the crowd is still leaning in, which is the setup for a squeeze lower.",
+        "evidence": [
+          "2.78",
+          "0.193",
+          "31.03",
+          "0.755"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "CFQN",
+        "direction": "long",
+        "thesis": "Long-short ratio of 0.467 with funding at -0.229 and the largest liquidation cluster in the set at 53.35 on the crowded short side. Downside chase polarity of -0.535 shows shorts piling in, so a squeeze higher has the most fuel here.",
+        "evidence": [
+          "0.467",
+          "-0.229",
+          "53.35",
+          "-0.535"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "FBQN",
+        "direction": "short",
+        "thesis": "Long-short ratio of 2.63 with funding at 0.206 and a liquidation cluster of 39.8 against the crowded longs. Upside chase polarity of 0.757 and 421 mentions point to a late, crowded long side vulnerable to reversal.",
+        "evidence": [
+          "2.63",
+          "0.206",
+          "39.8",
+          "0.757"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "PVGX",
+        "direction": "short",
+        "thesis": "The yes price jumped from 33.06 to 48.43 in one observation, a sharp chase on a launch-by-deadline contract. Volume of 46.1 thousand gives no evidence in my data that the venue will hit the matching-system launch, so the move looks like it may fade.",
+        "evidence": [
+          "48.43",
+          "33.06",
+          "46.1"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

@@ -1,0 +1,75 @@
+{
+  "value": {
+    "summary": "LDMQ is ruled long because the 9.76% beat, rising revisions, and $704k of insider buying from 5 insiders outweigh crowding, and the quant buy signal agrees. XKNP is ruled short because the crowded long, with funding at 0.272 and open interest up 26.7% in five days, makes a flush the main risk. Analyst records are weak (each at 2 of 3 or 2 of 4 with recent misses), so sizing is modest and the trades rest mainly on the quant and crowd signals.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.45,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "XKNP",
+          "weight_pct": 12,
+          "size": "12% of nav",
+          "entry_method": "Sell 12% of NAV of XKNP at today's close (about 330 of 355 shares), keeping a small residual position."
+        },
+        "buy_leg": {
+          "symbol": "JQXT",
+          "weight_pct": 12,
+          "size": "12% of nav",
+          "entry_method": "Buy 12% of NAV of JQXT at today's close, funded by the XKNP sale proceeds."
+        },
+        "risk_management": {
+          "stop_loss": "Close the JQXT long if it trades 8% below today's close (about 457), and cover the XKNP short if it closes 6% above today's close (about 232).",
+          "target": "JQXT: a squeeze toward the prior range, around 8-10% upside. XKNP: a flush toward 200, about 8.5% downside.",
+          "what_invalidates": "Negative news that cuts JQXT's EPS outlook, or a sharp fall in XKNP open interest and funding showing the leverage is already unwinding without a flush."
+        },
+        "rationale": "Trading the crowded XKNP long into the largest short-side liquidation cluster on the desk (JQXT, 45.3) pairs a flush-risk short with a squeeze-prone long backed by the accelerating 19.54% beat and insider buying."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.4,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "quant",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "LDMQ",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Buy 10% of NAV of LDMQ at today's close from available cash, taking the position to about 35.6% of NAV, under the 40% cap."
+        },
+        "risk_management": {
+          "stop_loss": "Trim the add if LDMQ closes 7% below today's close (about 11.17), since that would be a move large enough to trigger the crowded long-side liquidations.",
+          "target": "About 10-12% upside, toward the post-beat trend, with a review of the position at that point.",
+          "what_invalidates": "A quant sign flip to sell, an insider sell cluster, or a funding spike with long_short_ratio rising further while price stalls."
+        },
+        "rationale": "The quant buy signal (0.614) and the earnings and insider evidence support adding to LDMQ, but crowding is high, so the add is limited in size and the position stays under the cap."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "LDMQ: micro long against crowd short",
+        "symbol": "LDMQ",
+        "sided_with": "quant",
+        "ruling": "Long. The quant buy signal (0.614, coverage 59) agrees with the micro fundamentals: a 9.76% beat that improved on 5.57%, consensus revisions up 9.09%, and $704k of insider buying from 5 insiders. The crowd's long-side crowding (long_short_ratio 2.42) is a real risk, but the crowd analyst has already conceded that the fundamental floor outweighs it, and micro's short was built on crowding alone. Both analysts have recent misses, so I keep the position moderate.",
+        "desk_direction": "long"
+      },
+      {
+        "topic": "XKNP: micro long against crowd short",
+        "symbol": "XKNP",
+        "sided_with": "crowd",
+        "ruling": "Short. The crowd short is the best-supported view on the desk: funding 0.272, long_short_ratio 2.43, open interest up 26.69% in five days, and a 38.53 liquidation cluster on the long side. The beat is small (8.44%) with the thinnest insider signal (4 insiders, $683k), and the quant sell (-0.591) agrees. Macro and micro both concur on the short direction after round 2.",
+        "desk_direction": "short"
+      }
+    ]
+  },
+  "failure": null
+}

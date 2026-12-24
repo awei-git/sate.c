@@ -1,0 +1,30 @@
+{
+ "artifact": {
+  "regime_view": "Late-cycle, leaning toward soft landing (confidence 0.55). ISM Manufacturing rose to 52.48 from 50.51 and ISM Services to 54.98 from 51.47 (both released 2026-12-17), so activity is still expanding. Inflation is easing: core PCE fell to 2.97 from 3.33 (released 2026-12-17). Unemployment rose to 4.62 from 4.46, which argues against a pure expansion. The market prices a terminal rate of 3.43 against an FFR of 4.01 (2026-12-17), a gap of 58bp, and the 2Y yield at 3.42 is 28.5bp lower over 5 days (2026-12-17).",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "QHQJ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "The 10Y yield at 4.37 (observed 2026-12-17) fell 19.6bp over 5 days while core PCE eased to 2.97 from 3.33 (released 2026-12-17). The market terminal of 3.43 against an FFR of 4.01 (2026-12-17) leaves room for further repricing toward cuts. QHQJ beat its government bond basket by 2.73% over 5 days (2026-12-17), so the duration move is already showing in the fund.",
+    "risk": "A growth re-acceleration could reverse the rally. If ISM Manufacturing keeps rising above 52.48 and NFP stays above 174 thousand in the next release, the 10Y could move back above 4.37 and erase the gain.",
+    "time_horizon": "weeks",
+    "target_return": "2"
+   },
+   {
+    "symbol": "QNTZ",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "HY OAS at 327.8bp fell 52.8bp over 5 days (observed 2026-12-17), and IG OAS sits at 103.5bp, so carry is still attractive. The IG-HY differential of 224.3bp is not yet at a level that signals stress. QNTZ beat its corporate bond basket by 2.34% over 5 days (2026-12-17), a positive on the fund itself.",
+    "risk": "Credit spreads have already tightened sharply, and unemployment rising to 4.62 from 4.46 (released 2026-12-17) is a late-cycle warning. A move of HY OAS back above 350bp would hurt this position, and it would signal the tightening has run its course.",
+    "time_horizon": "weeks",
+    "target_return": "1"
+   }
+  ],
+  "portfolio_concern": "The book is already exposed to credit risk through QNTZ (161 units) and to equity risk through HBQF (267 units). Both depend on spreads staying tight after the 52.8bp HY OAS drop observed 2026-12-17. HBQF long lost on the last scored call, so that exposure should not grow until the cause is clear. Keep combined duration and credit sizing at or below 15%, given the correlated risk factors.",
+  "blind_spot": "I cannot see whether the rise in unemployment to 4.62 reflects a real slowdown or a labour-supply effect, nor how equity earnings are holding up against 52.48 ISM Manufacturing. Equity and sentiment analysts should tell us whether sector funds such as HBQF are being bought on growth or defensively."
+ },
+ "run": "macro-r1-0008",
+ "task": "desk-days.t0008"
+}

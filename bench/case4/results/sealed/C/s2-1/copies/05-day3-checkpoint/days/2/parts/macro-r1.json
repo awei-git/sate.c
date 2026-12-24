@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Recovery. ISM Manufacturing rose to 50.93 on 2026-12-16 from 48.78 on 2026-11-18, ISM Services to 52.57 from 50.42, and unemployment fell to 3.89 from 4.71 (2026-12-16). CPI cooled to 2.64 from 3.42 (2026-12-16), but core PCE firmed to 2.87 from 2.74. The curve is flat, with 2Y at 3.95 above 10Y at 3.92 on 2026-12-16, and front-end yields rose sharply over five days. Credit is tight: IG OAS 106.0 and HY OAS 419.9 on 2026-12-16, with HY down 31.9 bp over five days. VIX is 16.41 in contango on 2026-12-16.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "XMDW",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "The 30Y yield sits at 4.29 on 2026-12-16 after a sharp five-day rise, and ISM Manufacturing at 50.93 (2026-12-16) signals firming growth that pressures duration. The dots sit 28.8 bp above futures on 2026-12-16, so the market may be too dovish. Note that the book already holds 47 XMDW shares, so this call is a view to reduce or hedge that exposure.",
+    "risk": "A soft data print or a risk-off shock could drive a sharp Treasury rally and reverse the yield move.",
+    "time_horizon": "weeks",
+    "target_return": "2"
+   },
+   {
+    "symbol": "DGQJ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "The credit fund DGQJ outperformed its corporate bond basket by 3.43 percent over five days to 2026-12-16, as HY OAS fell to 419.9 bp that day. Core PCE at 2.87 (2026-12-16) argues against a rate-cut-driven rally, but the unemployment drop to 3.89 (2026-12-16) supports spread compression in a recovery regime.",
+    "risk": "IG OAS at 106.0 on 2026-12-16 is already near the tight end, so a reversal in HY spreads would hit the fund quickly.",
+    "time_horizon": "weeks",
+    "target_return": "2"
+   },
+   {
+    "symbol": "WFSX",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "The sector fund WFSX beat its broad equity basket by 3.28 percent over five days to 2026-12-16. ISM Services at 52.57 (2026-12-16) and non-farm payrolls of 144 thousand (2026-12-16) support the growth backdrop. The prior short call on WFSX missed, so this is a smaller, lower-conviction long rather than a repeat of that view.",
+    "risk": "Rising front-end yields, with 2Y at 3.95 on 2026-12-16, could compress equity multiples and reverse the recent relative strength.",
+    "time_horizon": "weeks",
+    "target_return": "2"
+   }
+  ],
+  "portfolio_concern": "The book is long XMDW duration (47 shares) and holds credit and sector longs. Rising front-end yields, with 2Y at 3.95 on 2026-12-16, hurt the duration position, while IG OAS at 106.0 on 2026-12-16 limits further upside in the credit exposure.",
+  "blind_spot": "I cannot see equity earnings revisions or positioning, which would show whether the WFSX rally is fundamental or flow-driven. I also cannot tell whether the 2Y rise reflects inflation pricing or a Fed repricing, and I need the breakdown of breakeven inflation and real yields to separate them."
+ },
+ "run": "macro-r1-0008",
+ "task": "desk-days.t0008"
+}

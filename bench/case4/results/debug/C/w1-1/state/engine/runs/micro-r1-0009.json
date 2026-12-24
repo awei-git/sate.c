@@ -1,0 +1,88 @@
+{
+ "task_id": "desk-days.t0009",
+ "agent": "micro-r1",
+ "run_id": "micro-r1-0009",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Earnings beats and insider buying point up across all three names. My view covers only company-level data, so these calls are stock-specific, not a read on the market.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "EPS beat of 9.76% (actual 1.901 vs estimate 1.732), a second straight beat after 5.57%. Five insiders bought 704 thousand in total, and seven analysts lifted consensus EPS by 9.09%, a strong and current signal. The track record shows a short on a beat missed or hit depending on the name, so this call rests on the confirmed insider buying rather than the beat alone.",
+    "risk": "Guidance in the next report that reverses the 9.76% beat, or any sale by the five buyers filed within 30 days.",
+    "time_horizon": "weeks",
+    "target_return": "5"
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "EPS beat of 19.54% (actual 1.401 vs estimate 1.172), the largest surprise on the desk, after 9.08. Five insiders bought 675 thousand, and six analysts raised consensus by 4.43%. My prior short on JQXT missed, so I size this long below the LDMQ call.",
+    "risk": "Beat quality: if the 19.54% surprise came from one-time items that reverse in the next report, or any insider sale is filed within 30 days.",
+    "time_horizon": "weeks",
+    "target_return": "4"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "EPS beat of 8.44% (actual 2.273 vs estimate 2.096), after 5.22. Four insiders bought 683 thousand, and five analysts raised consensus by 8.27%. My prior short on XKNP hit, but the current insider and revision data point the other way.",
+    "risk": "An EPS miss against estimate in the next report, or any insider sale filed within 30 days, would invalidate the buying thesis.",
+    "time_horizon": "weeks",
+    "target_return": "4"
+   }
+  ],
+  "portfolio_concern": "The book already holds 8553 LDMQ shares, and all three calls share one catalyst (earnings beat plus insider buying). A single adverse read on earnings quality would hit every position at once.",
+  "blind_spot": "Price, volume, and sector flows. I cannot tell whether these beats are already priced in, so the target returns are not a view on price level."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003168,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 17.08414888381958,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "4047cbd5f0e601d3",
+    "outcome": "ok",
+    "elapsed_s": 0.06782984733581543,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "9dc8f57f43390c65",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

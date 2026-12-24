@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "All three names show a beat, insider buying and upward analyst revisions, which reads bullish. My recent long calls have missed, though, so I am fading the crowded positive read on RWBQ and TTLX at low conviction and standing aside on QCCC.",
+  "trades": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "thesis": "Surprise_pct of 9.15 is a smaller beat than the previous_surprise_pct of 6.25 was an improvement from, and the consensus_eps_change_pct of 8.25 with insider buying of total_usd_thousands 897 is already a crowded bullish read. My long calls have been missing, so I am fading the consensus rather than chasing it.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "thesis": "The surprise_pct of 14.29 jumped from previous_surprise_pct 7.13 and the consensus_eps_change_pct of 6.09 has already moved up, so the good news looks priced in. Recent TTLX long calls have missed, and insider buying of total_usd_thousands 879 is not enough to outweigh that.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

@@ -1,0 +1,58 @@
+{
+  "value": {
+    "view": "The crowd is lopsided in three of the four names, and the shorts in QCCC and RWBQ look crowded enough to be squeezed higher, while the longs in TTLX look crowded enough to unwind. FZML is a thinly supported repricing with little in my data to back it, so I lean against the move at low conviction.",
+    "trades": [
+      {
+        "symbol": "QCCC",
+        "direction": "long",
+        "thesis": "Shorts look crowded: funding_pct is -0.129 and long_short_ratio is 0.454, while sentiment_polarity sits at -0.795 with mentions_change_24h_pct at 16.9. Open interest rose 17.87 over the period and liquidation_cluster_usd is 29.96 against the crowded side, so a squeeze upward is plausible. Few mentions of that cluster suggests the crowd has not priced the risk.",
+        "evidence": [
+          "funding_pct -0.129",
+          "long_short_ratio 0.454",
+          "sentiment_polarity -0.795",
+          "oi_change_5d_pct 17.87",
+          "liquidation_cluster_usd 29.96"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "RWBQ",
+        "direction": "long",
+        "thesis": "The downside chase is the most extreme on mentions: mentions_change_24h_pct is 27.9 and oi_change_5d_pct is 26.1, with funding_pct at -0.254. Liquidation_cluster_usd of 32.44 sits on the short side, so the crowd is leaning into a move that may reverse. The long_short_ratio of 0.561 is less extreme than QCCC, so conviction is lower.",
+        "evidence": [
+          "funding_pct -0.254",
+          "mentions_change_24h_pct 27.9",
+          "oi_change_5d_pct 26.1",
+          "liquidation_cluster_usd 32.44",
+          "long_short_ratio 0.561"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "TTLX",
+        "direction": "short",
+        "thesis": "Longs are the crowded side: long_short_ratio is 1.75 and funding_pct is 0.271, with sentiment_polarity at 0.718 and social momentum at 29.7. Open interest is up 27.71 and liquidation_cluster_usd is 38.78 on the long side, so a flush is more likely than a further squeeze higher.",
+        "evidence": [
+          "long_short_ratio 1.75",
+          "funding_pct 0.271",
+          "sentiment_polarity 0.718",
+          "momentum_5d_index_points 29.7",
+          "liquidation_cluster_usd 38.78"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "FZML",
+        "direction": "short",
+        "thesis": "The yes price jumped from 38.48 to 53.41 on only 58.1 in volume, which looks like a chase rather than conviction. My data has no evidence on the matching system itself, so I am fading the move on thin support and low conviction.",
+        "evidence": [
+          "yes_price_pct 53.41",
+          "yes_price_pct 38.48",
+          "volume_24h_usd_thousands 58.1"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

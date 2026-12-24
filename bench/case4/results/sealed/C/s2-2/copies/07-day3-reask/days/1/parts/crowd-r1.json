@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Crowded, leveraged positioning in the perpetual swaps: CZLQ is crowded long while LDJQ and KZNH are crowded short with negative funding, so both sides carry liquidation risk.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "CZLQ-PERP long_short_ratio is 1.89 with funding_pct 0.159 on an 8h period, and open_interest_usd_millions 89.3 rose oi_change_5d_pct 18.93, so longs are crowded. The upside chase narrative (sentiment_polarity 0.549) is running while liquidation_cluster_usd 22.27 sits on the crowded long side.",
+    "risk": "A continued upside chase could push the price through the liquidation cluster and squeeze shorts higher.",
+    "time_horizon": "days",
+    "target_return": "5"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "KZNH-PERP long_short_ratio is 0.567 with funding_pct -0.279 on an 8h period, so shorts are crowded and paying funding. Open interest rose oi_change_5d_pct 28.53 into a downside chase (sentiment_polarity -0.723), which leaves liquidation_cluster_usd 28.38 on the short side for a possible squeeze.",
+    "risk": "The downside chase may continue, and the short crowd may not be forced to cover.",
+    "time_horizon": "days",
+    "target_return": "4"
+   },
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "LDJQ-PERP long_short_ratio is 0.492 with funding_pct -0.192 on an 8h period, and open_interest_usd_millions 58.6 is up oi_change_5d_pct 25.19, so the short side is crowded. The information_gap notes few mentions of the liquidation_cluster_usd 33.07 against the crowded side, and momentum is negative at -18.4.",
+    "risk": "Momentum is strongly negative (social_sentiment momentum -18.4), so the downside chase could extend and the squeeze may not arrive.",
+    "time_horizon": "days",
+    "target_return": "4"
+   }
+  ],
+  "portfolio_concern": "The book holds LDJQ at 1364 shares and KZNH at 1179 shares, both on the crowded-short side with a negative-momentum narrative. They are correlated and share squeeze risk: if the downside chase reverses sharply, both positions gap against the book at once.",
+  "blind_spot": "I cannot see spot flows, order book depth, or the fundamentals behind the downside chase, so I cannot tell whether the short crowd is about to be forced out or simply right."
+ },
+ "run": "crowd-r1-0003",
+ "task": "desk-days.t0003"
+}

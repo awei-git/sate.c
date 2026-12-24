@@ -1,0 +1,73 @@
+{
+  "value": {
+    "summary": "JQXT is ruled long, with micro as the side taken, because the beat, rising estimates, and insider buying are corroborated by the quant buy signal and micro has the strongest record. XKNP is ruled short, sided with micro, since the deeper miss, insider selling, and cut estimates outweigh the crowded-short squeeze risk; no XKNP trade is placed because the 19-share position is too small to sell at a clean weight. Plans add 12% to JQXT and 1% to LDMQ, sized to the cash on hand.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd",
+          "quant"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "JQXT",
+          "weight_pct": 12,
+          "size": "12% of nav",
+          "entry_method": "Buy at today's close of 499.79 with available cash"
+        },
+        "risk_management": {
+          "stop_loss": "Close below 459.8 (about -8% from the 499.79 entry)",
+          "target": "575 (about +15%)",
+          "what_invalidates": "Consensus estimates turning negative, insider selling emerging, or a flush through the 44.68 liquidation cluster on the crowded long side"
+        },
+        "rationale": "The accelerating beat, upward estimate revisions, insider buying, and a positive quant factor score support a long even though the crowded-long positioning adds flush risk."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.55,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "LDMQ",
+          "weight_pct": 1,
+          "size": "1% of nav",
+          "entry_method": "Buy at today's close of 12.30 with the remaining cash"
+        },
+        "risk_management": {
+          "stop_loss": "Close below 11.32 (about -8% from 12.30)",
+          "target": "14.15 (about +15%)",
+          "what_invalidates": "Insider buying reversing to selling, estimate revisions falling back, or the surprise decaying toward the prior 8.75"
+        },
+        "rationale": "The surprise accelerated to 15.99 from 8.75, insiders bought 629k, and estimates rose 9.01%, while crowded shorts (long_short_ratio 0.497) add squeeze upside, though the position is already 36.1% of nav so the add is kept small."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "JQXT: micro long against crowd short",
+        "symbol": "JQXT",
+        "sided_with": "micro",
+        "ruling": "Long. Micro has the best record (4 of 6 hits) and its earnings case (surprise 10.07 vs 8.15, estimates up 6.12%, 796k insider buying) is corroborated by the quant buy score of 0.631. The crowd's flush-risk short is timing-only with a small 44.68 liquidation cluster, and crowd has been missing recently.",
+        "desk_direction": "long"
+      },
+      {
+        "topic": "XKNP: crowd long against micro short",
+        "symbol": "XKNP",
+        "sided_with": "micro",
+        "ruling": "Short. The miss deepened (-13.17 vs -8.08), four insiders sold 942k, and consensus estimates were cut 5.09%, which is firmer than the crowd's squeeze idea resting on the smallest cluster (26.07). Crowded shorts argue for limited conviction, not a reversal, and quant's hold is weak at 0.208.",
+        "desk_direction": "short"
+      }
+    ]
+  },
+  "failure": null
+}

@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "LDMQ and XKNP are both crowded long, with long-short ratios of 2.42 and 2.43, positive funding, and liquidation clusters sitting on the crowded side. JQXT is crowded short with a larger liquidation cluster, so a squeeze is the risk there. I fade the crowded longs and lean against the crowded short at low conviction, since my recent LDMQ long missed. RVQS has only a single price move and no positioning data, so I stand aside.",
+  "trades": [
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "thesis": "The long_short_ratio of 2.42 and funding_pct of 0.169 show crowded longs, and the liquidation_cluster_usd of 20.28 sits on that side, so a move down would trigger forced selling. I fade the upside chase narrative because my recent LDMQ long missed.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "thesis": "The long_short_ratio of 2.43 and funding_pct of 0.272 show a crowded long build-up, with open_interest_usd_millions at 58.1 after an oi_change_5d_pct of 26.69. The liquidation_cluster_usd of 38.53 on the crowded side makes a downside flush more likely than a continued chase.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "thesis": "The long_short_ratio of 0.352 and funding_pct of -0.136 show a crowded short, and the liquidation_cluster_usd of 45.3 sits on that side, so a squeeze would force shorts to cover. The downside chase narrative with sentiment_polarity of -0.731 is the crowd I am fading.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

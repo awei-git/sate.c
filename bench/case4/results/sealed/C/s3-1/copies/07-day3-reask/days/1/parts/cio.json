@@ -1,0 +1,185 @@
+{
+ "artifact": {
+  "regime_consensus": "Macro reads a late-cycle regime at medium conviction: ISM Manufacturing 51.69 and ISM Services 54.14 still expanding, CPI 3.55 against unemployment 4.55, and HY OAS 419.2 tightening 34.7bp over 5 days. Micro and crowd give no regime view. The task contains no HMM regime output, so the regime model is unconfirmed and I apply no regime-based limit. Quant factor signals: RWBQ sell at -0.584 (54 factors), TTLX hold at +0.151 (42 factors). No HHI is given, so the concentration rule cannot be checked.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Trim LVPZ to cut rate-sensitive exposure",
+    "confidence": 0.5,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "Macro's 2Y at 3.48 and 5Y at 3.94 price in rate cuts that CPI at 3.55 may not support. The desk cannot short, and the book holds 1071 LVPZ shares, so the macro short can only be expressed as a reduction. Micro agrees only on sizing down, not on direction. Trim 5 percent of nav now, which is 595 shares, and keep 476 shares to re-test the thesis on the next CPI and payroll prints.",
+    "sell_leg": {
+     "symbol": "LVPZ",
+     "action": "trim",
+     "weight_pct": 5,
+     "entry_method": "limit at $41.32"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument, so the rate exposure is reduced through the sell leg instead."
+    },
+    "risk_management": {
+     "stop_loss": "On the remaining 476 shares, exit if LVPZ closes below 38.00, about 8 percent under the 41.32 close, and re-evaluate on the next payroll print.",
+     "target": "Re-evaluate the remaining 476 shares in 3 weeks against the CPI and payroll prints; sell the rest if the 2Y yield stays above 3.48.",
+     "max_loss": "No loss on the trim itself. On the remaining 476 shares, a fall to 38.00 costs about 1,580, or 0.3 percent of nav.",
+     "what_invalidates": "A payroll print that pulls the 2Y yield below 3.20 from 3.48, meaning the market is pricing cuts faster, which is the opposite of this trade."
+    },
+    "risk": "Unemployment at 4.55 could force a fast repricing of cuts, which would rally LVPZ against the trim."
+   },
+   {
+    "id": "T2",
+    "title": "Buy QCCC on earnings beat and insider buying",
+    "confidence": 0.7,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "micro",
+     "crowd"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "Micro's 8.07 EPS beat (prior 6.16), four insiders buying 899 shares on 2026-12-15, and consensus up 5.35 across five analysts give a company-level long. Crowd now reads QCCC's negative funding of -0.129 and long/short ratio of 0.454 as a squeeze setup in the same direction. Macro has no company view, so the trade rests on micro and crowd. Buy 5 percent of nav using existing cash, and it is paid for by the cash that T1 frees up.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "QCCC",
+     "weight_pct": 5,
+     "entry_method": "limit at $456.06",
+     "entry_trigger": "immediate",
+     "rationale": "Micro's earnings and insider signals are the strongest company-level evidence in the set, and the crowded short gives squeeze support. QCCC has no factor signal, so the buy is driven by fundamentals and positioning, not by quant."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument."
+    },
+    "risk_management": {
+     "stop_loss": "Mental stop: exit if QCCC closes below 420.00, about 8 percent under the 456.06 close. Exit at once if a Form 4 insider sell is filed within 30 days.",
+     "target": "Take profit at 478.86, which is 5 percent above the close and matches the micro target. Re-evaluate at the next earnings report.",
+     "max_loss": "About 1,911, or 0.4 percent of nav, if the 420.00 stop hits on 53 shares.",
+     "what_invalidates": "An insider sell filed on QCCC within 30 days, consensus EPS falling below 0, or a guidance cut at the next report."
+    },
+    "risk": "Negative funding can keep paying shorts, and the expected squeeze may not come; a guidance cut would also reverse the beat."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "LVPZ",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Sell 595 shares, about 5 percent of nav, leaving 476 shares. The desk cannot short, so the macro short is expressed as a reduction."
+   },
+   {
+    "symbol": "QCCC",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T2",
+    "reasoning": "Buy 53 shares at 456.06, about 5 percent of nav, on micro's high-confidence beat and insider signal, with crowd support at medium."
+   },
+   {
+    "symbol": "TTLX",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Keep 122 shares at about 10 percent of nav. Do not add, because of crowded funding and concentration. Sell on any insider sell filing."
+   },
+   {
+    "symbol": "ZZPG",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Keep 110 shares at about 7.9 percent of nav. The only support is macro's HY OAS view, and no other analyst adds to it."
+   },
+   {
+    "symbol": "BXMN",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Not held. Macro's low-confidence short cannot be expressed without a holding, and the desk cannot short."
+   },
+   {
+    "symbol": "RWBQ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Not held. The quant sell at -0.584 and two analysts short point the same way, but with no shares held and no short capability there is no trade."
+   },
+   {
+    "symbol": "FZML",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Not held, and no analyst or quant view on it."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "QCCC direction: micro long on the earnings beat and insider buying versus crowd short on negative funding and crowded shorts",
+    "quant_says": "No factor signal on QCCC, so the models give no evidence either way.",
+    "bull_case": "An 8.07 EPS beat after a prior 6.16, 899 shares of insider buying on 2026-12-15, and consensus up 5.35 across five analysts. Negative funding of -0.129 and a long/short ratio of 0.454 make a squeeze likely.",
+    "bear_case": "Negative sentiment (polarity -0.795, momentum -23.9) and open interest up 17.87% show shorts building. The crowd's original call was a downside call.",
+    "sided_with": "micro",
+    "ruling": "I side with micro. Private insider buying and a beat outrank positioning data, and crowd itself moved to long in round 2, reading negative funding as a squeeze setup. I take the long, so no plan sells QCCC.",
+    "resolution_data": "Any Form 4 insider sell on QCCC within 30 days, the next EPS report, and QCCC funding turning positive."
+   },
+   {
+    "topic": "TTLX direction: micro long on the 13.5 EPS beat and insider buying versus crowd short on crowded longs in TTLX-PERP",
+    "quant_says": "Factor signal is hold, score +0.151 across 42 factors. It is neutral and does not break the tie either way.",
+    "bull_case": "A 13.5 EPS beat after a prior 7.73, three insiders buying 615 shares on 2026-12-15, and consensus up 4.34 across six analysts.",
+    "bear_case": "TTLX-PERP funding of 0.271, long/short ratio of 1.75, open interest up 27.71%, and a liquidation cluster at 38.78 show a crowded long build that can unwind within days.",
+    "sided_with": "micro",
+    "ruling": "I side with micro. The company evidence on the weeks horizon is firmer than crowding, which affects timing more than direction, and the quant hold is neutral. I take the long, so no plan sells TTLX. I hold at about 10 percent of nav and do not add.",
+    "resolution_data": "A Form 4 sell by any of the three buying insiders within 30 days, a miss at the next report, and TTLX-PERP funding and open interest over the next 8-hour periods."
+   }
+  ],
+  "risk_warnings": [
+   "Unemployment jumped to 4.55 from 3.64. A sharp repricing of cuts would rally duration against the LVPZ position and could widen HY spreads against ZZPG.",
+   "Crowded TTLX longs, with funding at 0.271 and long/short at 1.75, can liquidate within days. The 122-share position at about 10 percent of nav is exposed.",
+   "No HMM regime output and no HHI are in the task, so regime and concentration limits cannot be checked. The three held names make up about 27 percent of nav."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "LVPZ",
+    "watch_for": "The 2Y yield against 3.48 and the next CPI and payroll prints",
+    "if_triggered": "If the 2Y falls below 3.20, exit the remaining 476 shares."
+   },
+   {
+    "symbol": "TTLX",
+    "watch_for": "TTLX-PERP funding and open interest, and any Form 4 sell by the three buying insiders",
+    "if_triggered": "On an insider sell, exit the position. If funding stays above 0.2 while price rises, hold."
+   },
+   {
+    "symbol": "ZZPG",
+    "watch_for": "HY OAS against the 419.2 print",
+    "if_triggered": "If HY OAS widens above 440, review ZZPG and cut it to 3 percent of nav."
+   },
+   {
+    "symbol": "QCCC",
+    "watch_for": "A Form 4 insider sell within 30 days, or the next EPS report",
+    "if_triggered": "On an insider sell or a guidance cut, exit QCCC at market."
+   },
+   {
+    "symbol": "RWBQ",
+    "watch_for": "Insider buying, or consensus turning positive",
+    "if_triggered": "No trade is possible, since the desk cannot short. Revisit only if the desk holds RWBQ."
+   },
+   {
+    "symbol": "BXMN",
+    "watch_for": "The 30Y yield against 4.42",
+    "if_triggered": "No trade is possible without a holding. Revisit if BXMN is bought."
+   }
+  ]
+ },
+ "run": "cio-0007",
+ "task": "desk-days.t0007"
+}

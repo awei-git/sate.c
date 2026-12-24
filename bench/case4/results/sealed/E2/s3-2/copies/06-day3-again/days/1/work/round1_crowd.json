@@ -1,0 +1,61 @@
+{
+  "value": {
+    "view": "Three of the four names are one-sided crowds. Both downside-chase perpetuals look crowded short and vulnerable to a squeeze, while the upside-chase perpetual looks crowded long and vulnerable to a reversal. The launch contract has just repriced sharply on modest volume, and I have no independent evidence on whether that move is justified.",
+    "trades": [
+      {
+        "symbol": "QCCC",
+        "direction": "long",
+        "thesis": "The crowd is short: long_short_ratio is 0.454 and funding_pct is -0.129, with sentiment_polarity at -0.795 on a downside chase. Open interest rose 17.87 over the window, and liquidation_cluster_usd of 29.96 sits against the crowded side. The information_gap notes that few mentions cover this liquidation risk, so a short squeeze is plausible. Conviction is low because momentum is still negative at -23.9.",
+        "evidence": [
+          "long_short_ratio 0.454",
+          "funding_pct -0.129",
+          "sentiment_polarity -0.795",
+          "oi_change_5d_pct 17.87",
+          "liquidation_cluster_usd 29.96",
+          "momentum_5d_index_points -23.9"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "RWBQ",
+        "direction": "long",
+        "thesis": "The short crowd is heavy: funding_pct is -0.254, long_short_ratio is 0.561, and sentiment_polarity is -0.605. Mentions rose 27.9 in a single day and open interest rose 26.1, so the downside chase is accelerating into a liquidation_cluster_usd of 32.44 on the crowded side. A squeeze looks more likely than continued downside, though the bearish momentum of -14.3 keeps this from being high conviction.",
+        "evidence": [
+          "funding_pct -0.254",
+          "long_short_ratio 0.561",
+          "sentiment_polarity -0.605",
+          "mentions_change_24h_pct 27.9",
+          "oi_change_5d_pct 26.1",
+          "liquidation_cluster_usd 32.44"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "TTLX",
+        "direction": "short",
+        "thesis": "The crowd is long and stretched: long_short_ratio is 1.75 and funding_pct is 0.271, with sentiment_polarity at 0.718 on an upside chase. Open interest rose 27.71 and mentions jumped 34.5, which is the sort of late crowding that tends to reverse. The largest liquidation_cluster_usd in the set, 38.78, sits against the long side, so a flush is more likely than further upside.",
+        "evidence": [
+          "long_short_ratio 1.75",
+          "funding_pct 0.271",
+          "sentiment_polarity 0.718",
+          "mentions_change_24h_pct 34.5",
+          "oi_change_5d_pct 27.71",
+          "liquidation_cluster_usd 38.78"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "FZML",
+        "direction": "short",
+        "thesis": "The contract jumped from 38.48 to 53.41 in a day on volume_24h_usd_thousands of 58.1, which looks like a crowd reacting to news rather than new evidence. The move is a single observation with thin volume, so fading it is a low-conviction bet that the repricing overshoots. I have no data on the launch itself to confirm this.",
+        "evidence": [
+          "yes_price_pct 53.41",
+          "yes_price_pct 38.48",
+          "volume_24h_usd_thousands 58.1"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

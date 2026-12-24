@@ -1,0 +1,16 @@
+{
+ "response": {
+  "responses": {
+   "macro": "I have no conflicting position on GTHQ or RLQM. My round-1 view covered only LZJV, so I am neither opposing nor endorsing the macro calls. The macro case is internally consistent: rising 10-year yields with GTHQ lagging its government basket supports a GTHQ short, and tightening high-yield OAS supports RLQM. Its record of 3 hits in 5 calls is the better of the three analysts, though the sample is small, and I would weight it on the rates evidence rather than on any view of mine.",
+   "crowd": "I am giving way on LZJV. My short rests on the earnings miss (actual EPS 0.984 vs 1.213 estimate), insider sells of about 623 thousand USD and downward consensus revisions. But the crowd data shows the shorts are already crowded: long_short_ratio 0.384, negative funding of -0.211 and a 27.17 liquidation cluster on the short side. That makes a squeeze risk that my fundamental case does not address, because the miss and the revisions are already public and priced. My last LZJV short also scored a miss (excess +0.048), while the crowd's record is 4 hits in 6. I accept that the crowded-short setup is the bigger near-term risk for a short here, so I am switching to the crowd's long, at low conviction given the squeeze case is not confirmed by price."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LZJV",
+    "direction": "long",
+    "note": "gave way: crowded short with negative funding (-0.211) and a 27.17 short-side liquidation cluster creates squeeze risk that outweighs the already-public earnings miss and insider sells; my prior LZJV short also missed."
+   }
+  ]
+ },
+ "failure": null
+}

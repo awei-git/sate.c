@@ -1,0 +1,41 @@
+{
+  "value": {
+    "view": "Two of the three names beat estimates with accelerating surprises and rising consensus, while the third missed and is being sold by insiders. I lean long on the beats and short on the miss, with conviction held down by thin coverage on one name and the fact that my last two calls missed.",
+    "trades": [
+      {
+        "symbol": "LDJQ",
+        "direction": "long",
+        "thesis": "Earnings beat estimates and the surprise improved from the prior quarter, while analysts are revising consensus upward and insiders are buying. Surprise moved from 9.38 to 10.68 and consensus EPS change is 4.64, so the signals point the same way.",
+        "evidence": [
+          10.68,
+          9.38,
+          4.64
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "CZLQ",
+        "direction": "short",
+        "thesis": "Earnings missed estimates by more than the prior quarter's miss, consensus is being cut, and insiders are selling. Surprise deteriorated from -8.02 to -16.48 and consensus EPS change is -5.67, which together argue it will lag the benchmark.",
+        "evidence": [
+          -16.48,
+          -8.02,
+          -5.67
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "KZNH",
+        "direction": "long",
+        "thesis": "Earnings beat estimates with a larger surprise than the prior quarter, and insiders are buying alongside upward consensus revisions. The surprise rose from 7.93 to 12.89 and consensus EPS change is 6.41, but only 4 analysts cover it, so conviction is low.",
+        "evidence": [
+          12.89,
+          7.93,
+          6.41
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

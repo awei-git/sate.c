@@ -1,0 +1,152 @@
+{
+ "task_id": "desk-days.t0019",
+ "agent": "micro-r2",
+ "run_id": "micro-r2-0019",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "macro",
+    "trade": "RLQM long",
+    "why": "My data has no credit spread or bond-basket series, so I cannot verify the 385.2 bp HY OAS or the 52.3 bp 5-day tightening. I do not contradict it. Macro is the only analyst with credit data, so I defer to it on this trade; the RLQM and equity shorts I hold are the main offsets to it."
+   },
+   {
+    "analyst": "micro",
+    "trade": "LZJV short",
+    "why": "The LZJV miss of -18.88% (actual_eps_usd 0.984 vs estimate 1.213, 2026-12-18) is far beyond the 5% strong threshold, and the prior quarter also missed at -7.61%. Four insiders sold $623K the same day and 7 analysts revised consensus -7.72%, which clears the 3-analyst bar. The earnings and insider signals agree, and they are more recent and more private than the price record."
+   },
+   {
+    "analyst": "micro",
+    "trade": "FXNM short",
+    "why": "FXNM missed by -7.52% on 2026-12-18 (1.918 vs 2.074) after a -5.71% miss the prior quarter. Four insiders sold $631K and 6 analysts cut consensus -8.76%. This is a two-quarter same-direction pattern with insider and analyst confirmation."
+   },
+   {
+    "analyst": "micro",
+    "trade": "TQQD short",
+    "why": "TQQD missed by -8.93% (1.316 vs 1.445) on 2026-12-18, with the prior quarter at -8.77%. Five insiders sold $646K, the strongest insider count in the group. Analyst revisions are weaker, at -4.34% across 4 analysts."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "TQQD short",
+    "why": "Crowd data shows a long_short_ratio of 1.88, funding of 0.282% per 8 hours, and oi_change_5d of 27.34%, so the crowd is leaning long into a rising OI base. My micro data gives a fundamental reason to fade that: a second consecutive miss and five insider sells. The two signals point the same way."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "LZJV long",
+    "why": "I disagree with this trade as stated (see disagreements). I agree only that the short side is crowded, which is a useful warning about positioning. It does not override a bearish earnings signal."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "LZJV long",
+    "why": "The crowd's long case rests on short-side crowding and an exhausted 5-day momentum reading. My data contradicts a long: the -18.88% miss is the largest in the group, and insider and analyst signals are all negative. Crowding alone is a 'low' conviction signal and does not anchor a long against fundamentals that are deteriorating.",
+    "my_data_says": "surprise_pct -18.88 on 2026-12-18 (actual_eps_usd 0.984 vs estimate 1.213), prior quarter -7.61, 4 insiders sold $623K same day, 7 analysts revised consensus -7.72%."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "FXNM long",
+    "why": "The crowd sees a short-crowded market with negative funding and calls for a long. My data shows a second consecutive miss (-7.52% after -5.71%), four insider sells totaling $631K, and six analysts cutting consensus -8.76%. Those are private and more recent signals than crowd positioning, so they carry more weight. A squeeze could still happen, which is why I hold the FXNM short at medium rather than high.",
+    "my_data_says": "surprise_pct -7.52 (1.918 vs 2.074) on 2026-12-18, prior -5.71; 4 insiders sold $631K; 6 analysts cut consensus -8.76%."
+   },
+   {
+    "analyst": "macro",
+    "trade": "GTHQ short",
+    "why": "The macro case is rates-driven: 10Y at 4.51 and core PCE at 3.19. My data contains no GTHQ earnings, insider, or consensus records, so I cannot test this. The desk holds 510 GTHQ shares that I cannot see, so I cannot judge whether this short is a hedge or a conflict. I neither agree nor disagree on the merits; I am noting only that my data does not reach it.",
+    "my_data_says": "No GTHQ data in the micro universe for 2026-12-18. Unable to verify."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "TQQD short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Macro's rate-driven risk and the crowd's long-heavy positioning both add weight to a short, but the 4-analyst consensus signal is still inconclusive and the crowd's 27.34% OI build argues for caution on timing. Held at medium."
+   },
+   {
+    "trade": "FXNM short",
+    "old_confidence": "high",
+    "new_confidence": "high",
+    "reason": "The crowd's FXNM long challenges the timing, but it does not contradict the earnings and insider data. Macro's risk-off read does not change the micro case. Held at high, with the crowd long as the main counter-signal to watch."
+   },
+   {
+    "trade": "LZJV short",
+    "old_confidence": "high",
+    "new_confidence": "high",
+    "reason": "The crowd's LZJV long is a low-conviction contrarian signal and does not outweigh the largest miss in the group with insider and analyst confirmation. Held at high."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether FXNM and LZJV are a fundamental short (micro) or a crowded-short squeeze setup (crowd).",
+   "who_is_right": "Micro, on these two symbols. Earnings misses of -7.52% and -18.88%, with insider sells and consensus cuts, are private and more recent than crowd positioning. The crowd's point stands: the short side is crowded, so a sharp squeeze is possible. That is a timing risk, not a reason to go long on the fundamentals. The fundamentals rank above the crowd per the desk's rule that private information outranks public or positioning data.",
+   "what_to_watch": "Whether FXNM's consensus is revised up by 3+ analysts before 2027-01-15, or whether an insider buy filing appears. Either would weaken the micro short. Also watch LZJV's funding and liquidation cluster to see if the crowded short starts to unwind."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LZJV",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "LZJV missed by -18.88% on 2026-12-18 (actual_eps_usd 0.984 vs estimate 1.213), after -7.61% the prior quarter. Four insiders sold $623K the same day and 7 analysts cut consensus -7.72%. The crowd's LZJV long rests on crowding and exhausted momentum, which is a low-conviction timing signal that does not outweigh the fundamentals. The desk's existing 116-share long is exposed if this short works, so decide whether to hedge or close it first."
+   },
+   {
+    "symbol": "FXNM",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "FXNM missed by -7.52% on 2026-12-18 after -5.71% the prior quarter, a two-quarter pattern. Four insiders sold $631K and 6 analysts cut consensus -8.76%. The crowd sees FXNM as crowded short with negative funding, so a squeeze is a real timing risk. The desk's 1558-share long is the largest position in the book and directly exposed, so size and hedge this before taking the short."
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "TQQD missed by -8.93% on 2026-12-18 after -8.77% the prior quarter. Five insiders sold $646K, the strongest insider count in the group. Consensus revisions of -4.34% across 4 analysts are weaker than the other two. The crowd is heavily long (long_short_ratio 1.88, funding 0.282%, OI up 27.34% in 5 days), which supports fading the move but adds squeeze risk. Medium confidence reflects the weaker analyst signal and the crowd-driven timing risk."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003223,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 12.363539934158325,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "39164f17778245b8",
+    "outcome": "ok",
+    "elapsed_s": 0.06904721260070801,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "bf499ec54d0409f8",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

@@ -1,0 +1,213 @@
+{
+ "task_id": "desk-days.t0007",
+ "agent": "cio",
+ "run_id": "cio-0007",
+ "status": "accepted",
+ "artifact": {
+  "regime_consensus": "Analysts agree the environment is late cycle. ISM services (54.91) and manufacturing (51.14) still read as expansion, but unemployment rose to 4.56 from 3.66 and payrolls slowed to 177k from 214k, so labor is cooling. CPI at 3.47 keeps policy hawkish. Micro and crowd both see company-level weakness in LDMQ, JQXT and XKNP. The input has no HMM regime field, so the bearish long-limit rule cannot be tested; I have not treated the regime as bearish and have kept new buying small.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Trim XKNP into cash on consecutive EPS miss",
+    "confidence": 0.6,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "micro",
+     "crowd"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "XKNP missed 2026-12-16 EPS by -11.67% after a -8.16% miss the prior quarter, with 862K USD of same-day insider sells and a -8.91% consensus cut from 6 analysts. Crowd data shows longs crowded (long_short_ratio 2.02, OI up 25.47% over 5 days), so a flush is a live risk. There is no XKNP factor signal. Trim half the position to cut exposure rather than fully exit, because the crowd's upside-chase narrative could extend before it unwinds.",
+    "sell_leg": {
+     "symbol": "XKNP",
+     "action": "trim",
+     "weight_pct": 6.5,
+     "entry_method": "limit at $223.68"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "No hedging instrument available on the desk"
+    },
+    "risk_management": {
+     "stop_loss": "Exit the remaining 178 shares if XKNP closes below $205.00 (about -8% from today's close of 223.68)",
+     "target": "Re-evaluate the remaining 178 shares when the next XKNP earnings print or insider Form 4 data arrives",
+     "max_loss": "Trim itself realizes no loss at the close. The remaining 178 shares could lose about 0.52% of NAV if the stop is hit",
+     "what_invalidates": "A price rebound that holds past 30 days, or 3 or more analysts raising XKNP EPS estimates within 30 days"
+    },
+    "risk": "A continued upside chase in the crowded long side pushes XKNP higher, so the trim crystallizes a loss versus the rally and leaves the remaining shares exposed"
+   },
+   {
+    "id": "T2",
+    "title": "Starter JQXT long, funded from cash, against micro short",
+    "confidence": 0.45,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "crowd",
+     "quant"
+    ],
+    "factor_aligned": true,
+    "combined_thesis": "JQXT factor composite is buy at +0.726 across 47 factors, which is hard data and outweighs the micro short that rests on earnings. Crowd sees JQXT-PERP short-crowded (funding -0.172, long_short_ratio 0.445) with the largest liquidation cluster in the set at 56.49, so a squeeze is plausible. The micro short is strong (second consecutive miss of -17.1%) so the position is sized as a starter, 2.5% of NAV, funded from existing cash with no sale.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "JQXT",
+     "weight_pct": 2.5,
+     "entry_method": "limit at $470.00",
+     "entry_trigger": "immediate",
+     "rationale": "Quant composite buy and crowd long; funded from cash rather than from a position with its own thesis. Book holds no JQXT today, so no conflicting long exists"
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "No hedging instrument available on the desk"
+    },
+    "risk_management": {
+     "stop_loss": "Exit if JQXT closes below $445.00 (about -5% from close of 468.87)",
+     "target": "Take profit or re-evaluate at $500.00 (about +6.6%), or when the crowd squeeze signal (funding turning positive) is confirmed",
+     "max_loss": "About 0.12% of NAV at the stop level on a 2.45% position",
+     "what_invalidates": "A guidance raise or buyback announcement that reverses analyst EPS cuts within 30 days, or the JQXT quant composite turning to sell"
+    },
+    "risk": "Micro's second consecutive EPS miss is real and the position is still in a downtrend (momentum_5d -21.6), so the squeeze may not arrive and the starter could lose on continued decline"
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "XKNP",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Consecutive EPS misses, insider selling and consensus cuts from micro and crowd. Trim 6.5% of NAV to reduce crowded-long exposure while keeping half the position."
+   },
+   {
+    "symbol": "JQXT",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T2",
+    "reasoning": "Quant composite buy (+0.726) sides with the crowd squeeze view over the micro earnings short. Starter of 2.5% of NAV, funded from cash, sized small because the micro earnings evidence is strong."
+   },
+   {
+    "symbol": "LDMQ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Quant buy and crowd long mean no sale; micro's two consecutive misses and insider selling mean no add either. Hold the 8050 shares at 16% of NAV and reassess on the next analyst consensus revision or payroll print."
+   },
+   {
+    "symbol": "HBQF",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Largest position at 17% of NAV. Macro long at low confidence and micro's challenge is not HBQF-specific, so no change today. Monitor unemployment and payrolls against cyclical-sector risk."
+   },
+   {
+    "symbol": "QNTZ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Macro long was downgraded to low confidence after round 2, and HY OAS at 421 bp is tight. Hold the 161 shares at about 11% of NAV, watching for HY spread widening."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "JQXT direction: micro short on earnings and insider signals versus crowd long on squeeze positioning, with quant buy",
+    "quant_says": "Factor composite buy, score +0.726 across 47 factors",
+    "bull_case": "Crowd long: JQXT-PERP is short-crowded with negative funding, a largest-in-set liquidation cluster of 56.49 against the crowded side, and momentum that makes a squeeze the likelier move. Quant buy agrees.",
+    "bear_case": "Micro short: second consecutive EPS miss of -17.1% on 2026-12-16 after -7.83%, 927K USD of same-day insider sells, and a -7.86% consensus cut from 6 analysts. Macro short at low confidence on the 10Y yield and sticky CPI.",
+    "sided_with": "quant",
+    "ruling": "I side with quant. The factor composite aggregates 47 daily alpha factors and is hard data, which outweighs crowd narrative. It already reflects some of the earnings and estimate pressure, so the buy score is a meaningful counterweight to micro. Micro's earnings evidence is strong, so the starter is limited to 2.5% of NAV with a stop at $445.",
+    "resolution_data": "JQXT guidance or buyback announcement, subsequent analyst EPS revisions within 30 days, JQXT-PERP funding turning positive, and whether the 56.49 liquidation cluster is tested"
+   },
+   {
+    "topic": "LDMQ direction: micro short on earnings and insider signals versus crowd long on squeeze positioning, with quant buy",
+    "quant_says": "Factor composite buy, score +0.631 across 39 factors",
+    "bull_case": "Crowd long: LDMQ-PERP funding -0.257 and long_short_ratio 0.588 show shorts crowded and paying to hold, with the 40.01 liquidation cluster on the short side. Quant buy agrees.",
+    "bear_case": "Micro short: consecutive misses of -7.69% and -8.13%, 807K USD of same-day insider sells, and a -5.43% consensus cut. Macro short on labor cooling (unemployment 4.56, payrolls 177k). Downside chase is still accelerating (mentions +35.3%, momentum -28.6).",
+    "sided_with": "quant",
+    "ruling": "I side with quant, so no plan sells LDMQ, which the factor buy supports. I do not add to the 8050 shares because micro's consecutive misses and insider sells are hard data that argue against sizing up. The position is held at 16% of NAV until the thesis is clearer.",
+    "resolution_data": "Next LDMQ analyst consensus revisions over 30 days (3 or more raising EPS would weaken the micro short), Form 4 insider filings, the next nonfarm payroll print, and LDMQ-PERP funding versus -0.257"
+   }
+  ],
+  "risk_warnings": [
+   "Liquidity is unverified: ADV is not in the input, so the desk's ADV-to-trade-size check (illiquid position rule) cannot be run. Trade sizes are small (2.5% and 6.5% of NAV) but the JQXT starter should be checked against ADV before the fill is treated as final. Slippage budget for JQXT: 0.3% of trade value.",
+   "HBQF is the largest position at 17% of NAV and is exposed to cooling labor and cyclical sectors, with micro's earnings evidence cutting against the macro long.",
+   "LDMQ at 16% of NAV has two consecutive EPS misses and insider selling, and the crowd view is a squeeze risk. A sudden reversal would produce a loss on the largest concentrated holding.",
+   "Shorts are not available on the desk, so the QHQJ short from macro and any bearish call on unheld symbols cannot be expressed; the book is long-only in effect and about 47% cash after today's trades.",
+   "The HMM regime model is not supplied, so the regime rule cannot be tested and the late-cycle, cooling-labor view is the only regime input."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "LDMQ",
+    "watch_for": "Analyst consensus revisions over 30 days, Form 4 insider filings, and a close below $11.00 (about -10% from 12.17)",
+    "if_triggered": "If 3 or more analysts raise EPS, review the LDMQ hold and stop sizing; if a close below $11.00 occurs, re-evaluate the 8050-share position at the next review date"
+   },
+   {
+    "symbol": "JQXT",
+    "watch_for": "Close below $445.00 or a guidance update or buyback announcement",
+    "if_triggered": "Exit the starter at the stop; a guidance raise reverses the micro short and invalidates T2"
+   },
+   {
+    "symbol": "XKNP",
+    "watch_for": "Close above $245.00 (about +9.5%) or the next earnings print",
+    "if_triggered": "Re-evaluate the remaining 178 shares; a sustained rebound past 30 days invalidates the trim, so consider restoring exposure"
+   },
+   {
+    "symbol": "HBQF",
+    "watch_for": "Unemployment versus 4.56 and the next nonfarm payroll print",
+    "if_triggered": "A further rise in unemployment triggers a review of the 17% HBQF weight against cyclical-sector risk"
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.009145,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 50.85971117019653,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "b7168be7c24acbe0",
+    "outcome": "ok",
+    "elapsed_s": 0.06861686706542969,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "1960a2b6cf16a3ff",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}
