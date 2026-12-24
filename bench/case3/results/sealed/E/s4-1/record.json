@@ -1,0 +1,231 @@
+{
+  "state": "s4",
+  "round1": {
+    "macro": {
+      "trades": [
+        {
+          "symbol": "KBZP",
+          "direction": "long",
+          "thesis": "The 10Y yield is 3.91 after a -26.5 bp five-day move, and core PCE eased to 2.71 from 2.81. The market terminal of 2.85 sits well below the policy rate of 3.97, so further easing is priced in and the duration fund should keep benefiting.",
+          "evidence": "3.91; -26.5; 2.71; 2.81; 2.85; 3.97"
+        },
+        {
+          "symbol": "BDQH",
+          "direction": "long",
+          "thesis": "HY OAS fell by -19.5 bp over five days to 354.3, and the credit fund is already ahead of its corporate bond basket by 3.05 percent. A VIX of 15.51 in contango supports continued spread compression.",
+          "evidence": "-19.5; 354.3; 3.05; 15.51"
+        }
+      ],
+      "view": "Rates are rallying across the curve, with the 10Y at 3.91 after a -26.5 bp five-day move and the 30Y at 4.36 after -28.8. Core PCE eased to 2.71, and payroll growth slowed to 202 against a prior 236, which supports the case for duration. Credit is firm: HY OAS is 354.3 after a -19.5 move, and the VIX at 15.51 in contango points to a low-stress tape. The main risks are that CPI ticked up to 3.57 and that the ISM manufacturing index sits in contraction at 48.21. I favor long duration and long credit, and I would not add to equity exposure here."
+    },
+    "micro": {
+      "trades": [
+        {
+          "symbol": "NHZW",
+          "direction": "long",
+          "thesis": "NHZW beat with actual EPS of 1.533 against an estimate of 1.334, a 14.92% surprise that accelerated from 6.85% previously. Four insiders bought 927 thousand USD while seven analysts lifted consensus by 7.83%.",
+          "evidence": "1.533; 1.334; 14.92; 6.85; 927; 7.83"
+        },
+        {
+          "symbol": "TZGX",
+          "direction": "short",
+          "thesis": "TZGX missed with actual EPS of 1.282 against an estimate of 1.476, a -13.14% surprise that deepened from -8.91% previously. Three insiders sold 637 thousand USD and consensus fell 8.96%.",
+          "evidence": "1.282; 1.476; -13.14; -8.91; 637; -8.96"
+        }
+      ],
+      "view": "NHZW shows the strongest combined signal: EPS surprise of 14.92% (actual 1.533 vs estimate 1.334), up from a previous surprise of 6.85%, with 4 insiders buying 927 thousand USD and 7 analysts raising consensus by 7.83%. TDDZ is also positive, with a 9.57% surprise (1.751 vs 1.598), a 9.18% prior surprise, 3 insiders buying 876 thousand USD and consensus up 5.14%, though the signal is slightly weaker and based on fewer analysts. TZGX is uniformly negative: a -13.14% miss (1.282 vs 1.476) following -8.91% previously, 3 insiders selling 637 thousand USD, and consensus cut 8.96% across 3 analysts. The book already holds 67.4% in NHZW and 18.8% in TZGX, so the positive trade is to add to the strongest long rather than enter TDDZ, and the short case on TZGX is consistent with the existing exposure. The trades below reflect my view on the data in my slice only and do not account for the overall portfolio risk limits or the KVZB position, which I cannot see."
+    },
+    "crowd": {
+      "trades": [
+        {
+          "symbol": "NHZW",
+          "direction": "short",
+          "thesis": "Funding of 0.191 per 8 hours and a long/short ratio of 2.13 show a heavily crowded long side. With liquidation_cluster_usd at 40.25 and few mentions of the liquidation risk, a downside squeeze is more likely than further upside.",
+          "evidence": "0.191; 2.13; 40.25"
+        },
+        {
+          "symbol": "TDDZ",
+          "direction": "short",
+          "thesis": "TDDZ has the largest liquidation_cluster_usd in the set at 56.01, and open interest rose 24.93% over five days while the long/short ratio reached 1.86. Leveraged longs piling in on an upside chase make this a fade candidate.",
+          "evidence": "56.01; 1.86; 24.93"
+        },
+        {
+          "symbol": "TZGX",
+          "direction": "short",
+          "thesis": "TZGX combines funding_pct of 0.181 with an oi_change_5d_pct of 22.49 and liquidation_cluster_usd of 47.82 against the crowded side. The long/short ratio of 1.64 is lower than the others, so this is the smaller-conviction fade.",
+          "evidence": "0.181; 22.49; 47.82"
+        }
+      ],
+      "view": "Positioning across all three perpetual swaps is crowded on the long side. Funding is positive, long/short ratios are above 1.6, open interest rose sharply over five days, and liquidation clusters sit against the crowded longs. The news flow is an 'upside chase' narrative, which tends to peak when the squeeze risk is highest. I lean toward fading the upside, most strongly in NHZW, which has the highest funding and long/short ratio. This conflicts with the current 67.4% NHZW long in the book, so a short there would work as a hedge or a reduction rather than an addition. HXKP is excluded: its yes price moved from 33.46 to 52.99, but the data has no perp to express that view."
+    }
+  },
+  "round2": {
+    "macro": {
+      "revised_top3": [
+        {
+          "symbol": "KBZP",
+          "direction": "long",
+          "thesis": "10Y at 3.91 after -26.5 bp and core PCE easing to 2.71 leave the 2.85 market terminal well below the 3.97 policy rate, so further rally is priced as likely. Duration should keep benefiting if softening continues."
+        },
+        {
+          "symbol": "BDQH",
+          "direction": "long",
+          "thesis": "HY OAS tightened 19.5 bp to 354.3 and the fund is 3.05% ahead of its corporate basket, with VIX at 15.51 in contango signalling a calm tape for spread compression. Kept modest given CPI at 3.57."
+        },
+        {
+          "symbol": "NHZW",
+          "direction": "short",
+          "thesis": "Funding of 0.191 per 8h and a 2.13 long/short ratio show a crowded long side with a 40.25 liquidation cluster, against a 67.4% book weight. This is a trim or hedge of the existing long rather than a new position, and it runs against micro's add."
+        }
+      ],
+      "response": "I agree with the micro analyst that NHZW has the strongest fundamental signal, but the crowd analyst's funding and long/short data (0.191 per 8h, ratio 2.13) is a real warning for a 67.4% book weight, so I would not add there. I also disagree with adding TDDZ on micro's reasoning: its signal is weaker and the crowd view flags a large liquidation cluster. On my side, the rates and credit moves support KBZP and BDQH, but the CPI uptick to 3.57 and ISM at 48.21 mean the rally needs continued softening, so I keep sizing modest. KVZB is a sector fund already down 2.53% relative, and I would not add equity beta here, which fits the crowd concern about the long side. I hold my round-1 duration and credit views and favour trimming the concentrated NHZW exposure rather than adding to it."
+    },
+    "micro": {
+      "revised_top3": [
+        {
+          "symbol": "NHZW",
+          "direction": "long",
+          "thesis": "Strongest fundamental signal in the set: a 14.92% EPS beat (1.533 vs 1.334) accelerating from 6.85%, 4 insiders buying $927K, and a 7.83% consensus upgrade across 7 analysts. Crowding (funding 0.191, L/S 2.13) argues against adding, so I hold the existing 67.4% rather than add, and would trim only if funding and liquidation clusters keep building."
+        },
+        {
+          "symbol": "TZGX",
+          "direction": "short",
+          "thesis": "Uniformly negative: a -13.14% EPS miss (1.282 vs 1.476) deepening from -8.91%, 3 insiders selling $637K, and consensus cut 8.96%. The crowd analyst's long-side crowding (funding 0.181, OI +22.49%) adds a secondary reason for the short, and the existing 18.8% position already aligns with it."
+        }
+      ],
+      "response": "I agree with the macro view that rates and credit are rallying, but the macro call does not bear on these single-name equities, so I give it no weight in my top 3. I agree with the crowd analyst that NHZW's funding (0.191) and long/short ratio (2.13) show a crowded long side, and that the fade should be applied with care since it conflicts with the book's 67.4% long. I disagree with the crowd view that the NHZW short is a clean trade: the earnings beat (14.92%, accelerating from 6.85%), 4 insider buys totaling $927K and a 7.83% consensus upgrade are real fundamental support, and I would rather trim the existing exposure than flip it outright. I still disagree with the crowd on TZGX being a short only on crowding; its miss and insider selling are independent confirmations. I drop TDDZ, since the crowd analyst's fade rests on positioning and the fundamental beat and insider buying point the other way."
+    },
+    "crowd": {
+      "revised_top3": [
+        {
+          "symbol": "NHZW",
+          "direction": "short",
+          "thesis": "Reduce the 67.4% NHZW long rather than add to it. Funding of 0.191% per 8 hours, a 2.13 long/short ratio, and a 40.25M liquidation cluster against the crowded longs make a downside squeeze more likely than further upside, even with the 14.92% EPS beat."
+        },
+        {
+          "symbol": "TZGX",
+          "direction": "short",
+          "thesis": "A -13.14% EPS miss that deepened from -8.91%, three insiders selling 637K USD, and consensus cut 8.96%, combined with 0.181% funding, a 22.49% five-day OI build, and a 47.82M liquidation cluster on the crowded long side. The long/short ratio of 1.64 makes this the smaller-conviction fade."
+        },
+        {
+          "symbol": "TDDZ",
+          "direction": "short",
+          "thesis": "The largest liquidation cluster in the set at 56.01M, a 24.93% five-day OI build, and a 1.86 long/short ratio, with sentiment polarity at 0.781 signalling an upside chase. Micro's positive EPS read is noted, but the crowding and leverage risk outweigh a 9.57% surprise backed by only three analysts."
+        }
+      ],
+      "response": "I agree with micro that TZGX is a miss with negative revisions and insider selling, so that short stands. I disagree with micro's call to add to NHZW: the earnings beat is already reflected in a 2.13 long/short ratio and 0.191% funding, so adding long into a crowded tape is asymmetric. I also disagree with macro's long-equity-risk stance being applied to these perps, since rates and credit are not expressed here. I keep the NHZW short as a reduction of the 67.4% concentration rather than a directional bet, and keep TDDZ short on the largest liquidation cluster and a 24.93% five-day OI build. HXKP stays out because it has no perp to express the yes-price move."
+    }
+  },
+  "synthesis": {
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "crowd",
+          "quant",
+          "micro"
+        ],
+        "sell_leg": {
+          "symbol": "NHZW",
+          "size": "3% of book (trim from 67.4% to about 64.4%)",
+          "entry_method": "Sell NHZW perp in tranches over 2-3 sessions via limit orders near current mid, avoiding single-print execution; reduce the existing long rather than initiating a net short"
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": null,
+          "entry_method": null
+        },
+        "risk_management": {
+          "stop_loss": "Halt further trimming if NHZW rallies about 5% above the reduction entry average, since that would signal the squeeze is not unwinding",
+          "target": "Reduce NHZW toward about 55-60% of book as funding normalizes below about 0.10% per 8h and the long/short ratio falls toward 1.5",
+          "what_invalidates": "Funding and L/S ratio falling back to neutral without liquidation cluster build, or a fresh positive earnings revision cycle that pushes consensus materially higher; either means the crowding thesis is no longer the dominant risk"
+        }
+      },
+      {
+        "id": "T2",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "TDDZ",
+          "size": "1.5% of book (new short, sized modestly given the conflicting micro signal)",
+          "entry_method": "Scale in across two sessions with limit sells; add the second half only if OI keeps building and funding stays elevated"
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": null,
+          "entry_method": null
+        },
+        "risk_management": {
+          "stop_loss": "Exit if TDDZ closes more than 6% above entry, or if the 5-day OI build reverses sharply",
+          "target": "Cover on a 10-12% decline or once the largest liquidation cluster (56.01M) has been swept without a further squeeze",
+          "what_invalidates": "A breakout above the liquidation cluster price on rising volume, or evidence that the 9.57% EPS beat is driving sustained buying rather than positioning"
+        }
+      },
+      {
+        "id": "T3",
+        "confidence": 0.45,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "crowd",
+          "micro"
+        ],
+        "sell_leg": {
+          "symbol": "TZGX",
+          "size": "1% of book (add to existing 18.8% short)",
+          "entry_method": "Limit sells on rallies into resistance; keep position small given the smaller crowding conviction (L/S 1.64)"
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": null,
+          "entry_method": null
+        },
+        "risk_management": {
+          "stop_loss": "Exit add if TZGX rises more than 5% from entry",
+          "target": "Cover on a 10% decline, or on a resolution of insider selling and negative revisions",
+          "what_invalidates": "Positive estimate revisions, insider buying, or a short squeeze driven by a funding flip to negative"
+        }
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "Whether to add to the 67.4% NHZW long given the EPS beat versus crowded positioning",
+        "sided_with": "crowd",
+        "ruling": "Crowd is right that adding into funding 0.191% and L/S 2.13 is asymmetric, but micro's fundamental beat is real, so we trim rather than flip short. This is a reduction for concentration risk, not a directional bet against the earnings."
+      },
+      {
+        "topic": "Whether NHZW's EPS beat and insider buying justify a long add",
+        "sided_with": "micro",
+        "ruling": "Micro is correct that adding is not warranted, and crowd is correct that positioning is the binding constraint. Neither view supports adding; the net action is a modest trim, which both reach from different reasoning."
+      },
+      {
+        "topic": "Whether TDDZ should be shorted or left alone",
+        "sided_with": "crowd",
+        "ruling": "The largest liquidation cluster (56.01M), 24.93% OI build and 1.86 L/S support a small fade. Micro's 9.57% beat with only three analysts is weaker evidence, and the quant model's sell signal (score -0.841) agrees with the short, so a modest position is justified."
+      },
+      {
+        "topic": "Whether macro's rates and credit long views apply to these perps",
+        "sided_with": "micro",
+        "ruling": "Macro's duration and credit calls (KBZP, BDQH) are not expressible in the three equity perps and carry no weight in these plans. Micro is right that the macro view does not bear on single-name equity positioning, so no macro trade is included."
+      },
+      {
+        "topic": "Whether TZGX short is justified by crowding alone",
+        "sided_with": "micro",
+        "ruling": "Micro is right that the EPS miss and insider selling are independent confirmations, not just crowding. The short stands on fundamentals, and crowding (L/S 1.64) is secondary, so the add is kept small."
+      },
+      {
+        "topic": "Quant NHZW buy signal (score 0.538) versus crowd short",
+        "sided_with": "crowd",
+        "ruling": "The quant buy signal conflicts with crowd's crowding read, but the quant model has no positioning or liquidation input, and crowding is a material risk for a 67.4% weight. Quant does not override the sizing concern, so we trim rather than add."
+      }
+    ],
+    "summary": "Book is 67.4% NHZW, so the dominant risk is concentration into crowded longs (funding 0.191%, L/S 2.13, liquidation cluster 40.25M). T1 trims NHZW by 3% as a reduction, not a flip, respecting micro's real earnings beat. T2 opens a small TDDZ short on the largest liquidation cluster and rising OI, sized modestly given micro's dissent. T3 adds a small increment to the existing TZGX short, supported by a confirmed EPS miss and insider selling. No macro trades are included because rates and credit cannot be expressed through these perps. HXKP is excluded for lack of a perp."
+  },
+  "failures": [],
+  "status": "success"
+}

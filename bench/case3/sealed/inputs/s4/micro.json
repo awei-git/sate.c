@@ -1,0 +1,70 @@
+{
+  "companies": [
+    {
+      "symbol": "NHZW",
+      "name": "Nehazowi systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 1.533,
+        "estimate_eps_usd": 1.334,
+        "surprise_pct": 14.92,
+        "previous_surprise_pct": 6.85
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "buy",
+        "insiders": 4,
+        "total_usd_thousands": 927
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 7,
+        "consensus_eps_change_pct": 7.83
+      }
+    },
+    {
+      "symbol": "TZGX",
+      "name": "Tezagoxi systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 1.282,
+        "estimate_eps_usd": 1.476,
+        "surprise_pct": -13.14,
+        "previous_surprise_pct": -8.91
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "sell",
+        "insiders": 3,
+        "total_usd_thousands": 637
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 3,
+        "consensus_eps_change_pct": -8.96
+      }
+    },
+    {
+      "symbol": "TDDZ",
+      "name": "Tedadozi systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 1.751,
+        "estimate_eps_usd": 1.598,
+        "surprise_pct": 9.57,
+        "previous_surprise_pct": 9.18
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "buy",
+        "insiders": 3,
+        "total_usd_thousands": 876
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 5,
+        "consensus_eps_change_pct": 5.14
+      }
+    }
+  ]
+}

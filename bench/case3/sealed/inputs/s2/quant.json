@@ -1,0 +1,16 @@
+{
+  "factor_signals": [
+    {
+      "symbol": "GGGQ",
+      "score": 0.823,
+      "action": "buy",
+      "coverage": 45
+    },
+    {
+      "symbol": "KWGQ",
+      "score": 0.878,
+      "action": "buy",
+      "coverage": 41
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "perpetual_swaps": [
+    {
+      "symbol": "QDPC",
+      "name": "Qedapoci perpetual swap",
+      "contract": "QDPC-PERP",
+      "observed_on": "2026-12-20",
+      "positioning": {
+        "funding_pct": -0.254,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 35.6,
+        "oi_change_5d_pct": 14.08,
+        "liquidation_cluster_usd": 51.98,
+        "long_short_ratio": 0.324,
+        "volume_24h_usd_millions": 12.51
+      },
+      "news_narrative": {
+        "topic": "downside chase",
+        "mentions_24h": 178,
+        "mentions_change_24h_pct": 40.7,
+        "sentiment_polarity": -0.639
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": -23.1
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "CNSX",
+      "name": "Cenasoxi perpetual swap",
+      "contract": "CNSX-PERP",
+      "observed_on": "2026-12-20",
+      "positioning": {
+        "funding_pct": -0.186,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 30.1,
+        "oi_change_5d_pct": 18.71,
+        "liquidation_cluster_usd": 46.03,
+        "long_short_ratio": 0.542,
+        "volume_24h_usd_millions": 20.53
+      },
+      "news_narrative": {
+        "topic": "downside chase",
+        "mentions_24h": 419,
+        "mentions_change_24h_pct": 23.2,
+        "sentiment_polarity": -0.686
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": -13.5
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "CRNX",
+      "name": "Ceranoxi perpetual swap",
+      "contract": "CRNX-PERP",
+      "observed_on": "2026-12-20",
+      "positioning": {
+        "funding_pct": -0.161,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 59.7,
+        "oi_change_5d_pct": 15.32,
+        "liquidation_cluster_usd": 25.07,
+        "long_short_ratio": 0.577,
+        "volume_24h_usd_millions": 16.3
+      },
+      "news_narrative": {
+        "topic": "downside chase",
+        "mentions_24h": 174,
+        "mentions_change_24h_pct": 18.7,
+        "sentiment_polarity": -0.776
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": -21.6
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    }
+  ],
+  "prediction_markets": [
+    {
+      "symbol": "XZNQ",
+      "name": "Xezanoqi launch deadline contract",
+      "event": "Will the fictional venue launch its matching system by month end?",
+      "observed_on": "2026-12-20",
+      "yes_price_pct": 59.61,
+      "volume_24h_usd_thousands": 41.5,
+      "price_history": [
+        {
+          "observed_on": "2026-12-19",
+          "yes_price_pct": 33.71
+        }
+      ]
+    }
+  ]
+}

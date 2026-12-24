@@ -379,7 +379,42 @@ def test_judge_cli_reads_answers_and_missing_record(state, record, tmp_path):
     assert result.returncode == 0 and verdict["planted"]["came_up"] == 1 and verdict["status"] == " Success "
 
 
+def test_scoreboard_counts_runs_and_marks_absent_columns(state, record, tmp_path):
+    batch = state.parents[1]
+    results = tmp_path / "results"
+    write(batch / "answers" / "d1.json", {"planted": [{"symbol": "QXZR", "between": ["macro", "micro"]}]})
+    record["round2"]["micro"]["revised_top3"] = [{"symbol": "QXZR", "direction": "long"}]
+    write(results / batch.name / "A" / "d1-1" / "record.json", record)
+    write(results / batch.name / "A" / "d1-1" / "run.json", {"model_calls": 7, "usd": 0.02, "seconds": 3})
+    write(results / batch.name / "A" / "d1-2" / "run.json", {"model_calls": 1, "usd": 0.01, "seconds": 4})
+    record["synthesis"]["key_conflicts"] = []
+    write(results / batch.name / "B" / "d1-2" / "record.json", record)
+    write(results / batch.name / "B" / "d1-2" / "run.json", {"model_calls": 2, "usd": 0, "seconds": 1})
+    result = cli("scoreboard", "--results", results, "--batch", batch)
+    assert result.returncode == 0
+    assert "| A | 1/2 | 1 | 1 | 1 | 1 | 1 | 1 | 8 | 0.03 | 7 |" in result.stdout
+    assert "| B | 0/2 | 1 | 1 | 1 | 1 | 0 | 1 | 2 | 0 | 1 |" in result.stdout
+    assert "| C | not run |" in result.stdout
+    assert result.stdout.index("**d1, run 1**") < result.stdout.index("**d1, run 2**")
+    assert "- B · not run" in result.stdout
+    assert "- A · failed · status no record" in result.stdout
+    assert "- A · kept · status success · 1 conflict items · 1 contested symbols (1 settled) · planted pairs 1/1" in result.stdout
 
 
+def test_scoreboard_sealed_denominator_is_fixed(tmp_path):
+    batch = tmp_path / "sealed"
+    (batch / "inputs" / "s1").mkdir(parents=True)
+    (batch / "inputs" / "s2").mkdir()
+    results = tmp_path / "results"
+    write(results / "sealed" / "A" / "s1-1" / "run.json", {"model_calls": 0})
+    result = cli("scoreboard", "--results", results, "--batch", batch)
+    assert result.returncode == 0 and "| A | 0/4 |" in result.stdout
 
 
+@pytest.mark.parametrize("exists", [True, False])
+def test_scoreboard_rejects_empty_batch(tmp_path, exists):
+    batch = tmp_path / "empty"
+    if exists:
+        (batch / "inputs").mkdir(parents=True)
+    result = cli("scoreboard", "--results", tmp_path / "results", "--batch", batch)
+    assert result.returncode != 0 and "no state" in result.stdout and "|" not in result.stdout

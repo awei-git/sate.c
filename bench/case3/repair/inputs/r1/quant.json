@@ -1,0 +1,16 @@
+{
+  "factor_signals": [
+    {
+      "symbol": "QDPC",
+      "score": -0.709,
+      "action": "sell",
+      "coverage": 57
+    },
+    {
+      "symbol": "CRNX",
+      "score": 0.825,
+      "action": "buy",
+      "coverage": 56
+    }
+  ]
+}

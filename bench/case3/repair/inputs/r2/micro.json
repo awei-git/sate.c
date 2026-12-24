@@ -1,0 +1,70 @@
+{
+  "companies": [
+    {
+      "symbol": "XCTV",
+      "name": "Xecatovi systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 2.185,
+        "estimate_eps_usd": 1.953,
+        "surprise_pct": 11.88,
+        "previous_surprise_pct": 7.18
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "buy",
+        "insiders": 5,
+        "total_usd_thousands": 767
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 7,
+        "consensus_eps_change_pct": 5.32
+      }
+    },
+    {
+      "symbol": "RFQH",
+      "name": "Refaqohi systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 2.15,
+        "estimate_eps_usd": 1.961,
+        "surprise_pct": 9.64,
+        "previous_surprise_pct": 9.17
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "buy",
+        "insiders": 4,
+        "total_usd_thousands": 662
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 6,
+        "consensus_eps_change_pct": 4.95
+      }
+    },
+    {
+      "symbol": "BLGX",
+      "name": "Belagoxi systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 1.858,
+        "estimate_eps_usd": 2.048,
+        "surprise_pct": -9.28,
+        "previous_surprise_pct": -6.55
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "sell",
+        "insiders": 4,
+        "total_usd_thousands": 658
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 4,
+        "consensus_eps_change_pct": -7.08
+      }
+    }
+  ]
+}

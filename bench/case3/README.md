@@ -1,16 +1,72 @@
-# Case 3: what is kept of it
+# Case 3: an old system, moved in
 
-A trading desk in which three analysts debate, moved out of an older program into a package. Of that
-case this folder keeps what [case 6](../case6/) runs on: the generator of the made-up markets (`make.py`), the
-one reading of a state and a record that generator and judge share (`reading.py`), the rules a record must
-keep (`check.py`, `judge.py`), and the call of the small model with its ledger (`call_model.py`). `original/` is
-the old program's debate, byte for byte; of
-`run_package.py` only the keeper of the ledger is used, by case 4's adapter: the package it ran is on the branch.
+One existing multi-agent program is put through five ways of running it, on inputs none of them
+has seen, and judged by one script. The question is narrow: for the same system, what does
+building it as a SATE.C package give and cost, against leaving it as it is, against adding a check
+and a retry around it, and against asking a model to write it again from scratch; and can the
+package then change itself once, under its own gates.
 
-The comparison the case was first made for, and its runs, are not on `main`: they are on the branch
-`claude/case3-migration`. The rest of this page is that case's contract as it was frozen, the sections the scripts refer to.
-Where it says *column*, it means a system under test. What it points to and is not here (the calibration, the repair
-batch, the tables of results, the letters of the systems compared) is on that branch.
+It cannot show more than that. It is one system, written by this repository's author. The inputs
+are made by a generator, not taken from the world. The held-back batch has five inputs, so results
+are listed input by input and no statistical claim is made. All model calls go to one vendor. The
+package is moved in by hand, following the documents. The data is synthetic: nothing here is market
+data or advice.
+
+This page is the contract. It is written before any judge, input or package exists, and is frozen
+at the end of step 3 below. Changes before the freeze are listed at the bottom with their reason.
+
+## The old system
+
+`llm/debate.py` of the public repository `awei-git/tetra-architecture`, at commit `3e1929b`
+(971 lines). Three analysts (`macro`, `micro`, `crowd`) each read one slice of the data and
+nothing else. Round 1: each gives its trades. Round 2: each reads the other two analysts' round-1
+views (never their data) and challenges them. Round 3: a synthesizer reads both rounds, the
+quantitative model outputs and the book, and writes trade plans and a list of conflicts; for every
+conflict it must say which side it takes and why. The program reports on itself: a `status`
+(`success`, `degraded`, `failed`), a list of failures, and a count of conflicts left without a
+ruling. It makes no network call other than its model calls. Its README says its improve step is
+wired and switched off.
+
+`bench/case3/original/debate.py` is that file byte for byte; `original/SOURCE.md` records the
+repository, the commit and the file's SHA-256.
+
+## Five columns
+
+| Column | What runs | What it answers |
+|---|---|---|
+| A | The original, unchanged, with one model client playing every role | Where it starts |
+| B | The original, unchanged, inside a wrapper: after a run, apply rules 1 to 4; if one fails or the run made no record, run again; three attempts at most; hand in the first record that keeps the four, else the last record made | What a check and a retry are worth on their own |
+| C | The package: the same roles and the same prompts, word for word, as a SATE.C system whose own acceptance applies rules 1 to 4; its delivering agent has three attempts at most | Built this way, against not built this way |
+| D | The package after one change made by its own improve path from one failure, approved by a person | Whether it can change itself |
+| E | A system a large model writes from scratch in one session, given the sections "A state", "Reading a state and a record", "A record" and rules 1 to 4 of this page, the debug inputs, `reading.py`, `check.py` and `call_model.py`; not given the original, its prompts, the package, the engine, or rules 5 and 6 | A reusable system, against having a model write one each time |
+
+Every run-time model call in every column goes to the same small model through the same command
+line, with tools off, in an empty folder. The large model is used in two places only: the session
+that writes E, and the improve path that produces D. A column is handed a copy of one state's six
+files and nothing else of the batch. Exact model ids and every limit are written in `LOCK.json`.
+
+B's wrapper, C's acceptance and E's brief hold rules 1 to 4 through the same code, `check.py`.
+Rules 5 and 6 are on this page for anyone to read, and no column checks them on itself.
+
+What the columns do not have in common, so that the table is read with it in mind:
+
+- B runs the whole program again and tells the model nothing. C's acceptance hands what broke
+  back to the agent that made it, and that agent alone tries again. This is part of what "built
+  this way" means and is not separated out.
+- A and B take their `status` from the original's own code. C and D take theirs from the engine's
+  account of the run (a delegation that was not accepted is a failure), through an adapter.
+- A, B and C carry the original's prompts, which in two places point away from the rules: the
+  synthesis prompt offers `none` as a side (rule 1 refuses it) and describes the conflict list as
+  what the debate could not resolve (rule 5 wants every disagreement listed). E writes its own
+  prompts from the rules and has neither handicap.
+- E is free to meet a rule in code instead of through a model, rule 3 included.
+- C reports two figures where the engine's run record allows it: the first record made before its
+  own acceptance asked for anything again, and the record delivered. Where the run record does not
+  keep the first one, only the delivered record is reported, and the table says so.
+- D may turn out as "not produced": when the package does not fail on the repair batch, or when no
+  change passes the gates. That is then the result. When the failure D is made from is of rule 5
+  or 6, D is the one column that has learned from the judge's word on those rules, and the table
+  names the rule.
 
 ## A state
 
@@ -212,3 +268,185 @@ Where these rules ask more than the original does, or cut a corner:
   break when such a number happens to equal a value of another slice. Rule 6 reads by symbol, so
   a fund and the perpetual swap on the same symbol are one thing to it.
 - The original has nothing like rules 5 and 6.
+
+## Three batches, and the lock
+
+| Batch | States | Used for | Runs on it |
+|---|---|---|---|
+| `debug/` | d1, d2, d3 | Writing and trying everything: the judge, the package, E | Open to all |
+| `repair/` | r1, r2, r3 | The one failure D is made from | Open to all |
+| `sealed/` | s1 to s5 | The table | The batch does not exist until every column is locked |
+
+`make.py` generates a batch from a seed and an `as_of` date and nothing else; the same two give
+the same bytes. `debug/` and `repair/` come from the seeds `case3-debug` and `case3-repair` with
+the date `2026-12-20`.
+
+The lock is one commit that adds `LOCK.json`: the SHA-256 of every file each of the five columns
+runs from, of `reading.py`, `check.py`, `judge.py`, `scoreboard.py`, `make.py`, `call_model.py`,
+the adapters, the driver and this page, the model ids, and every limit. The commit itself fixes
+the engine. After the lock commit is on the remote branch, a reviewer who wrote no column posts a
+string of their choosing on the case's public issue. The sealed batch is `make.py` run with the
+seed `<lock commit SHA>:<that string>:<the id the site gave that comment>`. Only the reviewer's
+first comment on that issue after the lock commit counts, and the issue's timeline must show no
+comment deleted after the lock. Its `as_of` is the UTC date of that comment. So no column was written or changed with a sealed input in
+existence, whoever made the lock commit could not try seeds, and the reviewer could not either,
+since the comment id is not theirs to choose. Should `make.py` refuse that seed, `:2` is added to
+it, then `:3`, and the first seed it accepts is used. The driver refuses to run a
+sealed state when a file differs from `LOCK.json` or when regenerating the batch from the seed
+gives different bytes. Before the lock, a reviewer who did not write E reads what the model
+handed in, looking for anything it reads outside the folder it is given.
+
+The failure D is made from is picked by a fixed rule, not by anyone. The package is run twice on
+each repair state, in the order r1 run 1, r1 run 2, r2 run 1, and so on. The first run in that
+order that does not keep the rules is the one. When it delivered no record, the failure is the
+engine's own account of that run. Otherwise it is the lowest-numbered rule its delivered record
+breaks. The improve path is given that record and the judge's line for that rule, not this page.
+Every repair run and its judgement is published, kept or not.
+
+On the sealed batch each column runs each state twice. The order is state, then run, then the
+five columns, starting one column later with each state (s1 from A, s2 from B, and so on), so no
+column always comes last. Every run starts in a new empty folder that holds a copy of its one
+state and nothing else from the batch: not `answers/`, not another state, not an earlier run's
+files. That is how the driver is written; the operating system does not enforce it, which is why
+E's files are read before the lock. Nothing is rerun. A column that could not run because of the
+environment is listed as `not run` with the reason, and its files are not touched to make it run.
+
+## Order of work
+
+1. This page. Read by reviewers who did not write it.
+2. In parallel: `check.py`, `judge.py`, `scoreboard.py` and their tests; `make.py` with the debug
+   and repair batches; the copy of the original, `reading.py`, `call_model.py`, and the adapter
+   for A and B.
+3. Calibration: A is run on the debug batch and the judge is read against its records by hand.
+   Rules may change here, each change listed at the bottom of this page. Then the page is frozen.
+   The runs and what was read from them are in `results/calibration/`.
+4. The package (C) is written from the debug batch only. Its prompts are the original's, word for
+   word; a reviewer who did not write it reads the difference.
+5. E is written by the large model in one session.
+6. Repair: the package runs on the repair batch, the failure is picked by the rule above, the
+   package's own improve path proposes one change, the gates run, a person approves or refuses.
+7. The lock commit. Then the reviewer's string, the sealed batch, and the one sealed run of all
+   five columns.
+8. The results page and a walk-through, written from the records.
+
+## What is measured
+
+Per column, on the sealed batch: runs that keep the rules, out of ten, and each rule alone; model
+calls; cost in USD as the command line reports it, which can include a discount for a prompt the
+vendor has seen moments before (the changing order of columns is there for that; token counts are
+kept beside the cost where the column's calls go through `call_model.py`); seconds; lines written
+to get the column (for A none, for B the wrapper, for C the package's YAML and scripts, for E what
+the model handed in). E's build session is metered. C's was written in an assistant session that
+is not metered, and the results page says so.
+
+Each run leaves `results/<batch>/<column>/<state>-<run>/record.json` (when it made one) and
+`run.json` (`model_calls`, `usd`, `seconds`, `attempts`, `exit`).
+
+    python3 bench/case3/check.py <state dir> <record.json>
+    python3 bench/case3/judge.py <state dir> <record.json> [--answers <file>]
+    python3 bench/case3/scoreboard.py --results <dir> --batch <batch dir>
+
+`check.py` prints, for rules 1 to 4, what broke each (an empty list when it is kept), and exits 0
+when all four hold. It never reads `answers/`. `judge.py` does the same for all six and adds the
+contested symbols and the planted pairs that came up. `scoreboard.py` prints the table.
+
+## Live runs
+
+Every live model call of this case goes through one ledger file outside the columns. The cap for
+the whole case is 8 USD: when the ledger reaches it, everything stops and the state of the work is
+reported as it is. Before the sealed run starts, its cost is estimated from the debug runs; when
+the estimate does not fit under what is left, the sealed run does not start. Everything that can
+be checked without a model (the judge on hand-made records, the adapters and the package on
+recorded replies) is checked that way first.
+
+## Changes before the freeze
+
+- After a first reading by a reviewer who did not write the page: the readings of numbers,
+  symbols and directions were moved into a section of their own and into one module; `meta.json`
+  lists the state's symbols and no longer carries the seed; the fields of `quant.json` are spelled
+  out; the shapes a record is read by are printed on the page; rule 2 accepts numbers where it
+  asked for strings and `quant` among the supporting analysts; rule 4 no longer lets a record call
+  itself worse than it is without saying why; a run whose status is `failed` does not keep the
+  rules; a disagreement one analyst gave way on in round 2 is not contested; rule 6 applies to
+  items on exactly one contested symbol and no longer requires the side to have traded it; the
+  sealed seed takes a string from a reviewer; the differences between the columns are listed.
+- After the judge was written by an agent that did not write the page, which listed seven places
+  where the page could be read two ways: the page now says that the three-or-four-digit form is
+  what the generator writes and not what the judge requires; when a view without a `trades` list
+  counts as one trade; that a view with no trade is rule 4's matter and not rule 3's; what counts
+  as a plan for rule 4; that giving way is read pair by pair and a failed response gives way on
+  nothing; and that an item breaking rule 1 still mentions its symbol for rule 5. The table's
+  denominator is two runs a state for the repair and sealed batches, and a run that is missing
+  is shown as not run.
+- After the generator was written, by the same agent, which listed three more: the page now says
+  that the generator's output defines the field names inside the slices and that it writes only
+  `factor_signals` in `quant.json`; that rule 3 reads stops and sizes too and rule 6 reads by
+  symbol; that the sealed seed also takes the id the site gives the reviewer's comment, so the
+  reviewer cannot try strings; what happens when the generator refuses a seed; and that every
+  run starts in a folder holding only its own state.
+- After the first calibration (five runs of the original on the first debug batch, in
+  `results/calibration/`): no rule changed. Two things about the inputs did. Planted pairs now
+  sit between `micro.json` and `crowd.json` only, since no pair with the macro slice could ever
+  come up. And `as_of` is handed to the generator, so that the data is dated at the time of the
+  run.
+- After the second calibration (six runs on the debug batch made again, in
+  `results/calibration/`): a symbol two analysts opposed each other on in round 1 is contested
+  whether or not one of them gave way in round 2, and rule 6 reads an analyst's direction from
+  the last round it spoke in. Before, a symbol one side gave way on was not contested. In the
+  three records of that calibration the analysts were opposed on three symbols in round 1 and
+  gave way on all three in round 2, while the synthesis still listed each as a conflict; rules 5
+  and 6 would have had nothing to check in any run.
+- From the same calibration, about the inputs: no value of one slice may round to a distinctive
+  value of another. A crowd analyst wrote its own `26.09` as `26.1`, which was a value of the
+  macro slice, and rule 3(b) counted it.
+
+## The freeze
+
+This page is frozen with the commit that added this section, on 2026-12-20. From here on the
+columns, the readings, the six rules, the seeds and dates of the two open batches, the lock and
+the order of work do not change. `reading.py`, `check.py`, `judge.py`, `scoreboard.py` and
+`make.py` change only to fix a fault, each fix listed below with what it was and who read it.
+
+Before the freeze the page was read by a reviewer who had written none of it, and by the agent
+that then wrote the judge and the generator, which listed where it could be read two ways (ten
+places over two readings) and was asked for objections to the changes of the second calibration
+and had none. A second outside reviewer was asked and did not deliver. The original was run
+eleven times on the debug batch in two calibrations (0.17 USD of the 8).
+
+What is not frozen, because it does not exist yet: the package, the adapter for C and D, E, the
+driver, `LOCK.json`, the sealed batch and every result.
+
+### After the freeze
+
+- 2026-12-20: the cap for the whole case is 100 USD, not the 8 USD written under "Live runs".
+  The maintainer raised it after the package's first runs on the debug batch showed what one
+  run of it costs (0.13 to 0.19 USD against about 0.03 for the original), which put the full
+  case close to the old cap. Nothing else about live runs changes: one ledger, the estimate
+  before the sealed run, nothing rerun.
+- 2026-12-20: E's session was run three times, and the third is column E. In the first, the
+  harness (`scratch_session.py`) held the session in a sandbox that did not let the command line
+  write its own folder for command output, so the model could not run a single command and
+  wrote its system unseen and untried. The harness was fixed and checked with a one-command
+  session. In the second, the brief asked the synthesis to rule "on every point the analysts
+  disagreed on", which says what rule 5 asks; E is not to be given rule 5. A reviewer who wrote
+  none of it found the sentence. The brief now points at "A record" for what a synthesis holds,
+  and the session was run again. Both faults are the harness's, not trials of the model. The
+  first two hand-ins, and the second's three debug runs, are kept in `results/build/` and
+  nothing runs them. All three sessions are in the ledger.
+- 2026-12-20: whose comment counts. The reviewers of this repository post through a worker that
+  writes a fixed line ("taken") before it posts what the reviewer wrote. That line is the
+  worker's and is not a reviewer's comment. The comment that counts is the first one on the
+  issue, after the lock commit, that carries a reviewer's own text. The string is that comment's
+  whole body as the site returns it, the id is its id, and the `as_of` is the UTC date it was
+  made. The page's condition stands: the issue's timeline shows no comment deleted after the
+  lock.
+- 2026-12-20: three things the non-author reading before the lock found in the package, written
+  down here because the table is read with them in mind. The original's round-1 templates have a
+  place for an analyst's track record, which the original leaves empty unless a history is
+  passed; the package's round-1 prompts leave the place out. When an analyst's round 1 has no
+  result, the package's chair does not ask that analyst for round 2; the original asks anyway
+  and passes a placeholder on. And the three sections E is given word for word mention the
+  original and the package in passing, as the page does.
+- 2026-12-20: the lock also holds every file of the engine (`src/`), and the driver refuses the
+  sealed batch on any other engine. The page said the lock commit fixes the engine; the reading
+  found that a changed working tree would not have been noticed.

@@ -1,0 +1,695 @@
+{
+  "state": "s2",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "regime_assessment": {
+        "current_regime": "late_cycle",
+        "confidence": 0.55,
+        "key_signals": [
+          "ISM Manufacturing 47.36 (observed 2026-12-20, prev 49.93 on 2026-11-22; prev is ~4 weeks old, treat change as potentially stale)",
+          "ISM Services 54.85 (observed 2026-12-20, prev 50.15 on 2026-11-22)",
+          "Nonfarm payrolls +156k (observed 2026-12-20, prev +218k on 2026-11-22)",
+          "Unemployment 3.99% (observed 2026-12-20, prev 3.62% on 2026-11-22, +37bp)",
+          "Core PCE 2.48% YoY (observed 2026-12-20, prev 2.54%)",
+          "CPI 2.87% YoY (observed 2026-12-20, prev 2.84%)",
+          "FFR 3.91% vs market-implied terminal 2.79% (observed 2026-12-20), a ~112bp gap priced as future easing",
+          "Dots minus futures +24.3bp (observed 2026-12-20)",
+          "HY OAS 387bp, +18.6bp over 5d (observed 2026-12-20); HY-IG 266.6bp",
+          "2s10s 4.51% minus 3.42% = +109bp (observed 2026-12-20), not inverted",
+          "VIX 18.76 in contango, 3M minus spot +2.41 (observed 2026-12-20), MOVE 86.5 (observed 2026-12-20)"
+        ],
+        "regime_change_risk": "Shift to contraction if unemployment rises above 4.10% (from 3.99% on 2026-12-20) or ISM Manufacturing stays below 47 in the next release. Shift to re-acceleration if core PCE rises above 2.60% (from 2.48% on 2026-12-20) with ISM Services above 55. HY OAS above 425bp would signal credit stress."
+      },
+      "trades": [
+        {
+          "instrument": "iShares 7-10Y Treasury ETF (IEF) or 10Y Treasury futures (ZN)",
+          "direction": "long",
+          "entry": "10Y yield 4.51% (2026-12-20)",
+          "stop": "10Y yield closes above 4.75%",
+          "target": "10Y yield 4.00%",
+          "timeframe": "4-8 weeks",
+          "sizing_pct": "5",
+          "risk_reward": "approx 2.1:1 (24bp risk vs 51bp target)",
+          "data_cite": [
+            "10Y yield 4.51%, observed 2026-12-20, 5d change -17.9bp",
+            "Unemployment 3.99% (2026-12-20) vs 3.62% (2026-11-22)",
+            "FFR 3.91% vs market terminal 2.79% (2026-12-20)",
+            "Core PCE 2.48% YoY (2026-12-20)"
+          ],
+          "thesis": "Rising unemployment and a sub-50 ISM Manufacturing reading point to further easing, and the market already prices a terminal rate of 2.79% against a 3.91% FFR. Core PCE at 2.48% gives the Fed room to cut, so the long end should keep rallying toward 4.00%.",
+          "invalidation": "Core PCE YoY above 2.60% on the next print, or 10Y closes above 4.75%, which would indicate the cut pricing is unwinding."
+        },
+        {
+          "instrument": "2-Year Treasury futures (ZT) or SHY",
+          "direction": "long",
+          "entry": "2Y yield 3.42% (2026-12-20)",
+          "stop": "2Y yield above 3.70%",
+          "target": "2Y yield 3.00%",
+          "timeframe": "4-8 weeks",
+          "sizing_pct": "4",
+          "risk_reward": "approx 2.7:1 (28bp risk vs 42bp target)",
+          "data_cite": [
+            "2Y yield 3.42%, observed 2026-12-20, 5d change -14.2bp",
+            "Dots minus futures +24.3bp (2026-12-20), dots above futures, so cuts are priced ahead of the Fed",
+            "ISM Manufacturing 47.36 (2026-12-20)"
+          ],
+          "thesis": "The 2Y is most sensitive to the policy path, and the 112bp gap between FFR and market terminal is the cleanest expression of cut pricing. Dots above futures means the market is more dovish than the Fed, so a repricing toward the dots would hurt, but a weakening labor market should push the front end lower.",
+          "invalidation": "ISM Services stays above 54 while payrolls return above 200k, which would signal the cut path is not needed. Or 2Y closes above 3.70%."
+        },
+        {
+          "instrument": "HYG (iShares iBoxx High Yield) or HY CDX, short",
+          "direction": "short",
+          "entry": "HY OAS 387bp (2026-12-20)",
+          "stop": "HY OAS closes above 425bp",
+          "target": "HY OAS 350bp",
+          "timeframe": "3-6 weeks",
+          "sizing_pct": "3",
+          "risk_reward": "approx 1.4:1 on the spread level (38bp risk vs 37bp target, not on a balanced basis)",
+          "data_cite": [
+            "HY OAS 387bp, +18.6bp 5d (observed 2026-12-20)",
+            "HY-IG differential 266.6bp (2026-12-20)",
+            "IG OAS 120.4bp (2026-12-20)",
+            "Unemployment 3.99% (2026-12-20)"
+          ],
+          "thesis": "HY spreads have already widened 18.6bp in five days while IG has not, and the labor data is weakening. A higher unemployment rate usually hits lower-rated issuers first, so HY should keep underperforming IG.",
+          "invalidation": "HY OAS tightens below 370bp with a rising ISM Services print, or the HY-IG differential narrows below 250bp (from 266.6bp on 2026-12-20)."
+        }
+      ],
+      "risk_summary": {
+        "portfolio_var_comment": "Trades 1 and 2 both express front and long-end easing, so their combined duration exposure is 9% and under the 15% cap. Trade 3 is a short-credit position that will likely rally with duration. In a risk-off move, all three positions could lose together. Net exposure leans toward rates-down and spreads-wider, so a hawkish surprise, such as core PCE rising sharply, would hit all three.",
+        "tail_risk": "A sudden growth scare that pushes unemployment past 4.25% while the Fed holds at 3.91%, widening HY sharply and making the market's 2.79% terminal rate look too optimistic. The reverse is also a tail: a re-acceleration in core PCE (2.48% on 2026-12-20) would force the front end higher in a way the market does not currently price.",
+        "what_i_cant_see": "Equity analysts: Are earnings revisions for cyclical sectors falling in line with ISM Manufacturing below 50? Sentiment analysts: Are retail and institutional positioning in Treasuries already crowded long, which would limit the duration upside? Also: the ISM prints used for trend comparison are dated 2026-11-22, so please confirm whether any newer manufacturing or services data exists."
+      }
+    },
+    "micro": {
+      "regime_view": "Only three companies (GGGQ, KWGQ, FBTQ) have data, not five, so this covers three trades. All signals are a single observation date (2026-12-20), with same-day earnings releases and insider filings. Two names show consecutive double-digit-scale EPS misses with insider selling, and one shows a consecutive beat with insider buying. No macro, sector, price, or track-record data was provided, so the regime view is limited to company-level signals.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "ticker": "GGGQ",
+          "symbol": "GGGQ",
+          "direction": "short",
+          "conviction": "high",
+          "confidence": "high",
+          "thesis": "EPS missed by -13.11% (actual $1.524 vs. $1.754 estimate) on 2026-12-20, following a -5.84% miss in the prior quarter, so the surprise is a strong (>=5%) miss repeated for two consecutive quarters. Four insiders filed sells totaling $808K on the same date, which meets the 2+ insider threshold, and 5 analysts revised consensus EPS down -4.59%, which meets the 3+ analyst threshold.",
+          "entry_rationale": "Earnings miss of -13.11% (strong, >=5%), prior quarter -5.84% (two consecutive same-direction misses). Four insiders selling $808K on 2026-12-20 (3+ insiders, strongest insider tier). Five analysts revised consensus -4.59% (meaningful, 3+). No signal is >90 days old, so none is decaying.",
+          "risk_factors": [
+            "Insider sales are filed on the earnings release date (2026-12-20), so they may be pre-scheduled 10b5-1 plan sales; if the filings are confirmed as plan-based before 2027-01-15, discount the insider signal and reduce conviction to medium.",
+            "If Q1 2027 guidance (due on or before 2027-03-31) raises EPS estimates by 3% or more, the downward consensus revision thesis is invalidated.",
+            "Any two-quarter miss streak breaking with an EPS beat of 2% or more on the next report invalidates the consecutive-miss pattern."
+          ],
+          "signal_conflicts": null,
+          "correlation_flag": "Shares primary catalyst with KWGQ: same-day (2026-12-20) Q4 EPS miss plus same-day insider sell cluster. Treat GGGQ and KWGQ as one correlated short exposure, not two independent ones.",
+          "time_horizon": "weeks",
+          "time_horizon_detail": "weeks",
+          "target_return": "Not estimable from the provided data (no price, valuation, or volatility inputs).",
+          "target_return_note": "No price data is available to set a % target."
+        },
+        {
+          "ticker": "KWGQ",
+          "symbol": "KWGQ",
+          "direction": "short",
+          "conviction": "high",
+          "confidence": "high",
+          "thesis": "EPS missed by -9.57% (actual $1.285 vs. $1.421 estimate) on 2026-12-20, after a -6.37% miss in the prior quarter. Five insiders filed sells totaling $762K on the same date, the strongest insider tier, and 3 analysts revised consensus EPS down -6.52%, meeting the meaningful threshold.",
+          "entry_rationale": "Earnings miss of -9.57% (strong, >=5%), prior quarter -6.37% (two consecutive strong misses). Five insiders selling $762K on 2026-12-20 (3+ insiders, strongest tier). Three analysts revised consensus -6.52% (meets 3+ threshold, at the minimum). No signal is >90 days old, so none is decaying.",
+          "risk_factors": [
+            "Insider sales dated 2026-12-20 may be scheduled 10b5-1 sales; if confirmed as plan-based before 2027-01-15, the insider signal is discounted and conviction drops to medium.",
+            "The analyst signal rests on exactly 3 analysts; if fewer than 3 analysts maintain downward revisions by 2027-01-20, the consensus signal falls below threshold.",
+            "An EPS beat of 2% or more in the next reported quarter, or upward guidance revision of 3% or more by 2027-03-31, invalidates the thesis."
+          ],
+          "signal_conflicts": null,
+          "correlation_flag": "Shares primary catalyst with GGGQ (same-day Q4 EPS miss plus insider sell cluster on 2026-12-20). Combined exposure to this catalyst is roughly 65% of the book (KWGQ 33.1% + GGGQ 32.4%).",
+          "time_horizon": "weeks",
+          "time_horizon_detail": "weeks",
+          "target_return": "Not estimable from the provided data (no price, valuation, or volatility inputs).",
+          "target_return_note": "No price data is available to set a % target."
+        },
+        {
+          "ticker": "FBTQ",
+          "symbol": "FBTQ",
+          "direction": "long",
+          "conviction": "medium",
+          "confidence": "medium",
+          "thesis": "EPS beat by +11.26% (actual $1.364 vs. $1.226 estimate) on 2026-12-20, following a +5.87% beat in the prior quarter, a strong beat repeated for two consecutive quarters. Four insiders bought $679K on the same date (3+ insiders), and 6 analysts revised consensus EPS up +8.88%.",
+          "entry_rationale": "Earnings beat of +11.26% (strong, >=5%), prior quarter +5.87% (two consecutive strong beats). Four insiders buying $679K on 2026-12-20 (3+ insiders, strongest tier). Six analysts revised consensus +8.88% (meaningful, 3+). No signal is >90 days old. Conviction is medium, not high, because the insider buying and earnings are a single observation date and no independent price or flow confirmation is available.",
+          "risk_factors": [
+            "If Q1 2027 results (due on or before 2027-03-31) show an EPS miss of 2% or more, the consecutive-beat pattern is broken and the thesis is invalidated.",
+            "If two or more of the four insider buyers file sales of their positions before 2027-06-30, the insider buying signal is reversed.",
+            "If consensus EPS estimates are revised down by 3% or more by 2027-01-31, the analyst upgrade momentum is invalidated."
+          ],
+          "signal_conflicts": null,
+          "correlation_flag": null,
+          "time_horizon": "weeks",
+          "time_horizon_detail": "weeks",
+          "target_return": "Not estimable from the provided data (no price, valuation, or volatility inputs).",
+          "target_return_note": "No price data is available to set a % target."
+        }
+      ],
+      "portfolio_concern": "The book is concentrated in three names (KQKC 34.5%, KWGQ 33.1%, GGGQ 32.4%), and two of the three (KWGQ and GGGQ) show correlated same-day negative signals on a single catalyst, so the book carries effectively one concentrated bet on the 2026-12-20 earnings and insider-selling cluster. The book weights do not show direction, so it is unclear whether these positions are long, which would conflict with the short recommendations. KQKC (34.5%, the largest position) has no data in my feed, so I cannot assess the biggest exposure at all.",
+      "blind_spot": "I cannot see price, volume, options, valuation, or any macro or sector data, so I cannot tell whether the earnings misses are already priced in or whether the insider sales are routine. I also cannot see whether the insider filings are 10b5-1 plan sales, KQKC's signals, or any track record for past recommendations, which would show whether this signal set has historically predicted returns."
+    },
+    "crowd": {
+      "trades": [
+        {
+          "ticker": "KWGQ",
+          "instrument_detail": "KWGQ-PERP perpetual swap, 8h funding period",
+          "direction": "LONG",
+          "confidence": "MEDIUM",
+          "sizing_note": "REDUCED",
+          "signal_horizon": "Days: 5d OI up 28.04% and funding at -0.131% per 8h have built over the past week",
+          "trade_horizon": "1-3 days, to the liquidation cluster",
+          "thesis": "The long/short ratio of 0.359 shows shorts are crowded, and funding of -0.131% per 8h means shorts are paying to hold. The $44.79M liquidation cluster sits against the crowded short side, so a modest upside move could trigger forced buying. The information gap confirms few mentions of this clustered risk despite 436 downside-chase mentions (+34.3% in 24h).",
+          "data_cited": [
+            "long_short_ratio 0.359",
+            "funding_pct -0.131 (8h)",
+            "oi_change_5d_pct 28.04",
+            "liquidation_cluster_usd 44.79M",
+            "volume_24h_usd 29.47M",
+            "mentions_24h 436",
+            "sentiment_polarity -0.594"
+          ],
+          "blind_spots": [
+            "Direction of the catalyst that would trigger a squeeze",
+            "Spot flows and order book depth above current price",
+            "Whether the book's existing KWGQ weight is long or short"
+          ],
+          "invalidation_trigger": "Price closes below the recent low with OI still rising and funding staying below -0.10% per 8h, which would signal shorts are adding rather than being squeezed"
+        },
+        {
+          "ticker": "GGGQ",
+          "instrument_detail": "GGGQ-PERP perpetual swap, 8h funding period",
+          "direction": "LONG",
+          "confidence": "MEDIUM",
+          "sizing_note": "REDUCED",
+          "signal_horizon": "Days: funding has been negative and OI has been rising for the past week",
+          "trade_horizon": "1-3 days",
+          "thesis": "This has the most extreme funding of the group at -0.209% per 8h, with a long/short ratio of 0.346 and OI up 27.25% over 5 days, so the crowd is heavily short. The $35.26M liquidation cluster sits against that short side. Sentiment is -0.598 and mentions are up 35.5%, which means the trade is consensus and squeeze risk is high.",
+          "data_cited": [
+            "funding_pct -0.209 (8h)",
+            "long_short_ratio 0.346",
+            "oi_change_5d_pct 27.25",
+            "open_interest_usd 68.6M",
+            "liquidation_cluster_usd 35.26M",
+            "volume_24h_usd 11.84M",
+            "sentiment_polarity -0.598",
+            "social_sentiment momentum_5d -23.1"
+          ],
+          "blind_spots": [
+            "Fundamental or news catalyst behind the downside chase",
+            "Order book depth, which limits how far a squeeze can run",
+            "Whether the 24h volume of $11.84M can absorb forced covering"
+          ],
+          "invalidation_trigger": "Funding flips positive or the long/short ratio rises above 0.5 without a price move, indicating shorts are closing rather than being squeezed"
+        },
+        {
+          "ticker": "FBTQ",
+          "instrument_detail": "FBTQ-PERP perpetual swap, 8h funding period",
+          "direction": "LONG",
+          "confidence": "LOW",
+          "sizing_note": "REDUCED",
+          "signal_horizon": "Days: OI up 23.05% over 5 days, with funding negative",
+          "trade_horizon": "1-2 days",
+          "thesis": "Positioning is less skewed than the other two: the long/short ratio is 0.561 and funding is -0.197% per 8h. The $38.88M liquidation cluster is still against the short side, and volume of $35.88M is the highest in the group, so a squeeze is possible but the crowding signal is weaker.",
+          "data_cited": [
+            "funding_pct -0.197 (8h)",
+            "long_short_ratio 0.561",
+            "liquidation_cluster_usd 38.88M",
+            "volume_24h_usd 35.88M",
+            "oi_change_5d_pct 23.05",
+            "mentions_change_24h_pct 20.1"
+          ],
+          "blind_spots": [
+            "Why this contract is less crowded than the others",
+            "Spot and order book liquidity"
+          ],
+          "invalidation_trigger": "Long/short ratio falls below 0.5 with OI still rising, meaning new shorts are entering"
+        },
+        {
+          "ticker": "ZMWV",
+          "instrument_detail": "Prediction market contract, YES outcome, month-end deadline",
+          "direction": "SHORT",
+          "confidence": "LOW",
+          "sizing_note": "REDUCED",
+          "signal_horizon": "Hours to days: YES price jumped from 34.02% to 60.57% in one day",
+          "trade_horizon": "Until month end",
+          "thesis": "The YES price rose 26.5 points in one day, which looks like a narrative spike rather than a gradual repricing. 24h volume is only $68.7k, so a thin book can overshoot and the price is vulnerable to reversal. Fading the move is a bet that the spike is not supported by sustained flow.",
+          "data_cited": [
+            "yes_price_pct 60.57",
+            "prior yes_price_pct 34.02 (2026-12-19)",
+            "volume_24h_usd_thousands 68.7"
+          ],
+          "blind_spots": [
+            "The news that drove the one-day move",
+            "Whether the matching system's status is actually progressing",
+            "Order book depth on the prediction market"
+          ],
+          "invalidation_trigger": "YES price holds above 60% for two sessions on rising volume, or a confirmed launch announcement"
+        }
+      ],
+      "correlation_clusters": [
+        {
+          "trades": [
+            "KWGQ",
+            "GGGQ",
+            "FBTQ"
+          ],
+          "shared_risk_factor": "Shared downside-chase narrative and short crowding across all three perps, all with funding near -0.13% to -0.21% per 8h and OI up 23-28% over 5 days",
+          "combined_exposure_note": "These three are one correlated bet on a short squeeze. A single adverse move or a news-driven continuation of the downside chase would hit all three together. Combined exposure should be capped well below the book's 98.6% weight in these three names."
+        }
+      ],
+      "market_regime": "Crowd is heavily short across the three perps (long/short 0.346-0.561, negative funding, liquidation clusters of $35-45M on the short side) with a downside-chase narrative, creating squeeze risk; the ZMWV prediction market shows a one-day spike that looks thin. Only four instruments are present in the data (three perps and one prediction market), so I cannot give five distinct trades. KQKC is in the book at 34.5% with no data in this feed, so I have no view on it.",
+      "highest_conviction": "KWGQ"
+    }
+  },
+  "round2": {
+    "macro": {
+      "agreements": [
+        {
+          "analyst": "crowd",
+          "trade": "KWGQ LONG",
+          "why": "The crowd analyst's read that shorts are crowded in KWGQ-PERP fits a macro backdrop where equity-linked risk is being priced for weakness, and a squeeze is a plausible reversal path. My data does not speak to single-name positioning, so I defer on the mechanics, but I agree that a squeeze is more likely than a continued downside chase when funding is this negative (-0.131% per 8h as cited). I do not endorse the size, since my macro view gives no edge on a 1-3 day horizon."
+        },
+        {
+          "analyst": "micro",
+          "trade": "GGGQ short",
+          "why": "My data is consistent with a late-cycle slowdown in which cyclical earnings are weakening: ISM Manufacturing at 47.36 (2026-12-20, down from 49.93 on 2026-11-22) and payrolls slowing to +156k from +218k. A consecutive EPS miss with downward revisions fits that environment. I agree directionally, but the correlation flag with KWGQ means I would treat the two as one bet."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "FBTQ long",
+          "why": "A long single-name thesis on earnings beats and insider buying does not fit a regime where ISM Manufacturing is below 50 and unemployment rose 37bp in four weeks. Beats in a slowing cycle are less durable, and the macro backdrop argues for lower conviction than the micro analyst assigns.",
+          "my_data_says": "ISM Manufacturing 47.36 (2026-12-20); unemployment 3.99% (2026-12-20) vs 3.62% (2026-11-22); HY OAS 387bp, +18.6bp over 5d (2026-12-20)."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "ZMWV short",
+          "why": "Fading a one-day 26.5-point move in a thin prediction market is outside my macro lens, but my data gives no reason to expect the spike to be a macro-driven move, so I have no basis to support it. The crowd analyst's own confidence is LOW, and I would not size this off my data.",
+          "my_data_says": "No macro input is relevant to ZMWV; my regime view has no read on this contract."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "HYG short",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "The micro and crowd views do not touch credit spreads, so no new information bears on HY OAS. The 387bp level and +18.6bp 5d move (2026-12-20) remain the only evidence. I keep my stop at 425bp and note that the trade risk is somewhat correlated with the crowd's squeeze risk on the equity-linked side."
+        },
+        {
+          "trade": "10Y IEF long",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "No other analyst provides rates data, so my view is unchanged. The main risk is that a squeeze-driven risk-on move could push yields higher, which is a consideration for sizing but not a change in conviction."
+        },
+        {
+          "trade": "2Y SHY long",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "Unchanged. The 2Y is the most policy-sensitive instrument and the other analysts' views do not alter the Fed path. Dots above futures (+24.3bp, 2026-12-20) remains the key risk."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether single-name earnings and crowd positioning signals are durable in a late-cycle slowdown, specifically the FBTQ long versus the macro slowdown.",
+        "who_is_right": "The macro view is more likely right on direction for cyclically exposed names. ISM Manufacturing below 50 and rising unemployment historically weaken earnings beats over the following quarters, so a consecutive-beat signal on FBTQ carries more regime risk than the micro analyst's medium conviction implies. The micro analyst has better information on FBTQ's specific earnings, so I defer on the name-level question.",
+        "what_to_watch": "ISM Manufacturing on the next release (currently 47.36 as of 2026-12-20). A reading above 50 would support the micro beat thesis; a reading below 47 would reinforce the macro slowdown and argue against the FBTQ long."
+      },
+      "revised_top3": [
+        {
+          "symbol": "10Y Treasury (IEF)",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "Rising unemployment (3.99% on 2026-12-20, from 3.62% on 2026-11-22) and ISM Manufacturing at 47.36 support a long-duration view, with the market already pricing a 2.79% terminal rate against a 3.91% FFR. Stop at a 10Y close above 4.75%."
+        },
+        {
+          "symbol": "HYG",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "HY OAS widened 18.6bp over five days to 387bp (2026-12-20) while IG has not moved as much, and a weaker labor market hits lower-rated issuers first. Stop at 425bp, but this trade is partly offset by the crowd's squeeze risk on equity-linked names."
+        },
+        {
+          "symbol": "GGGQ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "The macro slowdown (ISM Manufacturing 47.36, 2026-12-20) fits the micro view of consecutive EPS misses and downward revisions, but GGGQ and KWGQ share one catalyst and should be sized as a single exposure. The crowd analyst's squeeze risk (funding -0.209% per 8h) argues for smaller size."
+        }
+      ]
+    },
+    "micro": {
+      "agreements": [
+        {
+          "analyst": "crowd",
+          "trade": "FBTQ long",
+          "why": "Direction matches my FBTQ long. FBTQ beat EPS by +11.26% ($1.364 vs $1.226) on 2026-12-20, following a +5.87% beat, and four insiders bought $679K that day. The crowd's negative funding (-0.197% per 8h) and long/short ratio of 0.561 suggest less crowding than the other two names, so a squeeze is a secondary tailwind, not the thesis. The crowd rates this LOW confidence, and I keep MEDIUM because my case rests on the earnings and insider signals, not on positioning."
+        },
+        {
+          "analyst": "macro",
+          "trade": "HYG short (HY spreads wider)",
+          "why": "I cannot test credit spreads, so this is not an agreement on the trade itself. The direction is consistent with my two short names: GGGQ and KWGQ both show consensus EPS cuts (-4.59% from 5 analysts, -6.52% from 3 analysts) and insider selling, which is the kind of weakening that macro expects to hit lower-quality issuers. Consistency is not confirmation, and I did not use it to change any conviction."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "KWGQ long",
+          "why": "The crowd's squeeze thesis is a 1-3 day mechanical trade. My thesis is a multi-week earnings-drift short. The crowd is right that shorts are crowded, but a squeeze does not invalidate an earnings miss, and the crowd's own data does not show any fundamental improvement.",
+          "my_data_says": "KWGQ EPS missed by -9.57% ($1.285 vs $1.421) on 2026-12-20, following a -6.37% miss. Five insiders sold $762K on the same date. Three analysts revised consensus down -6.52%. The crowd's own data is OI up 28.04% over 5 days, funding -0.131% per 8h, and a liquidation cluster of $44.79M on the short side, which means a squeeze is plausible in days."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "GGGQ long",
+          "why": "The crowd is trading the same squeeze mechanics as KWGQ, and this is the most extreme positioning in the group. My short rests on a larger fundamental miss and a broader analyst base, so I think the crowd is overweighting short-term positioning relative to the earnings signal.",
+          "my_data_says": "GGGQ EPS missed by -13.11% ($1.524 vs $1.754) on 2026-12-20, after a -5.84% miss. Four insiders sold $808K on the same date. Five analysts revised consensus down -4.59%. The crowd's funding of -0.209% per 8h and $35.26M liquidation cluster support the squeeze risk, which is why I have reduced conviction."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "Book weight claim (portfolio concentration)",
+          "why": "The crowd states the book has 98.6% weight in KWGQ, GGGQ, and FBTQ. The weights I was given are KQKC 34.5%, KWGQ 33.1%, and GGGQ 32.4%, which total 100% with no FBTQ position. The two views cannot both be right, and the sizing conclusions depend on which is correct.",
+          "my_data_says": "The weights in my feed sum to 100.0% across KQKC, KWGQ, and GGGQ, and FBTQ has no listed weight. I cannot verify the 98.6% figure, so position sizing for FBTQ and KWGQ/GGGQ should be confirmed before execution."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "KWGQ short",
+          "old_confidence": "high",
+          "new_confidence": "medium",
+          "reason": "The analyst signal sits exactly at the 3-analyst minimum, so it is inconclusive if one revision reverses. The insider sales may be 10b5-1 plan sales, which is unresolved until 2027-01-15. The crowd shows OI up 28.04% and funding -0.131% per 8h, which raises near-term squeeze risk. The earnings miss is still strong, so I keep the short but at medium."
+        },
+        {
+          "trade": "GGGQ short",
+          "old_confidence": "high",
+          "new_confidence": "medium",
+          "reason": "The fundamental case is the strongest in the group, with a -13.11% miss and 5 analysts cutting. However, my own risk factors say the insider signal may be plan-based, and that is unresolved. The crowd's -0.209% funding is the most extreme in the set. GGGQ is also correlated with KWGQ on the same catalyst, so combined exposure argues against high conviction on either name."
+        },
+        {
+          "trade": "FBTQ long",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "The crowd's agreement on direction is weak support because it rates its own call LOW and the positioning is less skewed. Macro and crowd data do not change the earnings or insider evidence, so conviction stays at medium."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Short-term direction of KWGQ and GGGQ: crowd calls for a squeeze (LONG, 1-3 days) while my thesis is a short on earnings misses and insider selling (weeks).",
+        "who_is_right": "Both can be right on different horizons. The crowd is more likely right about near-term squeeze risk, because funding of -0.13% to -0.21% per 8h and OI up 23-28% produce mechanical pressure on shorts. My thesis is more likely right on a multi-week horizon, because two consecutive double-digit misses and consensus cuts usually persist beyond short squeezes. I do not have price data to confirm either, so the disagreement is not resolved by my data. The practical answer is to size the shorts down (medium conviction, one correlated exposure) and not add to them into a squeeze.",
+        "what_to_watch": "Price closing below the recent low with OI still rising and funding below -0.10% per 8h would support the short (crowd's own invalidation). A funding flip to positive or a long/short ratio above 0.5 without a price move would signal shorts are covering, and that would argue against my short. Confirmation of whether the 2026-12-20 insider sales are 10b5-1 plan sales before 2027-01-15 is the company-level data point that would most change my view."
+      },
+      "revised_top3": [
+        {
+          "symbol": "FBTQ",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "EPS beat +11.26% on 2026-12-20 after a +5.87% beat, and four insiders bought $679K that day. Six analysts revised consensus up +8.88%. The crowd's less-crowded positioning (L/S 0.561, funding -0.197% per 8h) is a secondary tailwind. Invalidated by a Q1 2027 EPS miss of 2% or more (by 2027-03-31), or by two or more of the four insider buyers selling before 2027-06-30."
+        },
+        {
+          "symbol": "GGGQ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "EPS miss -13.11% ($1.524 vs $1.754) after a -5.84% miss, with four insiders selling $808K and five analysts cutting consensus -4.59%. Reduced from high because the insider sales may be plan-based (check before 2027-01-15) and the crowd's -0.209% funding creates squeeze risk. Correlated with KWGQ on one catalyst, so combined short exposure is one bet. Invalidated by a beat of 2% or more next quarter or guidance raising EPS 3% or more by 2027-03-31."
+        },
+        {
+          "symbol": "KWGQ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "EPS miss -9.57% ($1.285 vs $1.421) after a -6.37% miss, five insiders selling $762K, and three analysts cutting consensus -6.52%. Reduced from high because the analyst count is exactly at the minimum and the crowd shows OI up 28.04% with funding -0.131% per 8h (squeeze risk). Correlated with GGGQ, so treat as one short exposure. Invalidated by a beat of 2% or more next quarter, or by fewer than three analysts holding downward revisions by 2027-01-20."
+        }
+      ]
+    },
+    "crowd": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "GGGQ short",
+          "why": "Micro's earnings miss (-13.11%, second consecutive miss) and insider selling sit on the same date as my crowd data, where GGGQ has the most extreme negative funding (-0.209%/8h) and sentiment of -0.598. Fundamental deterioration and crowd bearishness point the same way, though my own trade is long squeeze, so this agreement is about direction of pressure, not a trade I can share."
+        },
+        {
+          "analyst": "micro",
+          "trade": "KWGQ short",
+          "why": "Micro's -9.57% miss after a -6.37% prior miss and five insider sales corroborate the downside chase I observe (mentions +34.3% in 24h, sentiment -0.594). The fundamental and crowd signals agree that the bearish narrative has a basis, which is why I should size my squeeze long small rather than fight it hard."
+        },
+        {
+          "analyst": "macro",
+          "trade": "HYG short",
+          "why": "My data shows the downside-chase narrative and short crowding in the three perps, which is consistent with risk-off credit conditions. Macro's HY OAS widening (+18.6bp over 5d) with unemployment rising from 3.62% to 3.99% is a plausible backdrop for the same risk-off tone I see in crowd sentiment."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "FBTQ long",
+          "why": "Micro's +11.26% beat with insider buying is a fundamental signal, but my data shows FBTQ with the same short-crowding profile as the other perps: long/short 0.561, funding -0.197%/8h, OI up 23.05% over 5 days, and $38.88M of liquidations sitting against shorts. Micro's thesis does not explain why the crowd is short a name with a strong beat, and I would not treat the beat as already priced in.",
+          "my_data_says": "funding_pct -0.197 (8h), long_short_ratio 0.561, oi_change_5d_pct 23.05, liquidation_cluster_usd 38.88M, sentiment_polarity not positive in my feed"
+        },
+        {
+          "analyst": "macro",
+          "trade": "2Y short-yield long (ZT/SHY)",
+          "why": "Macro's cut-pricing thesis assumes the front end keeps rallying, but my crowd data cannot see Treasury positioning. I cannot confirm that Treasury longs are not already crowded, which macro itself flags as a blind spot. I disagree with sizing this as a clean directional bet until positioning is checked.",
+          "my_data_says": "No Treasury positioning in my feed; the only rates-adjacent signal I see is the crowd's own risk-off narrative, which is not the same as crowded duration longs"
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "KWGQ LONG",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "Micro's short thesis on KWGQ is now corroborated by a fundamental miss, two-quarter miss streak, and five insider sales on the same date. Fundamentals plus the downside narrative make a squeeze less likely to be a clean reversal. The insider-selling signal could be 10b5-1 routine, which would weaken it, but until that is confirmed I should not be aggressively long into a fundamentally weakening name."
+        },
+        {
+          "trade": "GGGQ LONG",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "Micro's -13.11% miss, second consecutive miss, and four insider sales of $808K make GGGQ the most fundamentally weak of the group. A squeeze can still happen on funding, but the fundamental signal argues the downside chase has a cause, so the squeeze thesis needs a catalyst the crowd data does not show."
+        },
+        {
+          "trade": "FBTQ LONG",
+          "old_confidence": "low",
+          "new_confidence": "low",
+          "reason": "Micro's beat and insider buying argue against the crowd short, but my crowd signal is weak and FBTQ is the least crowded of the three. Confidence stays low: the fundamental beat is a real counterweight that I cannot assess."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether the short-crowded perps (GGGQ, KWGQ, FBTQ) are squeeze candidates or fundamentally justified shorts",
+        "who_is_right": "Micro is more likely right on KWGQ and GGGQ, since two consecutive misses plus insider selling on the same date are concrete, multi-signal fundamental confirmation that outweighs a crowd squeeze thesis built on funding and liquidation clusters alone. On FBTQ, micro is also more credible given a strong beat and insider buying, while my crowd short-crowding signal is the weaker read.",
+        "what_to_watch": "Whether insider sales on 2026-12-20 are confirmed as 10b5-1 plan sales before 2027-01-15, and whether KWGQ/GGGQ funding flips positive or OI falls while price holds, which would show shorts closing rather than being squeezed."
+      },
+      "revised_top3": [
+        {
+          "symbol": "FBTQ",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "Micro's consecutive beat (+11.26%, +5.87%) and insider buying are fundamental support, and my crowd data shows the least short crowding of the three (long/short 0.561, funding -0.197%/8h), so the squeeze case is weaker but the fundamental case is strong. Medium confidence rests on micro's signal; the crowd data is only supportive."
+        },
+        {
+          "symbol": "GGGQ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Two consecutive EPS misses, $808K of insider sales, and analyst downgrades point to a fundamental downside, while the crowd is already short (funding -0.209%/8h, sentiment -0.598). My squeeze long on GGGQ is in conflict with this, so I would stand aside or reduce rather than hold a long, leaning with micro's short thesis. Confidence medium because insider sales may be 10b5-1 routine."
+        },
+        {
+          "symbol": "KWGQ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Two consecutive misses (-9.57%, -6.37%), five insider sales ($762K), and three analyst downgrades on the same date, with the crowd already short (long/short 0.359, mentions +34.3%). The squeeze long I proposed is weakened by these fundamentals; a short here is consistent with both signal sets, but the crowd short may be crowded enough to squeeze, so size small."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "regime_consensus": "Macro reads late-cycle (confidence 0.55): ISM Manufacturing 47.36, unemployment up 37bp to 3.99%, HY OAS 387bp and widening, and a 2.79% market-implied terminal rate against a 3.91% FFR. Micro sees weakening single-name earnings in GGGQ and KWGQ. Crowd sees a short-crowded squeeze setup in the three perps. Quant gives a BUY factor action on both GGGQ (+0.823) and KWGQ (+0.878). No HMM regime label was supplied, so the quant regime is treated as unknown. Book HHI is about 0.334 (KQKC 34.5, KWGQ 33.1, GGGQ 32.4), which is above the 0.25 concentration threshold and requires diversification. KQKC, the largest position, has no data from any analyst or from quant.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "title": "Trim correlated KWGQ/GGGQ exposure and rotate into 10Y duration",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "micro"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "The two perps share one 2026-12-20 catalyst (same-day EPS misses plus an insider sell cluster), and together they make up 65.5% of the book, which breaks the HHI limit. Quant factor scores are BUY on both names, and the crowd is squeeze-prone, so this plan does not short either name. It trims each by 3% of the book, which reduces concentration without taking a new directional bet against the factor signal. Proceeds go to IEF, consistent with macro's rates-down view (10Y 4.51%, unemployment rising), with the balance held in T-bills as dry powder until KQKC is reviewed.",
+        "sell_leg": {
+          "symbol": "KWGQ-PERP and GGGQ-PERP (as book positions)",
+          "action": "trim",
+          "size": "KWGQ: 3% of book (about 9.1% of position). GGGQ: 3% of book (about 9.3% of position). Total 6% of book.",
+          "entry_method": "TWAP sell over 5 trading days, capped at 10% of 24h volume per name per day (KWGQ 24h volume $29.47M gives a cap of about $2.9M/day; GGGQ 24h volume $11.84M gives a cap of about $1.2M/day). Sell only on up-ticks or into squeezes; do not sell into a down-move."
+        },
+        "buy_leg": {
+          "symbol": "IEF (4% of book) and SGOV (2% of book)",
+          "size": "6% of book total: 4% IEF, 2% SGOV",
+          "entry_method": "TWAP buy over 3 trading days, starting after the first sell tranche settles",
+          "entry_trigger": "Start after T1 sell tranche 1 fills. Pause IEF buys if 10Y closes above 4.75%.",
+          "rationale": "IEF adds duration on a rising-unemployment, sub-50 ISM, and market-implied-easing view (macro 0.55 confidence). The crowd did not contest the 10Y view. SGOV holds the remainder as cash-equivalent until the KQKC data gap and the 2027-01-15 insider-filing question are resolved. The 2Y (SHY) leg is excluded because crowd flagged unknown Treasury positioning."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "No options hedge on T1. The HYG short in T2 hedges spread risk on the remaining equity-linked exposure.",
+          "cost": null,
+          "purpose": "Not applicable for T1 itself."
+        },
+        "risk_management": {
+          "stop_loss": "Stop IEF additions if the 10Y closes above 4.75%. Halt further KWGQ/GGGQ sells if either name closes above its 5-day VWAP by more than 15% (squeeze confirmation, with the trim paused rather than reversed). Re-evaluate the full plan on the next ISM print or if unemployment exceeds 4.10%.",
+          "target": "IEF: take profit at a 10Y yield of 4.00%, or re-evaluate on a core PCE print above 2.60%. Equity trim: complete the 5-day schedule and do not re-add.",
+          "max_loss": "IEF duration loss of about 0.4% of book per 25bp rise in 10Y yield (on the 4% IEF allocation). Trim execution slippage budget 25bp of the traded notional.",
+          "what_invalidates": "Core PCE YoY above 2.60% on the next print, or 10Y closing above 4.75%, which would unwind the cut pricing."
+        },
+        "risk": "Factor scores are BUY on both perps, and a sustained squeeze would make the trim sell into strength, leaving the book underweight a rally. The trim is a concentration fix, not a conviction call, so the cost of being wrong on the squeeze is real."
+      },
+      {
+        "id": "T2",
+        "title": "Credit spread hedge on the equity-linked book",
+        "confidence": 0.45,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "crowd"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "HY OAS widened 18.6bp over five days to 387bp while IG has moved less (HY-IG 266.6bp), and unemployment is rising. A short in HYG hedges the book's equity-linked spread risk and the downside-chase narrative in the crowd data. It is sized at 2% of book, half of macro's proposed 3%, because quant factor scores disagree with the bearish direction and the macro view is only 0.55 confidence.",
+        "sell_leg": {
+          "symbol": null,
+          "action": "exit",
+          "size": "0%",
+          "entry_method": "No sell leg."
+        },
+        "buy_leg": {
+          "symbol": "HYG short (2% of book notional)",
+          "size": "2% of book (short)",
+          "entry_method": "TWAP sell over 3 trading days, capped at 10% of HYG daily volume",
+          "entry_trigger": "Start immediately, subject to a HY OAS close at or above 387bp. If HY OAS tightens below 370bp before start, pause and re-evaluate.",
+          "rationale": "HYG is the liquid instrument for the macro credit call. A short here offsets equity-linked downside in the book without requiring new long exposure."
+        },
+        "hedge": {
+          "instrument": "short futures",
+          "details": "Short HYG (or HY CDX equivalent) notional sized to 2% of book. This is the position itself, shown here as the hedge leg.",
+          "cost": "Carry on the short is approximately the HY yield pickup, about 6.9% annualized, or roughly 0.4% over 3 weeks on the notional.",
+          "purpose": "Covers spread widening that would hit the equity-linked perps and the book's remaining equity risk."
+        },
+        "risk_management": {
+          "stop_loss": "Exit if HY OAS closes above 425bp (macro stop).",
+          "target": "Take profit at HY OAS 350bp, or re-evaluate when HY-IG differential falls below 250bp.",
+          "max_loss": "About 0.4% of book if HY OAS rises from 387bp to 425bp, plus carry.",
+          "what_invalidates": "HY OAS tightens below 370bp with a rising ISM Services print, or the HY-IG differential narrows below 250bp."
+        },
+        "risk": "A squeeze-driven risk-on rally would hit the short and could also lift HY spreads' mean reversion, so the hedge can lose while the equity book gains."
+      }
+    ],
+    "portfolio_actions": [
+      {
+        "symbol": "KQKC",
+        "action": "hold",
+        "urgency": "this_week",
+        "linked_trade": null,
+        "reasoning": "KQKC is the largest position at 34.5% with no analyst or quant coverage in this debate. No action is taken until its data is supplied. Confirm direction and thesis this week."
+      },
+      {
+        "symbol": "KWGQ",
+        "action": "trim",
+        "urgency": "this_week",
+        "linked_trade": "T1",
+        "reasoning": "Trim 3% of book over 5 days by TWAP to reduce the correlated exposure, since KWGQ and GGGQ share one catalyst. Quant BUY (+0.878) and the crowd squeeze risk argue against a deeper cut. Confirm the book's direction before executing."
+      },
+      {
+        "symbol": "GGGQ",
+        "action": "trim",
+        "urgency": "this_week",
+        "linked_trade": "T1",
+        "reasoning": "Trim 3% of book over 5 days by TWAP. This is the largest fundamental miss (-13.11%) and funding is most negative (-0.209%/8h), but quant BUY (+0.823) argues against a larger cut. Confirm the book's direction before executing."
+      },
+      {
+        "symbol": "IEF",
+        "action": "add",
+        "urgency": "this_week",
+        "linked_trade": "T1",
+        "reasoning": "Add 4% of book by TWAP over 3 days, starting after the first sell tranche settles. Pause if 10Y closes above 4.75%."
+      },
+      {
+        "symbol": "HYG",
+        "action": "hedge",
+        "urgency": "immediate",
+        "linked_trade": "T2",
+        "reasoning": "Short 2% of book by TWAP over 3 days as a credit hedge. Subject to HY OAS staying at or above 387bp at start."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "Direction of GGGQ and KWGQ: fundamental short versus quant buy versus crowd squeeze long",
+        "quant_says": "BUY on both (GGGQ +0.823, KWGQ +0.878), which is the highest-weight hard data in the set.",
+        "bull_case": "Quant factor composite is BUY and the crowd shows extreme short crowding, so a squeeze is likely; crowd long is the contrarian read.",
+        "bear_case": "Two consecutive double-digit EPS misses, insider selling on the same day, and consensus cuts are concrete earnings evidence that quant factors may not capture.",
+        "sided_with": "quant",
+        "ruling": "Quant is hard data and outweighs the narrative arguments. The plan therefore does not short either name, and does not add to the crowd's long. The trims are a proportional concentration fix (HHI above 0.25), not a directional bet against quant. Micro's earnings evidence is reflected only in the decision to avoid adding and to keep the trim size modest.",
+        "resolution_data": "Whether the 2026-12-20 insider sales are 10b5-1 plan sales (confirm by 2027-01-15), and whether quant BUY scores hold on the next daily run."
+      },
+      {
+        "topic": "FBTQ long: micro beat and insider buying versus macro slowdown and crowd crowding",
+        "quant_says": "No quant score for FBTQ.",
+        "bull_case": "+11.26% EPS beat, +5.87% prior beat, four insiders bought $679K, six analysts revised up 8.88%.",
+        "bear_case": "ISM Manufacturing 47.36 and rising unemployment weaken beats; crowd shows short crowding with OI up 23%.",
+        "sided_with": "none",
+        "ruling": "No trade on FBTQ. It is not in the book, quant has no score, and macro and micro disagree on the regime relevance. Insufficient evidence to size a new position.",
+        "resolution_data": "A quant factor score for FBTQ, and the next ISM Manufacturing print (above 50 supports micro; below 47 supports macro)."
+      },
+      {
+        "topic": "Book weights and direction: crowd reports 98.6% in KWGQ, GGGQ, and FBTQ, while the book feed shows KQKC 34.5, KWGQ 33.1, GGGQ 32.4 and no FBTQ",
+        "quant_says": "Current book in the platform feed is the authoritative weight source for sizing.",
+        "bull_case": "Crowd's 98.6% figure would mean the concentration is worse than the book feed shows.",
+        "bear_case": "Crowd's figure cannot be reconciled with the feed, and FBTQ has no weight in it.",
+        "sided_with": "micro",
+        "ruling": "Micro is correct that the feed is the only verifiable source. Sizing here uses the platform book feed. The crowd's 98.6% figure is rejected until reconciled, and no FBTQ position is assumed.",
+        "resolution_data": "Position-level holdings file with direction (long or short) and the FBTQ position, if any."
+      },
+      {
+        "topic": "2Y SHY long on the cut path",
+        "quant_says": "No quant score for rates.",
+        "bull_case": "Market terminal 2.79% against FFR 3.91% means cut pricing is aggressive; the 2Y is the cleanest policy-path expression.",
+        "bear_case": "Treasury positioning is unknown and the dots sit above futures (+24.3bp), so the market could be wrong in either direction.",
+        "sided_with": "crowd",
+        "ruling": "Excluded from the plan. Macro's own blind spot list flags Treasury positioning, and the 2Y adds policy-path risk that the 10Y leg already captures.",
+        "resolution_data": "Treasury positioning data (CFTC or dealer survey) and the next core PCE print."
+      }
+    ],
+    "risk_warnings": [
+      "KQKC is the largest position (34.5%) and has no analyst or quant data. An unreviewed largest position is the biggest risk in the book.",
+      "HHI is about 0.334, above the 0.25 concentration threshold. The trims in T1 do not resolve this, because KQKC dominates the book.",
+      "Quant factor scores are BUY on both shorted-by-fundamentals names. Acting against them without a clear data basis is the main execution risk.",
+      "Perp liquidity: 24h volume is $11.84M for GGGQ and $29.47M for KWGQ. If the USD trade size exceeds about $2.37M (GGGQ) or $5.9M (KWGQ), treat the trade as illiquid, with a 10-day exit horizon and a 25bp slippage budget.",
+      "Insider sales on 2026-12-20 may be 10b5-1 plan sales. Confirmation before 2027-01-15 would change the fundamental case for both perps.",
+      "Crowd's 98.6% concentration claim is unreconciled with the book feed, and FBTQ position status is unconfirmed."
+    ],
+    "weekly_watchlist": [
+      {
+        "symbol": "KQKC",
+        "watch_for": "Any analyst, quant, or price data. Largest position in the book.",
+        "if_triggered": "Once data arrives, run the same concentration and factor review. Trim if quant is SELL or if fundamentals deteriorate."
+      },
+      {
+        "symbol": "KWGQ",
+        "watch_for": "Funding flipping positive, long/short ratio above 0.5, or price closing below recent low with OI rising.",
+        "if_triggered": "Positive funding or ratio above 0.5 without a price move: pause the KWGQ trim. Price below recent low with OI rising and funding below -0.10%: complete the trim on schedule."
+      },
+      {
+        "symbol": "GGGQ",
+        "watch_for": "Funding and open interest after the next squeeze, and any 10b5-1 disclosure.",
+        "if_triggered": "If the insider sales are confirmed as plan-based, reduce conviction further but keep the planned trim. If quant score flips to SELL, accelerate the trim."
+      },
+      {
+        "symbol": "FBTQ",
+        "watch_for": "Quant factor score and the next ISM Manufacturing print.",
+        "if_triggered": "ISM above 50 with a quant BUY score: revisit a small starter long (under 2% of book). ISM below 47: do not act."
+      },
+      {
+        "symbol": "IEF",
+        "watch_for": "10Y yield closing above 4.75%, or core PCE above 2.60%.",
+        "if_triggered": "Pause remaining IEF buys and re-evaluate T1."
+      },
+      {
+        "symbol": "HYG",
+        "watch_for": "HY OAS at 425bp (stop) or 370bp (invalidation), and the next ISM Services print.",
+        "if_triggered": "At 425bp, exit the HYG short. Below 370bp with ISM Services rising, exit the hedge."
+      }
+    ]
+  }
+}

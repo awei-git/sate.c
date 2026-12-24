@@ -1,0 +1,26 @@
+# Column C of bench/case3: a three-round analyst debate for one book, moved in from one program
+# (bench/case3/original/debate.py). The roles and the prompts are the original's, word for word;
+# what is new is where the work is accepted.
+#
+#   chair                              asks, waits, and hands in which result is which part
+#   macro-r1, micro-r1, crowd-r1       round 1: each analyst's view, from its own slice and the book
+#   macro-r2, micro-r2, crowd-r2       round 2: each analyst's answer to the other two views
+#   cio                                round 3: the plan
+#
+# Each part is checked where it is made, by rules 1 to 4 of the case (oracles/rules.py), and the
+# agent that made it is the one asked again. An accepted result is kept by the engine in memory
+# (round1, round2, results) under its task id; the next agent reads it there, by the name the
+# chair passes on. Nobody copies a result by hand.
+#
+# The world is a folder with one state's six files. Run it through the bench's adapter, which
+# makes that folder and puts the rules where the oracle finds them:
+#
+#   python3 bench/case3/run_package.py bench/case3/debug/inputs/d1 --out <dir> --who C/d1-1
+#
+# Run with src/build_agentic_system.py directly, the folder bench/case3 must be on PATH (the
+# oracle imports the rules from there), and `python3` must be 3.10 or later.
+
+name: debate-desk
+goal: Hold a three-round analyst debate on one book and deliver its record, each part accepted where it is made.
+entry: chair
+systems: {}

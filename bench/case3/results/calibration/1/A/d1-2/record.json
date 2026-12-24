@@ -1,0 +1,746 @@
+{
+  "state": "d1",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "regime_assessment": {
+        "current_regime": "late_cycle",
+        "confidence": 0.6,
+        "key_signals": [
+          "STALE DATA: all inputs are observed 2026-03-02, about 9.5 months before the 2026-12-20 analysis date. Treat every level below as a historical snapshot pending a data refresh.",
+          "Unemployment 4.71% (obs 2026-03-02) vs 4.22% (2026-02-02), a +49bp monthly jump",
+          "Core PCE YoY 3.11% (obs 2026-03-02) vs 3.32% (2026-02-02), decelerating",
+          "CPI YoY 3.74% (obs 2026-03-02) vs 3.55% (2026-02-02), re-accelerating",
+          "ISM Manufacturing 48.56 (obs 2026-03-02) vs 50.92 (2026-02-02), in contraction; ISM Services 53.78 (obs 2026-03-02) vs 50.19, still expanding",
+          "HY OAS 307.6bp, +29.2bp over 5 days (obs 2026-03-02); IG OAS 94.7bp; HY-IG 212.9bp",
+          "FFR 4.28% vs market-implied terminal 3.39% (obs 2026-03-02), roughly 89bp of cuts priced; dots minus futures +21.1bp",
+          "2Y 3.86%, 10Y 4.35%, 2s10s +49bp (obs 2026-03-02); 5-day 2Y -23.6bp, 10Y -28.1bp",
+          "VIX 26.01 in contango, 3M minus spot +2.83 (obs 2026-03-02); MOVE 101.9"
+        ],
+        "regime_change_risk": "Shift to contraction if unemployment rises above 4.90% on the next release or HY OAS exceeds 350bp. Shift to stagflation if CPI YoY exceeds 4.00% with core PCE stalling above 3.2%, which would bear-steepen the curve and invalidate the duration longs."
+      },
+      "trades": [
+        {
+          "instrument": "10Y US Treasury futures (ZN)",
+          "direction": "long",
+          "entry": "10Y yield 4.35% (obs 2026-03-02)",
+          "stop": "10Y yield 4.60%",
+          "target": "10Y yield 4.00%",
+          "timeframe": "2-4 weeks",
+          "sizing_pct": "6",
+          "risk_reward": "1.4:1 (25bp risk vs 35bp target)",
+          "data_cite": [
+            "10Y yield 4.35%, 5d change -28.1bp (obs 2026-03-02)",
+            "Unemployment 4.71% vs 4.22% (obs 2026-03-02 / 2026-02-02)",
+            "Core PCE 3.11% vs 3.32% (obs 2026-03-02 / 2026-02-02)",
+            "FFR 4.28% vs market terminal 3.39% (obs 2026-03-02)"
+          ],
+          "thesis": "Labor-market deterioration and decelerating core PCE support a rally in the 10Y, and the market already prices about 89bp of cuts against the FFR. Conviction is medium because CPI re-accelerated to 3.74% and the data is roughly 9.5 months old.",
+          "invalidation": "CPI YoY above 4.00% on a refreshed print, or 10Y yield closing above 4.60% (a level that would signal bear steepening)."
+        },
+        {
+          "instrument": "2Y US Treasury futures (ZT)",
+          "direction": "long",
+          "entry": "2Y yield 3.86% (obs 2026-03-02)",
+          "stop": "2Y yield 4.05%",
+          "target": "2Y yield 3.39% (market-implied terminal)",
+          "timeframe": "1-3 months",
+          "sizing_pct": "3",
+          "risk_reward": "2.5:1 (19bp risk vs 47bp target)",
+          "data_cite": [
+            "2Y yield 3.86%, 5d change -23.6bp (obs 2026-03-02)",
+            "Market terminal 3.39% vs FFR 4.28% (obs 2026-03-02)",
+            "Dots minus futures +21.1bp (obs 2026-03-02)"
+          ],
+          "thesis": "The front end is most exposed to Fed repricing, and the 2Y has a 47bp path to the market-implied terminal. Dots sitting 21.1bp above futures suggests that the cut path is not yet fully priced, so the front end has room to rally.",
+          "invalidation": "Dots-minus-futures spread widening above 40bp, or ISM Services falling back below 50 on the next release (currently 53.78, obs 2026-03-02)."
+        },
+        {
+          "instrument": "HYG (iShares iBoxx High Yield Corporate Bond ETF)",
+          "direction": "short",
+          "entry": "HY OAS 307.6bp (obs 2026-03-02)",
+          "stop": "HY OAS tightens to 280bp",
+          "target": "HY OAS widens to 350bp",
+          "timeframe": "2-4 weeks",
+          "sizing_pct": "4",
+          "risk_reward": "1.5:1 (27.6bp risk vs 42.4bp target)",
+          "data_cite": [
+            "HY OAS 307.6bp, 5d change +29.2bp (obs 2026-03-02)",
+            "IG OAS 94.7bp; HY-IG 212.9bp (obs 2026-03-02)",
+            "Unemployment 4.71% (obs 2026-03-02)",
+            "VIX 26.01, contango (obs 2026-03-02)"
+          ],
+          "thesis": "HY spreads are already widening at +29.2bp over five days while IG is comparatively stable, which points to credit-specific deterioration as the labor market softens. The HY-IG gap of 212.9bp leaves room for further widening if unemployment keeps rising.",
+          "invalidation": "HY OAS tightening below 280bp, or a refreshed unemployment print at or below 4.45%."
+        }
+      ],
+      "risk_summary": {
+        "portfolio_var_comment": "The two duration trades (6% + 3%, 9% combined) share one factor: a front-end and belly rally. Combined duration exposure is within the 15% cap. The HY short is a credit-spread bet that is positively correlated with the duration longs under a growth scare, but it can lose if rates and spreads diverge. The book shows NZDP at 69.5% weight, so concentration in one name dominates portfolio risk and I cannot assess its exposure from macro data alone.",
+        "tail_risk": "A stagflationary shock in which CPI re-accelerates above 4.00% while unemployment rises. That combination would bear-steepen the curve, widen credit, and break both the duration and credit trades simultaneously.",
+        "what_i_cant_see": "Equity analysts: Is the labor-market weakness (unemployment 4.22% to 4.71%) showing up in earnings revisions and sector-level layoffs? Sentiment analysts: Are positioning and fund flows already long duration, which would make the rally crowded? Also needed: the current versions of all these macro series, since the data here is roughly 9.5 months old, and what NZDP, VVZC and TXPT hold so the book's concentration can be assessed."
+      }
+    },
+    "micro": {
+      "regime_view": "Cannot assess market regime from the provided data (company-level only). All three signal sets are dated 2026-03-02, which is 293 days before today's date (2026-12-20). Every signal is therefore 'decaying' under the >90-day rule and can corroborate but cannot anchor high conviction. Verify whether fresher earnings, insider, and revision data exist before acting.",
+      "conviction_level": "low",
+      "note": "Only 3 tickers are in the dataset (TXPT, NZDP, XFTJ), so 5 recommendations cannot be produced without inventing trades. Each recommendation below is supported by data, and no trade is taken on consensus alone.",
+      "trades": [
+        {
+          "symbol": "NZDP",
+          "direction": "short",
+          "conviction": "medium",
+          "entry_rationale": "EPS missed by -13.1% (actual $1.214 vs. estimate $1.397), following a -7.49% miss in the prior quarter. That is two consecutive misses, both at or above the 5% strong threshold. Four insiders sold a combined $677K on 2026-03-02, which meets the 2+ insiders signal threshold. Six analysts revised consensus EPS down -5.36%, which meets the 3+ analyst threshold. All three signal types point the same way. Decaying flag: all data is dated 2026-03-02 (293 days old), so conviction is capped at medium.",
+          "risk_factors": [
+            "Invalidation: a reported EPS beat of 2% or more in the next quarterly release, which would break the consecutive-miss pattern.",
+            "Invalidation: insider buying of $500K or more by any insider within 30 days, which would contradict the insider sell cluster.",
+            "Concentration risk: NZDP is already 69.5% of the book. A short here offsets exposure but adds execution and borrow risk; reassess if borrow cost or recall notices appear."
+          ],
+          "signal_conflicts": "None among the three signal types. Stale data (293 days) is the main limitation.",
+          "correlation_flag": "Shares a same-date negative signal cluster (earnings miss, insider sells, downward revisions) with TXPT. Both shorts depend on the same 2026-03-02 batch of negative data, so treat them as one correlated bet.",
+          "time_horizon": "months",
+          "target_return": "Not derivable from the provided data."
+        },
+        {
+          "symbol": "TXPT",
+          "direction": "short",
+          "conviction": "medium",
+          "entry_rationale": "EPS missed by -9.16% (actual $1.845 vs. estimate $2.031), and the prior quarter also missed, at -9.14%. Two consecutive misses above the 5% strong threshold. Four insiders sold a combined $876K on 2026-03-02, the largest insider sell dollar amount in this dataset, which meets the 2+ insider threshold. Six analysts revised consensus EPS down -6.25%, meeting the 3+ analyst threshold. Decaying flag: data is 293 days old, so conviction is capped at medium.",
+          "risk_factors": [
+            "Invalidation: a reported EPS beat of 2% or more in the next quarterly release.",
+            "Invalidation: insider buying totaling $500K or more within 30 days, which would contradict the sell cluster.",
+            "Invalidation: upward consensus revisions by 3 or more analysts within 30 days, which would reverse the revision signal."
+          ],
+          "signal_conflicts": "None among the three signal types. Stale data is the main limitation.",
+          "correlation_flag": "Same-date negative signal cluster as NZDP. Both are short positions driven by the same 2026-03-02 batch of data.",
+          "time_horizon": "months",
+          "target_return": "Not derivable from the provided data."
+        },
+        {
+          "symbol": "XFTJ",
+          "direction": "long",
+          "conviction": "medium",
+          "entry_rationale": "EPS beat by +9.89% (actual $1.711 vs. estimate $1.557), following a +9.18% beat in the prior quarter. Two consecutive beats above the 5% strong threshold. Five insiders bought a combined $678K on 2026-03-02, which is the strongest insider signal type (3+ insiders). Six analysts revised consensus EPS up +8.24%, meeting the 3+ analyst threshold. Decaying flag: data is 293 days old, so conviction is capped at medium despite the strongest signal set in the book.",
+          "risk_factors": [
+            "Invalidation: a reported EPS miss of 2% or more in the next quarterly release, which would break the consecutive-beat pattern.",
+            "Invalidation: insider selling of $500K or more by any insider within 30 days, which would contradict the buy cluster.",
+            "Invalidation: downward consensus revisions by 3 or more analysts within 30 days."
+          ],
+          "signal_conflicts": "None. This is the only long candidate and the only company where all signals are positive.",
+          "correlation_flag": null,
+          "time_horizon": "months",
+          "target_return": "Not derivable from the provided data."
+        }
+      ],
+      "portfolio_concern": "The book is concentrated: NZDP is 69.5% of weight, and TXPT plus NZDP (83.1% combined, if VVZC is excluded) carry the same negative signal cluster. If the book is long, its largest position is also the subject of the strongest negative data, and VVZC (16.9%) has no data in this set. Confirm the sign convention for the weights before judging exposure.",
+      "blind_spot": "Current-date earnings, insider, and revision data (today is 2026-12-20, but all provided data is from 2026-03-02). Also missing: guidance, sector and macro context, price and liquidity data for borrow and sizing, and any data on VVZC."
+    },
+    "crowd": {
+      "trades": [
+        {
+          "ticker": "BPSZ",
+          "instrument_detail": "BPSZ-PERP perpetual swap, 8h funding period",
+          "direction": "SHORT",
+          "confidence": "MEDIUM",
+          "sizing_note": "REDUCED",
+          "signal_horizon": "Days: OI up 29.41% over 5d while funding sits at +0.245% per 8h",
+          "trade_horizon": "1-5 days",
+          "thesis": "Longs are crowded: long/short ratio is 1.98, funding is +0.245% per 8h (roughly 268% annualized), and OI rose 29.41% over 5 days to $88.2M. A $53.56M liquidation cluster sits against the long side, so a modest downside move could trigger a cascade. Sentiment polarity of 0.782 with mentions up 17.2% confirms the upside chase is a crowd narrative, not a fresh catalyst.",
+          "data_cited": [
+            "funding_pct 0.245 per 8h",
+            "long_short_ratio 1.98",
+            "oi_change_5d_pct 29.41",
+            "open_interest_usd_millions 88.2",
+            "liquidation_cluster_usd 53.56",
+            "sentiment_polarity 0.782",
+            "mentions_change_24h_pct 17.2",
+            "social momentum_5d 20.6"
+          ],
+          "blind_spots": [
+            "Spot flows and order book depth, so I cannot see whether the liquidation cluster is reachable on thin books",
+            "Whether the long positioning is hedged elsewhere",
+            "Fundamentals behind the upside narrative"
+          ],
+          "invalidation_trigger": "Price closes above the liquidation cluster level with OI still rising and funding staying above +0.2% per 8h for 3 consecutive periods, which would show continued leverage absorption rather than unwind risk."
+        },
+        {
+          "ticker": "DWZZ",
+          "instrument_detail": "DWZZ-PERP perpetual swap, 8h funding period",
+          "direction": "LONG",
+          "confidence": "LOW",
+          "sizing_note": "REDUCED",
+          "signal_horizon": "Days: short crowding built over 5 days (OI +16.04%)",
+          "trade_horizon": "1-3 days",
+          "thesis": "This is a contrarian squeeze setup, not a trend trade. The long/short ratio of 0.346 and funding of -0.233% per 8h show shorts are crowded, with a $35.24M liquidation cluster on the short side. Sentiment is strongly negative (-0.719, momentum -21.3) and mentions jumped 38.9%, so the downside narrative is still accelerating and the squeeze could take longer to arrive.",
+          "data_cited": [
+            "funding_pct -0.233 per 8h",
+            "long_short_ratio 0.346",
+            "oi_change_5d_pct 16.04",
+            "open_interest_usd_millions 21.8",
+            "liquidation_cluster_usd 35.24",
+            "sentiment_polarity -0.719",
+            "social momentum_5d -21.3",
+            "mentions_change_24h_pct 38.9"
+          ],
+          "blind_spots": [
+            "Whether the liquidation cluster is above or below the current price",
+            "Spot selling pressure and order book depth",
+            "Whether the negative narrative reflects a real fundamental event"
+          ],
+          "invalidation_trigger": "Negative sentiment keeps accelerating (mentions up again and polarity below -0.8) while OI rises further and funding stays deeply negative, which would indicate a directional short trend rather than crowded positioning."
+        },
+        {
+          "ticker": "PJQS",
+          "instrument_detail": "Prediction market contract, YES side, resolves at month end",
+          "direction": "AVOID",
+          "confidence": "LOW",
+          "sizing_note": "REDUCED",
+          "signal_horizon": "Less than 1 day: YES moved from 35.23% to 66.5%",
+          "trade_horizon": "Until month-end resolution",
+          "thesis": "The YES price jumped about 31 points in one day, yet 24h volume is only $64.1K. A move this large on thin volume is more likely a few participants repricing than broad conviction. Without a confirmed launch signal, there is no edge in chasing the move.",
+          "data_cited": [
+            "yes_price_pct 66.5",
+            "prior yes_price_pct 35.23 on 2026-03-01",
+            "volume_24h_usd_thousands 64.1"
+          ],
+          "blind_spots": [
+            "Who is trading and whether the move reflects news or a single large order",
+            "Launch progress or any official announcement",
+            "Order book depth on the contract"
+          ],
+          "invalidation_trigger": "Volume rises substantially (multiples of current $64.1K) while YES holds above 66% for several sessions, which would indicate broad agreement rather than a thin-market jump."
+        }
+      ],
+      "correlation_clusters": [
+        {
+          "trades": [
+            "BPSZ",
+            "DWZZ"
+          ],
+          "shared_risk_factor": "Leverage-driven liquidation cascades in crypto perpetual swaps, with both showing extreme 8h funding and crowded positioning on opposite sides",
+          "combined_exposure_note": "The two legs are positively linked through shared perp leverage dynamics. A broad crypto risk-off move could hit the long-crowded BPSZ while squeezing DWZZ shorts, so take the two legs at reduced size and do not treat them as independent hedges."
+        }
+      ],
+      "market_regime": "Crypto perps are in a crowded-leverage regime with extreme funding on both sides, and the book names NZDP, VVZC, and TXPT have no data in my feed, so no view is possible on them.",
+      "highest_conviction": "BPSZ"
+    }
+  },
+  "round2": {
+    "macro": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "TXPT short",
+          "why": "My macro data shows a labor-market deterioration that is directionally consistent with weaker corporate earnings. Unemployment rose from 4.22% (obs 2026-02-02) to 4.71% (obs 2026-03-02), and ISM Manufacturing fell from 50.92 to 48.56 over the same window. That backdrop supports the idea that a company with two consecutive EPS misses could keep missing. I cannot validate the company-specific data, and the 293-day staleness of both datasets limits how much this agreement adds."
+        },
+        {
+          "analyst": "micro",
+          "trade": "NZDP short",
+          "why": "The same labor and manufacturing weakness is consistent with a downward earnings path, and the HY OAS widening of +29.2bp over 5 days (obs 2026-03-02) points to a broader risk-off tone. I agree the direction is plausible, but I do not endorse the size. NZDP is 69.5% of the book, and my macro view cannot assess its specific exposure."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "PJQS AVOID",
+          "why": "PJQS is a single prediction-market contract with no macro linkage in my inputs. A 31-point move on $64.1K of 24h volume is thin, and I have no macro data that would justify chasing it. My agreement is about sizing discipline, not a view on the outcome."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "XFTJ long",
+          "why": "My macro data points to a growth scare that would weigh on cyclical earnings. Unemployment at 4.71% (obs 2026-03-02) and the ISM Manufacturing contraction at 48.56 (obs 2026-03-02) argue against a long in a company whose sector sensitivity I cannot see. Micro's beat-and-revision signal is real, but it is dated 2026-03-02 and the macro backdrop has been deteriorating.",
+          "my_data_says": "Unemployment +49bp month over month (4.22% to 4.71%, obs 2026-03-02); ISM Manufacturing 48.56 (obs 2026-03-02), below 50; HY OAS 307.6bp, +29.2bp over 5 days (obs 2026-03-02)."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "BPSZ short",
+          "why": "This is a crypto perpetual trade and my macro inputs do not cover crypto. The macro risk-off signal would support a short only if the move were driven by broad risk appetite, and my data cannot confirm that. Crowd's leverage-crowding thesis may be right, but a macro-led squeeze could also reverse it if the Fed repricing turns dovish.",
+          "my_data_says": "FFR 4.28% vs market-implied terminal 3.39% (obs 2026-03-02), roughly 89bp of cuts priced. A rate-cut repricing would be supportive for risk assets and could squeeze shorts, which argues against treating BPSZ short as a macro-consistent trade."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "10Y long (ZN)",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "Micro's equity shorts share a growth-scare exposure with my duration long, which raises book-level correlation. That does not change my view on the rate trade, but it means that if the labor data is wrong, several positions fail together. Conviction stays medium because my data is 293 days old."
+        },
+        {
+          "trade": "HYG short",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "Micro's NZDP and TXPT shorts reinforce the credit-widening direction, but they do not validate the HY spread call. The two positions are correlated through a growth-scare factor, so I am keeping sizing unchanged."
+        },
+        {
+          "trade": "2Y long (ZT)",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "Dots minus futures at +21.1bp (obs 2026-03-02) is the only support for the front-end rally, and it depends on a Fed path that may have changed in the 293 days since the data was observed. ISM Services at 53.78 (obs 2026-03-02) is expanding, which weakens the case for an aggressive front-end rally."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether the labor-market deterioration in my macro data should weigh against micro's XFTJ long and, by extension, whether the book is adding growth-sensitive risk on both sides.",
+        "who_is_right": "Micro is more likely right on XFTJ at the company level, because its beat-and-revision signals are observed directly and I have no sector data to test sensitivity to unemployment. My macro data, however, is the only input that speaks to cycle risk, and a 4.71% unemployment print with ISM Manufacturing at 48.56 (both obs 2026-03-02) is a real headwind. Neither of us can resolve this with stale data.",
+        "what_to_watch": "The next unemployment release versus the 4.90% threshold in my regime-change trigger, and the next ISM Manufacturing print versus 50. A print above 4.90% would confirm the macro risk and argue against XFTJ long. A print at or below 4.45% would argue against both my duration longs and the micro shorts."
+      },
+      "revised_top3": [
+        {
+          "symbol": "TXPT",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Two consecutive EPS misses (-9.16% and -9.14%) and six analysts revising down (-6.25%) are consistent with the labor and manufacturing softness in my data (unemployment 4.71%, ISM Manufacturing 48.56, both obs 2026-03-02). Staleness caps conviction, and the short adds to the book's growth-sensitive concentration."
+        },
+        {
+          "symbol": "NZDP",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "The directional signal is consistent with macro weakness, but NZDP is 69.5% of the book, so the position must be sized against concentration rather than conviction. I would reduce size before adding exposure, and I cannot evaluate its macro sensitivity beyond the risk-off tone in HY OAS (307.6bp, obs 2026-03-02)."
+        },
+        {
+          "symbol": "XFTJ",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "Two consecutive beats (+9.89% and +9.18%) and strong insider buying are real company-level signals, but my macro view of a 4.71% unemployment rate and ISM Manufacturing at 48.56 (both obs 2026-03-02) is a headwind for cyclical earnings. Keep this small until refreshed macro data and sector exposure are available."
+        }
+      ]
+    },
+    "micro": {
+      "agreements": [
+        {
+          "analyst": "macro",
+          "trade": "NZDP short",
+          "why": "Macro's labor-market call (unemployment up 49bp, from 4.22% to 4.71%, between the 2026-02-02 and 2026-03-02 observations) is directionally consistent with my NZDP short. Weakening demand conditions fit an EPS miss of -13.1% and a prior miss of -7.49%. This is corroboration only. Macro's data is also 293 days old and cannot raise my conviction above medium, and it does not count as a signal in my own scoring."
+        },
+        {
+          "analyst": "macro",
+          "trade": "NZDP short",
+          "why": "Macro's stale-data flag is correct and applies equally to my book. My three signal sets are all dated 2026-03-02, 293 days before 2026-12-20. Neither of us should size up on this data without a refresh."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "PJQS AVOID",
+          "why": "This is agreement on process, not on a view of PJQS, which is outside my universe. The crowd analyst's reasoning that a move from 35.23% to 66.5% on $64.1K of 24h volume is a thin-market repricing matches my rule that signals below threshold cannot anchor a thesis. I have no PJQS data to confirm or refute the move."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "BPSZ short",
+          "why": "I cannot evaluate BPSZ because it is outside my universe (TXPT, NZDP, XFTJ). My concern is with the framing of the crowd analyst's signal horizon. The crowd analyst treats its data as live (signal horizon of days, 1-5 day trade horizon). My data is 293 days old. Both can't be assumed current without a refresh, and I should not borrow confidence from a crypto leverage setup to support equity shorts.",
+          "my_data_says": "My NZDP, TXPT, and XFTJ signals are all dated 2026-03-02 (293 days old as of 2026-12-20). None of my signals has a date comparable to the crowd analyst's live perp data, so the two views cannot be compared on timing."
+        },
+        {
+          "analyst": "macro",
+          "trade": "HYG short",
+          "why": "I cannot contradict the HYG short directly because credit data is outside my universe. My concern is that macro treats the 307.6bp HY OAS as a live entry while its regime data is also 9.5 months old. The HY stop at 280bp and target at 350bp rest on a snapshot that may no longer reflect spreads.",
+          "my_data_says": "My signals contain no credit or spread information. The only cross-check is that the macro analyst's own 'what I can't see' note asks for refreshed series, and my 293-day-old earnings data has the same limitation."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "NZDP short",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "Macro's labor-market deterioration corroborates the direction, but it is external to my signals and the decaying 293-day-old data still caps conviction at medium. Corroboration can't raise the tier. Concentration risk (69.5% of the book, sign convention unconfirmed) argues against adding size."
+        },
+        {
+          "trade": "TXPT short",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "Same logic as NZDP. The macro thesis supports the direction, but my two consecutive misses (-9.16% and -9.14%) and $876K insider sell cluster are still dated 2026-03-02. Medium is the maximum allowed for decaying data."
+        },
+        {
+          "trade": "XFTJ long",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "Macro's labor-market weakness (unemployment 4.22% to 4.71%) is a possible headwind to a company-level beat streak, but I have no sector or macro data for XFTJ, so I can't tie this to its earnings. I'm keeping medium and adding the macro deterioration as an unquantified risk to monitor, not a reason to downgrade."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether the 2026-03-02 data is still actionable as of 2026-12-20. Macro and my analysis both treat the snapshot as stale, but the crowd analyst presents its data as current (days-level signal horizon).",
+        "who_is_right": "The stale-data view is correct. Macro and I both flag the 293-day gap, and the crowd analyst's data may be fresher, but its dates are not shown in its output. Until its timestamps are confirmed, the crowd analyst's implied freshness cannot be verified. Macro's and my treatment is the more defensible position.",
+        "what_to_watch": "Refreshed earnings reports, insider Form 4 filings, and analyst revision data for NZDP, TXPT, and XFTJ dated after 2026-09-20 (within 90 days of 2026-12-20). Also, confirmed observation timestamps for the crowd and macro series. If the refreshed NZDP and TXPT misses persist, the short theses hold. If they reverse, the shorts should be closed."
+      },
+      "revised_top3": [
+        {
+          "symbol": "NZDP",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Two consecutive EPS misses (-7.49%, then -13.1%), a $677K insider sell cluster from 4 insiders, and a -5.36% revision from 6 analysts, all dated 2026-03-02. The signal set is 293 days old and capped at medium. Macro's labor-market deterioration corroborates the direction. Position size is constrained by the 69.5% book weight, whose sign convention is unconfirmed. Refresh before adding."
+        },
+        {
+          "symbol": "TXPT",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Two consecutive EPS misses (-9.14%, then -9.16%), the largest insider sell cluster in the dataset at $876K from 4 insiders, and a -6.25% revision from 6 analysts, all dated 2026-03-02. Capped at medium because the data is 293 days old. Correlated with NZDP as one shared negative-data bet, so the combined exposure should be sized as a single position."
+        },
+        {
+          "symbol": "XFTJ",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "Two consecutive EPS beats (+9.18%, then +9.89%), 5 insiders buying $678K on 2026-03-02, and a +8.24% revision from 6 analysts. This is the strongest signal set in my book, but it is 293 days old, so it is capped at medium. Macro's labor-market weakness is an unquantified risk to monitor. Invalidate on an EPS miss of 2% or more or a sell cluster of $500K or more."
+        }
+      ]
+    },
+    "crowd": {
+      "agreements": [
+        {
+          "analyst": "macro",
+          "trade": "HYG short",
+          "why": "Macro's credit-widening thesis is directionally consistent with my BPSZ SHORT. Both bet on a risk-off move in which leveraged crypto longs unwind while credit spreads widen. If macro's HY OAS widening (+29.2bp over 5 days, per macro) is real, it adds some support to the liquidation-cascade mechanism behind my BPSZ thesis. My data cannot confirm the macro series itself."
+        },
+        {
+          "analyst": "macro",
+          "trade": "10Y ZN long",
+          "why": "Macro's observation that the market prices roughly 89bp of cuts is a crowd-positioning point I cannot verify. I agree that a duration rally is a plausible risk-off hedge, but I have no rates positioning data, so this is agreement on logic only."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "macro",
+          "trade": "HYG short",
+          "why": "The macro thesis treats a 2026-03-02 snapshot as tradeable, but that date is 293 days before the stated 2026-12-20 analysis date. Crypto perpetual funding and OI decay within hours, so my data is far more stale than macro's monthly series. Any risk-off overlap I described should not be used to size a live trade.",
+          "my_data_says": "My round-1 inputs are also dated 2026-03-02 (DATE header). Funding at +0.245% per 8h and the $53.56M liquidation cluster on BPSZ cannot be assumed to exist in December 2026."
+        },
+        {
+          "analyst": "micro",
+          "trade": "NZDP short",
+          "why": "I have no crowd or perp data for NZDP, so I cannot confirm or contradict the short. Micro's 69.5% concentration is a sizing concern that my framework would also flag. A 69.5% single-name weight should be reduced regardless of signal quality, and I would not add further exposure there.",
+          "my_data_says": "No NZDP prediction market, news, social, or perp data in my feed. Crowd coverage is absent, so my view is a sizing objection, not a directional one."
+        },
+        {
+          "analyst": "micro",
+          "trade": "TXPT short",
+          "why": "Micro states that NZDP and TXPT form one correlated bet. I agree on correlation, but micro's sizing does not reflect that if both are taken at medium conviction. I would cap the combined exposure.",
+          "my_data_says": "No TXPT crowd data in my feed. My framework requires cluster-level sizing reduction when names share a same-date signal batch."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "BPSZ SHORT",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "Other analysts flagged that the 2026-03-02 data is 293 days old against the 2026-12-20 analysis date. Perp funding, OI, and liquidation levels decay in hours, so the crowding signal is almost certainly no longer valid. Macro's risk-off thesis supports the direction, but it does not rescue the stale perp inputs."
+        },
+        {
+          "trade": "DWZZ LONG",
+          "old_confidence": "low",
+          "new_confidence": "low",
+          "reason": "Confidence stays low. The squeeze thesis relies on a stale liquidation cluster and funding snapshot, and I cannot confirm whether the cluster sits above or below the current price."
+        },
+        {
+          "trade": "PJQS AVOID",
+          "old_confidence": "low",
+          "new_confidence": "low",
+          "reason": "No other analyst covers this prediction market contract. The thin-volume concern still applies, and the 2026-03-02 price move cannot be assumed to persist to 2026-12-20."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether the 2026-03-02 snapshot is usable for trading on 2026-12-20",
+        "who_is_right": "Macro and micro are right. Both flag the 293-day gap, and my crypto perp inputs decay even faster than their monthly macro and quarterly earnings data. Every crowd-based trade I issued in round 1 should be treated as invalid until refreshed data is available.",
+        "what_to_watch": "Fresh BPSZ and DWZZ perp snapshots (funding rate and period, OI, long/short ratio, liquidation levels) timestamped within 24 hours of 2026-12-20. If the current funding and OI do not match the March figures, the round-1 crowding thesis is void."
+      },
+      "revised_top3": [
+        {
+          "symbol": "BPSZ",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "Crowded-long perp setup (long/short 1.98, funding +0.245% per 8h, OI +29.41% over 5d on 2026-03-02) is now unverified against current data. Direction is consistent with macro's risk-off scenario, but the position should not be sized until live perp data confirms the crowding still exists. Reduce size to minimum."
+        },
+        {
+          "symbol": "DWZZ",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "Contrarian squeeze thesis (long/short 0.346, funding -0.233% per 8h, $35.24M short-side liquidation cluster) relies entirely on 2026-03-02 perp data. Negative sentiment (-0.719) is also dated. Hold only if fresh data shows the short crowding and liquidation cluster are still present and above the current price."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "regime_consensus": "All three analysts and the quant pipeline agree that every data snapshot (2026-03-02) is about 293 days stale against the 2026-12-20 analysis date, so no analyst can anchor high conviction. Macro reads a late-cycle regime (confidence 0.6) with labor softening (unemployment 4.22% to 4.71%) and HY spreads widening, but CPI re-accelerated and ISM Services still expands, so the picture is mixed. Micro and crowd cannot speak to the regime. Quant provides no regime label, and its only hard signals are bullish on BPSZ (+0.623) and DWZZ (+0.697). No analyst or model supports a bearish-regime call with fresh data, so the consensus is 'uncertain, stale, act small.'",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "title": "Trim NZDP concentration and rotate into diversified risk-reducing exposure",
+        "confidence": 0.45,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "micro"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "NZDP at 69.5% of the book is the dominant risk, and micro's short thesis (two consecutive EPS misses, insider sells, downward revisions) is dated 2026-03-02 and capped at medium conviction. Macro corroborates the direction only weakly. The concentration itself, not the signal, is the binding constraint, so the book should reduce NZDP toward a sized level before any new exposure is added. Proceeds should go to cash until refreshed data arrives, because no analyst has a current, high-quality replacement.",
+        "sell_leg": {
+          "symbol": "NZDP",
+          "action": "trim",
+          "size": "25% of position (about 17.4% of book)",
+          "entry_method": "scale out over 5 days"
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": "0% of book (hold proceeds in cash)",
+          "entry_method": "market",
+          "entry_trigger": "Hold cash until refreshed NZDP earnings, insider and revision data dated after 2026-09-20 is available",
+          "rationale": "No analyst has a current, validated long candidate. Redeploying into a new name on stale data would replace one stale bet with another."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "Concentration is reduced directly, so no options hedge is needed."
+        },
+        "risk_management": {
+          "stop_loss": "Halt further trimming if NZDP trades above its pre-trim level by 10% in any single day, and reassess the short thesis",
+          "target": "Re-evaluate once refreshed data is available; target a single-name weight below 40% of book",
+          "max_loss": "Limited to execution slippage on the trimmed 17.4% of book; no new directional risk added",
+          "what_invalidates": "A reported NZDP EPS beat of 2% or more in the next release, or insider buying of $500K or more within 30 days"
+        },
+        "risk": "Trimming a long position in a 69.5% name at stale prices may execute at levels that no longer reflect current value, and the sign convention of the weights is unconfirmed."
+      },
+      {
+        "id": "T2",
+        "title": "Reduce TXPT short exposure as one correlated bet with NZDP",
+        "confidence": 0.4,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "macro"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "TXPT is 13.6% of book and shares the same 2026-03-02 negative-data batch as NZDP, so the two are one correlated bet. Micro's two consecutive misses and $876K insider sell cluster support the direction, and macro's labor softening corroborates it weakly. Because the signal is stale and the combined exposure is concentrated, the position should be held at reduced size rather than added to.",
+        "sell_leg": {
+          "symbol": "TXPT",
+          "action": "hold",
+          "size": "0% (no sell; position held at current size)",
+          "entry_method": "market"
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": "0% of book",
+          "entry_method": "market",
+          "entry_trigger": "immediate",
+          "rationale": "No replacement; this plan is a hold-and-monitor action on TXPT."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "Correlation with NZDP is handled by the T1 trim rather than a separate hedge."
+        },
+        "risk_management": {
+          "stop_loss": "Exit the TXPT position if an EPS beat of 2% or more is reported, or if three or more analysts revise consensus upward within 30 days",
+          "target": "Re-evaluate when refreshed TXPT earnings data dated after 2026-09-20 is available",
+          "max_loss": "Position-level loss is capped by the 13.6% book weight; no stop-based cap is available without a live price",
+          "what_invalidates": "Upward consensus revisions by 3 or more analysts, or an insider buy of $500K or more within 30 days"
+        },
+        "risk": "TXPT and NZDP move together on the same growth-scare factor, so a macro reversal could hurt both legs at once."
+      },
+      {
+        "id": "T3",
+        "title": "Hold XFTJ long at small size pending refreshed data",
+        "confidence": 0.4,
+        "time_horizon": "months",
+        "supporting_analysts": [
+          "micro"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "XFTJ is the only long in the micro book, with two consecutive beats and a 5-insider buy cluster, but macro's labor and ISM weakness is an unquantified headwind to cyclical earnings. Micro's signals are stale, so conviction stays at medium at most. The book should not add to XFTJ until its status can be checked, and no current position is in the book.",
+        "sell_leg": {
+          "symbol": null,
+          "action": "reduce",
+          "size": "0% (no existing XFTJ position in book)",
+          "entry_method": "market"
+        },
+        "buy_leg": {
+          "symbol": "XFTJ",
+          "size": "1% of book (initial tranche; full target 2% of book)",
+          "entry_method": "scale in over 3 days",
+          "entry_trigger": "Scale in only after refreshed XFTJ earnings, insider and revision data dated after 2026-09-20 confirms the beat streak, and ISM Manufacturing prints at or above 50",
+          "rationale": "Micro's company-level beat-and-insider signal is the strongest in the data set, but sector sensitivity to labor weakness is unknown, so a small tranche preserves optionality."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "Position is small enough that a hedge is not cost-effective."
+        },
+        "risk_management": {
+          "stop_loss": "Exit if an EPS miss of 2% or more is reported, or if insider selling of $500K or more occurs within 30 days",
+          "target": "Re-evaluate at next earnings release",
+          "max_loss": "Capped at 1% of book on the initial tranche",
+          "what_invalidates": "A reported EPS miss of 2% or more, or downward revisions from 3 or more analysts within 30 days"
+        },
+        "risk": "XFTJ is a cyclical name facing a labor-market headwind that micro cannot quantify, so a growth downturn could break the beat streak."
+      },
+      {
+        "id": "T4",
+        "title": "Hold BPSZ and DWZZ perp positions in abeyance; no new crypto trades",
+        "confidence": 0.3,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "crowd"
+        ],
+        "factor_aligned": true,
+        "combined_thesis": "Quant factor signals are bullish on DWZZ (+0.697) and BPSZ (+0.623), which conflicts with crowd's short on BPSZ and long on DWZZ. Crowd itself downgraded both to low confidence because its perp funding, OI and liquidation data are from 2026-03-02 and decay within hours, so they are unusable for a December trade. Quant's bullish scores are hard data, but without a current factor snapshot they cannot be verified, so no crypto trade should be sized on the current inputs.",
+        "sell_leg": {
+          "symbol": null,
+          "action": "hold",
+          "size": "0% (no crypto positions in book)",
+          "entry_method": "market"
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": "0% of book",
+          "entry_method": "market",
+          "entry_trigger": "Fresh BPSZ and DWZZ perp snapshots timestamped within 24 hours of 2026-12-20 that confirm crowding and match or refresh the quant factor scores",
+          "rationale": "No replacement; crypto exposure is deferred until current data exists."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "No crypto exposure to hedge."
+        },
+        "risk_management": {
+          "stop_loss": "Not applicable; no position",
+          "target": "Re-evaluate when current perp data is available",
+          "max_loss": "0% (no position)",
+          "what_invalidates": "Current funding and OI confirm the crowding; otherwise the round-1 thesis is void"
+        },
+        "risk": "Quant's bullish factor signals may be correct and this plan may miss a move, but acting on them now would mean trading on stale perp inputs."
+      },
+      {
+        "id": "T5",
+        "title": "Defer rates and credit trades pending refreshed macro data",
+        "confidence": 0.35,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "Macro proposed a 10Y long, a 2Y long and an HYG short, all dated 2026-03-02 and about 9.5 months stale. Macro itself cut the 2Y to low confidence, and micro and crowd both flagged the snapshot as unusable. The regime is late-cycle with mixed signals (CPI re-accelerating, ISM Services expanding), so none of the rate or credit trades has enough support to size now.",
+        "sell_leg": {
+          "symbol": null,
+          "action": "hold",
+          "size": "0% (no existing rates or credit positions in book)",
+          "entry_method": "market"
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": "0% of book",
+          "entry_method": "market",
+          "entry_trigger": "Refreshed unemployment, CPI, core PCE, ISM and HY OAS series dated within 30 days of 2026-12-20 that confirm the labor deterioration and do not show a stagflation signal",
+          "rationale": "No replacement; the rates and credit trades are deferred."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "No rates or credit exposure to hedge."
+        },
+        "risk_management": {
+          "stop_loss": "Not applicable; no position",
+          "target": "Re-evaluate when refreshed macro series are available",
+          "max_loss": "0% (no position)",
+          "what_invalidates": "Refreshed data showing CPI above 4.00% with core PCE above 3.2% would argue against the duration long in any future entry"
+        },
+        "risk": "A genuine labor-market break could be underway and the deferred duration trade would miss the rally."
+      }
+    ],
+    "portfolio_actions": [
+      {
+        "symbol": "NZDP",
+        "action": "reduce",
+        "urgency": "this_week",
+        "linked_trade": "T1",
+        "reasoning": "At 69.5% of book, single-name concentration dominates risk, and the short-side thesis is stale; trimming 25% of the position reduces that concentration."
+      },
+      {
+        "symbol": "TXPT",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": "T2",
+        "reasoning": "Medium-confidence short on stale data, correlated with NZDP; hold at current size and reassess on refreshed data."
+      },
+      {
+        "symbol": "VVZC",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "16.9% of book with no data in any analyst feed, so no view can be formed; hold and obtain data before any action."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "Whether 2026-03-02 data is actionable on 2026-12-20",
+        "quant_says": "Quant factor scores are bullish on BPSZ (+0.623) and DWZZ (+0.697) with no timestamp shown, so their freshness is unknown.",
+        "bull_case": "Crowd's perp setups and macro's rate and credit calls describe real, tradeable dislocations that may still be present.",
+        "bear_case": "Every analyst flagged the 293-day gap; perp data decays in hours and macro series are 9.5 months old.",
+        "sided_with": "micro",
+        "ruling": "Micro and macro both flag the staleness, and crowd agrees its own perp data is unusable. Stale inputs cannot anchor sizing, so the book acts small and defers new trades.",
+        "resolution_data": "Refreshed timestamped macro, earnings, insider and perp data dated within 30 to 90 days of 2026-12-20."
+      },
+      {
+        "topic": "Whether the macro labor deterioration should weigh against XFTJ long",
+        "quant_says": "No factor signal is provided for XFTJ or the equity names in the book.",
+        "bull_case": "Micro's two beats and insider buying are strong company-level signals.",
+        "bear_case": "Unemployment 4.22% to 4.71% and ISM Manufacturing 48.56 are headwinds to cyclical earnings.",
+        "sided_with": "none",
+        "ruling": "Neither side can be resolved without sector data. XFTJ is limited to a 1% initial tranche with a 2% full target, contingent on ISM returning above 50 and refreshed data confirming the beat streak.",
+        "resolution_data": "Refreshed unemployment, ISM Manufacturing, XFTJ sector exposure and XFTJ earnings dated after 2026-09-20."
+      },
+      {
+        "topic": "Crypto perp direction (BPSZ short vs DWZZ long vs quant buy signals)",
+        "quant_says": "Factor signals are buy on both BPSZ (+0.623) and DWZZ (+0.697).",
+        "bull_case": "Quant is hard data and bullish on both names, which argues against crowd's BPSZ short.",
+        "bear_case": "Crowd's funding and OI inputs are stale and it has already downgraded both trades to low confidence.",
+        "sided_with": "none",
+        "ruling": "Quant's buy scores cannot be verified against current data, and crowd's own inputs are unusable. No crypto trade is sized; the conflict is deferred until fresh perp and factor data are available.",
+        "resolution_data": "Factor scores timestamped within 24 hours of 2026-12-20 plus fresh BPSZ and DWZZ funding, OI and liquidation data."
+      },
+      {
+        "topic": "Whether the concentrated NZDP short and TXPT short are one bet or two",
+        "quant_says": "No HHI or correlation metric is provided, but the book's 69.5% single-name weight is well above a concentrated threshold.",
+        "bull_case": "Two independent EPS misses and insider sells provide two separate signals.",
+        "bear_case": "Both shorts rest on the same 2026-03-02 negative-data batch and share a growth-scare factor.",
+        "sided_with": "micro",
+        "ruling": "Micro's own assessment treats them as one correlated bet, and the concentration argues for reducing NZDP before adding any exposure.",
+        "resolution_data": "Refreshed NZDP and TXPT earnings and insider data dated after 2026-09-20, plus a correlation estimate."
+      }
+    ],
+    "risk_warnings": [
+      "All analyst and macro inputs are dated 2026-03-02, about 293 days before the 2026-12-20 analysis date, so no signal is verified as current.",
+      "NZDP at 69.5% of book creates severe single-name concentration risk, and the sign convention of the weights is unconfirmed.",
+      "VVZC at 16.9% of book has no data in any analyst feed, so its risk cannot be assessed.",
+      "Quant bullish signals on BPSZ and DWZZ lack timestamps, and crowd's perp inputs decay within hours, so crypto trades are unsizable on current inputs.",
+      "A stagflationary shock (CPI above 4.00% with unemployment rising) would break the rate and credit theses at once and widen losses on the correlated equity shorts."
+    ],
+    "weekly_watchlist": [
+      {
+        "symbol": "NZDP",
+        "watch_for": "Refreshed earnings, insider Form 4 filings and analyst revisions dated after 2026-09-20; any EPS beat of 2% or more",
+        "if_triggered": "Close the short thesis and halt further trimming if the beat is confirmed; otherwise keep the 25% trim and hold cash"
+      },
+      {
+        "symbol": "TXPT",
+        "watch_for": "Refreshed EPS results, insider buying of $500K or more, or upward revisions from 3 or more analysts",
+        "if_triggered": "Exit the short if any trigger fires; otherwise hold at current size"
+      },
+      {
+        "symbol": "XFTJ",
+        "watch_for": "Refreshed earnings and insider data confirming the beat streak, together with an ISM Manufacturing print at or above 50",
+        "if_triggered": "Scale in the initial 1% tranche toward the 2% full target over 3 days"
+      },
+      {
+        "symbol": "VVZC",
+        "watch_for": "Any position data, earnings or sign-convention confirmation for the 16.9% holding",
+        "if_triggered": "Form a view and size only after data is obtained"
+      },
+      {
+        "symbol": "BPSZ",
+        "watch_for": "Fresh perp funding, OI, long/short ratio and liquidation levels timestamped within 24 hours of 2026-12-20",
+        "if_triggered": "Re-run the crowd analysis and check quant factor scores for a current buy signal before any entry"
+      }
+    ]
+  }
+}

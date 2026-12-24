@@ -1,0 +1,482 @@
+{
+  "state": "s3",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "regime_view": "Late cycle, confidence medium. Yields rose across the curve over 5 days to 2026-12-20 (2Y 3.75% +17.9bp, 10Y 3.95% +12.3bp, 30Y 4.78% +20.6bp), and the MOVE index is 127.9 on 2026-12-20. Growth is mixed: ISM Manufacturing rose to 51.15 from 48.37 (previous 2026-11-22), but ISM Services fell to 50.82 from 54.52 (previous 2026-11-22). Unemployment jumped to 4.65% from 3.73% (previous 2026-11-22), a large move that may be stale or revised, and should be verified. CPI is 3.38% YoY versus 3.28% previously, while Core PCE is 2.15% versus 2.82% previously. Credit is tight: HY OAS is 341.3bp (-29.1bp over 5 days to 2026-12-20). The market prices cuts, with terminal at 3.32% versus FFR 3.96% (2026-12-20), and dots sit 38.9bp above futures. The previous-release values are about four weeks old and flagged as potentially stale.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "LJPX",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "The 30Y rose 20.6bp over 5 days to 4.78% on 2026-12-20, and CPI rose to 3.38% from 3.28% (2026-12-20 vs 2026-11-22). The LJPX duration fund already lags its benchmark by -1.16% over 5 days (2026-12-20), so rates pressure is visible in the NAV.",
+          "risk": "Unemployment at 4.65% (2026-12-20) could push the market to price faster cuts, which would rally duration. The unemployment figure may be stale or revised.",
+          "time_horizon": "weeks",
+          "target_return": "-2 to -3%"
+        },
+        {
+          "symbol": "XWRG",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "HY OAS is 341.3bp, already tight after a 29.1bp tightening over 5 days (2026-12-20), and IG OAS is 109.3bp (2026-12-20). ISM Services fell to 50.82 from 54.52 (2026-12-20 vs 2026-11-22) while unemployment rose to 4.65% from 3.73%, so credit has little cushion against a growth slowdown.",
+          "risk": "Spreads can stay tight if the market keeps pricing cuts (terminal 3.32% vs FFR 3.96% on 2026-12-20). The XWRG fund outperformed its benchmark by +2.98% over 5 days (2026-12-20), so momentum is against this trade.",
+          "time_horizon": "weeks",
+          "target_return": "-1 to -2%"
+        },
+        {
+          "symbol": "ZJPJ",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "This is a macro-driven hedge, not an equity view. Rising long yields (30Y +20.6bp, 2026-12-20), a jump in unemployment (4.65% from 3.73%, 2026-12-20 vs 2026-11-22), and ISM Services weakness (50.82 from 54.52) argue for reducing exposure. ZJPJ is 48.8% of the book (book.json), so the concentration is the main portfolio concern.",
+          "risk": "ZJPJ outperformed its benchmark by +1.81% over 5 days (2026-12-20). I have no equity or earnings data to test this, so the trade depends on the macro regime holding.",
+          "time_horizon": "weeks",
+          "target_return": "-2 to -4%"
+        }
+      ],
+      "portfolio_concern": "ZJPJ (48.8%) and XWRG (27.1%) together are 75.9% of the book, both are risk-on and sensitive to growth and spreads, and HY OAS is tight at 341.3bp (2026-12-20). The book has little protection if unemployment (4.65%, 2026-12-20) signals a slowdown. ZLLN (24.1%) has no macro data in my inputs.",
+      "blind_spot": "I cannot see the Fed's forward path beyond the dots-versus-futures gap (38.9bp, 2026-12-20), the cause of the unemployment jump (is it real or a revision?), equity earnings or valuation for ZJPJ, or anything about ZLLN. I also lack the previous-release data's current revision status."
+    },
+    "micro": {
+      "regime_view": "Only company-level data is visible (earnings, insider filings, analyst revisions for 3 tickers), so no market regime can be assessed. Within these names the signals are polarized: PSZZ beat with insider buying; HKTZ and ZLLN missed with insider selling. All events are dated 2026-12-20, so no signal is decaying.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "PSZZ",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "EPS beat of +11.26% (actual 2.006 vs estimate 1.803), the second consecutive beat at or above 5% (prior +9.35%). Four insiders bought $956K, filed 2026-12-20, meeting the 3+ insider strongest-signal tier. Six analysts raised consensus EPS +5.68%, above the 3-analyst threshold.",
+          "risk": "Invalidation: a new insider sell filing within 30 days, consensus revised back below 0% in the next revision round, or a next-quarter surprise below +5%. Earnings and insider buying are both dated 2026-12-20, so a single-day event could be overstated.",
+          "time_horizon": "weeks",
+          "target_return": "Not estimable: no price data visible"
+        },
+        {
+          "symbol": "HKTZ",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "EPS miss of -13.93% (actual 1.452 vs estimate 1.687), the second consecutive miss at or beyond 5% (prior -8.49%). Three insiders sold $798K, filed 2026-12-20, meeting the 3+ insider strongest-signal tier. Six analysts cut consensus EPS -8.42%, well past the 3-analyst threshold.",
+          "risk": "Invalidation: an insider buy filing, consensus revised back above 0%, or a positive surprise next quarter. Insider sales may be pre-planned (10b5-1) and not signal intent; that is not visible in this data.",
+          "time_horizon": "weeks",
+          "target_return": "Not estimable: no price data visible"
+        },
+        {
+          "symbol": "ZLLN",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "EPS miss of -9.61% (actual 1.665 vs estimate 1.842), the second consecutive miss at or beyond 5% (prior -6.64%). Three insiders sold $633K, filed 2026-12-20, meeting the 3+ insider strongest-signal tier. Six analysts cut consensus EPS -6.06%, past the 3-analyst threshold.",
+          "risk": "The book holds ZLLN at 24.1% weight, and the direction is not given, so I assume it is long. A short here conflicts with that position, so this should be treated as a reduce or exit signal, not a new short. Invalidation: an insider buy filing or consensus revised above 0%.",
+          "time_horizon": "weeks",
+          "target_return": "Not estimable: no price data visible"
+        }
+      ],
+      "portfolio_concern": "ZLLN (24.1% of book) shows a bearish company-level signal, and the book direction is not stated, so it is assumed long. The book's other two holdings, ZJPJ (48.8%) and XWRG (27.1%), have no company-level data here, so 75.9% of the book cannot be assessed. HKTZ and ZLLN both missed on the same day with insider selling and consensus cuts, which may point to a shared catalyst not visible in this data.",
+      "blind_spot": "Price data, sector and macro context, whether insider sales are planned (10b5-1) or discretionary, management guidance, the reasons for the misses, and data on ZJPJ and XWRG."
+    },
+    "crowd": {
+      "regime_view": "Crowd positioning is bifurcated. HKTZ and PSZZ are crowded long: funding is +0.207% and +0.174% per 8h, long/short ratios are 2.29 and 2.64, OI rose 20.96% and 13.73% over 5 days, and the liquidation clusters ($55.8M and $54.76M) sit close to open interest ($69.7M and $83.2M). ZLLN is crowded short: funding is -0.273% per 8h, long/short is 0.499, OI rose 23.08%, and a $43.03M liquidation cluster sits against the short side. News narrative and social momentum agree with each price's crowded side, which raises reversal and cascade risk. Crowd data alone cannot say whether the crowd is right.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "HKTZ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Perpetual swap funding is +0.207% per 8h with a 2.29 long/short ratio, which is a crowded long. OI is up 20.96% over 5 days and the $55.8M liquidation cluster is about 80% of OI ($69.7M), so a move down could trigger a long liquidation cascade. News is an upside chase (214 mentions, +16.5% in 24h, polarity 0.721), and that narrative is a contrarian signal, while the information gap shows few mentions of the liquidation risk.",
+          "risk": "Upside chase continues and crowded shorts are squeezed, or funding stays elevated while price trends up with rising OI.",
+          "time_horizon": "days",
+          "target_return": "Not estimable from crowd data alone; size as a reduced position."
+        },
+        {
+          "symbol": "PSZZ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Perpetual swap funding is +0.174% per 8h with a 2.64 long/short ratio, the most lopsided long positioning in the set. OI is $83.2M with a $54.76M liquidation cluster, about 66% of OI, and OI rose 13.73% over 5 days. News mentions rose 36.8% in 24h to 304 with polarity 0.746, a sharp upside chase that often marks exhaustion. The information gap again shows few mentions of liquidation risk.",
+          "risk": "Mention and social momentum (21.3 index points) keep pushing price up, pulling in more longs before liquidations trigger.",
+          "time_horizon": "days",
+          "target_return": "Not estimable from crowd data alone; size as a reduced position."
+        },
+        {
+          "symbol": "ZLLN",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "Perpetual swap funding is -0.273% per 8h with a 0.499 long/short ratio, so the crowd is short and paying to stay short. The $43.03M liquidation cluster is about 2x OI ($21.6M), so a squeeze up could force shorts to cover quickly. News is a downside chase (296 mentions, +36.3% in 24h, polarity -0.703), which can mark capitulation near a squeeze. The book holds 24.1% in ZLLN, so this idea adds to existing exposure.",
+          "risk": "Downside chase persists and shorts are not squeezed, or the book's existing ZLLN weight deepens a loss if the name keeps falling. The book does not show direction, so the existing position may be long, which would conflict with this trade.",
+          "time_horizon": "days",
+          "target_return": "Not estimable from crowd data alone; size as a reduced position."
+        },
+        {
+          "symbol": "PBCZ",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "This prediction market is priced at 39.71% YES, up from 35.85% the prior day, on only $36.4K of 24h volume. The event is whether the fictional venue launches its matching system by month end. A single prior price point and thin volume make the price a weak anchor. The short direction means betting against YES, given the recent rise with little volume behind it.",
+          "risk": "A launch announcement or further thin-volume price rises push YES higher, and the crowd's one-day trend has no volume confirmation to contradict it.",
+          "time_horizon": "days",
+          "target_return": "Not estimable from crowd data alone; thin liquidity limits sizing."
+        }
+      ],
+      "portfolio_concern": "The book is concentrated in three names (ZJPJ 48.8%, XWRG 27.1%, ZLLN 24.1%), with no direction or entry data given. ZLLN is in the crowded-short cluster described above, so its weight carries a squeeze or cascade risk that depends on the unknown direction. ZJPJ and XWRG have no crowd data here, so I cannot assess their crowding.",
+      "blind_spot": "Spot flows, order book depth, fundamentals, and the book's position directions and entry prices. Without them I cannot tell whether liquidation clusters will actually trigger or how the existing ZLLN and ZJPJ/XWRG positions interact with these calls."
+    }
+  },
+  "round2": {
+    "macro": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "ZLLN short",
+          "why": "I cannot test the company signal, but my macro data does not support adding to ZLLN. ISM Services fell to 50.82 from 54.52 (2026-12-20 vs 2026-11-22) and unemployment rose to 4.65% from 3.73% (2026-12-20 vs 2026-11-22), so the macro backdrop does not favor holding a 24.1% weight. I agree on reducing exposure as a concentration matter, not on the company thesis."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "HKTZ short",
+          "why": "My data has nothing on HKTZ specifically. The growth slowdown in ISM Services (50.82 from 54.52, 2026-12-20 vs 2026-11-22) is consistent with a weaker demand backdrop, but the weight I give this is low and it does not establish the crowd's liquidation-cascade mechanism."
+        },
+        {
+          "analyst": "micro",
+          "trade": "HKTZ short",
+          "why": "Same macro limitation as above. The ISM Services decline (50.82 from 54.52, 2026-12-20 vs 2026-11-22) is a weak, indirect slowdown signal that is consistent with a consensus-cut miss. I do not have the company-level data to confirm the trade."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "PSZZ long",
+          "why": "Macro conditions argue against a high-confidence long. Growth momentum is weakening: ISM Services fell to 50.82 from 54.52 (2026-12-20 vs 2026-11-22) while unemployment rose to 4.65% from 3.73% (2026-12-20 vs 2026-11-22). A beat with insider buying can still work against a weakening backdrop, but a high-confidence call needs a view on whether the beat holds, and my data says the cycle is turning less favorable.",
+          "my_data_says": "ISM Services 50.82 vs 54.52 prior (2026-12-20 vs 2026-11-22); unemployment 4.65% vs 3.73% prior (2026-12-20 vs 2026-11-22). The unemployment figure is about four weeks old and may be revised."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "PSZZ short",
+          "why": "The crowd short is a positioning argument, not a macro one, so my data does not directly contradict it. My data does imply that the broad growth slowdown would make a reversal in crowded longs more plausible, which partly supports the crowd's downside risk. Where I disagree is that crowd data alone does not establish that the liquidation cluster will trigger.",
+          "my_data_says": "Macro growth is softer on the latest prints (ISM Services 50.82, 2026-12-20; unemployment 4.65%, 2026-12-20), which is a weak tailwind for a crowd-short thesis, but it is not a trigger."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "ZLLN long",
+          "why": "Adding to ZLLN is not supported by the macro backdrop I see. Unemployment at 4.65% (2026-12-20) and ISM Services weakness (50.82 from 54.52, 2026-12-20 vs 2026-11-22) argue against a long. The crowd's squeeze argument is about positioning, which my data cannot test, so I do not support the trade on macro grounds.",
+          "my_data_says": "Unemployment 4.65% vs 3.73% prior (2026-12-20 vs 2026-11-22); ISM Services 50.82 vs 54.52 prior (2026-12-20 vs 2026-11-22). The unemployment figure may be stale or revised."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "LJPX short",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "No change. The other analysts' views do not address rates or duration. The 30Y at 4.78% (2026-12-20, +20.6bp over 5 days) and the CPI reading of 3.38% (2026-12-20) still stand."
+        },
+        {
+          "trade": "XWRG short",
+          "old_confidence": "low",
+          "new_confidence": "low",
+          "reason": "No change. The micro and crowd views add company- and positioning-level detail but do not change HY OAS at 341.3bp (2026-12-20) or the momentum against the trade."
+        },
+        {
+          "trade": "ZJPJ short",
+          "old_confidence": "low",
+          "new_confidence": "low",
+          "reason": "No change. The other views do not provide ZJPJ data. The concentration concern is unchanged: ZJPJ is 48.8% of the book (book.json), and the macro slowdown signals still argue for reducing exposure."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether PSZZ is a high-confidence long (micro) or a crowded short (crowd) in a softening macro backdrop",
+        "who_is_right": "Undetermined from macro data. Micro's company data (beat of +11.26%, insider buying of $956K, dated 2026-12-20) is more specific to PSZZ, but the crowd's positioning analysis (funding +0.174% per 8h, long/short 2.64, dated in its view) highlights reversal risk that micro does not address. My macro data points toward caution in a weakening backdrop but cannot settle the idiosyncratic question. I lean toward the crowd on sizing and toward micro on direction, so I would not take a high-confidence position either way.",
+        "what_to_watch": "The next PSZZ funding rate and long/short ratio versus the 2.64 level (2026-12-20), and the next ISM Services print versus 50.82 (2026-12-20). A funding unwind with a weaker ISM would support the crowd; sustained positive revisions with stable funding would support micro."
+      },
+      "revised_top3": [
+        {
+          "symbol": "LJPX",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "The 30Y rose 20.6bp to 4.78% over 5 days (2026-12-20), and CPI rose to 3.38% from 3.28% (2026-12-20 vs 2026-11-22). Rates are the strongest macro signal in my data. The main risk is that unemployment at 4.65% (2026-12-20) proves stale or revised and pulls the market toward faster cuts."
+        },
+        {
+          "symbol": "ZJPJ",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "A macro hedge, not an equity view. Rising long yields, a jump in unemployment to 4.65% (2026-12-20 vs 3.73% on 2026-11-22), and ISM Services weakness (50.82 from 54.52) argue for reducing a 48.8% concentration. I have no equity data to test the name itself."
+        },
+        {
+          "symbol": "XWRG",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "HY OAS is 341.3bp (2026-12-20) after a 29.1bp tightening over 5 days, and momentum is against the trade. The thesis rests on credit having little cushion if growth slows, which is consistent with weaker ISM Services (50.82, 2026-12-20). Confidence stays low given the outperformance of +2.98% over 5 days (2026-12-20)."
+        }
+      ]
+    },
+    "micro": {
+      "agreements": [
+        {
+          "analyst": "crowd",
+          "trade": "HKTZ short",
+          "why": "My data supports the short: EPS missed by -13.93% (1.452 vs 1.687, prior miss -8.49%), three insiders sold $798K filed 2026-12-20, and six analysts cut consensus EPS by -8.42%. The crowd's crowded-long reading (funding +0.207% per 8h, long/short 2.29, $55.8M liquidation cluster about 80% of $69.7M OI) is not one of my inputs, but it adds reversal risk on the short. It does not change the company-level thesis. I agree on direction, not on the crowd's reasoning. The +16.5% 24h upside chase in news is a squeeze risk I will monitor."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "PSZZ short",
+          "why": "The crowd sees a crowded long that may reverse. My company-level data points the other way: EPS beat by +11.26% (2.006 vs 1.803), the second consecutive beat at or above 5% (prior +9.35%), four insiders bought $956K filed 2026-12-20, and six analysts raised consensus EPS by +5.68%. Insider buying is private information, which my rules weight above positioning data.",
+          "my_data_says": "Four insiders bought $956K on 2026-12-20 (3+ insider tier, strongest signal). Consensus EPS up +5.68% across six analysts. Two consecutive beats at or above 5%. The crowd's own figures (funding +0.174% per 8h, long/short 2.64, $54.76M liquidation cluster at about 66% of $83.2M OI) describe positioning risk, not a fundamental reversal."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "ZLLN long",
+          "why": "The crowd's long rests on a short squeeze: funding is -0.273% per 8h, long/short is 0.499, and a $43.03M short-side liquidation cluster is about 2x OI of $21.6M. That squeeze risk is real for the short leg, but it is a timing risk, not a company-level reason to go long. My company data is negative and the crowd's long idea is low conviction.",
+          "my_data_says": "EPS missed by -9.61% (1.665 vs 1.842), the second consecutive miss at or beyond 5% (prior -6.64%). Three insiders sold $633K filed 2026-12-20 (3+ insider tier). Six analysts cut consensus EPS by -6.06%."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "PSZZ long",
+          "old_confidence": "high",
+          "new_confidence": "high",
+          "reason": "The crowd's crowded-long and liquidation-cluster data is a days-horizon timing risk that my company-level framework does not weight. It does not touch the earnings beat or the insider buying, so conviction stays high. I will treat the crowding as a sizing and entry-timing flag, not a thesis change."
+        },
+        {
+          "trade": "HKTZ short",
+          "old_confidence": "high",
+          "new_confidence": "high",
+          "reason": "The crowd's data agrees on direction through crowded-long positioning, which corroborates the short but cannot anchor it. The upside chase is a squeeze risk, not a company-level invalidation, so conviction stays high."
+        },
+        {
+          "trade": "ZLLN short",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "The crowd's short-squeeze risk ($43.03M cluster, about 2x OI) makes the short timing-sensitive. It does not add company-level evidence. The book's 24.1% ZLLN weight is still assumed long, so this stays a reduce or exit signal and not a new short. Conviction remains medium."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether crowded long positioning and a liquidation cluster in PSZZ (funding +0.174%, long/short 2.64, $54.76M cluster about 66% of OI) override the company-level signals (EPS beat +11.26%, four insiders buying $956K on 2026-12-20, consensus up +5.68%).",
+        "who_is_right": "Micro (me) is more likely right on direction over weeks. Insider buying is private information, the strongest signal tier, and it is weighted above sentiment or positioning. The crowd is right that reversal and cascade risk is real on a days horizon, so it is right about timing and sizing, not about the thesis.",
+        "what_to_watch": "Over the next five days: whether PSZZ open interest falls and long/short drops from 2.64 without a price drop, and whether funding normalizes below +0.05% per 8h. Any insider sell filing for PSZZ would undercut my thesis. A price move down toward the $54.76M liquidation cluster would confirm the crowd's cascade risk."
+      },
+      "revised_top3": [
+        {
+          "symbol": "HKTZ",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "EPS missed by -13.93% (prior -8.49%), three insiders sold $798K filed 2026-12-20, and six analysts cut consensus by -8.42%. The crowd's crowded-long data corroborates the direction, but its upside chase (+16.5% in 24h) is a squeeze risk to size against. Invalidation: an insider buy filing, consensus revised back above 0%, or a next-quarter beat of +5% or more."
+        },
+        {
+          "symbol": "PSZZ",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "EPS beat by +11.26% (prior +9.35%), four insiders bought $956K filed 2026-12-20, and six analysts raised consensus by +5.68%. The crowd's crowded-long and liquidation-cluster data ($54.76M, about 66% of OI) is a days-horizon reversal risk that argues for entry timing and sizing, not a thesis change. Invalidation: an insider sell filing within 30 days, consensus revised back below 0%, or a next-quarter surprise below +5%."
+        },
+        {
+          "symbol": "ZLLN",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "EPS missed by -9.61% (prior -6.64%), three insiders sold $633K filed 2026-12-20, and six analysts cut consensus by -6.06%. The book holds ZLLN at 24.1% (assumed long), so treat this as a reduce or exit signal, not a new short. The crowd's squeeze risk ($43.03M short-side cluster, about 2x OI) argues for reduced size. Invalidation: an insider buy filing or consensus revised above 0%."
+        }
+      ]
+    },
+    "crowd": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "HKTZ short",
+          "why": "Micro's insider selling (3 insiders, $798K, filed 2026-12-20) and six analysts cutting consensus EPS -8.42% are independent fundamental evidence for the downside. My data also shows HKTZ crowded long: funding +0.207% per 8h, long/short 2.29, OI up 20.96% over 5 days, and a $55.8M liquidation cluster against $69.7M OI. Negative fundamentals plus a crowded long make a long-liquidation cascade more likely."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "PSZZ long",
+          "why": "Micro's EPS beat (+11.26%), insider buying ($956K) and consensus raises support the long, but my data shows the crowd already crowded long on the same name, which raises reversal risk even if the fundamentals are good.",
+          "my_data_says": "PSZZ funding +0.174% per 8h, long/short 2.64 (most lopsided long in the set), OI $83.2M with a $54.76M liquidation cluster (about 66% of OI), OI up 13.73% over 5 days, news mentions up 36.8% in 24h with polarity 0.746."
+        },
+        {
+          "analyst": "micro",
+          "trade": "ZLLN short",
+          "why": "Micro's bearish fundamentals (EPS miss -9.61%, insider sales, consensus cut) are a reasonable case for downside. My data shows the crowd already short, so the short is crowded and exposed to a squeeze. I would not add to the short, and micro's reduce-or-exit framing fits the book's long exposure better than a new short.",
+          "my_data_says": "ZLLN funding -0.273% per 8h, long/short 0.499, OI up 23.08% over 5 days, a $43.03M liquidation cluster about 2x OI ($21.6M) on the short side, and a downside news chase (296 mentions, +36.3% in 24h, polarity -0.703)."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "HKTZ short",
+          "old_confidence": "medium",
+          "new_confidence": "high",
+          "reason": "Micro's independent insider selling and consensus cut confirm the short thesis from a second data source, while my crowded-long and liquidation-cluster signals still apply. The two sources agree on direction."
+        },
+        {
+          "trade": "PSZZ short",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "Micro's beat plus insider buying is a strong fundamental counter-signal. My crowded-long squeeze case still holds, but a fundamental beat can keep price up long enough to delay or prevent a liquidation cascade."
+        },
+        {
+          "trade": "ZLLN long",
+          "old_confidence": "low",
+          "new_confidence": "low",
+          "reason": "Confidence stays low. Micro's EPS miss and insider selling argue against a squeeze-driven long, and the book's existing long exposure makes this idea more contested, not stronger. My crowded-short squeeze case is a timing argument that micro's fundamentals weaken."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "ZLLN direction: crowd squeeze risk (long) versus fundamental deterioration (short or reduce). ZLLN is 24.1% of the book, so this is the largest exposure at stake.",
+        "who_is_right": "Micro is more likely right on direction. Its evidence is company-specific (EPS miss, three insider sales, consensus cut), and the crowd signal alone cannot show whether the crowded short will be squeezed. My crowd view is a timing risk on a position already held, not a directional edge. The right response is to reduce existing ZLLN exposure rather than add to it, since the squeeze and the fundamentals both argue against holding full weight.",
+        "what_to_watch": "ZLLN funding and OI over the next 3 days. If funding moves toward zero while OI keeps rising and price holds, the squeeze is starting, which supports my view. If funding stays deeply negative and price falls, micro's bearish call is confirmed. Also watch new insider filings and the next consensus revision."
+      },
+      "revised_top3": [
+        {
+          "symbol": "HKTZ",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "Micro's insider selling (3 insiders, $798K, 2026-12-20) and consensus EPS cut (-8.42%) confirm the downside. My crowd data shows a crowded long at +0.207% funding, 2.29 long/short, and a $55.8M liquidation cluster against $69.7M OI, so a downside move could trigger a long-liquidation cascade. Fundamentals and positioning point the same way."
+        },
+        {
+          "symbol": "PSZZ",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "The crowd is the most lopsided long in the set (+0.174% funding, 2.64 long/short, $54.76M liquidation cluster against $83.2M OI), which is a real reversal risk. Micro's EPS beat (+11.26%) and insider buying ($956K) are strong counter-evidence, so this is now a low-confidence contrarian trade and should be sized small."
+        },
+        {
+          "symbol": "ZLLN",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "The crowd is crowded short (-0.273% funding, 0.499 long/short, $43.03M liquidation cluster about 2x OI). A squeeze could force a sharp rally. Micro's EPS miss and insider selling argue against this, and the book already holds 24.1% in ZLLN, so the position should be reduced, not expanded. Treat this as a timing hedge, not a directional add."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "regime_consensus": "Only the macro analyst has regime data. It reads a late-cycle, mixed-growth picture: long yields up over 5 days (30Y 4.78%, +20.6bp), HY OAS tight at 341.3bp, ISM Services down to 50.82 from 54.52, and unemployment at 4.65% from 3.73% that may be stale or revised. Micro and crowd see only company and positioning data. The quant block gives factor scores (PSZZ +0.804 buy, ZLLN +0.201 hold) but no regime label or HHI, so the HMM regime model's state is not available. Analysts agree the book is concentrated and that ZJPJ at 48.8% is the main portfolio risk.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "title": "Trim ZJPJ concentration and rotate part of the proceeds into PSZZ",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "micro",
+          "crowd"
+        ],
+        "factor_aligned": true,
+        "combined_thesis": "ZJPJ is 48.8% of the book, and the macro analyst's rates and growth signals argue for reducing it, though with low confidence because there is no equity data. PSZZ has a factor buy score of +0.804 and a company-level beat of +11.26% with $956K of insider buying (2026-12-20), so it is the best-supported long available. Crowd positioning (funding +0.174% per 8h, long/short 2.64) argues for a small starting size.",
+        "sell_leg": {
+          "symbol": "ZJPJ",
+          "action": "trim",
+          "size": "10% of position (about 4.9% of book)",
+          "entry_method": "scale out over 5 days"
+        },
+        "buy_leg": {
+          "symbol": "PSZZ",
+          "size": "2.0% of book target; 1.0% initial tranche",
+          "entry_method": "scale in over 5 days",
+          "entry_trigger": "Start the initial tranche once the ZJPJ sale is filled. Add the second tranche only if funding stays at or below +0.174% per 8h and long/short stays at or below 2.64 at the next check.",
+          "rationale": "PSZZ is the only name in the inputs with a hard positive factor signal and a company-level beat with insider buying. The remaining proceeds (about 2.9% of book) stay in cash to limit exposure while the regime is unclear."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "No hedge is placed. The ZJPJ trim reduces concentration directly, and no instrument with a verified price or liquidity is in the inputs."
+        },
+        "risk_management": {
+          "stop_loss": "Cut the PSZZ tranche if a new insider sale filing appears or consensus EPS is revised back below 0%. Stop adding if funding rises above +0.174% per 8h or long/short rises above 2.64.",
+          "target": "Re-evaluate PSZZ after the next earnings print or when the factor score changes sign. Stop trimming ZJPJ once it is below 30% of the book.",
+          "max_loss": "About 0.2% of book on the PSZZ tranche if the position is closed on invalidation. No price data is available, so this is an estimate that assumes a 10% adverse move on the initial tranche.",
+          "what_invalidates": "PSZZ factor action turns to sell, or a new insider sale filing appears. For the ZJPJ trim, a clear macro improvement with ISM Services back above 54 and unemployment confirmed below 4%."
+        },
+        "risk": "PSZZ is crowded on the long side. A funding unwind with a weaker ISM Services print could reverse it quickly, and no price, ADV, or liquidity data is available to size it precisely."
+      }
+    ],
+    "portfolio_actions": [
+      {
+        "symbol": "ZJPJ",
+        "action": "reduce",
+        "urgency": "this_week",
+        "linked_trade": "T1",
+        "reasoning": "A 48.8% weight is too concentrated for an unverified macro thesis. Trim 10% of the position over 5 days."
+      },
+      {
+        "symbol": "PSZZ",
+        "action": "add",
+        "urgency": "this_week",
+        "linked_trade": "T1",
+        "reasoning": "Factor signal is a hard buy at +0.804, and company data is supportive. Start with a 1.0% of book tranche and scale to 2.0% only if positioning stays within limits."
+      },
+      {
+        "symbol": "ZLLN",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "The quant hold signal (+0.201) outweighs the micro and crowd short arguments, so no trade. The 24.1% weight is noted as a concentration risk. Watch the next EPS revision round and any insider buying."
+      },
+      {
+        "symbol": "XWRG",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "The macro short is low confidence because HY spreads are tight and momentum is against it. No quant signal is available for XWRG. Monitor HY OAS against 341.3bp."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "Whether ZJPJ at 48.8% of the book should be reduced on macro grounds",
+        "quant_says": "No factor signal is available for ZJPJ.",
+        "bull_case": "The book holds ZJPJ because its equity fundamentals may be strong, and it outperformed its benchmark by +1.81% over 5 days.",
+        "bear_case": "Rising long yields, a jump in unemployment, and weak ISM Services argue for reducing exposure to a single 48.8% holding.",
+        "sided_with": "macro",
+        "ruling": "Reduce ZJPJ by 10% of the position. The concentration itself is a hard fact, and the macro signals are the only regime evidence in the inputs. The trade is small enough to limit the cost if the macro view is wrong.",
+        "resolution_data": "ZJPJ equity data and a verified unemployment print that confirms or revises 4.65%."
+      },
+      {
+        "topic": "Whether ZLLN should be cut because of company-level misses and insider selling",
+        "quant_says": "ZLLN factor action is hold at +0.201, which is a neutral to mildly positive reading.",
+        "bull_case": "Crowd and micro both cite a second consecutive EPS miss and three insider sales of $633K, which point to a reduction.",
+        "bear_case": "The book holds ZLLN as a long, and the crowd squeeze argument is about positioning that the analysts cannot verify.",
+        "sided_with": "quant",
+        "ruling": "Hold ZLLN and do not trade it. The factor hold outranks the narrative arguments under the synthesis rules, and the book's long direction for ZLLN is assumed, not confirmed. The misses are noted as a reason to reduce if the next revision cycle confirms them.",
+        "resolution_data": "The next EPS revision round and any new insider sale or buy filings."
+      },
+      {
+        "topic": "Whether PSZZ is a high-confidence long or a crowded short",
+        "quant_says": "PSZZ factor action is buy at +0.804 across 42 factors, which is a strong hard signal.",
+        "bull_case": "Micro cites an EPS beat of +11.26%, the second consecutive beat at or above 5%, plus four insiders buying $956K and six analysts raising EPS estimates.",
+        "bear_case": "Crowd cites funding at +0.174% per 8h and long/short at 2.64, which signal crowded longs with reversal risk. Macro notes that a weakening backdrop reduces the value of a beat.",
+        "sided_with": "quant",
+        "ruling": "Take a long in PSZZ at small size. The factor buy at +0.804 is hard data and outweighs the narrative arguments. The crowded positioning is a reason for the small initial tranche and the funding-based limits on adding, not a reason to skip the trade.",
+        "resolution_data": "The next PSZZ funding rate and long/short ratio against 0.174% and 2.64, and the next ISM Services print against 50.82."
+      },
+      {
+        "topic": "Whether the macro rates short on LJPX holds, given unemployment may be stale",
+        "quant_says": "No factor signal is available for LJPX.",
+        "bull_case": "The 30Y rose 20.6bp to 4.78% over 5 days and CPI rose to 3.38%. These are the strongest macro signals in the inputs.",
+        "bear_case": "Unemployment jumped to 4.65% from 3.73%. If that figure is stale or revised, it could push the market toward faster cuts and rally duration.",
+        "sided_with": "macro",
+        "ruling": "No trade on LJPX now. The rates signal is the strongest macro evidence, but the unemployment figure could invalidate it. Revisit once the unemployment print is verified.",
+        "resolution_data": "A verified unemployment release or a revision to the 4.65% figure, together with the next 30Y yield move."
+      }
+    ],
+    "risk_warnings": [
+      "No price, ADV, or liquidity data is in the inputs, so the trade sizes are set as percentages of book and the entries use TWAP windows rather than limit prices. Any position with ADV below 5x trade size needs a liquidity check before execution.",
+      "The unemployment figure of 4.65% is about four weeks old and may be revised. Analysts disagree on whether it reflects a real slowdown.",
+      "Crowd positioning in PSZZ (funding +0.174% per 8h, long/short 2.64) is elevated, and a funding unwind could reverse the trade quickly."
+    ],
+    "weekly_watchlist": [
+      {
+        "symbol": "PSZZ",
+        "watch_for": "Funding rate above +0.174% per 8h, long/short above 2.64, or a new insider sale filing.",
+        "if_triggered": "Stop adding to the position. If two of the three conditions occur, cut the initial tranche."
+      },
+      {
+        "symbol": "ZJPJ",
+        "watch_for": "A verified unemployment print or ISM Services back above 54.",
+        "if_triggered": "Pause the remaining ZJPJ trim if macro improves. Resume if unemployment is confirmed above 4.65%."
+      },
+      {
+        "symbol": "ZLLN",
+        "watch_for": "The next EPS revision round, or a new insider buy or sell filing.",
+        "if_triggered": "Reduce ZLLN if consensus is revised down again and the factor action moves to sell. Otherwise hold."
+      },
+      {
+        "symbol": "XWRG",
+        "watch_for": "HY OAS above 341.3bp, or a widening of 29.1bp or more from the current level.",
+        "if_triggered": "Re-evaluate the XWRG short. Confidence is low, so act only on a clear credit move."
+      }
+    ]
+  }
+}

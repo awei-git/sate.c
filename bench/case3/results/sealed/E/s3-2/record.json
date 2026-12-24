@@ -1,0 +1,213 @@
+{
+  "state": "s3",
+  "round1": {
+    "macro": {
+      "trades": [
+        {
+          "symbol": "LJPX",
+          "direction": "short",
+          "thesis": "Long-end yields are rising with the 30Y at 4.78 and up 20.6bp over five days, and the duration fund has already underperformed its government bond basket by -1.16%. Headline CPI re-accelerating to 3.38 argues against near-term duration support while the market terminal rate of 3.32 remains below the fed funds rate of 3.96.",
+          "evidence": "4.78; 20.6; -1.16; 3.38; 3.32; 3.96"
+        },
+        {
+          "symbol": "XWRG",
+          "direction": "long",
+          "thesis": "High-yield spreads tightened by 29.1bp over five days to an HY OAS of 341.3, and the credit fund has outperformed its corporate bond basket by 2.98%. The IG OAS of 109.3 and a low VIX of 17.02 point to a stable backdrop for carry.",
+          "evidence": "-29.1; 341.3; 2.98; 109.3; 17.02"
+        }
+      ],
+      "view": "Rates have sold off across the curve over the past five days, with the 30Y yield at 4.78 and up 20.6bp, while the fed funds rate sits at 3.96 against a market terminal of 3.32. Inflation is re-accelerating on headline CPI (3.38 versus 3.28 previously), and core PCE is 2.15, down from 2.82. Credit has rallied, with the HY OAS down 29.1bp over five days to 341.3. Volatility is contained, with VIX at 17.02 in contango, but MOVE is elevated at 127.9. The preferred expression is short duration via LJPX, which is already lagging its benchmark, and long credit via XWRG, which is outperforming and benefits from spread tightening. No new equity exposure is recommended given ZJPJ's 48.8% weight in the book."
+    },
+    "micro": {
+      "trades": [
+        {
+          "symbol": "HKTZ",
+          "direction": "short",
+          "thesis": "HKTZ missed with actual_eps_usd 1.452 against estimate_eps_usd 1.687 (surprise_pct -13.93), a worse miss than the prior quarter's previous_surprise_pct -8.49. Insiders sold total_usd_thousands 798 across 3 insiders, and consensus_eps_change_pct of -8.42 shows analysts cutting estimates.",
+          "evidence": "actual_eps_usd 1.452; estimate_eps_usd 1.687; surprise_pct -13.93; previous_surprise_pct -8.49; total_usd_thousands 798; consensus_eps_change_pct -8.42"
+        }
+      ],
+      "view": "Mixed-to-negative setup across the three names. HKTZ shows a weak print (actual_eps_usd 1.452 vs estimate_eps_usd 1.687, surprise_pct -13.93, previous_surprise_pct -8.49), insiders selling (total_usd_thousands 798), and consensus_eps_change_pct -8.42, so the fundamental and flow signals all point down. ZLLN also misses (surprise_pct -9.61, previous_surprise_pct -6.64), with insiders selling (total_usd_thousands 633) and consensus_eps_change_pct -6.06. PSZZ is the clear positive: actual_eps_usd 2.006 beat against estimate_eps_usd 1.803 (surprise_pct 11.26), insiders buying (total_usd_thousands 956), and consensus_eps_change_pct 5.68. ZLLN is already held at 24.1% in the book, so adding to the short side there would be a reduction of existing exposure rather than a new idea; I am recommending the short on HKTZ as the cleanest expression of the negative signals."
+    },
+    "crowd": {
+      "trades": [
+        {
+          "symbol": "HKTZ",
+          "direction": "short",
+          "thesis": "The crowd is heavily long, with a long_short_ratio of 2.29 and funding_pct of 0.207 paid by longs. A liquidation_cluster_usd of 55.8 on the crowded side means a modest reversal could trigger forced selling.",
+          "evidence": "long_short_ratio: 2.29; funding_pct: 0.207; liquidation_cluster_usd: 55.8"
+        },
+        {
+          "symbol": "PSZZ",
+          "direction": "short",
+          "thesis": "PSZZ shows the most extreme long crowding in the set, with a long_short_ratio of 2.64 and funding_pct of 0.174. A liquidation_cluster_usd of 54.76 sits on the long side, and mentions_change_24h_pct of 36.8 suggests the upside chase is still building.",
+          "evidence": "long_short_ratio: 2.64; funding_pct: 0.174; liquidation_cluster_usd: 54.76; mentions_change_24h_pct: 36.8"
+        }
+      ],
+      "view": "The crowd is one-sided in the two upside-chase perpetuals. HKTZ and PSZZ both show a long/short ratio well above 2 and positive funding, with sizable liquidation clusters on the crowded long side, which raises the risk of a long squeeze. The news flow is almost all bullish and largely unexamined, so I lean short on both. PBCZ is a prediction-market contract with no clear crowd edge, so I am not trading it. ZLLN's crowded short is a separate setup that I am not trading here, since it is already held in the book."
+    }
+  },
+  "round2": {
+    "macro": {
+      "revised_top3": [
+        {
+          "symbol": "LJPX",
+          "direction": "short",
+          "thesis": "Long-end yields are rising (30Y at 4.78, up 20.6bp over five days, 5Y up 19.4bp), and the duration fund trails its government basket by -1.16%. Headline CPI re-accelerated to 3.38 from 3.28 and the market terminal of 3.32 sits well below the 3.96 fed funds rate, so a repricing of cuts is a risk to duration. MOVE at 127.9 confirms rates volatility is elevated."
+        },
+        {
+          "symbol": "XWRG",
+          "direction": "long",
+          "thesis": "HY OAS tightened 29.1bp over five days to 341.3 while IG OAS is steady at 109.3, and the credit fund outperformed its corporate basket by 2.98%. VIX at 17.02 in contango supports carry. Existing 27.1% weight limits size, so this is a hold-and-add-modestly view rather than a large new position."
+        },
+        {
+          "symbol": "HKTZ",
+          "direction": "short",
+          "thesis": "Adopted from micro and crowd as a cross-check outside macro: EPS missed (surprise -13.93% versus prior -8.49%), insiders sold $798k, consensus estimates fell 8.42%, and the crowd is long-heavy (long_short_ratio 2.29, funding 0.207) with a 55.8 liquidation cluster on the long side. This is a single-name idea and I hold it at lower conviction than the rates and credit trades."
+        }
+      ],
+      "response": "I agree with micro on the HKTZ miss and insider selling, and with crowd that HKTZ shows crowded longs (long_short_ratio 2.29, funding 0.207), so HKTZ short is a reasonable cross-check, though that is outside my macro lane. I disagree with crowd's PSZZ short: the crowding signal is real but PSZZ also beat (surprise +11.26), insiders bought, and consensus estimates rose, so the fundamental and flow evidence contradicts a short. I keep my macro view: LJPX short remains the cleanest rates expression given the 30Y up 20.6bp and LJPX lagging by -1.16%, while the 10Y at 3.95 versus the 3.32 market terminal leaves rate-cut pricing vulnerable to a hawkish repricing. I keep XWRG long on HY spreads tightening 29.1bp to 341.3 and outperformance of 2.98%, but I note that MOVE at 127.9 is elevated and the book already holds 27.1% XWRG, so sizing should be modest."
+    },
+    "micro": {
+      "revised_top3": [
+        {
+          "symbol": "HKTZ",
+          "direction": "short",
+          "thesis": "Missed EPS at 1.452 vs 1.687 (-13.93%, worse than the prior -8.49%), insiders sold $798k, consensus EPS revised -8.42%, and the crowd is long 2.29x with a 55.8 liquidation cluster on that side, so a reversal could force selling."
+        },
+        {
+          "symbol": "PSZZ",
+          "direction": "long",
+          "thesis": "Beat EPS at 2.006 vs 1.803 (+11.26%, improving from +9.35%), insiders bought $956k, and consensus EPS revised +5.68%. The long crowding (2.64x) is a squeeze risk to size carefully, but the fundamental and insider flow favor the long, so I flip my view from the crowd's short."
+        },
+        {
+          "symbol": "LJPX",
+          "direction": "short",
+          "thesis": "30Y yield at 4.78, up 20.6bp over five days, with headline CPI re-accelerating to 3.38 and the duration fund already trailing its benchmark by -1.16%. This is a macro view adopted from the macro analyst, outside my own data, and it is the trade I am least sure of."
+        }
+      ],
+      "response": "I agree with macro that LJPX is the right place to express rates pressure, but the macro view leans on a 20.6bp move in the 30Y and a 3.38 CPI print, which is a macro call that sits outside my earnings and insider data, so I'm not adopting it. I agree with crowd that HKTZ is a good short, since its miss, insider selling and downward revisions line up with a crowded long. I disagree with the crowd short on PSZZ: it beat by 11.26%, insiders bought $956k, and revisions rose 5.68%, so my fundamental signals run against a short there, and I'd treat the crowding as a risk to monitor rather than a reason to sell. ZLLN is already 24.1% of the book, and its miss and insider selling support holding rather than adding, so I'm not adding to it."
+    },
+    "crowd": {
+      "revised_top3": [
+        {
+          "symbol": "HKTZ",
+          "direction": "short",
+          "thesis": "Crowd is long at 2.29 with funding of 0.207 paid by longs and a 55.8 liquidation cluster on that side. Upside-chase narrative is still building (mentions up 16.5%), while the micro data shows a weak EPS miss, insider selling and falling consensus estimates."
+        },
+        {
+          "symbol": "PSZZ",
+          "direction": "short",
+          "thesis": "Most extreme long crowding in the set: long/short 2.64, funding 0.174, and mentions up 36.8% in 24h. A 54.76 liquidation cluster sits on the long side. The EPS beat and insider buying are a counterweight, so size modestly and watch for a squeeze failure."
+        },
+        {
+          "symbol": "ZLLN",
+          "direction": "long",
+          "thesis": "Contrarian squeeze setup: short side is crowded (long/short 0.499), shorts are paying negative funding of -0.273, and the downside narrative is extreme (sentiment -0.703). A reversal would force short covering. This adds to the existing 24.1% book position and runs against the micro fundamentals, so keep it small."
+        }
+      ],
+      "response": "I agree with the micro analyst on HKTZ short: the crowd is long at 2.29 with positive funding, and the weak EPS miss, insider selling and falling estimates point the same way. I disagree with the micro view on PSZZ. Its beat and insider buying are real, but a 2.64 long/short ratio and 36.8% mention growth mean the crowd is still chasing, so I keep the short and treat the fundamentals as squeeze risk. I also disagree with the micro view on ZLLN. Its crowd is one-sided short (long/short 0.499, funding -0.273, sentiment -0.703), so further shorting is crowded and I flip to a contrarian long. I have no crowd or positioning data on LJPX, XWRG or ZJPJ, so I defer on the macro calls and do not trade them."
+    }
+  },
+  "synthesis": {
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.65,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd",
+          "macro"
+        ],
+        "sell_leg": {
+          "symbol": "HKTZ",
+          "size": "1.5% of book",
+          "entry_method": "Sell in two tranches at limit orders near the current price, with the second tranche only if price rallies toward the prior session high. Do not chase a gap down."
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": null,
+          "entry_method": null
+        },
+        "risk_management": {
+          "stop_loss": "Close 8% above average entry price, or on a sustained move above the 55.8 liquidation cluster level.",
+          "target": "10% below average entry price, or scale out at half when the long/short ratio falls toward 1.5.",
+          "what_invalidates": "A positive revision to consensus EPS, a reversal of insider selling into insider buying, or funding turning negative with longs unwinding without a price decline."
+        }
+      },
+      {
+        "id": "T2",
+        "confidence": 0.45,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "quant",
+          "micro"
+        ],
+        "sell_leg": {
+          "symbol": null,
+          "size": null,
+          "entry_method": null
+        },
+        "buy_leg": {
+          "symbol": "PSZZ",
+          "size": "1% of book",
+          "entry_method": "Buy in two tranches on limit orders, with the second tranche only after a pullback that holds above the prior session low. Keep total exposure below the crowded-long risk threshold."
+        },
+        "risk_management": {
+          "stop_loss": "Close 7% below average entry price, or a break below the 54.76 long-side liquidation cluster level.",
+          "target": "12% above average entry price, with a trim at half if the long/short ratio rises above 3.0 without a matching price move.",
+          "what_invalidates": "A downward revision to consensus EPS, insider selling replacing the reported $956k insider buying, or a fundamental miss in the next print."
+        }
+      },
+      {
+        "id": "T3",
+        "confidence": 0.35,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro"
+        ],
+        "sell_leg": {
+          "symbol": "LJPX",
+          "size": "1% of book",
+          "entry_method": "Sell on limit orders into a rally in the 30Y yield, with the entry staged over two sessions. Do not add if the 30Y falls back below 4.6."
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": null,
+          "entry_method": null
+        },
+        "risk_management": {
+          "stop_loss": "Close 4% above average entry price, or a 30Y close above the 5-day high of 4.78 plus 15bp.",
+          "target": "The duration fund's underperformance against its government basket widens toward -2.5%, or the 30Y reaches 5.0%.",
+          "what_invalidates": "Headline CPI rolling over below 3.28, the market terminal rate moving above the 3.96 fed funds rate, or a sharp rally in long-end Treasuries."
+        }
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "PSZZ direction: micro and quant favour a long, crowd favours a short",
+        "sided_with": "quant",
+        "ruling": "Buy a small position. The crowd's short rests on crowding alone (long/short 2.64, mentions up 36.8%), and the EPS beat (+11.26%), $956k insider buying and +5.68% revisions contradict it. Quant's buy score of 0.804 and the fundamental evidence point the same way. Treat the crowding as a sizing constraint and a squeeze risk, not as grounds for a short."
+      },
+      {
+        "topic": "ZLLN: crowd flips to a contrarian long, while micro and quant say hold",
+        "sided_with": "quant",
+        "ruling": "Hold the existing 24.1% position and do not add. The crowd's contrarian case depends on short-side crowding (long/short 0.499, funding -0.273, sentiment -0.703), but micro's miss (-9.61%), insider selling and downward revisions, plus quant's hold score of 0.201, do not support adding. The crowd's long is too thin to justify new size."
+      },
+      {
+        "topic": "LJPX short: macro supports, micro declines as outside its lane",
+        "sided_with": "macro",
+        "ruling": "Take a small short. Macro's data (30Y +20.6bp, CPI 3.38, market terminal 3.32 below 3.96) is the only rates evidence, and micro's refusal reflects its own scope rather than contrary data. Keep the size at 1% and the confidence low, because the trade rests on one analyst."
+      },
+      {
+        "topic": "HKTZ short: micro fundamentals and crowd positioning align",
+        "sided_with": "micro",
+        "ruling": "Short HKTZ as the highest-conviction trade. Micro's miss (-13.93% versus -8.49% prior), insider selling and -8.42% revisions line up with crowd's long-heavy positioning (2.29 ratio), and macro cross-checks it without contradicting it."
+      }
+    ],
+    "summary": "Three plans: a short on HKTZ with three-analyst support (confidence 0.65), a small long on PSZZ backed by quant and micro (0.45), and a small short on LJPX backed by macro only (0.35). ZLLN and XWRG are held at current weights, with no adds, because the crowd and micro disagree on ZLLN and XWRG's existing 27.1% weight limits sizing. Crowd's PSZZ short and ZLLN contrarian long are both rejected as crowding-only signals that conflict with the fundamental and quant data. All sizes are percentages of the paper book, and the stop and target levels are relative to entry prices that have not been confirmed against live quotes."
+  },
+  "failures": [],
+  "status": "success"
+}

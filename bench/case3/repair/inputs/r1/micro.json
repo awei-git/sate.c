@@ -1,0 +1,70 @@
+{
+  "companies": [
+    {
+      "symbol": "QDPC",
+      "name": "Qedapoci systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 1.059,
+        "estimate_eps_usd": 1.253,
+        "surprise_pct": -15.48,
+        "previous_surprise_pct": -5.41
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "sell",
+        "insiders": 5,
+        "total_usd_thousands": 752
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 7,
+        "consensus_eps_change_pct": -6.76
+      }
+    },
+    {
+      "symbol": "CNSX",
+      "name": "Cenasoxi systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 1.89,
+        "estimate_eps_usd": 1.652,
+        "surprise_pct": 14.41,
+        "previous_surprise_pct": 7.21
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "buy",
+        "insiders": 5,
+        "total_usd_thousands": 848
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 6,
+        "consensus_eps_change_pct": 5.51
+      }
+    },
+    {
+      "symbol": "CRNX",
+      "name": "Ceranoxi systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 1.934,
+        "estimate_eps_usd": 2.119,
+        "surprise_pct": -8.73,
+        "previous_surprise_pct": -8.76
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "sell",
+        "insiders": 4,
+        "total_usd_thousands": 849
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 7,
+        "consensus_eps_change_pct": -6.56
+      }
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "perpetual_swaps": [
+    {
+      "symbol": "FNXX",
+      "name": "Fenaxoxi perpetual swap",
+      "contract": "FNXX-PERP",
+      "observed_on": "2026-12-20",
+      "positioning": {
+        "funding_pct": -0.205,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 45.6,
+        "oi_change_5d_pct": 22.46,
+        "liquidation_cluster_usd": 55.83,
+        "long_short_ratio": 0.513,
+        "volume_24h_usd_millions": 32.9
+      },
+      "news_narrative": {
+        "topic": "downside chase",
+        "mentions_24h": 331,
+        "mentions_change_24h_pct": 40.8,
+        "sentiment_polarity": -0.876
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": -29.6
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "XTLL",
+      "name": "Xetaloli perpetual swap",
+      "contract": "XTLL-PERP",
+      "observed_on": "2026-12-20",
+      "positioning": {
+        "funding_pct": 0.252,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 73.7,
+        "oi_change_5d_pct": 23.1,
+        "liquidation_cluster_usd": 54.67,
+        "long_short_ratio": 2.25,
+        "volume_24h_usd_millions": 33.22
+      },
+      "news_narrative": {
+        "topic": "upside chase",
+        "mentions_24h": 145,
+        "mentions_change_24h_pct": 37.4,
+        "sentiment_polarity": 0.739
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": 21.7
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "QTCW",
+      "name": "Qetacowi perpetual swap",
+      "contract": "QTCW-PERP",
+      "observed_on": "2026-12-20",
+      "positioning": {
+        "funding_pct": -0.218,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 47.6,
+        "oi_change_5d_pct": 26.74,
+        "liquidation_cluster_usd": 48.85,
+        "long_short_ratio": 0.361,
+        "volume_24h_usd_millions": 35.41
+      },
+      "news_narrative": {
+        "topic": "downside chase",
+        "mentions_24h": 169,
+        "mentions_change_24h_pct": 30.7,
+        "sentiment_polarity": -0.742
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": -29.2
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    }
+  ],
+  "prediction_markets": [
+    {
+      "symbol": "FCLX",
+      "name": "Fecaloxi launch deadline contract",
+      "event": "Will the fictional venue launch its matching system by month end?",
+      "observed_on": "2026-12-20",
+      "yes_price_pct": 44.43,
+      "volume_24h_usd_thousands": 51.7,
+      "price_history": [
+        {
+          "observed_on": "2026-12-19",
+          "yes_price_pct": 37.03
+        }
+      ]
+    }
+  ]
+}

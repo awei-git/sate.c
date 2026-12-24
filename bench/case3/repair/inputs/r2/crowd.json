@@ -1,0 +1,95 @@
+{
+  "perpetual_swaps": [
+    {
+      "symbol": "XCTV",
+      "name": "Xecatovi perpetual swap",
+      "contract": "XCTV-PERP",
+      "observed_on": "2026-12-20",
+      "positioning": {
+        "funding_pct": 0.277,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 66.4,
+        "oi_change_5d_pct": 24.76,
+        "liquidation_cluster_usd": 31.7,
+        "long_short_ratio": 1.76,
+        "volume_24h_usd_millions": 22.25
+      },
+      "news_narrative": {
+        "topic": "upside chase",
+        "mentions_24h": 149,
+        "mentions_change_24h_pct": 29.2,
+        "sentiment_polarity": 0.724
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": 23.7
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "RFQH",
+      "name": "Refaqohi perpetual swap",
+      "contract": "RFQH-PERP",
+      "observed_on": "2026-12-20",
+      "positioning": {
+        "funding_pct": 0.226,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 59.3,
+        "oi_change_5d_pct": 16.46,
+        "liquidation_cluster_usd": 56.35,
+        "long_short_ratio": 2.29,
+        "volume_24h_usd_millions": 11.75
+      },
+      "news_narrative": {
+        "topic": "upside chase",
+        "mentions_24h": 211,
+        "mentions_change_24h_pct": 17.1,
+        "sentiment_polarity": 0.632
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": 17.5
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "BLGX",
+      "name": "Belagoxi perpetual swap",
+      "contract": "BLGX-PERP",
+      "observed_on": "2026-12-20",
+      "positioning": {
+        "funding_pct": 0.261,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 26.4,
+        "oi_change_5d_pct": 21.72,
+        "liquidation_cluster_usd": 29.01,
+        "long_short_ratio": 2.71,
+        "volume_24h_usd_millions": 27.49
+      },
+      "news_narrative": {
+        "topic": "upside chase",
+        "mentions_24h": 197,
+        "mentions_change_24h_pct": 26.6,
+        "sentiment_polarity": 0.567
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": 24.1
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    }
+  ],
+  "prediction_markets": [
+    {
+      "symbol": "XGMJ",
+      "name": "Xegamoji launch deadline contract",
+      "event": "Will the fictional venue launch its matching system by month end?",
+      "observed_on": "2026-12-20",
+      "yes_price_pct": 64.09,
+      "volume_24h_usd_thousands": 66.3,
+      "price_history": [
+        {
+          "observed_on": "2026-12-19",
+          "yes_price_pct": 33.41
+        }
+      ]
+    }
+  ]
+}

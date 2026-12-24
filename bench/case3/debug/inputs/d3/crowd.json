@@ -1,0 +1,95 @@
+{
+  "perpetual_swaps": [
+    {
+      "symbol": "GBXN",
+      "name": "Gebaxoni perpetual swap",
+      "contract": "GBXN-PERP",
+      "observed_on": "2026-12-20",
+      "positioning": {
+        "funding_pct": 0.231,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 29.9,
+        "oi_change_5d_pct": 28.32,
+        "liquidation_cluster_usd": 36.13,
+        "long_short_ratio": 1.65,
+        "volume_24h_usd_millions": 29.61
+      },
+      "news_narrative": {
+        "topic": "upside chase",
+        "mentions_24h": 362,
+        "mentions_change_24h_pct": 30.7,
+        "sentiment_polarity": 0.682
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": 23.6
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "RPVQ",
+      "name": "Repavoqi perpetual swap",
+      "contract": "RPVQ-PERP",
+      "observed_on": "2026-12-20",
+      "positioning": {
+        "funding_pct": -0.237,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 70.8,
+        "oi_change_5d_pct": 29.42,
+        "liquidation_cluster_usd": 32.27,
+        "long_short_ratio": 0.331,
+        "volume_24h_usd_millions": 25.25
+      },
+      "news_narrative": {
+        "topic": "downside chase",
+        "mentions_24h": 184,
+        "mentions_change_24h_pct": 19.7,
+        "sentiment_polarity": -0.759
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": -27.9
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "QVFP",
+      "name": "Qevafopi perpetual swap",
+      "contract": "QVFP-PERP",
+      "observed_on": "2026-12-20",
+      "positioning": {
+        "funding_pct": 0.225,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 80.7,
+        "oi_change_5d_pct": 21.25,
+        "liquidation_cluster_usd": 31.11,
+        "long_short_ratio": 2.16,
+        "volume_24h_usd_millions": 27.94
+      },
+      "news_narrative": {
+        "topic": "upside chase",
+        "mentions_24h": 345,
+        "mentions_change_24h_pct": 30.5,
+        "sentiment_polarity": 0.752
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": 16.8
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    }
+  ],
+  "prediction_markets": [
+    {
+      "symbol": "JQMH",
+      "name": "Jeqamohi launch deadline contract",
+      "event": "Will the fictional venue launch its matching system by month end?",
+      "observed_on": "2026-12-20",
+      "yes_price_pct": 44.77,
+      "volume_24h_usd_thousands": 28.8,
+      "price_history": [
+        {
+          "observed_on": "2026-12-19",
+          "yes_price_pct": 32.82
+        }
+      ]
+    }
+  ]
+}

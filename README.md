@@ -148,14 +148,14 @@ whole runs. `tests/test_case6_many.py` counts the last row again from its answer
 under "Unverified" below. The rules, the refused changes and
 [what this does not show](bench/case6/README.md#what-this-cannot-show) are in [`bench/case6`](bench/case6/).
 
-**Cases 3 to 5: draft evidence.** The comparisons these three were made for, and their runs, are not on
-`main`, which holds of cases 3 and 4 only the parts that case 6 runs on. None is a settled result: the
+**Cases 3 to 5: draft evidence.** The comparison case 3 was made for is on `main` with its runs. Those of cases 4
+and 5 are not: of case 4 `main` holds only the parts that case 6 runs on. None is a settled result: the
 pages can still change, and what follows from them has not been decided. The links go to the commit the
 numbers were read from.
 
 | | What was asked | What the records say so far | Where it stands |
 |---|---|---|---|
-| Case 3 | An old multi-agent program: keep it, wrap it, move it into a package, or write it again? | Sealed inputs, ten runs a column. Runs that kept all six rules: the original 0, wrapped 1, the package 8, written from scratch 7. Dollars for the ten: 0.15, 0.41, 1.41, 0.14 | Draft [#371](https://github.com/awei-git/sate.c/pull/371), not merged. [Results page](https://github.com/awei-git/sate.c/blob/910ad90fedb9276c032290b545db16b6a1564e35/bench/case3/results/README.md) |
+| Case 3 | An old multi-agent program: keep it, wrap it, move it into a package, or write it again? | Sealed inputs, ten runs a column. Runs that kept all six rules: the original 0, wrapped 1, the package 8, written from scratch 7. Dollars for the ten: 0.15, 0.41, 1.41, 0.14 | Merged as it stands ([#371](https://github.com/awei-git/sate.c/pull/371)). [Results page](https://github.com/awei-git/sate.c/blob/910ad90fedb9276c032290b545db16b6a1564e35/bench/case3/results/README.md) |
 | Case 4 | The same job as a desk for four days, with faults, and a rule added late | Sealed inputs, six runs a column. Runs that kept every rule on all four days: the package 6, written from scratch 5, rewritten with the old code 6. Dollars a run: 0.124, 0.043, 0.045. In these runs no column pulled ahead | Draft [#402](https://github.com/awei-git/sate.c/pull/402), not merged. The owner has not accepted the sealed run. [Results page](https://github.com/awei-git/sate.c/blob/c42b5b00dd11ea11963e4fa2313a5eadf09bbe3f/bench/case4/results/README.md) |
 | Case 5 | A patrol that reads a real queue for things left undone, and then improves | 118 tickets read for 1.39 USD, 106 answers accepted by the scripted check. Of 82 things it reported, one checker, a model of another family, agreed with 47. Two changes were tried and none was adopted, so no improvement is shown | No pull request. The improvement step is stopped and undecided, and its held-out comparison was not run. [Page on its branch](https://github.com/awei-git/sate.c/blob/cc42501114c6b917c899b420a0792c827b3ca001/bench/case5/README.md) |
 

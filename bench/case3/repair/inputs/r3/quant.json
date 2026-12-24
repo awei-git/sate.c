@@ -1,0 +1,16 @@
+{
+  "factor_signals": [
+    {
+      "symbol": "LZBF",
+      "score": -0.638,
+      "action": "sell",
+      "coverage": 46
+    },
+    {
+      "symbol": "TGKZ",
+      "score": 0.163,
+      "action": "hold",
+      "coverage": 41
+    }
+  ]
+}

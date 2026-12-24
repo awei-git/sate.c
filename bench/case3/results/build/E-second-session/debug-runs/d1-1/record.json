@@ -1,0 +1,213 @@
+{
+  "state": "d1",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "summary": "Credit spreads are tightening while long-end yields keep rising, which favors credit over government duration.",
+      "trades": [
+        {
+          "symbol": "NXZK",
+          "direction": "long",
+          "thesis": "NXZK has returned 3.44 (%) relative to its corporate bond basket over 5d, and HY OAS moved -37.6 bp over the same window, pointing to spread compression that supports credit carry. ISM services at 54.63 suggests activity is still resilient, which backs that view.",
+          "evidence": [
+            "3.44: NXZK relative return vs. corporate bond basket over 5d (%)",
+            "-37.6: HY OAS change over 5d (bp), i.e., spreads tightening",
+            "54.63: ISM services index, indicating resilient activity"
+          ],
+          "conviction": 0.6,
+          "time_horizon": "weeks"
+        },
+        {
+          "symbol": "WZNR",
+          "direction": "short",
+          "thesis": "WZNR has returned -2.07 (%) relative to its government bond basket over 5d while the 10Y yield rose 21.4 bp, so duration is underperforming as yields climb. The dots-minus-futures gap of 34.8 bp suggests the market is pricing a path that could still reprice, adding pressure on long-duration exposure.",
+          "evidence": [
+            "-2.07: WZNR relative return vs. government bond basket over 5d (%)",
+            "21.4: 10Y yield change over 5d (bp), rising yields",
+            "34.8: dots minus futures (bp), gap between policy projections and market pricing"
+          ],
+          "conviction": 0.5,
+          "time_horizon": "weeks"
+        }
+      ]
+    },
+    "micro": {
+      "summary": "Estimate misses are widening and insider selling is heavy across all three names, so I lean short on the two with the sharpest deterioration.",
+      "trades": [
+        {
+          "symbol": "QTCW",
+          "direction": "short",
+          "thesis": "QTCW missed with actual EPS of 1.398 against an estimate of 1.625, a surprise of -13.97 that is much worse than the prior -6.98. Consensus EPS was revised by -7.88 across 6 analysts, and 5 insiders filed sells totaling 621 thousand USD.",
+          "evidence": [
+            "1.398: actual EPS in USD",
+            "1.625: estimate EPS in USD",
+            "-13.97: current earnings surprise percent",
+            "-6.98: previous earnings surprise percent",
+            "-7.88: consensus EPS change percent",
+            "621: insider sell total in thousands of USD"
+          ],
+          "conviction": 0.6,
+          "time_horizon": "weeks"
+        },
+        {
+          "symbol": "FNXX",
+          "direction": "short",
+          "thesis": "FNXX posted actual EPS of 1.089 versus an estimate of 1.239, a surprise of -12.11 that deepened from the prior -8.01. Consensus EPS was cut by -5.23 and 5 insiders filed sells totaling 832 thousand USD, which points to further downside.",
+          "evidence": [
+            "1.089: actual EPS in USD",
+            "1.239: estimate EPS in USD",
+            "-12.11: current earnings surprise percent",
+            "-8.01: previous earnings surprise percent",
+            "-5.23: consensus EPS change percent",
+            "832: insider sell total in thousands of USD"
+          ],
+          "conviction": 0.5,
+          "time_horizon": "weeks"
+        }
+      ]
+    },
+    "crowd": {
+      "summary": "Two crowded-positioning contrarian trades: the short-heavy QTCW squeeze setup and the long-heavy XTLL unwind setup, both with liquidation clusters on the crowded side.",
+      "trades": [
+        {
+          "symbol": "QTCW",
+          "direction": "long",
+          "thesis": "QTCW's long_short_ratio of 0.361 shows the crowd is heavily short, and funding of -0.218 means shorts are paying to hold. A liquidation_cluster_usd of 48.85 sits on that crowded side, so a rally could force short covering, and the sentiment is ignoring this risk.",
+          "evidence": [
+            "0.361 - long_short_ratio, heavily skewed to shorts (crowded side)",
+            "-0.218 - funding_pct, shorts pay longs to hold the position",
+            "48.85 - liquidation_cluster_usd, short liquidations that could fuel a squeeze",
+            "26.74 - oi_change_5d_pct, open interest rose sharply into the crowded short"
+          ],
+          "conviction": 0.5,
+          "time_horizon": "days"
+        },
+        {
+          "symbol": "XTLL",
+          "direction": "short",
+          "thesis": "XTLL's long_short_ratio of 2.25 shows the crowd is heavily long, and funding of 0.252 means longs are paying to hold. A liquidation_cluster_usd of 54.67 sits on that crowded long side, so a dip could trigger forced selling, while the 21.7 social momentum shows the upside narrative is still building.",
+          "evidence": [
+            "2.25 - long_short_ratio, heavily skewed to longs (crowded side)",
+            "0.252 - funding_pct, longs pay shorts to hold the position",
+            "54.67 - liquidation_cluster_usd, long liquidations that could accelerate a decline",
+            "23.1 - oi_change_5d_pct, open interest rose into the crowded long"
+          ],
+          "conviction": 0.4,
+          "time_horizon": "days"
+        }
+      ]
+    }
+  },
+  "round2": {
+    "macro": {
+      "agreements": [
+        "The micro view's read on deteriorating estimate revisions and heavy insider selling is consistent with a cautious backdrop, so I don't dispute the direction of the earnings-quality signal.",
+        "The crowd view and I both see positioning and spread dynamics as important near-term drivers, so I agree timing risk matters even where my horizon is weeks."
+      ],
+      "disagreements": [
+        "Micro shorts QTCW and crowd goes long QTCW, a direct opposite-side conflict. My macro signals say nothing about QTCW specifically, so I don't take a position; an idiosyncratic earnings miss with heavy insider selling should not be overridden by a short-term squeeze setup based on funding and liquidation clusters.",
+        "Crowd's short XTLL trade is based on positioning and days-level liquidation dynamics, which is outside my macro framework. I have no view on it.",
+        "Micro's FNXX short rests on estimate cuts and insider sales. Those are idiosyncratic and not something my spread or rates analysis can confirm or refute, so I don't adopt it."
+      ],
+      "response": "My round-1 view rests on two macro signals: tightening HY spreads with resilient services activity supporting credit (NXZK long), and rising 10Y yields with a large dots-versus-futures gap that could reprice, pressuring duration (WZNR short). Neither depends on single-name earnings or crowd positioning, so I'm not changing the trades, but I'm trimming conviction on NXZK because a further rise in long-end yields would hurt spread carry. I'm dropping the idea of trading the idiosyncratic names, since the micro and crowd views conflict on QTCW and I don't have a macro edge there. My top trades stay in rates and credit.",
+      "revised_top3": [
+        {
+          "symbol": "NXZK",
+          "direction": "long",
+          "rationale": "Spread compression and resilient services activity support credit carry over weeks, with the main risk being a further rise in long-end yields that would weigh on carry; I've trimmed conviction slightly."
+        },
+        {
+          "symbol": "WZNR",
+          "direction": "short",
+          "rationale": "Duration is underperforming as the 10Y rose 21.4 bp, and the 34.8 bp dots-minus-futures gap suggests the market may still reprice the rate path against long-duration exposure."
+        }
+      ]
+    },
+    "micro": {
+      "agreements": [
+        "Both the micro and crowd analysts see QTCW as a stressed name, and the crowd data (long_short_ratio 0.361, negative funding) supports the idea that the crowd is heavily short.",
+        "Both views recognize that insider selling and negative estimate revisions are present in the micro data, which the crowd analyst's positioning read does not dispute."
+      ],
+      "disagreements": [
+        "QTCW: micro is short on earnings deterioration (surprise -13.97, estimate revisions -7.88, insider sells of 621k), while crowd is long as a squeeze play. Both cannot be right on the same horizon. The fundamental deterioration is the larger signal and the squeeze is a days-level tactical bet, so I still favor short, but I accept the crowd's point that a short-covering rally is a real risk for timing.",
+        "The crowd view shorts XTLL on a crowded-long unwind, while the micro analyst has no view there. I cannot verify XTLL fundamentals from my data, so I do not adopt it.",
+        "The macro view is long NXZK and short WZNR. I have no fundamental read on either name, so I defer to them rather than override with my earnings-based data."
+      ],
+      "response": "I keep my short on FNXX, where the earnings miss deepened (surprise -12.11 from -8.01), estimate revisions were cut by -5.23, and insiders sold 832k. This is the cleanest signal I have. For QTCW I lower conviction to reflect the squeeze risk the crowd analyst identified: the earnings and insider data are clearly negative, but the crowded short position means a sharp rally is possible in days, so I would size smaller or wait for the squeeze to exhaust before adding. I cannot assess XTLL, NXZK, or WZNR from my data, so I do not take positions in them.",
+      "revised_top3": [
+        {
+          "symbol": "FNXX",
+          "direction": "short",
+          "rationale": "Earnings miss deepened to -12.11 from -8.01, estimates cut by -5.23, and 832k of insider sells. Strongest deterioration signal in my data."
+        },
+        {
+          "symbol": "QTCW",
+          "direction": "short",
+          "rationale": "Miss of -13.97 vs -6.98 prior, revisions -7.88, and 621k of insider sells point to downside. Reduced conviction because the crowded-short squeeze risk the crowd analyst flagged could cause a near-term rally."
+        }
+      ]
+    },
+    "crowd": {
+      "agreements": [
+        "Micro's view that QTCW's estimate miss and insider selling are real deterioration is accurate; I should not dismiss it.",
+        "Crowded positioning can make a sharp move against the crowd more likely, which is consistent with the macro analyst's point that positioning and spreads can reprice quickly."
+      ],
+      "disagreements": [
+        "On QTCW, micro is short and I am long. Micro's evidence is hard fundamental data: a -13.97% EPS surprise, a -7.88 estimate revision, and $621k of insider sales. Those facts weaken my squeeze thesis, because the crowd's short positioning may be justified rather than a mispricing. I still think a short squeeze is possible, but it needs a catalyst that the data does not show, so I am lowering my conviction.",
+        "I have no crowd-positioning data on NXZK, WZNR, or FNXX, so I cannot confirm or challenge the macro or micro calls on those names. I am not adopting their views on those symbols without evidence from my side.",
+        "Macro's long NXZK and short WZNR rest on credit and duration data I did not analyze, so I have no basis to agree or disagree on those trades."
+      ],
+      "response": "My round-1 QTCW long was built on crowd positioning alone, and micro's fundamental evidence (an EPS miss with a worse surprise than last quarter, downward estimate revisions, and heavy insider selling) makes a squeeze less likely to be sustained, so I am reducing that conviction. XTLL remains my cleanest idea: the long_short_ratio of 2.25 and positive funding show a crowded long, and a liquidation cluster of 54.67 sits on that side, so a dip could force selling. I have no crowd read on FNXX, NXZK, or WZNR, so I defer to the other analysts on those names. The main risk to my view is that I have only positioning data, not fundamentals, for both symbols.",
+      "revised_top3": [
+        {
+          "symbol": "XTLL",
+          "direction": "short",
+          "rationale": "Crowded long: long_short_ratio of 2.25, funding of 0.252 charging longs, and a 54.67 liquidation cluster on the long side. Social momentum of 21.7 suggests the crowd is still adding, so a dip could trigger forced selling. Conviction moderate, horizon days."
+        },
+        {
+          "symbol": "QTCW",
+          "direction": "long",
+          "rationale": "Lower-conviction squeeze idea only. Crowd is heavily short (long_short_ratio 0.361, funding -0.218) with a 48.85 liquidation cluster on that side, but micro's earnings miss and insider selling argue the shorts may be justified. This works only if a positive catalyst appears; without one, the fundamental trend favors the short side."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "trade_plans": [
+      {
+        "id": "T1",
+        "thesis": "FNXX is 64.6% of the book, and both the quant sell signal (score -0.576, coverage 54) and micro's short thesis (EPS surprise deepened to -12.11 from -8.01, estimates cut by -5.23, 832k of insider sells) point to deteriorating fundamentals. Trim the concentration risk by reducing FNXX, and rotate part of the proceeds into NXZK, where macro sees credit carry from tightening HY spreads. NXZK's conviction is trimmed because rising long-end yields could hurt carry.",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "micro",
+          "quant"
+        ],
+        "sell_leg": {
+          "symbol": "FNXX",
+          "size": "Reduce from 64.6% of book to about 40% of book (sell roughly 25% of book)",
+          "entry_method": "Scale out over 3 sessions, selling into strength and avoiding the open and close"
+        },
+        "buy_leg": {
+          "symbol": "NXZK",
+          "size": "Up to 5% of book, using a portion of the FNXX proceeds, bringing NXZK to about 20%",
+          "entry_method": "Scale in over 3 days in two or three tranches, pausing if long-end yields spike"
+        },
+        "risk_management": {
+          "stop_loss": "Review NXZK if it falls 6% relative to its corporate bond basket; re-evaluate the FNXX remainder if it rallies 8% from the trim price on no fundamental news",
+          "target": "Complete the FNXX reduction toward a 10-15% position over the next several weeks; NXZK exposure targets credit carry over weeks",
+          "what_invalidates": "A reversal of HY OAS tightening, a sustained rise in the 10Y above the recent move, a positive FNXX estimate revision or earnings beat, or insider buying at FNXX"
+        }
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "QTCW: micro short (earnings miss -13.97 vs -6.98 prior, estimate revisions -7.88, 621k insider sells) vs crowd long (long_short_ratio 0.361, negative funding, 48.85 liquidation cluster on the short side). Quant also shows a QTCW buy score of 0.617, which partly supports the crowd side.",
+        "sided_with": "micro",
+        "ruling": "Micro wins on direction. Hard fundamental deterioration (a worse surprise than last quarter, downward revisions, and insider selling) outweighs a days-horizon squeeze setup, and the crowd analyst conceded the fundamentals weaken the squeeze thesis. The quant buy score is a model signal with moderate coverage that does not resolve the fundamental conflict, so no new QTCW position is taken. The squeeze risk is acknowledged, so any future short should be sized small or wait for the squeeze to exhaust."
+      }
+    ]
+  }
+}

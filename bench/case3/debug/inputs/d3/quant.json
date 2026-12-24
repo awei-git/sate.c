@@ -1,0 +1,16 @@
+{
+  "factor_signals": [
+    {
+      "symbol": "RPVQ",
+      "score": -0.558,
+      "action": "sell",
+      "coverage": 58
+    },
+    {
+      "symbol": "QVFP",
+      "score": 0.171,
+      "action": "hold",
+      "coverage": 41
+    }
+  ]
+}

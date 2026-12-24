@@ -1,0 +1,214 @@
+{
+  "state": "d2",
+  "round1": {
+    "macro": {
+      "trades": [
+        {
+          "symbol": "RKMZ",
+          "direction": "long",
+          "thesis": "The 2Y yield at 3.95 sits well below the ffr_pct of 4.18, and the 5-day move of -25.6bp has already pushed the curve lower, so the market is pricing easing toward a market_terminal_pct of 2.96. Rising unemployment at 4.52 versus 4.02 previously supports continued duration gains if the labor slowdown persists.",
+          "evidence": "3.95; 4.18; -25.6; 2.96; 4.52; 4.02"
+        },
+        {
+          "symbol": "THPQ",
+          "direction": "short",
+          "thesis": "The hy_oas_change_5d_bp of 26.2 and hy_minus_ig_bp of 173.5 show spreads widening into a slowing economy, with payrolls easing to 184 from 223. Relative return of -3.05 confirms credit underperformance, so shorting the credit fund captures further spread widening.",
+          "evidence": "26.2; 173.5; 184; -3.05"
+        }
+      ],
+      "view": "Macro data shows a sharp inflation and labor re-acceleration: CPI rose to 3.64 from 2.82 and core PCE to 3.39 from 2.91, while unemployment jumped to 4.52 from 4.02 and payrolls slowed to 184 from 223. Yields fell across the curve over five days (2Y -25.6bp, 10Y -20.3bp), with the 2Y at 3.95 well below the ffr_pct of 4.18, implying the market prices cuts toward a market_terminal_pct of 2.96. Credit is widening, with hy_oas_change_5d_bp at 26.2 and hy_minus_ig_bp at 173.5, and the THPQ credit fund is already underperforming by -3.05. The vix_term_structure is in contango with vix_index at 20.46, so volatility is not signaling stress. Mixed signals argue for expressing duration conviction only, while avoiding fresh credit risk."
+    },
+    "micro": {
+      "trades": [
+        {
+          "symbol": "SVZD",
+          "direction": "long",
+          "thesis": "Sevazodi beat EPS with actual_eps_usd 2.393 against an estimate_eps_usd of 2.169, a surprise_pct of 10.33 that accelerates from the previous_surprise_pct of 6.62. Three insiders filed buys totaling 952 thousand, and six analysts lifted consensus by 7.18.",
+          "evidence": "surprise_pct: 10.33; previous_surprise_pct: 6.62; total_usd_thousands: 952; analysts: 6; consensus_eps_change_pct: 7.18"
+        },
+        {
+          "symbol": "HZBQ",
+          "direction": "short",
+          "thesis": "Hezaboqi missed with actual_eps_usd 1.798 against an estimate_eps_usd of 1.935, a surprise_pct of -7.08 that is worse than the previous_surprise_pct of -5.86. Four insiders sold 782 thousand and five analysts cut consensus by 8.97.",
+          "evidence": "surprise_pct: -7.08; previous_surprise_pct: -5.86; total_usd_thousands: 782; consensus_eps_change_pct: -8.97"
+        }
+      ],
+      "view": "Two of the three names show a clean positive setup today: RJJX and SVZD both beat EPS estimates (surprise_pct of 8.24 and 10.33), beats are larger than their previous_surprise_pct values (6.31 and 6.62), insiders are buying (874 and 952 thousand), and analyst consensus is revising up (7.66 and 7.18). HZBQ is the mirror image: a miss (surprise_pct -7.08, worse than previous -5.86), insider selling (782 thousand), and downward revisions (-8.97). SVZD screens strongest on surprise magnitude and revision breadth, with 6 analysts versus 4 for RJJX. RJJX is already a 30.2% book position, so adding to it would concentrate risk further; the HZBQ short is a fresh exposure, and SVZD is the cleanest new long."
+    },
+    "crowd": {
+      "trades": [
+        {
+          "symbol": "RJJX",
+          "direction": "short",
+          "thesis": "RJJX longs are crowded, with long_short_ratio 2.76 and funding_pct 0.284 per 8 hours, and liquidation_cluster_usd 53.18 sits against the crowded side. The upside chase with oi_change_5d_pct 18.7 leaves little marginal buying to sustain the move.",
+          "evidence": "long_short_ratio 2.76; funding_pct 0.284; liquidation_cluster_usd 53.18; oi_change_5d_pct 18.7"
+        },
+        {
+          "symbol": "SVZD",
+          "direction": "short",
+          "thesis": "SVZD is long-heavy with long_short_ratio 2.16 and liquidation_cluster_usd 40.83 against the crowded side, while sentiment_polarity 0.838 and momentum_5d_index_points 28.3 indicate an overextended sentiment reading. Funding_pct 0.193 per 8 hours adds carry cost to the crowded longs.",
+          "evidence": "long_short_ratio 2.16; liquidation_cluster_usd 40.83; sentiment_polarity 0.838; momentum_5d_index_points 28.3"
+        }
+      ],
+      "view": "Crowd positioning is stretched across all three perps, with long-heavy books (long_short_ratio 2.76 on RJJX, 2.16 on SVZD, 2.77 on HZBQ), positive funding, and clustered liquidations against the crowded side. The news and sentiment tone is an 'upside chase' (sentiment_polarity 0.838 on SVZD, mentions_change_24h_pct 37.1 on RJJX), which tends to precede squeezes when the chase runs out of buyers. I lean short on the most extreme crowding. RJJX is the clearest case, and it conflicts with the existing 30.2 weight in the book, so that position should be reduced or hedged alongside any short. The ZQSX prediction market moved from 35.69 to 49.9 in a day on thin volume (57.5 thousand), which I treat as too noisy to trade from this slice."
+    }
+  },
+  "round2": {
+    "macro": {
+      "revised_top3": [
+        {
+          "symbol": "RKMZ",
+          "direction": "long",
+          "thesis": "Curve has rallied (2Y -25.6bp, 5Y -26.1bp) and the 2Y at 3.95 prices cuts toward a 2.96 terminal versus the 4.18 policy rate. Unemployment jumped to 4.52 from 4.02, supporting duration if the labor slowdown persists. Inflation re-acceleration (CPI 3.64, core PCE 3.39) limits the conviction, so keep the position smaller than the current 33.6% weight."
+        },
+        {
+          "symbol": "THPQ",
+          "direction": "short",
+          "thesis": "HY OAS widened 26.2bp over five days to 303, and HY-IG is 173.5bp with payrolls slowing to 184 from 223. The credit fund already trails its benchmark by -3.05%, and spreads have room to widen further if growth weakens."
+        },
+        {
+          "symbol": "SVZD",
+          "direction": "long",
+          "thesis": "Beat EPS at 2.393 versus 2.169 (surprise 10.33%, accelerating from 6.62%), with three insider buys totaling 952 thousand and six analysts raising consensus 7.18%. Crowding is a risk, so size it modestly and do not treat the crowd signal as a reason to short."
+        }
+      ],
+      "response": "I agree with the micro view that SVZD is the cleanest long: a 10.33% EPS beat that accelerates from 6.62%, insider buying, and upward revisions. I agree with the crowd view that RJJX is stretched (long_short_ratio 2.76, funding 0.284), and that it conflicts with the 30.2% book weight, so trimming it is reasonable. I disagree with the crowd short on SVZD: a crowded long can be a reason to fade, but the earnings beat and revisions are fundamental support, and I would not short a name I am long on the micro view. On my own side, the macro data is mixed: inflation re-accelerated (CPI 3.64, core PCE 3.39) while unemployment rose to 4.52, and the 2Y at 3.95 sits well below the 4.18 policy rate, so I keep the duration long on RKMZ but size it down. Credit is widening (HY-IG 173.5bp, +26.2bp in 5 days), so I keep the THPQ short and do not add fresh credit risk."
+    },
+    "micro": {
+      "revised_top3": [
+        {
+          "symbol": "SVZD",
+          "direction": "long",
+          "thesis": "EPS beat of 10.33% (accelerating from 6.62%), three insider buys totaling 952 thousand, and six analysts lifting consensus by 7.18%. Crowding (long_short_ratio 2.16) is a risk I'd size around rather than a reason to short against a fundamental beat."
+        },
+        {
+          "symbol": "HZBQ",
+          "direction": "short",
+          "thesis": "EPS miss of -7.08% worse than the prior -5.86%, four insiders selling 782 thousand, and consensus cut 8.97%. Fresh exposure with a clear fundamental deterioration signal."
+        },
+        {
+          "symbol": "THPQ",
+          "direction": "short",
+          "thesis": "Credit spreads widening (hy_oas_change_5d 26.2bp, hy_minus_ig 173.5bp) into slowing payrolls (184 from 223), with the fund already underperforming by -3.05. Macro-driven credit view I agree with from the macro analyst."
+        }
+      ],
+      "response": "I agree with the macro analyst that credit is weakening (THPQ short, hy_minus_ig 173.5 and widening spreads) and that the RKMZ duration long is a reasonable expression of easing, though the CPI and core PCE re-acceleration makes that thesis less clean than their framing suggests, so I'd size it modestly. I disagree with the crowd analyst's short on SVZD and RJJX: crowding metrics like long_short_ratio and funding are real risks, but they are contemporaneous positioning signals that do not override a same-day EPS beat with insider buying and upward revisions, and crowded longs can keep running on fundamentals. I keep SVZD as the cleanest long and HZBQ as the fresh short on the miss, insider selling and downward revisions. RJJX is already 30.2% of the book, so I would not add to it and would not flip it short either; I'd hold rather than trade it until the crowding picture clarifies."
+    },
+    "crowd": {
+      "revised_top3": [
+        {
+          "symbol": "RJJX",
+          "direction": "short",
+          "thesis": "Crowded longs (long_short_ratio 2.76, funding 0.284 per 8h, liquidation cluster 53.18 against longs) with an upside chase that has little marginal buying left. Despite the positive EPS beat, the book already holds 30.2 in RJJX, so this short should be sized to offset that exposure, not added to it."
+        },
+        {
+          "symbol": "SVZD",
+          "direction": "short",
+          "thesis": "Long-heavy book (long_short_ratio 2.16), liquidation cluster 40.83 against longs, sentiment_polarity 0.838 and momentum 28.3 indicate overextension. The EPS beat and analyst upgrades that micro cites are real but are being chased into a crowded long; I prefer to fade the crowding over taking the fundamental long."
+        },
+        {
+          "symbol": "HZBQ",
+          "direction": "short",
+          "thesis": "Adopting micro's view: EPS miss (surprise -7.08, worse than prior -5.86), four insiders sold 782 thousand, consensus cut 8.97. The perp is also long-heavy (long_short_ratio 2.77, liquidation cluster 28.65), so a miss with a crowded long book adds downside pressure."
+        }
+      ],
+      "response": "I agree with the macro view that the book should not add duration-sensitive credit risk, and with micro's read that SVZD is the cleanest fundamental long (beat with rising revisions and insider buying) and HZBQ a fundamental short (miss, downgrades, insider selling). I disagree with micro's framing that RJJX and SVZD are clean positives: their long_short_ratio of 2.76 and 2.16, positive funding, and liquidation clusters against the crowded longs mean that good earnings news is being chased into an already stretched long book, so the squeeze risk I flagged in round 1 still applies. I also disagree with macro's RKMZ long: the 2Y below the ffr while CPI and core PCE re-accelerated is a conflicting signal, and I have no perp data on RKMZ to confirm the easing thesis. I keep RJJX short but would reduce it against the existing 30.2 weight rather than add, and I keep SVZD short on crowding rather than adopting micro's long, since my crowding evidence is the only positioning data we have on it. ZQSX remains too thin to trade, so I do not add it."
+    }
+  },
+  "synthesis": {
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "crowd",
+          "quant"
+        ],
+        "sell_leg": {
+          "symbol": "RJJX",
+          "size": "reduce by 10% of book (from 30.2% to about 20%)",
+          "entry_method": "Work the reduction over 2-3 sessions with limit orders near mid-price, scaling out as funding and long_short_ratio stay elevated"
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": null,
+          "entry_method": null
+        },
+        "risk_management": {
+          "stop_loss": "Re-add or hedge the residual position if RJJX closes above its recent high on rising volume and open interest keeps rising",
+          "target": "Residual RJJX exposure near 20% of book; complete the trim if long_short_ratio stays above 2.5 and funding stays positive",
+          "what_invalidates": "Crowding metrics fall back toward neutral (long_short_ratio near 1) with liquidations clearing the long side, or a fresh fundamental catalyst arrives that changes the earnings picture"
+        }
+      },
+      {
+        "id": "T2",
+        "confidence": 0.55,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "HZBQ",
+          "size": "2% of book (new short)",
+          "entry_method": "Scale in over 2 sessions with limit orders, half on entry and half after confirming the post-miss downgrade trend holds"
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": null,
+          "entry_method": null
+        },
+        "risk_management": {
+          "stop_loss": "Cover if HZBQ rallies more than 8% from entry or if the short stops working on a closing basis for two consecutive sessions",
+          "target": "Close the short when consensus revisions stabilize or after a move of about 10% in the stock's favor",
+          "what_invalidates": "A reversal in consensus EPS estimates upward, insider selling reverses into buying, or the short-side crowding unwinds on a squeeze driven by news"
+        }
+      },
+      {
+        "id": "T3",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "micro"
+        ],
+        "sell_leg": {
+          "symbol": "THPQ",
+          "size": "3% of book (new short)",
+          "entry_method": "Enter with limit orders across two sessions, staying alert to spread data each day"
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": null,
+          "entry_method": null
+        },
+        "risk_management": {
+          "stop_loss": "Cover if THPQ rallies about 5% from entry or if hy_oas tightens back toward 250bp",
+          "target": "Close when hy_minus_ig widens toward 200bp or the credit fund's relative return reaches about -6%",
+          "what_invalidates": "Payrolls rebound toward or above 223, or credit spreads reverse tighter for several sessions without a growth reason"
+        }
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "SVZD direction: micro sees a long on the 10.33% EPS beat, insider buying and upward revisions; crowd and quant see a short on crowded longs (long_short_ratio 2.16, quant score -0.773)",
+        "sided_with": "quant",
+        "ruling": "No SVZD long today. The beat and revisions are real, but they are being chased into a long-heavy book, and quant's sell signal plus crowd's short argue against adding. Revisit if crowding normalizes or the quant signal flips."
+      },
+      {
+        "topic": "RKMZ duration long: macro is long on 2Y-below-policy-rate pricing and rising unemployment; crowd rejects it as conflicting with re-accelerating CPI and core PCE and lacks perp data; micro sees it as a reasonable but less clean expression",
+        "sided_with": "macro",
+        "ruling": "Keep the existing RKMZ position without adding, as macro revised it down in round 2. The 33.6% weight should not grow until inflation data clarifies. Crowd's data gap is noted but not decisive, since this is a rates view."
+      },
+      {
+        "topic": "RJJX: crowd and quant want it reduced given crowding and the sell score of -0.663; micro would hold because the stock is already a 30.2% book position and is not a clean short",
+        "sided_with": "crowd",
+        "ruling": "Reduce RJJX by about 10% of book rather than hold or flip short. Crowding and the quant sell both point the same way, and the position is oversized relative to the book. A full exit is not warranted given the positive EPS beat and micro's point that the trade is not clean."
+      }
+    ],
+    "summary": "Three plans: trim RJJX by 10% of book on crowding and quant sell signals, initiate a 2% HZBQ short on the EPS miss and downgrades, and initiate a 3% THPQ short on macro credit widening. No SVZD long because quant and crowd outweigh micro's fundamental case given crowding. RKMZ is held at its current weight without additions. ZQSX is excluded for thin volume and ZTLD had no analyst coverage, so it is unchanged."
+  },
+  "failures": [],
+  "status": "success"
+}

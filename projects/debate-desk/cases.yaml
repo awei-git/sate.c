@@ -1,0 +1,5 @@
+# Run on a folder holding one state of bench/case3 (for this one, bench/case3/debug/inputs/d1),
+# with bench/case3 on PATH: see system.yaml.
+- id: debug-d1
+  payload: {state: d1, as_of: "2026-12-20"}
+  expect: {status: accepted}
