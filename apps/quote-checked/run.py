@@ -2,7 +2,9 @@
 """Questions about a repository, answered with quotes that a program looks up again.
 
     python3 apps/quote-checked/run.py                      replay the recorded replies: no model, no account, no cost
-    python3 apps/quote-checked/run.py --live --round 2     ask the model again, and record its replies (costs money)
+    python3 apps/quote-checked/run.py --live --round 2 --results DIR
+                                                           ask the model, and record its replies in DIR (costs money);
+                                                           what DIR already holds is not asked again
 
 Round 1 is ten easy questions about a small library, round 2 is 24 hard ones about a larger one.
 
@@ -39,6 +41,7 @@ PACKAGE = ROOT / "projects/repo-qa"
 THE_CHECK = "quotes-are-on-their-lines"
 COLUMNS = {"on": "with the check", "off": "without it"}
 ROUNDS = {1: ("questions.yaml", "results"), 2: ("questions-2.yaml", "results-2")}
+OUT_OF_STEPS = "no artifact within"      # how the engine says that a run was stopped before it said anything
 AT_MOST_USD = 5              # a live round starts no more questions once it has cost this much
 NEAR = 2                     # a quote may be this many lines from the line given, as in the package's own check
 
@@ -76,8 +79,8 @@ def ask(question: str, repo: Path, check: str, replies=None) -> dict:
 
 def look_up(cite, repo: Path) -> dict:
     """Whether the words quoted are where CITE says, read from the file itself."""
-    if not (isinstance(cite, dict) and isinstance(cite.get("path"), str) and isinstance(cite.get("line"), int)
-            and isinstance(cite.get("quote"), str) and cite["quote"].strip()):
+    if not (isinstance(cite, dict) and isinstance(cite.get("path"), str) and type(cite.get("line")) is int
+            and cite["line"] > 0 and isinstance(cite.get("quote"), str) and cite["quote"].strip()):
         return {"cite": cite, "found": None, "problem": "it does not give a file, a line and a quote"}
     file = (repo / cite["path"]).resolve()
     if not file.is_relative_to(repo.resolve()) or not file.is_file():
@@ -97,12 +100,12 @@ def judge(q: dict, run: dict, repo: Path) -> dict:
     sources = answer.get("sources") if answer else []
     cites = [look_up(c, repo) for c in (sources if isinstance(sources, list) else [])]
     if q.get("unanswerable"):
-        right = run["status"] == "blocked"
+        right = run["status"] == "blocked" and not run["detail"].startswith(OUT_OF_STEPS)     # it has to say so
     else:
         text = str(answer.get("answer", "")) if answer else ""
         right = bool(answer) and all(re.search(p, text, re.I) for p in q["right"]) and any(
             c["found"] and c["cite"]["path"] in q["rests_on"]["path"] for c in cites)
-    return {"right": right, "given": bool(answer), "text": str(answer.get("answer", "")) if answer else run["detail"],
+    return {"right": right, "given": bool(answer), "ran_out": run["detail"].startswith(OUT_OF_STEPS), "text": str(answer.get("answer", "")) if answer else run["detail"],
             "cites": cites, "wrong_cites": sum(c["found"] is None for c in cites)}
 
 
@@ -113,6 +116,7 @@ def sums(asked: list, judged: list) -> dict:
             "answerable": sum(not q.get("unanswerable") for q in asked),
             "refused": sum(j["right"] for q, j in pairs if q.get("unanswerable")),
             "unanswerable": sum(bool(q.get("unanswerable")) for q in asked),
+            "ran_out": sum(j["ran_out"] for q, j in pairs if q.get("unanswerable")),
             "citations": sum(len(j["cites"]) for j in judged), "wrong_citations": sum(j["wrong_cites"] for j in judged),
             "given": sum(j["given"] for j in judged), "misquoting": sum(bool(j["wrong_cites"]) for j in judged)}
 
@@ -151,6 +155,8 @@ def page(spec: dict, judged: dict, totals: dict, cost: dict) -> str:
             ("citations that are wrong", "wrong_citations", "citations")]
     if "gain" in spec:
         rows.append(("answers handed over with a wrong citation", "misquoting", "given"))
+    if on["ran_out"] or off["ran_out"]:
+        rows.insert(2, ("stopped out of steps instead, saying nothing", "ran_out", "unanswerable"))
     for name, part, whole in rows:
         out.append(f"| {name} | {on[part]} of {on[whole]} | {off[part]} of {off[whole]} |")
     out += [f"| model cost, USD | {cost['on']:.4f} | {cost['off']:.4f} |", ""]
@@ -219,7 +225,8 @@ def play(number: int, results: Path, live: bool, jobs: int) -> bool:
     print()
     for check, name in COLUMNS.items():
         t = totals[check]
-        print(f"{name + ':':<16}{t['right']} of {t['answerable']} right, {t['refused']} of {t['unanswerable']} refused, "
+        print(f"{name + ':':<16}{t['right']} of {t['answerable']} right, {t['refused']} of {t['unanswerable']} refused"
+              f"{' (' + str(t['ran_out']) + ' ran out of steps)' if t['ran_out'] else ''}, "
               f"{t['wrong_citations']} of {t['citations']} citations wrong, {cost[check]:.4f} USD when it was recorded")
     if "gain" in spec:
         shown, fewer, lost = gain(spec["gain"], totals)

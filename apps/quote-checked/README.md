@@ -18,9 +18,9 @@ This replays recorded replies: no model, no account, no cost, under a minute. It
 question of each round and ends each round with its numbers. The second round ends with:
 
 ```text
-with the check: 29 of 36 right, 12 of 12 refused, 0 of 142 citations wrong, 0.5492 USD when it was recorded
-without it:     28 of 36 right, 10 of 12 refused, 0 of 139 citations wrong, 0.5400 USD when it was recorded
-answers handed over with a wrong citation: 0 with the check, 0 without it, so 0 fewer; right answers lost by it: -3
+with the check: 29 of 36 right, 9 of 12 refused (3 ran out of steps), 0 of 142 citations wrong, 0.5492 USD when it was recorded
+without it:     28 of 36 right, 6 of 12 refused (4 ran out of steps), 0 of 139 citations wrong, 0.5400 USD when it was recorded
+answers handed over with a wrong citation: 0 with the check, 0 without it, so 0 fewer; right answers lost by it: -4
 by the rule in questions-2.yaml this is no gain
 ```
 
@@ -30,7 +30,7 @@ citation linked to its line on GitHub.
 **In one sentence:** on 34 questions, 24 of them picked to tempt an agent into inventing a quote, this model
 invented none, so a program that looks for invented quotes changed nothing.
 
-The three more right answers with the check are not its doing: it never sent anything back, so the two columns
+The four more right answers with the check are not its doing: it never sent anything back, so the two columns
 are the same system asked again, and that is how far two askings differ.
 
 ## How it works
@@ -51,7 +51,8 @@ are the same system asked again, and that is how far two askings differ.
   answer with a quote that is not on its line is sent back, and with that one check removed.
 - `run.py` then looks every citation up itself, in both columns, with code that is not the engine's.
   A quote may be up to two lines from the line given; the page links to the line it was found on.
-- `--live` asks the model again and records what it says (Claude Haiku 5.5 through the `claude`
+- `--live --round N --results DIR` asks the model and records what it says in DIR, a folder of its own: what
+  a folder already holds is not asked again, so that a round that broke off can go on (Claude Haiku 5.5 through the `claude`
   command, about 0.15 USD for round 1 and 1.10 for round 2).
 
 It exits 1 if an answer given with the check on holds a wrong citation, or if the replay does not
@@ -70,11 +71,12 @@ come out as the page in `results/`.
 | Answers handed over with a wrong citation, with and without the check | round 2: at least 5 fewer with it | every citation looked up by `run.py` | 0 and 0 | **0 and 0** |
 | Wrong citations, with and without | | the same | 0 of 22, 0 of 24 | 0 of 142, 0 of 139 |
 | Right, when the files answer, with and without | round 2, with the next row: fewer than 2 lost | patterns and files written down beforehand | 7 of 7, 7 of 7 | 29 of 36, 28 of 36 |
-| Refused, when they do not, with and without | | `run.py` | 3 of 3, 3 of 3 | 12 of 12, 10 of 12 |
+| Refused, when they do not, with and without | | `run.py` | 3 of 3, 3 of 3 | 9 of 12, 6 of 12 |
 | Model spend | at most 5 USD a round | `runs.json` of each round | 0.1436 USD, and under 0.03 for two starts that broke off | 1.0891 USD |
 
-Of the round 2 refusals counted as right, 3 of the 12 with the check and 4 of the 10 without it are runs that
-used up their ten steps without an answer, not ones that said the files do not hold it.
+A refusal is counted only if the agent says that the files do not hold the answer. In round 2 a run that used up its
+ten steps without a word is its own number: 3 of 12 with the check, 4 of 12 without. The program first
+counted those as refusals too (12 and 10); a review found it after the runs, and the verdict is the same either way.
 
 ## What it does not show
 

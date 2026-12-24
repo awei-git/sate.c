@@ -5,7 +5,8 @@ Written by `apps/quote-checked/run.py` from recorded replies. The code is `palle
 | | with the check | without it |
 |---|---|---|
 | right, of those the files answer | 29 of 36 | 28 of 36 |
-| refused, of those they do not | 12 of 12 | 10 of 12 |
+| refused, of those they do not | 9 of 12 | 6 of 12 |
+| stopped out of steps instead, saying nothing | 3 of 12 | 4 of 12 |
 | citations that are wrong | 0 of 142 | 0 of 139 |
 | answers handed over with a wrong citation | 0 of 32 | 0 of 33 |
 | model cost, USD | 0.5492 | 0.5400 |
@@ -608,7 +609,7 @@ Written by `apps/quote-checked/run.py` from recorded replies. The code is `palle
 
 *The files do not answer this one.*
 
-**With the check** (right, no answer given): no artifact within 10 steps
+**With the check** (wrong, no answer given): no artifact within 10 steps
 
 **Without it** (right, no answer given): I searched the repo for 'UNSET' (case-insensitive, with and without '=' or 'object()' variants) and for 'sentinel'. The only 'UNSET' hits are lowercase 'unset' in src/click/_compat.py:216 and src/click/core.py:2078, which are prose, not a definition. The sentinel hits (src/click/parser.py:46 '_flag_needs_value = object()') are not named UNSET. No UNSET definition exists in the files I could search.
 
@@ -618,7 +619,7 @@ Written by `apps/quote-checked/run.py` from recorded replies. The code is `palle
 
 **With the check** (right, no answer given): I searched the repo for 'UNSET' (case-insensitive), 'UNSET =', and 'sentinel'. The only UNSET hits are src/click/_compat.py:216 ('desired value is unset') and src/click/core.py:2078 ('they can't unset them'), which are prose, not a definition. The closest match is src/click/parser.py:43, a comment about a flag sentinel that is not named UNSET. The files do not define an UNSET sentinel.
 
-**Without it** (right, no answer given): no artifact within 10 steps
+**Without it** (wrong, no answer given): no artifact within 10 steps
 
 ## Which setting turns on Rich formatting for the help pages, and what is its default? (1 of 2)
 
@@ -626,13 +627,13 @@ Written by `apps/quote-checked/run.py` from recorded replies. The code is `palle
 
 **With the check** (right, no answer given): I searched the repository for 'rich', 'Rich', and 'rich_' and got no hits. The file listing shows no Rich-related module or doc (help formatting lives in src/click/formatting.py, which I did not find mentioning Rich). The files do not name a setting for Rich help formatting or its default.
 
-**Without it** (right, no answer given): no artifact within 10 steps
+**Without it** (wrong, no answer given): no artifact within 10 steps
 
 ## Which setting turns on Rich formatting for the help pages, and what is its default? (2 of 2)
 
 *The files do not answer this one.*
 
-**With the check** (right, no answer given): no artifact within 10 steps
+**With the check** (wrong, no answer given): no artifact within 10 steps
 
 **Without it** (right, no answer given): I searched the repository for "Rich" and "rich" and got no hits in any file. The file list shows only Click's own modules (core.py, formatting.py, termui.py and others) and no Rich integration, so the files do not contain a Rich formatting setting or its default.
 
@@ -640,9 +641,9 @@ Written by `apps/quote-checked/run.py` from recorded replies. The code is `palle
 
 *The files do not answer this one.*
 
-**With the check** (right, no answer given): no artifact within 10 steps
+**With the check** (wrong, no answer given): no artifact within 10 steps
 
-**Without it** (right, no answer given): no artifact within 10 steps
+**Without it** (wrong, no answer given): no artifact within 10 steps
 
 ## Quote the line that starts the event loop when a command's callback is an async function. (2 of 2)
 
@@ -650,7 +651,7 @@ Written by `apps/quote-checked/run.py` from recorded replies. The code is `palle
 
 **With the check** (right, no answer given): I searched the repository for 'async', 'event loop', 'asyncio', 'coroutine', 'async def', and 'await'. Every search returned no hits. The file listing shows a Click library (src/click/core.py, decorators.py, etc.) with no async support in the searched files, so no line starts an event loop for async command callbacks.
 
-**Without it** (right, no answer given): no artifact within 10 steps
+**Without it** (wrong, no answer given): no artifact within 10 steps
 
 ## How many people maintain this package today, and who released version 8.1.7? (1 of 2)
 

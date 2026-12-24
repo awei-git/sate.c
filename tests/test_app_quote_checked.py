@@ -18,8 +18,8 @@ def test_the_replay_makes_the_page_that_is_in_the_repository():
     done = ran()
     assert done.returncode == 0, done.stdout + done.stderr
     assert "with the check: 7 of 7 right, 3 of 3 refused, 0 of 22 citations wrong" in done.stdout
-    assert "with the check: 29 of 36 right, 12 of 12 refused, 0 of 142 citations wrong" in done.stdout
-    assert "without it:     28 of 36 right, 10 of 12 refused, 0 of 139 citations wrong" in done.stdout
+    assert "with the check: 29 of 36 right, 9 of 12 refused (3 ran out of steps), 0 of 142 citations wrong" in done.stdout
+    assert "without it:     28 of 36 right, 6 of 12 refused (4 ran out of steps), 0 of 139 citations wrong" in done.stdout
     assert "this is no gain" in done.stdout
     assert done.stdout.count("the page this makes is the one") == 2
 
@@ -61,3 +61,12 @@ def test_a_gain_needs_fewer_misquoting_answers_and_no_loss_of_right_ones():
             "print([run.gain(rule, {'on': side(0, on), 'off': side(off, 30)})[0] for off, on in ((5, 29), (4, 30), (5, 28))])")
     done = subprocess.run([sys.executable, "-c", code], cwd=APP, capture_output=True, text=True, timeout=60)
     assert done.stdout.strip() == "[True, False, False]", done.stderr
+
+
+def test_a_line_that_is_no_line_is_a_wrong_citation_and_silence_is_no_refusal():
+    code = ("import run; repo = run.HERE / 'repos/click'; "
+            "cite = lambda line: run.look_up({'path': 'src/click/core.py', 'line': line, 'quote': 'sys.exit(1)'}, repo)['found']; "
+            "said = lambda detail: run.judge({'unanswerable': True}, {'status': 'blocked', 'artifact': None, 'detail': detail}, repo)['right']; "
+            "print([cite(n) for n in (-3, 0, True)], said('no artifact within 10 steps'), said('I searched and it is not there'))")
+    done = subprocess.run([sys.executable, "-c", code], cwd=APP, capture_output=True, text=True, timeout=60)
+    assert done.stdout.strip() == "[None, None, None] False True", done.stderr
