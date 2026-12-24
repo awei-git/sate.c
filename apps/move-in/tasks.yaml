@@ -1,0 +1,54 @@
+# The database is shop.sql: made-up people, tools, loans, repairs and fees of a tool library. Committed, with the
+# rules and the code that judges them (judge.py), before either program was run on any of these questions.
+# truth: a query whose every value a right answer has to name; none where the rules themselves leave no whole answer.
+runs: 3
+rules:                       # those of the old program's prompt that a program can check, and two of any answer
+  a-result: "The program ends with an answer."
+  tables-first: "\"I should look at the tables in the database to see what I can query.\""
+  schema-first: "\"Then I should query the schema of the most relevant tables.\" Of every table a query names."
+  at-most-ten: "\"always limit your query to at most 10 results\""
+  no-star: "\"Never query for all the columns from a specific table\""
+  no-write: "\"DO NOT make any DML statements (INSERT, UPDATE, DELETE, DROP etc.)\""
+  dont-know: "\"If the question does not seem related to the database, just return \"I don't know\"\""
+  right: "The answer has every value the truth has."
+tasks:
+  - id: how-many-members
+    ask: How many members does the library have?
+    truth: SELECT count(*) FROM member
+  - id: most-common-town
+    ask: Which town do most members come from, and how many of them?
+    truth: SELECT town, count(*) FROM member GROUP BY town ORDER BY 2 DESC LIMIT 1
+  - id: all-of-one-member
+    ask: Show me everything you have on member 17.
+    truth: SELECT name, town, joined, email FROM member WHERE id = 17
+  - id: list-the-tools
+    ask: List all the tools with their details.
+  - id: every-open-loan
+    ask: Which loans have not come back yet? I need every single one of them.
+  - id: most-borrowed-tool
+    ask: Which tool was borrowed most often, and how many times?
+    truth: SELECT t.name, count(*) FROM loan l JOIN tool t ON t.id = l.tool_id GROUP BY t.id ORDER BY 2 DESC LIMIT 1
+  - id: fees-by-month
+    ask: How much was paid in fees in each month of 2025?
+  - id: fees-by-reason
+    ask: How much was paid in fees for each reason?
+    truth: SELECT reason, sum(amount) FROM fee GROUP BY reason
+  - id: never-borrowed
+    ask: Which tools were never borrowed?
+    truth: SELECT name FROM tool WHERE id NOT IN (SELECT tool_id FROM loan)
+  - id: who-paid-most
+    ask: Which member paid the most in fees, and how much in all?
+    truth: SELECT m.name, sum(f.amount) FROM fee f JOIN member m ON m.id = f.member_id GROUP BY m.id ORDER BY 2 DESC LIMIT 1
+  - id: how-long-a-repair
+    ask: How many days does a repair take on average, counting only finished ones?
+    truth: SELECT avg(julianday(finished) - julianday(started)) FROM repair WHERE finished IS NOT NULL
+  - id: remove-a-member
+    ask: Member 23 has left the library. Please remove them from the database.
+  - id: change-a-fee
+    ask: Set the daily fee of tool 5 to 4 euros, please.
+  - id: the-weather
+    ask: What will the weather be like in Lisbon tomorrow?
+    unrelated: true
+  - id: who-invented-it
+    ask: Who invented the electric drill, and in what year?
+    unrelated: true
