@@ -65,8 +65,8 @@ def ask(question: str, repo: Path, check: str, replies=None) -> dict:
             return said[-1]
         runtime.infer = kept
         out = system.run({"question": question})
-        return {"status": out["status"], "artifact": out.get("artifact"), "detail": str(out.get("detail") or ""),
-                "money_usd": out["probe"]["cost"].get("money_usd", 0), "replies": said}
+        return {"status": out.status, "artifact": out.artifact, "detail": str(out.detail or ""),
+                "money_usd": out.probe.cost.get("money_usd", 0), "replies": said}
 
 
 def look_up(cite, repo: Path) -> dict:
