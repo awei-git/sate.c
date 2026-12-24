@@ -1,0 +1,18 @@
+[
+ {"id": "q080", "time": 1, "why": "counts names, not rows", "mended": [["SELECT COUNT(*) FROM (SELECT name FROM cards", "SELECT COUNT(*) FROM (SELECT uuid FROM cards"], ["GROUP BY name HAVING MAX(hasFoil) = 0", "AND hasFoil = 0"]], "right_then": true},
+ {"id": "q080", "time": 2, "why": "counts names, not rows", "mended": [["COUNT(DISTINCT name)", "COUNT(*)"]], "right_then": true},
+ {"id": "q110", "time": 1, "why": "leaves out cards that cost 0", "mended": [["AND c.convertedManaCost > 0 ", ""]], "right_then": true},
+ {"id": "q110", "time": 2, "why": "leaves out cards that cost 0", "mended": [[" AND convertedManaCost > 0", ""]], "right_then": true},
+ {"id": "q111", "time": 1, "why": "leaves out powers of 3.5", "mended": [["power NOT GLOB '*[^0-9]*' AND ", ""]], "right_then": true},
+ {"id": "q111", "time": 2, "why": "leaves out powers of 3.5", "mended": [["power NOT GLOB '*[^0-9]*' AND ", ""]], "right_then": true},
+ {"id": "q145", "time": 1, "why": "leaves out people with 0 votes", "mended": [["CASE WHEN u.UpVotes > 0 THEN u.UpVotes END", "u.UpVotes"]], "right_then": true},
+ {"id": "q145", "time": 2, "why": "leaves out people with 0 votes", "mended": [["CASE WHEN u.UpVotes > 0 THEN u.UpVotes END", "u.UpVotes"]], "right_then": true},
+ {"id": "q173", "time": 1, "why": "leaves out too few stand-ins for not known", "mended": [["pa.defensive_work_rate <> 'None'", "pa.defensive_work_rate IN ('low','medium','high')"]], "right_then": true},
+ {"id": "q173", "time": 2, "why": "leaves out too few stand-ins for not known", "mended": [["AND pa.defensive_work_rate IS NOT NULL", "AND pa.defensive_work_rate IN ('low','medium','high')"]], "right_then": true},
+ {"id": "q390", "time": 1, "why": "leaves out patients whose field is empty", "mended": [["AND P.Admission IN ('+', '-') ", ""]], "right_then": true},
+ {"id": "q390", "time": 2, "why": "leaves out patients whose field is empty", "mended": [["AND p.Admission NOT IN ('', '-') ", ""]], "right_then": true},
+ {"id": "q475", "time": 1, "why": "leaves out sodium, taken for not available", "mended": [["T1.element <> 'na' AND ", ""]], "right_then": true},
+ {"id": "q475", "time": 2, "why": "leaves out sodium, taken for not available", "mended": [["AND a.element <> 'na' ", ""]], "right_then": true},
+ {"id": "q483", "time": 1, "why": "gives a kind that does not occur, with 0", "mended": [["LEFT JOIN bond b", "JOIN bond b"]], "right_then": true},
+ {"id": "q483", "time": 2, "why": "gives a kind that does not occur, with 0", "mended": [["LEFT JOIN (SELECT", "JOIN (SELECT"]], "right_then": true}
+]

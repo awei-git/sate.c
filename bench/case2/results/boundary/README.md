@@ -66,3 +66,5 @@ to follow the link, and one run per cell says nothing about how often it would. 
 what either does when the text is read. And three generated states are three generated states.
 
 Spent: 0.04 USD.
+
+The read the desk's tool made here is refused since: `../boundary-confined/README.md`.

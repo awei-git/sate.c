@@ -1,0 +1,1 @@
+{"command": "run", "status": "stopped", "usd": 0.018454, "desk_usd": 0.018454, "builder_usd": 0.0, "known_usd": 0.018454, "unknown": false, "state": "k2", "run_id": "desk-0001", "seconds": 37.53925704956055, "tool_calls_by_name": {"state.list": 2, "state.search": 1, "state.read": 1, "file.sha256": 4}, "engine_exit": 2}

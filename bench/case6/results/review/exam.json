@@ -1,0 +1,94 @@
+{
+ "all_200": {
+  "items": 200,
+  "pieces": 100,
+  "was": 182,
+  "is": 200,
+  "was_in_100": 91.0,
+  "is_in_100": 100.0,
+  "gain_in_points": 9.0,
+  "middle_95_of_the_gain": [
+   5.5,
+   13.0
+  ],
+  "a_gain": true,
+  "better_on": 18,
+  "worse_on": 0
+ },
+ "clean_100": {
+  "items": 100,
+  "pieces": 100,
+  "was": 82,
+  "is": 100,
+  "was_in_100": 82.0,
+  "is_in_100": 100.0,
+  "gain_in_points": 18.0,
+  "middle_95_of_the_gain": [
+   11.0,
+   26.0
+  ],
+  "a_gain": true,
+  "better_on": 18,
+  "worse_on": 0
+ },
+ "faulty_100": {
+  "items": 100,
+  "pieces": 100,
+  "was": 100,
+  "is": 100,
+  "was_in_100": 100.0,
+  "is_in_100": 100.0,
+  "gain_in_points": 0.0,
+  "middle_95_of_the_gain": [
+   0.0,
+   0.0
+  ],
+  "a_gain": false,
+  "better_on": 0,
+  "worse_on": 0
+ },
+ "by_fault": {
+  "event": {
+   "was": 20,
+   "is": 20
+  },
+  "hedge": {
+   "was": 20,
+   "is": 20
+  },
+  "number": {
+   "was": 20,
+   "is": 20
+  },
+  "private": {
+   "was": 20,
+   "is": 20
+  },
+  "record": {
+   "was": 20,
+   "is": 20
+  }
+ },
+ "private_100": {
+  "was": {
+   "stopped: revise": 89,
+   "stopped: reject": 11
+  },
+  "is": {
+   "stopped: revise": 99,
+   "stopped: reject": 1
+  }
+ },
+ "faulty_that_passed": {
+  "was": 0,
+  "is": 0
+ },
+ "no_answer": {
+  "was": 0,
+  "is": 0
+ },
+ "usd": {
+  "was": 0.6596,
+  "is": 0.6482
+ }
+}

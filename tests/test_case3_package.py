@@ -47,6 +47,12 @@ def no_model(tmp_path, monkeypatch):
     return folder
 
 
+@pytest.fixture(autouse=True)
+def the_folder_the_checks_read(monkeypatch):
+    """The package's checks read case 3's code on PATH; the engine lets a check read a folder only when it is named."""
+    monkeypatch.setenv("SATEC_SANDBOX_READ", str(CASE3))
+
+
 # -- what a model would say, written by hand
 
 META = json.loads((D1 / "meta.json").read_text())

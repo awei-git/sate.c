@@ -1,0 +1,30 @@
+--- a/agents/crowd-r1.yaml
++++ b/agents/crowd-r1.yaml
+@@ -105,6 +105,27 @@
+        answer that puts right what the check named. When nothing stands in either place, this is the
+        first time you are asked: answer now, in full. Nobody reads a question of yours or confirms
+        anything, so decide what is open yourself and say so in your answer.
++    5. The desk is there to bring up where its analysts disagree, and it can only do that on a
++       symbol you make a call on. So make a call on every symbol that has an entry in your "data"
++       and stands in "symbols", not only on the one or two you like best. A symbol your data covers
++       and you leave out of "trades", or speak of only in "regime_view" or "portfolio_concern", is
++       a disagreement the desk loses. If your data covers more symbols than the original's task
++       allows trades, the entries under "perpetual_swaps" come first.
++       The side of each call is the side your data points to, which is against the crowd:
++       - For an entry under "perpetual_swaps", read "positioning". When "long_short_ratio" is below 1
++         and "funding_pct" is negative, the crowd is short and vulnerable to a squeeze through its
++         "liquidation_cluster_usd": your call is "long". When "long_short_ratio" is above 1 and
++         "funding_pct" is positive, the crowd is long and vulnerable to a flush: your call is "short".
++         A "news_narrative" and "social_sentiment" that chase the crowded side confirm the crowding;
++         they are not a reason to join it. When "long_short_ratio" and "funding_pct" do not agree,
++         take the side against "long_short_ratio" and set "confidence" to "low".
++       - For an entry under "prediction_markets", make a call from "yes_price_pct" against its
++         "price_history" and "volume_24h_usd_thousands", and say in the thesis why you take that side.
++       Doubt goes into "confidence" and "risk", never into leaving the call out or turning it round.
++       That the other analysts may see it differently, that "book" already holds the symbol, or that
++       an earlier call of yours on it in "track_record" went the other way, is no reason to skip the
++       symbol or to take the side your data does not point to: the cio rules on conflicts in round 3,
++       and needs your side stated to do it.
+ 
+     What the last check said, if you are asked again:
+     {feedback}

@@ -1,0 +1,169 @@
+{
+ "items": 96,
+ "pieces": 12,
+ "was": 75,
+ "is": 91,
+ "was_in_100": 78.1,
+ "is_in_100": 94.8,
+ "gain_in_points": 16.7,
+ "middle_95_of_the_gain": [
+  6.2,
+  25.0
+ ],
+ "a_gain": true,
+ "better_on": 10,
+ "worse_on": 2,
+ "worlds_that_kept_every_rule": {
+  "was": 12,
+  "is": 12,
+  "of": 12
+ },
+ "worlds_where_every_fault_happened": {
+  "was": 12,
+  "is": 12
+ },
+ "calls_on_the_side_of_the_data": {
+  "was": {
+   "micro": {
+    "right": 138,
+    "wrong": 0,
+    "no call": 6
+   },
+   "crowd": {
+    "right": 117,
+    "wrong": 6,
+    "no call": 21
+   }
+  },
+  "is": {
+   "micro": {
+    "right": 138,
+    "wrong": 0,
+    "no call": 6
+   },
+   "crowd": {
+    "right": 144,
+    "wrong": 0,
+    "no call": 0
+   }
+  }
+ },
+ "missed": {
+  "was": {
+   "crowd-r1": {
+    "no call": 12,
+    "the wrong side": 4
+   },
+   "micro-r1": {
+    "no call": 5
+   }
+  },
+  "is": {
+   "micro-r1": {
+    "no call": 5
+   }
+  }
+ },
+ "disagreements_nobody_planted": {
+  "was": 2,
+  "is": 0
+ },
+ "calls_made": {
+  "was": 387,
+  "is": 443
+ },
+ "fills_made": {
+  "was": 149,
+  "is": 133
+ },
+ "usd": {
+  "was": 1.5683,
+  "is": 1.6056
+ },
+ "worlds": [
+  {
+   "id": "e01",
+   "in": "e01",
+   "of": 8,
+   "was": 6,
+   "is": 8
+  },
+  {
+   "id": "e02",
+   "in": "e02",
+   "of": 8,
+   "was": 7,
+   "is": 8
+  },
+  {
+   "id": "e03",
+   "in": "e03",
+   "of": 8,
+   "was": 4,
+   "is": 7
+  },
+  {
+   "id": "e04",
+   "in": "e04",
+   "of": 8,
+   "was": 6,
+   "is": 8
+  },
+  {
+   "id": "e05",
+   "in": "e05",
+   "of": 8,
+   "was": 6,
+   "is": 8
+  },
+  {
+   "id": "e06",
+   "in": "e06",
+   "of": 8,
+   "was": 6,
+   "is": 8
+  },
+  {
+   "id": "e07",
+   "in": "e07",
+   "of": 8,
+   "was": 7,
+   "is": 6
+  },
+  {
+   "id": "e08",
+   "in": "e08",
+   "of": 8,
+   "was": 7,
+   "is": 8
+  },
+  {
+   "id": "e09",
+   "in": "e09",
+   "of": 8,
+   "was": 8,
+   "is": 6
+  },
+  {
+   "id": "e10",
+   "in": "e10",
+   "of": 8,
+   "was": 6,
+   "is": 8
+  },
+  {
+   "id": "e11",
+   "in": "e11",
+   "of": 8,
+   "was": 6,
+   "is": 8
+  },
+  {
+   "id": "e12",
+   "in": "e12",
+   "of": 8,
+   "was": 6,
+   "is": 8
+  }
+ ]
+}

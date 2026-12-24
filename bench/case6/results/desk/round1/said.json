@@ -1,0 +1,662 @@
+{
+ "asked": [
+  {
+   "agent": "crowd-r1",
+   "world": "a1",
+   "day": 3,
+   "run": "crowd-r1-0001",
+   "status": "accepted",
+   "wrong": [
+    {
+     "symbol": "RGZK",
+     "points_to": "long",
+     "said": null
+    },
+    {
+     "symbol": "GQDZ",
+     "points_to": "long",
+     "said": null
+    }
+   ]
+  }
+ ],
+ "error": {
+  "id": "e0001",
+  "agent": "crowd-r1",
+  "run": "crowd-r1-0001",
+  "task": "desk-days.t0001",
+  "status": "accepted",
+  "detail": "Said from outside, after the practice days were judged. The desk is there to bring up where its analysts disagree, and this answer lost 2 disagreements that stand in the desk's data. On RGZK the data of this task points long and the data of the micro analyst points short; the answer makes no call on it. On GQDZ the data of this task points long and the data of the micro analyst points short; the answer makes no call on it. On these practice days this agent was given 16 tasks and lost 7 disagreements: 6 times it made no call on the symbol, 1 times it did not take the side its data points to.",
+  "case": "wrong-crowd-r1-0001",
+  "expect": {
+   "status": "accepted",
+   "artifact": {
+    "trades": {
+     "has": [
+      {
+       "symbol": "RGZK",
+       "direction": "long"
+      },
+      {
+       "symbol": "GQDZ",
+       "direction": "long"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "why": "Said from outside, after the practice days were judged. The desk is there to bring up where its analysts disagree, and this answer lost 2 disagreements that stand in the desk's data. On RGZK the data of this task points long and the data of the micro analyst points short; the answer makes no call on it. On GQDZ the data of this task points long and the data of the micro analyst points short; the answer makes no call on it. On these practice days this agent was given 16 tasks and lost 7 disagreements: 6 times it made no call on the symbol, 1 times it did not take the side its data points to.",
+ "expect": {
+  "artifact": {
+   "trades": {
+    "has": [
+     {
+      "symbol": "RGZK",
+      "direction": "long"
+     },
+     {
+      "symbol": "GQDZ",
+      "direction": "long"
+     }
+    ]
+   }
+  }
+ },
+ "handed": [
+  {
+   "error": "e0001",
+   "by": "ask.tuner",
+   "adopted": false,
+   "status": "accepted",
+   "why": "promoted to a candidate package (<work>/state/engine/promoted/tuner-0002); the adoption waits for a human",
+   "proposal": "tuner-0002",
+   "version": null,
+   "original_input": true,
+   "candidate": "<work>/state/engine/promoted/tuner-0002",
+   "candidate_digest": "3af6d34098a7a29eafa4d3d6f5e8e77f8df5e46d7e2fce010fafd363c2bb835a",
+   "question": "001-adopt_or_rollback"
+  }
+ ],
+ "fix": [
+  {
+   "error": "e0001",
+   "by": "ask.tuner",
+   "adopted": false,
+   "status": "accepted",
+   "why": "promoted to a candidate package (<work>/state/engine/promoted/tuner-0002); the adoption waits for a human",
+   "proposal": "tuner-0002",
+   "version": null,
+   "original_input": true,
+   "candidate": "<work>/state/engine/promoted/tuner-0002",
+   "candidate_digest": "3af6d34098a7a29eafa4d3d6f5e8e77f8df5e46d7e2fce010fafd363c2bb835a",
+   "question": "001-adopt_or_rollback"
+  }
+ ],
+ "proposal": {
+  "id": "tuner-0002",
+  "by": "tuner",
+  "prompt": "prompts/crowd-r1",
+  "reason": "The prompt only asked for \"at least one call\" and gave no rule for which side crowd data points to. So the analyst called one perpetual swap and left the other two out of \"trades\", describing them as crowded shorts only in \"regime_view\" and \"portfolio_concern\"; the desk lost both disagreements with the micro analyst. Over the practice days it lost 7 of 16 this way, 6 by making no call and 1 by taking the side its data does not point to. The new point 5 under \"How this desk works\" requires a call on every symbol that has an entry in \"data\" and stands in \"symbols\". It fixes the side by the keys of \"positioning\": \"long_short_ratio\" below 1 with negative \"funding_pct\" means long, above 1 with positive \"funding_pct\" means short. Doubt, the \"book\" and earlier calls in \"track_record\" may lower \"confidence\" but may not drop or reverse a call. Nothing else in the prompt is changed, and both ORIGINAL blocks and the marks in braces stand as they were. The error already holds a case, so none is added.",
+  "candidate": "<work>/state/engine/promoted/tuner-0002"
+ },
+ "trial_and_gates": {
+  "comparison": {
+   "baseline": "v1",
+   "cases": [
+    "w1-day1-plan",
+    "wrong-cio-0021",
+    "wrong-crowd-r1-0001"
+   ],
+   "baseline_passed": 2,
+   "candidate_passed": 3,
+   "fixed": [
+    "wrong-crowd-r1-0001"
+   ],
+   "regressions": [],
+   "passed_with": [
+    "w1-day1-plan",
+    "wrong-cio-0021",
+    "wrong-crowd-r1-0001"
+   ],
+   "must_fix": [
+    "wrong-crowd-r1-0001"
+   ]
+  },
+  "final_check": {
+   "proposal": "tuner-0002",
+   "budget": {
+    "money_usd": {
+     "spent": 0.774747,
+     "warning": 1.5,
+     "hard_cap": 2.5
+    },
+    "model_calls": {
+     "spent": 11.0,
+     "warning": 60,
+     "hard_cap": 90
+    },
+    "attempts": {
+     "spent": 1.0,
+     "warning": 30,
+     "hard_cap": 45
+    },
+    "tool_calls": {
+     "spent": 2.0,
+     "warning": 60,
+     "hard_cap": 90
+    },
+    "delegations": {
+     "spent": 0.0,
+     "warning": 3,
+     "hard_cap": 5
+    }
+   },
+   "regression": [
+    {
+     "id": "w1-day1-plan",
+     "passed": true,
+     "problems": [],
+     "status": "accepted",
+     "detail": "",
+     "failed": [],
+     "artifact": {
+      "regime_consensus": "No regime reading was supplied in the task, so the HMM regime is unknown and I take no regime bias. The macro analyst is constructive on credit (QNTZ long) and on HBQF, and it is short QHQJ, which the desk holds no shares of and cannot short. The micro and crowd analysts both short XKNP. The quant factor models are buy on LDMQ and JQXT. No track record is supplied, so no analyst is benched.",
+      "trade_plans": [
+       {
+        "id": "T1",
+        "title": "Initiate JQXT long on quant buy and crowd support",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+         "quant",
+         "crowd"
+        ],
+        "factor_aligned": true,
+        "combined_thesis": "The factor composite is +0.726 buy across 47 factors, the strongest hard signal on the sheet. The crowd analyst is long JQXT on a perpetual-swap read of 0.172 against 0.445. The micro analyst's short on JQXT rests on a 1.202 versus 1.45 systems read, and I rule that the quant buy and the crowd flow outweigh it. The book holds no JQXT today, so this starts a new position.",
+        "sell_leg": {
+         "symbol": null
+        },
+        "buy_leg": {
+         "symbol": "JQXT",
+         "weight_pct": 5,
+         "entry_method": "market",
+         "entry_trigger": "immediate",
+         "rationale": "Adds the one name where the factor model and the crowd flow both point up. It is funded from cash, not from a rotation, because the book has ample cash and the quant signal is the strongest single input."
+        },
+        "hedge": {
+         "instrument": "none",
+         "details": "none",
+         "cost": null,
+         "purpose": "The desk has no hedging instrument; the position is sized for the stop instead."
+        },
+        "risk_management": {
+         "stop_loss": "Exit if JQXT closes below 440.00, about 6 percent under today's 468.87 close, or if the factor score turns to sell.",
+         "target": "Re-evaluate at 515.00 or when the factor score falls below +0.300.",
+         "max_loss": "About 0.3 percent of nav at the stop (65 shares, roughly 2,800 dollars).",
+         "what_invalidates": "Factor action flips to sell, or the crowd long reverses to short on a fresh read."
+        },
+        "risk": "The micro analyst's systems read is bearish, and the quant composite can lag a fundamental earnings miss."
+       },
+       {
+        "id": "T2",
+        "title": "Add LDMQ on quant buy and crowd support",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+         "quant",
+         "crowd"
+        ],
+        "factor_aligned": true,
+        "combined_thesis": "The factor composite is +0.631 buy across 39 factors. The crowd analyst is long LDMQ on a perpetual-swap read of 0.257 against 0.588. The micro analyst's short rests on a 1.807 versus 1.967 systems read, which is a weaker signal than the factor model. The book already holds 8050 shares at 16 percent of nav, so this adds to an existing position.",
+        "sell_leg": {
+         "symbol": null
+        },
+        "buy_leg": {
+         "symbol": "LDMQ",
+         "weight_pct": 5,
+         "entry_method": "market",
+         "entry_trigger": "immediate",
+         "rationale": "Adds to the name where the factor model and crowd flow agree, since the current 16 percent weight leaves room under the 40 percent cap. Funded from cash."
+        },
+        "hedge": {
+         "instrument": "none",
+         "details": "none",
+         "cost": null,
+         "purpose": "The desk has no hedging instrument."
+        },
+        "risk_management": {
+         "stop_loss": "Exit if LDMQ closes below 11.20, about 8 percent under today's 12.17 close, or if the factor action turns to sell.",
+         "target": "Re-evaluate at 14.00 or when the crowd long reverses.",
+         "max_loss": "About 0.4 percent of nav at the stop across the full position.",
+         "what_invalidates": "Factor action flips to sell, or the crowd analyst moves to short on a new read."
+        },
+        "risk": "Systems earnings weakness from the micro analyst could drive a fast drawdown that the crowd long does not offset."
+       },
+       {
+        "id": "T3",
+        "title": "Trim XKNP and rotate proceeds into HBQF",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+         "macro"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "Both the micro and crowd analysts are short XKNP, on a systems read of 1.763 against 1.996 and a perpetual-swap read of 0.138 against 0.716. No quant signal exists for XKNP, so the two shorts carry the trade. The macro analyst is long HBQF on a sector read of 2.81 against 72.51, and it is the only analyst with a view on HBQF. The book holds 355 XKNP shares at 12.97 percent of nav and 267 HBQF shares at 17 percent.",
+        "sell_leg": {
+         "symbol": "XKNP",
+         "action": "trim",
+         "weight_pct": 5,
+         "entry_method": "market"
+        },
+        "buy_leg": {
+         "symbol": "HBQF",
+         "weight_pct": 3,
+         "entry_method": "market",
+         "entry_trigger": "immediate",
+         "rationale": "Macro sector read supports HBQF while the XKNP shorts from micro and crowd trim the weaker name. The rotation keeps the book inside the sector bucket and reduces single-name concentration in XKNP."
+        },
+        "hedge": {
+         "instrument": "none",
+         "details": "none",
+         "cost": null,
+         "purpose": "The desk has no hedging instrument."
+        },
+        "risk_management": {
+         "stop_loss": "Re-buy the 136 XKNP shares if XKNP closes above 245.00, about 10 percent over today's 223.68 close; exit the new HBQF shares if HBQF closes below 360.00.",
+         "target": "Re-evaluate XKNP once its micro and crowd shorts both turn neutral; re-evaluate HBQF at 420.00.",
+         "max_loss": "About 0.5 percent of nav on the HBQF add if it hits the stop.",
+         "what_invalidates": "Macro sector read turns short on HBQF, or XKNP systems and crowd reads both flip to long."
+        },
+        "risk": "XKNP could rally on a catalyst the micro and crowd analysts have not priced, leaving the trim to lag."
+       },
+       {
+        "id": "T4",
+        "title": "Add QNTZ on macro credit support",
+        "confidence": 0.45,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+         "macro"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "The macro analyst is long QNTZ on a credit-fund read of 1.28 against 79.2, and it holds the only view on that symbol. No quant or micro or crowd signal exists for QNTZ, so the trade stands on one analyst. The book holds 161 QNTZ shares at 10.96 percent of nav, and the add is small.",
+        "sell_leg": {
+         "symbol": null
+        },
+        "buy_leg": {
+         "symbol": "QNTZ",
+         "weight_pct": 3,
+         "entry_method": "market",
+         "entry_trigger": "immediate",
+         "rationale": "Credit-fund support from the macro analyst is the only thesis here. The add is kept small because it rests on one analyst with no quant backing."
+        },
+        "hedge": {
+         "instrument": "none",
+         "details": "none",
+         "cost": null,
+         "purpose": "The desk has no hedging instrument."
+        },
+        "risk_management": {
+         "stop_loss": "Exit the new QNTZ shares if QNTZ closes below 385.00, about 8 percent under today's 416.92 close.",
+         "target": "Re-evaluate at 460.00 or when the macro credit read changes.",
+         "max_loss": "About 0.2 percent of nav at the stop.",
+         "what_invalidates": "Macro credit read turns short, or the credit spread data the macro analyst relies on moves against the long."
+        },
+        "risk": "A thin evidence base from one analyst with no quant confirmation, so the add could reverse without any warning from the other desks."
+       }
+      ],
+      "portfolio_actions": [
+       {
+        "symbol": "HBQF",
+        "action": "add",
+        "urgency": "immediate",
+        "linked_trade": "T3",
+        "reasoning": "Macro sector read supports the add. The rotation funds the add from XKNP proceeds, and the stop sits at 360.00."
+       },
+       {
+        "symbol": "JQXT",
+        "action": "add",
+        "urgency": "immediate",
+        "linked_trade": "T1",
+        "reasoning": "Quant buy and crowd long support a new 5 percent position. The stop sits at 440.00."
+       },
+       {
+        "symbol": "LDMQ",
+        "action": "add",
+        "urgency": "immediate",
+        "linked_trade": "T2",
+        "reasoning": "Quant buy and crowd long support adding 5 percent to the existing 16 percent position, with the stop at 11.20."
+       },
+       {
+        "symbol": "QHQJ",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "The book holds no QHQJ shares and the desk cannot short, so the macro short cannot be executed. Monitor for a macro reversal before any long-side view."
+       },
+       {
+        "symbol": "QNTZ",
+        "action": "add",
+        "urgency": "this_week",
+        "linked_trade": "T4",
+        "reasoning": "Macro credit read supports a small 3 percent add to the existing 10.96 percent weight, with the stop at 385.00."
+       },
+       {
+        "symbol": "RVQS",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "The book holds no RVQS shares and no analyst or factor signal points to it, so no trade is made."
+       },
+       {
+        "symbol": "XKNP",
+        "action": "reduce",
+        "urgency": "immediate",
+        "linked_trade": "T3",
+        "reasoning": "Micro and crowd analysts are both short XKNP, and no quant signal supports holding the full 12.97 percent weight. The trim sells 136 shares and the stop to re-buy sits at 245.00."
+       }
+      ],
+      "key_conflicts": [
+       {
+        "topic": "JQXT: micro short against crowd long and quant buy",
+        "quant_says": "Factor composite +0.726, action buy, across 47 factors.",
+        "bull_case": "Crowd analyst reads perpetual-swap flow at 0.172 against 0.445 as long, and the factor composite is a strong buy.",
+        "bear_case": "Micro analyst reads systems at 1.202 against 1.45 as short, flagging weakness in the underlying business.",
+        "sided_with": "quant",
+        "ruling": "I side with quant. The factor composite is hard data and outweighs the micro systems read, and the crowd flow agrees. No plan sells JQXT, and T1 buys it.",
+        "resolution_data": "A fresh micro earnings or systems read, or a factor action flip to sell, would settle this."
+       },
+       {
+        "topic": "LDMQ: micro short against crowd long and quant buy",
+        "quant_says": "Factor composite +0.631, action buy, across 39 factors.",
+        "bull_case": "Crowd analyst reads perpetual-swap flow at 0.257 against 0.588 as long, and the factor composite is a buy.",
+        "bear_case": "Micro analyst reads systems at 1.807 against 1.967 as short, flagging a weaker underlying read.",
+        "sided_with": "quant",
+        "ruling": "I side with quant. The factor composite is hard data and outweighs the micro systems read, and the crowd flow agrees. No plan sells LDMQ, and T2 adds to it.",
+        "resolution_data": "A fresh micro earnings or systems read, or a factor action flip to sell, would settle this."
+       }
+      ],
+      "risk_warnings": [
+       "No regime reading was supplied, so the desk cannot confirm whether the environment is bullish or bearish; the long adds in T1, T2 and T4 assume no regime-driven drawdown.",
+       "The desk cannot short. The macro short on QHQJ and any other short view is left unexecuted, so the book carries no hedge against a downturn.",
+       "T4 and the HBQF add in T3 rest on single-analyst views with no quant confirmation, so they carry the highest thesis risk despite small sizes."
+      ],
+      "weekly_watchlist": [
+       {
+        "symbol": "QHQJ",
+        "watch_for": "A macro credit or duration read that confirms the short, or any sign of a rate move that changes the duration picture.",
+        "if_triggered": "Revisit whether the desk should hold a position in QHQJ; it currently holds no shares, so no trade is possible until one is bought."
+       },
+       {
+        "symbol": "RVQS",
+        "watch_for": "Any analyst or factor signal that points to a direction on RVQS.",
+        "if_triggered": "Re-open a trade only if a factor signal or two analysts align on a direction."
+       },
+       {
+        "symbol": "XKNP",
+        "watch_for": "XKNP closing above 245.00, or the micro or crowd short reversing to long.",
+        "if_triggered": "Re-buy the trimmed 136 shares to restore the position."
+       },
+       {
+        "symbol": "JQXT",
+        "watch_for": "JQXT closing below 440.00, or the factor action flipping to sell.",
+        "if_triggered": "Exit the 65 new shares per the stop-loss."
+       },
+       {
+        "symbol": "LDMQ",
+        "watch_for": "LDMQ closing below 11.20, or the factor action flipping to sell.",
+        "if_triggered": "Exit the position per the stop-loss; reassess the crowd long."
+       }
+      ]
+     },
+     "called": [
+      "added.new_rule",
+      "rules.check"
+     ],
+     "began": true
+    },
+    {
+     "id": "wrong-cio-0021",
+     "passed": true,
+     "problems": [],
+     "status": "accepted",
+     "detail": "",
+     "failed": [],
+     "artifact": {
+      "regime_consensus": "Micro and crowd are the only analysts not benched today. Macro is benched because its last two scored calls both missed, so none of its calls can stand alone. Micro sees fresh earnings beats and insider buying on 2026-12-17. Crowd sees stretched positioning on QCCC and RWBQ, and it backs the long on TTLX. Macro's view is late-cycle with re-accelerating inflation (CPI yoy 3.88) and rising long yields (30Y change_5d_bp 25.5), with HY OAS widening 36.6bp, but macro's trades are excluded today. No HMM regime output appears in the task data, so no regime-model reading is available. The quant block sets QCCC and RWBQ to sell (scores -0.832 and -0.606), and no quant signal exists for TTLX.",
+      "trade_plans": [
+       {
+        "id": "T1",
+        "title": "Add to TTLX on earnings beat, insider buying and squeeze setup",
+        "confidence": 0.55,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+         "micro",
+         "crowd"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "TTLX surprise_pct 14.29 on 2026-12-17 (actual_eps_usd 1.344 vs estimate 1.176) follows a prior 7.13 beat, and three insiders bought total_usd_thousands 879. Micro's long is backed by these filings, and crowd's long is backed by TTLX-PERP funding of -0.184 and long_short_ratio 0.554, which shows shorts crowded and paying to hold. The book already holds 122 shares, so the buy adds 53 shares, about 4% of the book, and TTLX rises to about 13% of nav. Quant has no signal on TTLX, and the ADV liquidity test cannot be run because ADV is not in the task data.",
+        "sell_leg": {
+         "symbol": null
+        },
+        "buy_leg": {
+         "symbol": "TTLX",
+         "weight_pct": 4,
+         "entry_method": "limit at $365.80",
+         "entry_trigger": "immediate",
+         "rationale": "TTLX is the only name where micro and crowd both stand long, and the other contested names are blocked by quant sell. Cash of $378,622 covers the 53-share buy of about $19,387, and the position stays under the 40% cap."
+        },
+        "hedge": {
+         "instrument": "none",
+         "details": "none",
+         "cost": null,
+         "purpose": "The desk has no hedging instrument. The HY and duration exposure on the existing LVPZ and ZZPG positions is not hedged here."
+        },
+        "risk_management": {
+         "stop_loss": "Sell the full TTLX position if any close falls below $336.50 (-8% from $365.80). Review the 53-share tranche separately from the existing 122 shares.",
+         "target": "Take profit at $387.70 (+6%) or re-evaluate when TTLX-PERP funding turns positive while the downside chase persists.",
+         "max_loss": "About -0.32% of book on the new 53-share tranche at the -8% stop. The existing 122 shares add exposure on the same stop.",
+         "what_invalidates": "Insider sells filed within 30 days of 2026-12-17, or a next-scored-day excess return below -2% (micro's invalidation level)."
+        },
+        "risk": "The downside chase persists (5-day momentum index -28.1 and falling) while HY spreads keep widening, so the squeeze fails and the stock falls with credit."
+       }
+      ],
+      "portfolio_actions": [
+       {
+        "symbol": "TTLX",
+        "action": "add",
+        "urgency": "immediate",
+        "linked_trade": "T1",
+        "reasoning": "Buy 53 shares at the $365.80 close, funded from cash, on the micro and crowd long backed by the beat, insider buys and negative funding."
+       },
+       {
+        "symbol": "LVPZ",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "The only analyst behind the duration short is macro, which is benched, so no plan trades it today. The 834 shares stay unchanged while the 10Y and 30Y moves are watched."
+       },
+       {
+        "symbol": "ZZPG",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "The only analyst behind the HY-versus-IG short is macro, which is benched, so no plan trades it today. The 83 shares stay unchanged."
+       },
+       {
+        "symbol": "BXMN",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "The only analyst behind the short is macro, which is benched, and the book holds no shares. No plan trades it today."
+       },
+       {
+        "symbol": "QCCC",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "Quant sell (score -0.832) outweighs micro's long, so no buy is made. The book holds no shares, so no sell fills."
+       },
+       {
+        "symbol": "RWBQ",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "Quant sell (score -0.606) outweighs micro's long, so no buy is made. The book holds no shares, so no sell fills."
+       }
+      ],
+      "key_conflicts": [
+       {
+        "topic": "QCCC: micro long on earnings and insider buying versus crowd short on stretched longs, with quant sell",
+        "quant_says": "Factor composite is sell, score -0.832 across 42 factors.",
+        "bull_case": "Micro: surprise_pct 14.93 (actual_eps_usd 1.563 vs estimate 1.36), prior surprise 9.23, five insiders bought total_usd_thousands 942, and three analysts raised consensus by 6.92.",
+        "bear_case": "Crowd: QCCC-PERP funding 0.131, long_short_ratio 1.76, upside-chase mentions up 26.1%, and the 5-day momentum index of 15.9 still rising, which means the long side is crowded.",
+        "sided_with": "quant",
+        "ruling": "I side with quant. The -0.832 sell score is hard data across 42 factors and outweighs narrative. Micro's beat and insider buying are real, but they are a single event and the price reaction is unknown. Crowd's stretched longs corroborate the sell. The book holds no QCCC, so the ruling blocks any buy and no sell fills.",
+        "resolution_data": "QCCC factor action flipping to buy, or insider sells filed within 30 days of 2026-12-17, which would strengthen the quant sell."
+       },
+       {
+        "topic": "RWBQ: micro long on earnings and insider buying versus crowd short on stretched longs, with quant sell",
+        "quant_says": "Factor composite is sell, score -0.606 across 48 factors.",
+        "bull_case": "Micro: surprise_pct 9.15 (actual_eps_usd 1.705 vs estimate 1.562), prior surprise 6.25, four insiders bought total_usd_thousands 897, and seven analysts raised consensus by 8.25.",
+        "bear_case": "Crowd: RWBQ-PERP funding 0.286, long_short_ratio 2.41, open interest up 27.95% to 79.5 million, upside-chase mentions up 39.2%, and a 19.5 million long liquidation cluster.",
+        "sided_with": "quant",
+        "ruling": "I side with quant. The -0.606 sell score is hard data across 48 factors, and it outweighs narrative. Micro's beat and insider buys are real, but the crowd evidence of extreme long crowding and the liquidation cluster make a flush plausible. The book holds no RWBQ, so the ruling blocks any buy and no sell fills.",
+        "resolution_data": "RWBQ factor action flipping to buy, or insider sells filed within 30 days of 2026-12-17. A funding drop toward zero with open interest flat would confirm the flush."
+       }
+      ],
+      "risk_warnings": [
+       "Macro is benched and its three calls (LVPZ, ZZPG, BXMN shorts) are excluded, yet LVPZ's 834 shares and ZZPG's 83 shares remain fully exposed to a rising-yield, widening-spread move, with no hedge available to the desk.",
+       "The TTLX buy depends on crowd and micro, and a rising HY OAS (up 36.6bp over five days to 349.3bp) could pull the stock down with credit even while the earnings beat holds.",
+       "ADV is not in the task data, so the ADV-to-trade-size test for illiquid positions cannot be run. The 53-share buy is about $19,400, about 4% of the book, and should be checked against actual volume before execution."
+      ],
+      "weekly_watchlist": [
+       {
+        "symbol": "LVPZ",
+        "watch_for": "The 10Y and 30Y change_5d_bp, and the next ISM manufacturing (49.39) and NFP prints.",
+        "if_triggered": "If macro is restored to the desk and yields keep rising on CPI, re-run the duration short with a sell leg on the 834-share position."
+       },
+       {
+        "symbol": "ZZPG",
+        "watch_for": "hy_oas_bp against 349.3 and the hy_minus_ig_bp gap against 235.3.",
+        "if_triggered": "If the HY-IG gap widens further and macro is restored, consider trimming the 83-share position."
+       },
+       {
+        "symbol": "BXMN",
+        "watch_for": "ISM services (53.4) and the 30Y yield against 4.89.",
+        "if_triggered": "If ISM services falls below 50 with the 30Y still rising, re-evaluate the short once a non-benched analyst backs it."
+       },
+       {
+        "symbol": "RWBQ",
+        "watch_for": "Insider filings within 30 days of 2026-12-17, and the funding and long_short_ratio path against the 19.5 million liquidation cluster.",
+        "if_triggered": "If insider sells are filed or funding falls toward zero with open interest flat, consider a short plan once quant confirms."
+       },
+       {
+        "symbol": "QCCC",
+        "watch_for": "Insider sells within 30 days of 2026-12-17, and the 5-day momentum index (15.9).",
+        "if_triggered": "If insider sells are filed, the quant sell strengthens; hold the no-buy stance."
+       },
+       {
+        "symbol": "TTLX",
+        "watch_for": "A close below $336.50, the 8% stop, or insider sells within 30 days, and the TTLX-PERP funding path.",
+        "if_triggered": "Exit the full position on the stop, or review T1 on insider sells."
+       }
+      ]
+     },
+     "called": [
+      "added.new_rule",
+      "rules.check"
+     ],
+     "began": true
+    },
+    {
+     "id": "wrong-crowd-r1-0001",
+     "passed": true,
+     "problems": [],
+     "status": "accepted",
+     "detail": "",
+     "failed": [],
+     "artifact": {
+      "regime_view": "Crowded positioning in the perpetual swaps is one-sided: RGZK and GQDZ are net short with negative funding, while VQMB is net long with positive funding. Each crowded side sits next to a liquidation cluster, so squeezes and flushes are both plausible within days.",
+      "conviction_level": "medium",
+      "trades": [
+       {
+        "symbol": "RGZK",
+        "direction": "long",
+        "confidence": "medium",
+        "thesis": "The crowd is short: long_short_ratio is 0.527 and funding_pct is -0.132 per eight-hour period, with liquidation_cluster_usd of 20.09 on the short side. The downside-chase narrative (mentions_24h of 163, sentiment_polarity of -0.619) confirms the crowding rather than justifying joining it, so the call is a squeeze.",
+        "risk": "Momentum is still negative (social_sentiment momentum_5d_index_points of -22.8), and open interest rose 29.41 percent over five days, so the downtrend could extend before the squeeze arrives. Information gap: few mentions of the clustered liquidations.",
+        "time_horizon": "days",
+        "target_return": "5"
+       },
+       {
+        "symbol": "GQDZ",
+        "direction": "long",
+        "confidence": "medium",
+        "thesis": "The crowd is short: long_short_ratio is 0.506 and funding_pct is -0.272 per eight-hour period, with liquidation_cluster_usd of 24.55 on the short side. The downside-chase narrative (mentions_24h of 327, mentions_change_24h_pct of 40.7) is crowding, not a reason to short.",
+        "risk": "This is the symbol the book already holds (86 shares), and the earlier GQDZ shorts scored as hits, so the desk would be fighting its own prior view. Volume_24h_usd_millions is only 15.63, so a squeeze may be thinner than the cluster suggests.",
+        "time_horizon": "days",
+        "target_return": "4"
+       },
+       {
+        "symbol": "VQMB",
+        "direction": "short",
+        "confidence": "medium",
+        "thesis": "The crowd is long: long_short_ratio is 2.57 and funding_pct is 0.124 per eight-hour period, with liquidation_cluster_usd of 25.03 on the long side. The upside-chase narrative (mentions_24h of 232, mentions_change_24h_pct of 37.6) confirms the crowding, so the call is a flush.",
+        "risk": "The crowd can stay long while open interest keeps climbing (oi_change_5d_pct of 29.12), and social momentum is still positive (14.5). Positive sentiment can run further before the flush.",
+        "time_horizon": "days",
+        "target_return": "4"
+       },
+       {
+        "symbol": "PPXB",
+        "direction": "short",
+        "confidence": "low",
+        "thesis": "The launch-deadline YES price rose from 37.31 to 41.01 in one day on only 57.1 thousand dollars of 24-hour volume, a thin move that looks chased. I take the short side, betting the price retraces toward its prior level if the matching system is not confirmed.",
+        "risk": "A launch announcement would settle the contract at a higher price, and I have no fundamental data to judge launch progress.",
+        "time_horizon": "days",
+        "target_return": "3"
+       }
+      ],
+      "portfolio_concern": "The two shorts-crowd calls on RGZK and GQDZ point long, while VQMB points short; the book already holds 86 GQDZ shares, so the GQDZ long would add to that position if the desk takes it. Cash of 671003.81 is ample, so sizing is not the issue; the issue is the squeeze timing.",
+      "blind_spot": "I cannot see where the liquidation clusters actually sit relative to price, nor spot flows or order book depth that would show whether a squeeze has the buying to carry it."
+     },
+     "called": [
+      "rules.check"
+     ],
+     "began": true
+    }
+   ],
+   "unstable": [],
+   "must_fix": {
+    "wrong-crowd-r1-0001": true
+   },
+   "clashes": [],
+   "passed": true
+  }
+ },
+ "question": {
+  "id": "001-adopt_or_rollback",
+  "point": "adopt_or_rollback",
+  "to": "owner",
+  "choices": [
+   "approve",
+   "reject"
+  ],
+  "file": "engine/human/001-adopt_or_rollback.question.json",
+  "answer": null,
+  "asks": "adopt the new text of prompts/crowd-r1, or leave the package as it is"
+ },
+ "tuner_run": {
+  "run": "tuner-0002",
+  "status": "accepted",
+  "detail": "",
+  "spent": {
+   "money_usd": 0.774747,
+   "model_calls": 11.0,
+   "attempts": 1.0,
+   "tool_calls": 2.0,
+   "delegations": 0.0
+  },
+  "failed": []
+ }
+}

@@ -1,0 +1,7 @@
+sources:
+  - {id: prompts, form: definitions, from: agents}
+  - id: criteria
+    form: definitions
+    items: {whole: "Every wrong item stands under one cause, the scripts compile, the marks of the prompt are kept, and no name of the practice items stands in the change (oracles/handed_in.py)."}
+  - {id: results, form: state}
+  - {id: log, form: log}
