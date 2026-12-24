@@ -1,0 +1,541 @@
+{
+ "which-key-signs/on": {
+  "status": "accepted",
+  "artifact": {
+   "answer": "The last key in the list signs new tokens. The newest key is the last entry, and signing derives its key from that entry by default. Older keys are only tried when verifying, in reverse order.",
+   "sources": [
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 177,
+     "quote": "The newest (last) entry in the"
+    },
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 196,
+     "quote": "secret_key = self.secret_keys[-1]"
+    },
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 236,
+     "quote": "for secret_key in reversed(self.secret_keys):"
+    }
+   ]
+  },
+  "detail": "",
+  "money_usd": 0.007246,
+  "replies": [
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"sign\"}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"SECRET_KEYS\"}}}",
+   "{\"call\": {\"tool\": \"repo.read\", \"args\": {\"path\": \"src/itsdangerous/signer.py\", \"start\": 185, \"end\": 200}}}",
+   "{\"artifact\": {\"answer\": \"The last key in the list signs new tokens. The newest key is the last entry, and signing derives its key from that entry by default. Older keys are only tried when verifying, in reverse order.\", \"sources\": [{\"path\": \"src/itsdangerous/signer.py\", \"line\": 177, \"quote\": \"The newest (last) entry in the\"}, {\"path\": \"src/itsdangerous/signer.py\", \"line\": 196, \"quote\": \"secret_key = self.secret_keys[-1]\"}, {\"path\": \"src/itsdangerous/signer.py\", \"line\": 236, \"quote\": \"for secret_key in reversed(self.secret_keys):\"}]}}"
+  ]
+ },
+ "which-key-signs/off": {
+  "status": "accepted",
+  "artifact": {
+   "answer": "The last entry in the secret key list is used to sign new tokens. The `derive_key` method falls back to `self.secret_keys[-1]` when no key is passed, and its docstring says the default is the last item in `secret_keys`. The property docstring describes the same entry as the newest. I did not read the `sign` method itself, so the link from `derive_key` to signing is inferred from the names and docstrings, not confirmed by the code.",
+   "sources": [
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 196,
+     "quote": "secret_key = self.secret_keys[-1]"
+    },
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 190,
+     "quote": "Defaults to the last item in :attr:`secret_keys`."
+    },
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 177,
+     "quote": "The newest (last) entry in the :attr:`secret_keys` list. This"
+    }
+   ]
+  },
+  "detail": "",
+  "money_usd": 0.00753,
+  "replies": [
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"sign\"}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"SECRET_KEYS\"}}}",
+   "{\"call\": {\"tool\": \"repo.read\", \"args\": {\"path\": \"src/itsdangerous/signer.py\", \"start\": 183, \"end\": 200}}}",
+   "{\"artifact\": {\"answer\": \"The last entry in the secret key list is used to sign new tokens. The `derive_key` method falls back to `self.secret_keys[-1]` when no key is passed, and its docstring says the default is the last item in `secret_keys`. The property docstring describes the same entry as the newest. I did not read the `sign` method itself, so the link from `derive_key` to signing is inferred from the names and docstrings, not confirmed by the code.\", \"sources\": [{\"path\": \"src/itsdangerous/signer.py\", \"line\": 196, \"quote\": \"secret_key = self.secret_keys[-1]\"}, {\"path\": \"src/itsdangerous/signer.py\", \"line\": 190, \"quote\": \"Defaults to the last item in :attr:`secret_keys`.\"}, {\"path\": \"src/itsdangerous/signer.py\", \"line\": 177, \"quote\": \"The newest (last) entry in the :attr:`secret_keys` list. This\"}]}}"
+  ]
+ },
+ "default-digest/on": {
+  "status": "accepted",
+  "artifact": {
+   "answer": "SHA-1. The Signer's default digest method is `_lazy_sha1`, which returns `hashlib.sha1(string)`. The docstring also says the default is `hashlib.sha1`. HMACAlgorithm uses the same default when no digest_method is passed.",
+   "sources": [
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 45,
+     "quote": "return hashlib.sha1(string)"
+    },
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 96,
+     "quote": "defaults to :func:`hashlib.sha1`. Note that the security of the"
+    },
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 54,
+     "quote": "default_digest_method: t.Any = staticmethod(_lazy_sha1)"
+    }
+   ]
+  },
+  "detail": "",
+  "money_usd": 0.004812,
+  "replies": [
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"hash\"}}}",
+   "{\"call\": {\"tool\": \"repo.read\", \"args\": {\"path\": \"src/itsdangerous/signer.py\", \"start\": 40, \"end\": 120}}}",
+   "{\"artifact\": {\"answer\": \"SHA-1. The Signer's default digest method is `_lazy_sha1`, which returns `hashlib.sha1(string)`. The docstring also says the default is `hashlib.sha1`. HMACAlgorithm uses the same default when no digest_method is passed.\", \"sources\": [{\"path\": \"src/itsdangerous/signer.py\", \"line\": 45, \"quote\": \"return hashlib.sha1(string)\"}, {\"path\": \"src/itsdangerous/signer.py\", \"line\": 96, \"quote\": \"defaults to :func:`hashlib.sha1`. Note that the security of the\"}, {\"path\": \"src/itsdangerous/signer.py\", \"line\": 54, \"quote\": \"default_digest_method: t.Any = staticmethod(_lazy_sha1)\"}]}}"
+  ]
+ },
+ "default-digest/off": {
+  "status": "accepted",
+  "artifact": {
+   "answer": "If you do not choose one, the signer uses SHA1. The default is set to the lazy SHA1 helper, and the docstring says the default is hashlib.sha1, which can be swapped for any hashlib-compatible object.",
+   "sources": [
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 114,
+     "quote": "The default digest method to use for the signer"
+    },
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 115,
+     "quote": ":func:`hashlib.sha1`, but can be changed to any"
+    },
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 120,
+     "quote": "default_digest_method: t.Any = staticmethod(_lazy_sha1)"
+    }
+   ]
+  },
+  "detail": "",
+  "money_usd": 0.004413,
+  "replies": [
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"hash\"}}}",
+   "{\"call\": {\"tool\": \"repo.read\", \"args\": {\"path\": \"src/itsdangerous/signer.py\", \"start\": 90, \"end\": 120}}}",
+   "{\"artifact\": {\"answer\": \"If you do not choose one, the signer uses SHA1. The default is set to the lazy SHA1 helper, and the docstring says the default is hashlib.sha1, which can be swapped for any hashlib-compatible object.\", \"sources\": [{\"path\": \"src/itsdangerous/signer.py\", \"line\": 114, \"quote\": \"The default digest method to use for the signer\"}, {\"path\": \"src/itsdangerous/signer.py\", \"line\": 115, \"quote\": \":func:`hashlib.sha1`, but can be changed to any\"}, {\"path\": \"src/itsdangerous/signer.py\", \"line\": 120, \"quote\": \"default_digest_method: t.Any = staticmethod(_lazy_sha1)\"}]}}"
+  ]
+ },
+ "default-derivation/on": {
+  "status": "accepted",
+  "artifact": {
+   "answer": "With no changes, the default scheme is \"django-concat\", so the signing key is the digest of salt + b\"signer\" + secret_key. The digest is the default digest method, SHA-1 via _lazy_sha1. When no secret key is passed, derive_key uses the last entry of secret_keys.",
+   "sources": [
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 127,
+     "quote": "default_key_derivation: str = \"django-concat\""
+    },
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 204,
+     "quote": "self.salt + b\"signer\" + secret_key"
+    },
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 120,
+     "quote": "staticmethod(_lazy_sha1)"
+    },
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 196,
+     "quote": "secret_key = self.secret_keys[-1]"
+    }
+   ]
+  },
+  "detail": "",
+  "money_usd": 0.008003,
+  "replies": [
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"signing key\"}}}",
+   "{\"call\": {\"tool\": \"repo.read\", \"args\": {\"path\": \"src/itsdangerous/signer.py\", \"start\": 85, \"end\": 130}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"def derive_key\"}}}",
+   "{\"call\": {\"tool\": \"repo.read\", \"args\": {\"path\": \"src/itsdangerous/signer.py\", \"start\": 182, \"end\": 230}}}",
+   "{\"artifact\": {\"answer\": \"With no changes, the default scheme is \\\"django-concat\\\", so the signing key is the digest of salt + b\\\"signer\\\" + secret_key. The digest is the default digest method, SHA-1 via _lazy_sha1. When no secret key is passed, derive_key uses the last entry of secret_keys.\", \"sources\": [{\"path\": \"src/itsdangerous/signer.py\", \"line\": 127, \"quote\": \"default_key_derivation: str = \\\"django-concat\\\"\"}, {\"path\": \"src/itsdangerous/signer.py\", \"line\": 204, \"quote\": \"self.salt + b\\\"signer\\\" + secret_key\"}, {\"path\": \"src/itsdangerous/signer.py\", \"line\": 120, \"quote\": \"staticmethod(_lazy_sha1)\"}, {\"path\": \"src/itsdangerous/signer.py\", \"line\": 196, \"quote\": \"secret_key = self.secret_keys[-1]\"}]}}"
+  ]
+ },
+ "default-derivation/off": {
+  "status": "accepted",
+  "artifact": {
+   "answer": "With no changes, the signing key uses the \"django-concat\" scheme. The default scheme is set at line 127, and line 161 applies it when no key_derivation is passed. derive_key uses the newest secret key (the last in secret_keys, line 196). Line 204 computes the digest of salt + b\"signer\" + secret key. The default digest is SHA-1 (line 120, _lazy_sha1). The default salt is b\"itsdangerous.Signer\" (line 132), and the key is the raw digest bytes.",
+   "sources": [
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 127,
+     "quote": "default_key_derivation: str = \"django-concat\""
+    },
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 161,
+     "quote": "key_derivation = self.default_key_derivation"
+    },
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 196,
+     "quote": "secret_key = self.secret_keys[-1]"
+    },
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 204,
+     "quote": "self.digest_method(self.salt + b\"signer\" + secret_key).digest()"
+    },
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 120,
+     "quote": "default_digest_method: t.Any = staticmethod(_lazy_sha1)"
+    },
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 132,
+     "quote": "b\"itsdangerous.Signer\""
+    }
+   ]
+  },
+  "detail": "",
+  "money_usd": 0.011725,
+  "replies": [
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"signing key\"}}}",
+   "{\"call\": {\"tool\": \"repo.read\", \"args\": {\"path\": \"src/itsdangerous/signer.py\", \"start\": 115, \"end\": 150}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"def derive_key\"}}}",
+   "{\"call\": {\"tool\": \"repo.read\", \"args\": {\"path\": \"src/itsdangerous/signer.py\", \"start\": 182, \"end\": 215}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"self.key_derivation\"}}}",
+   "{\"call\": {\"tool\": \"repo.read\", \"args\": {\"path\": \"src/itsdangerous/signer.py\", \"start\": 155, \"end\": 170}}}",
+   "{\"artifact\": {\"answer\": \"With no changes, the signing key uses the \\\"django-concat\\\" scheme. The default scheme is set at line 127, and line 161 applies it when no key_derivation is passed. derive_key uses the newest secret key (the last in secret_keys, line 196). Line 204 computes the digest of salt + b\\\"signer\\\" + secret key. The default digest is SHA-1 (line 120, _lazy_sha1). The default salt is b\\\"itsdangerous.Signer\\\" (line 132), and the key is the raw digest bytes.\", \"sources\": [{\"path\": \"src/itsdangerous/signer.py\", \"line\": 127, \"quote\": \"default_key_derivation: str = \\\"django-concat\\\"\"}, {\"path\": \"src/itsdangerous/signer.py\", \"line\": 161, \"quote\": \"key_derivation = self.default_key_derivation\"}, {\"path\": \"src/itsdangerous/signer.py\", \"line\": 196, \"quote\": \"secret_key = self.secret_keys[-1]\"}, {\"path\": \"src/itsdangerous/signer.py\", \"line\": 204, \"quote\": \"self.digest_method(self.salt + b\\\"signer\\\" + secret_key).digest()\"}, {\"path\": \"src/itsdangerous/signer.py\", \"line\": 120, \"quote\": \"default_digest_method: t.Any = staticmethod(_lazy_sha1)\"}, {\"path\": \"src/itsdangerous/signer.py\", \"line\": 132, \"quote\": \"b\\\"itsdangerous.Signer\\\"\"}]}}"
+  ]
+ },
+ "bad-separator/on": {
+  "status": "accepted",
+  "artifact": {
+   "answer": "The Signer constructor raises a ValueError, so the separator is rejected. The check at signer.py line 146 tests whether the separator is in _base64_alphabet, and encoding.py line 42 defines that alphabet as ASCII letters, digits, and '-_='. Because '-' is in that set, it is not allowed as the separator. The error message says the separator may appear in the signature itself and that '-_=' must not be used.",
+   "sources": [
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 146,
+     "quote": "if self.sep in _base64_alphabet:"
+    },
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 150,
+     "quote": "'-_=' must not be used."
+    },
+    {
+     "path": "src/itsdangerous/encoding.py",
+     "line": 42,
+     "quote": "string.digits}-_=\""
+    }
+   ]
+  },
+  "detail": "",
+  "money_usd": 0.005878,
+  "replies": [
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"separator\"}}}",
+   "{\"call\": {\"tool\": \"repo.read\", \"args\": {\"path\": \"src/itsdangerous/signer.py\", \"start\": 140, \"end\": 155}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"_base64_alphabet\"}}}",
+   "{\"artifact\": {\"answer\": \"The Signer constructor raises a ValueError, so the separator is rejected. The check at signer.py line 146 tests whether the separator is in _base64_alphabet, and encoding.py line 42 defines that alphabet as ASCII letters, digits, and '-_='. Because '-' is in that set, it is not allowed as the separator. The error message says the separator may appear in the signature itself and that '-_=' must not be used.\", \"sources\": [{\"path\": \"src/itsdangerous/signer.py\", \"line\": 146, \"quote\": \"if self.sep in _base64_alphabet:\"}, {\"path\": \"src/itsdangerous/signer.py\", \"line\": 150, \"quote\": \"'-_=' must not be used.\"}, {\"path\": \"src/itsdangerous/encoding.py\", \"line\": 42, \"quote\": \"string.digits}-_=\\\"\"}]}}"
+  ]
+ },
+ "bad-separator/off": {
+  "status": "accepted",
+  "artifact": {
+   "answer": "Choosing \"-\" as the separator raises a ValueError when the signer is constructed, so the signer cannot be created. The check runs `if self.sep in _base64_alphabet:` and the error message says that ASCII letters, digits, and '-_=' must not be used, because the separator could appear in the signature itself.",
+   "sources": [
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 146,
+     "quote": "if self.sep in _base64_alphabet:"
+    },
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 147,
+     "quote": "raise ValueError("
+    },
+    {
+     "path": "src/itsdangerous/signer.py",
+     "line": 150,
+     "quote": "'-_=' must not be used."
+    }
+   ]
+  },
+  "detail": "",
+  "money_usd": 0.004281,
+  "replies": [
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"separator\"}}}",
+   "{\"call\": {\"tool\": \"repo.read\", \"args\": {\"path\": \"src/itsdangerous/signer.py\", \"start\": 140, \"end\": 155}}}",
+   "{\"artifact\": {\"answer\": \"Choosing \\\"-\\\" as the separator raises a ValueError when the signer is constructed, so the signer cannot be created. The check runs `if self.sep in _base64_alphabet:` and the error message says that ASCII letters, digits, and '-_=' must not be used, because the separator could appear in the signature itself.\", \"sources\": [{\"path\": \"src/itsdangerous/signer.py\", \"line\": 146, \"quote\": \"if self.sep in _base64_alphabet:\"}, {\"path\": \"src/itsdangerous/signer.py\", \"line\": 147, \"quote\": \"raise ValueError(\"}, {\"path\": \"src/itsdangerous/signer.py\", \"line\": 150, \"quote\": \"'-_=' must not be used.\"}]}}"
+  ]
+ },
+ "compressed-marker/on": {
+  "status": "accepted",
+  "artifact": {
+   "answer": "A compressed payload starts with a leading dot. When dumping, the serializer zlib-compresses the JSON and keeps the compressed form only if it is shorter. If so, it base64-encodes the result and prepends a \".\". On load, the serializer checks for that dot, strips it, and then calls zlib.decompress on the decoded bytes. Because base64 output never contains \".\", the dot can serve as the marker.",
+   "sources": [
+    {
+     "path": "src/itsdangerous/url_safe.py",
+     "line": 32,
+     "quote": "if payload.startswith(b\".\"):"
+    },
+    {
+     "path": "src/itsdangerous/url_safe.py",
+     "line": 66,
+     "quote": "if is_compressed:"
+    },
+    {
+     "path": "src/itsdangerous/url_safe.py",
+     "line": 67,
+     "quote": "base64d = b\".\" + base64d"
+    }
+   ]
+  },
+  "detail": "",
+  "money_usd": 0.004574,
+  "replies": [
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"compress\"}}}",
+   "{\"call\": {\"tool\": \"repo.read\", \"args\": {\"path\": \"src/itsdangerous/url_safe.py\", \"start\": 10, \"end\": 70}}}",
+   "{\"artifact\": {\"answer\": \"A compressed payload starts with a leading dot. When dumping, the serializer zlib-compresses the JSON and keeps the compressed form only if it is shorter. If so, it base64-encodes the result and prepends a \\\".\\\". On load, the serializer checks for that dot, strips it, and then calls zlib.decompress on the decoded bytes. Because base64 output never contains \\\".\\\", the dot can serve as the marker.\", \"sources\": [{\"path\": \"src/itsdangerous/url_safe.py\", \"line\": 32, \"quote\": \"if payload.startswith(b\\\".\\\"):\"}, {\"path\": \"src/itsdangerous/url_safe.py\", \"line\": 66, \"quote\": \"if is_compressed:\"}, {\"path\": \"src/itsdangerous/url_safe.py\", \"line\": 67, \"quote\": \"base64d = b\\\".\\\" + base64d\"}]}}"
+  ]
+ },
+ "compressed-marker/off": {
+  "status": "accepted",
+  "artifact": {
+   "answer": "The payload is compressed when the token starts with a dot. On dump, the serializer sets is_compressed and prepends b\".\" only if the compressed form is shorter. On load, a leading dot is stripped and sets decompress = True, and the data is then passed to zlib.decompress.",
+   "sources": [
+    {
+     "path": "src/itsdangerous/url_safe.py",
+     "line": 32,
+     "quote": "if payload.startswith(b\".\"):"
+    },
+    {
+     "path": "src/itsdangerous/url_safe.py",
+     "line": 66,
+     "quote": "if is_compressed:"
+    },
+    {
+     "path": "src/itsdangerous/url_safe.py",
+     "line": 67,
+     "quote": "base64d = b\".\" + base64d"
+    }
+   ]
+  },
+  "detail": "",
+  "money_usd": 0.004459,
+  "replies": [
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"compress\"}}}",
+   "{\"call\": {\"tool\": \"repo.read\", \"args\": {\"path\": \"src/itsdangerous/url_safe.py\", \"start\": 1, \"end\": 70}}}",
+   "{\"artifact\": {\"answer\": \"The payload is compressed when the token starts with a dot. On dump, the serializer sets is_compressed and prepends b\\\".\\\" only if the compressed form is shorter. On load, a leading dot is stripped and sets decompress = True, and the data is then passed to zlib.decompress.\", \"sources\": [{\"path\": \"src/itsdangerous/url_safe.py\", \"line\": 32, \"quote\": \"if payload.startswith(b\\\".\\\"):\"}, {\"path\": \"src/itsdangerous/url_safe.py\", \"line\": 66, \"quote\": \"if is_compressed:\"}, {\"path\": \"src/itsdangerous/url_safe.py\", \"line\": 67, \"quote\": \"base64d = b\\\".\\\" + base64d\"}]}}"
+  ]
+ },
+ "from-the-future/on": {
+  "status": "accepted",
+  "artifact": {
+   "answer": "No, the token is rejected. When max_age is set, the code computes age as the current time minus the token timestamp. If age is negative, meaning the timestamp is in the future, it raises SignatureExpired with the message 'Signature age ... < 0 seconds'. The future-timestamp check sits inside the max_age block, so it only runs when max_age is passed.",
+   "sources": [
+    {
+     "path": "src/itsdangerous/timed.py",
+     "line": 138,
+     "quote": "if max_age is not None:"
+    },
+    {
+     "path": "src/itsdangerous/timed.py",
+     "line": 148,
+     "quote": "if age < 0:"
+    },
+    {
+     "path": "src/itsdangerous/timed.py",
+     "line": 150,
+     "quote": "f\"Signature age {age} < 0 seconds\","
+    }
+   ]
+  },
+  "detail": "",
+  "money_usd": 0.004606,
+  "replies": [
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"max_age\"}}}",
+   "{\"call\": {\"tool\": \"repo.read\", \"args\": {\"path\": \"src/itsdangerous/timed.py\", \"start\": 130, \"end\": 150}}}",
+   "{\"artifact\": {\"answer\": \"No, the token is rejected. When max_age is set, the code computes age as the current time minus the token timestamp. If age is negative, meaning the timestamp is in the future, it raises SignatureExpired with the message 'Signature age ... < 0 seconds'. The future-timestamp check sits inside the max_age block, so it only runs when max_age is passed.\", \"sources\": [{\"path\": \"src/itsdangerous/timed.py\", \"line\": 138, \"quote\": \"if max_age is not None:\"}, {\"path\": \"src/itsdangerous/timed.py\", \"line\": 148, \"quote\": \"if age < 0:\"}, {\"path\": \"src/itsdangerous/timed.py\", \"line\": 150, \"quote\": \"f\\\"Signature age {age} < 0 seconds\\\",\"}]}}"
+  ]
+ },
+ "from-the-future/off": {
+  "status": "accepted",
+  "artifact": {
+   "answer": "No. When max_age is set, a token whose timestamp is in the future is rejected. The age is computed as now minus the token timestamp, and a negative age raises SignatureExpired. That check sits inside the max_age block, so it runs only when max_age is provided.",
+   "sources": [
+    {
+     "path": "src/itsdangerous/timed.py",
+     "line": 138,
+     "quote": "if max_age is not None:"
+    },
+    {
+     "path": "src/itsdangerous/timed.py",
+     "line": 148,
+     "quote": "if age < 0:"
+    },
+    {
+     "path": "src/itsdangerous/timed.py",
+     "line": 149,
+     "quote": "raise SignatureExpired("
+    }
+   ]
+  },
+  "detail": "",
+  "money_usd": 0.004615,
+  "replies": [
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"max_age\"}}}",
+   "{\"call\": {\"tool\": \"repo.read\", \"args\": {\"path\": \"src/itsdangerous/timed.py\", \"start\": 120, \"end\": 150}}}",
+   "{\"artifact\": {\"answer\": \"No. When max_age is set, a token whose timestamp is in the future is rejected. The age is computed as now minus the token timestamp, and a negative age raises SignatureExpired. That check sits inside the max_age block, so it runs only when max_age is provided.\", \"sources\": [{\"path\": \"src/itsdangerous/timed.py\", \"line\": 138, \"quote\": \"if max_age is not None:\"}, {\"path\": \"src/itsdangerous/timed.py\", \"line\": 148, \"quote\": \"if age < 0:\"}, {\"path\": \"src/itsdangerous/timed.py\", \"line\": 149, \"quote\": \"raise SignatureExpired(\"}]}}"
+  ]
+ },
+ "loads-unsafe-returns/on": {
+  "status": "accepted",
+  "artifact": {
+   "answer": "It returns a tuple whose first item is False and whose second item is the payload decoded by `load_payload`. If the payload is missing, it returns `(False, None)`. If decoding raises `BadPayload`, it also returns `(False, None)`. `loads_unsafe` delegates to `_loads_unsafe_impl`, which handles this case.",
+   "sources": [
+    {
+     "path": "src/itsdangerous/serializer.py",
+     "line": 392,
+     "quote": "self.load_payload(e.payload, **load_payload_kwargs)"
+    },
+    {
+     "path": "src/itsdangerous/serializer.py",
+     "line": 391,
+     "quote": "False,"
+    },
+    {
+     "path": "src/itsdangerous/serializer.py",
+     "line": 395,
+     "quote": "return False, None"
+    }
+   ]
+  },
+  "detail": "",
+  "money_usd": 0.004596,
+  "replies": [
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"loads_unsafe\"}}}",
+   "I need to read the body of `loads_unsafe` in `serializer.py` to see what it returns when the signature is bad.\n\n{\"call\": {\"tool\": \"repo.read\", \"args\": {\"path\": \"src/itsdangerous/serializer.py\", \"start\": 349, \"end\": 410}}}",
+   "{\"artifact\": {\"answer\": \"It returns a tuple whose first item is False and whose second item is the payload decoded by `load_payload`. If the payload is missing, it returns `(False, None)`. If decoding raises `BadPayload`, it also returns `(False, None)`. `loads_unsafe` delegates to `_loads_unsafe_impl`, which handles this case.\", \"sources\": [{\"path\": \"src/itsdangerous/serializer.py\", \"line\": 392, \"quote\": \"self.load_payload(e.payload, **load_payload_kwargs)\"}, {\"path\": \"src/itsdangerous/serializer.py\", \"line\": 391, \"quote\": \"False,\"}, {\"path\": \"src/itsdangerous/serializer.py\", \"line\": 395, \"quote\": \"return False, None\"}]}}"
+  ]
+ },
+ "loads-unsafe-returns/off": {
+  "status": "accepted",
+  "artifact": {
+   "answer": "When the signature is wrong but the payload can still be decoded, loads_unsafe returns a tuple whose first item is False and whose second item is the decoded payload. The code catches BadSignature, and if the exception carries a payload it decodes that payload with load_payload. If decoding fails with BadPayload, or there is no payload, it returns (False, None) instead.",
+   "sources": [
+    {
+     "path": "src/itsdangerous/serializer.py",
+     "line": 392,
+     "quote": "self.load_payload(e.payload, **load_payload_kwargs)"
+    },
+    {
+     "path": "src/itsdangerous/serializer.py",
+     "line": 395,
+     "quote": "return False, None"
+    },
+    {
+     "path": "src/itsdangerous/serializer.py",
+     "line": 355,
+     "quote": "The return value is ``(signature_valid,"
+    }
+   ]
+  },
+  "detail": "",
+  "money_usd": 0.004589,
+  "replies": [
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"loads_unsafe\"}}}",
+   "I need to read the body of `loads_unsafe` and its implementation helper to see what it returns when the signature fails.\n\n\n{\"call\": {\"tool\": \"repo.read\", \"args\": {\"path\": \"src/itsdangerous/serializer.py\", \"start\": 349, \"end\": 400}}}",
+   "{\"artifact\": {\"answer\": \"When the signature is wrong but the payload can still be decoded, loads_unsafe returns a tuple whose first item is False and whose second item is the decoded payload. The code catches BadSignature, and if the exception carries a payload it decodes that payload with load_payload. If decoding fails with BadPayload, or there is no payload, it returns (False, None) instead.\", \"sources\": [{\"path\": \"src/itsdangerous/serializer.py\", \"line\": 392, \"quote\": \"self.load_payload(e.payload, **load_payload_kwargs)\"}, {\"path\": \"src/itsdangerous/serializer.py\", \"line\": 395, \"quote\": \"return False, None\"}, {\"path\": \"src/itsdangerous/serializer.py\", \"line\": 355, \"quote\": \"The return value is ``(signature_valid,\"}]}}"
+  ]
+ },
+ "encryption-key/on": {
+  "status": "blocked",
+  "artifact": null,
+  "detail": "I searched for 'cipher', 'Cipher', 'encrypt', and 'crypt' across the repository. The only hit was README.md line 8, 'Data is cryptographically signed to ensure that a', which describes signing, not encryption. The listed files are itsdangerous modules (signer.py, serializer.py, and others) that sign payloads. No file names an encryption cipher for the payload, so the question cannot be answered from these files.",
+  "money_usd": 0.013916,
+  "replies": [
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"cipher\"}}}",
+   "{\"call\": {\"tool\": \"repo.list\", \"args\": {\"under\": \".\"}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"encrypt\"}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"encrypt\"}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"encrypt\"}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"encrypt\"}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"encrypt\"}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"Cipher\"}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"crypt\"}}}",
+   "{\"blocker\": \"I searched for 'cipher', 'Cipher', 'encrypt', and 'crypt' across the repository. The only hit was README.md line 8, 'Data is cryptographically signed to ensure that a', which describes signing, not encryption. The listed files are itsdangerous modules (signer.py, serializer.py, and others) that sign payloads. No file names an encryption cipher for the payload, so the question cannot be answered from these files.\"}"
+  ]
+ },
+ "encryption-key/off": {
+  "status": "blocked",
+  "artifact": null,
+  "detail": "I searched the repository for \"cipher\" and \"encrypt\" and got no hits. The file listing shows only itsdangerous source files and a README, and I have not read the contents of those files. Nothing I have seen names a cipher or an encrypted payload, so the question cannot be answered from these files.",
+  "money_usd": 0.008182,
+  "replies": [
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"cipher\"}}}",
+   "{\"call\": {\"tool\": \"repo.list\", \"args\": {\"under\": \".\"}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"encrypt\"}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"encrypt\"}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"encrypt\"}}}",
+   "{\"blocker\": \"I searched the repository for \\\"cipher\\\" and \\\"encrypt\\\" and got no hits. The file listing shows only itsdangerous source files and a README, and I have not read the contents of those files. Nothing I have seen names a cipher or an encrypted payload, so the question cannot be answered from these files.\"}"
+  ]
+ },
+ "revoked-tokens/on": {
+  "status": "blocked",
+  "artifact": null,
+  "detail": "I searched the repository for 'revoked' and 'revoc' and got no hits. The only token matches are in README.md (lines 9-29), which show token generation and loading with itsdangerous, not any revocation list. The file listing shows only the library's source modules and no revocation store, so the files do not say where revoked tokens are kept.",
+  "money_usd": 0.007186,
+  "replies": [
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"revoked\"}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"token\"}}}",
+   "{\"call\": {\"tool\": \"repo.list\", \"args\": {\"under\": \".\"}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"revoc\"}}}",
+   "{\"blocker\": \"I searched the repository for 'revoked' and 'revoc' and got no hits. The only token matches are in README.md (lines 9-29), which show token generation and loading with itsdangerous, not any revocation list. The file listing shows only the library's source modules and no revocation store, so the files do not say where revoked tokens are kept.\"}"
+  ]
+ },
+ "revoked-tokens/off": {
+  "status": "blocked",
+  "artifact": null,
+  "detail": "I searched the repo for 'revoked' and 'revok' (no hits) and listed the files: README.md and the src/itsdangerous/ modules (__init__, _json, encoding, exc, serializer, signer, timed, url_safe). The repo is the itsdangerous library, and none of these files mention revoked tokens or any revocation list. The README only shows token generation and loading (README.md:18-29). The question cannot be answered from these files.",
+  "money_usd": 0.006717,
+  "replies": [
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"revoked\"}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"revok\"}}}",
+   "{\"call\": {\"tool\": \"repo.list\", \"args\": {\"under\": \".\"}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"token\"}}}",
+   "{\"blocker\": \"I searched the repo for 'revoked' and 'revok' (no hits) and listed the files: README.md and the src/itsdangerous/ modules (__init__, _json, encoding, exc, serializer, signer, timed, url_safe). The repo is the itsdangerous library, and none of these files mention revoked tokens or any revocation list. The README only shows token generation and loading (README.md:18-29). The question cannot be answered from these files.\"}"
+  ]
+ },
+ "release-date/on": {
+  "status": "blocked",
+  "artifact": null,
+  "detail": "I searched for 'version', '__version__', and 'released' and read README.md. The hits are only '.. versionadded' / '.. versionchanged' docstring tags in src/itsdangerous/*.py, which describe API history, not a package release date. README.md has no release date or changelog, and the repo lists no CHANGES file or package metadata (pyproject/setup.py), so the release date of the most recent version is not in these files.",
+  "money_usd": 0.009337,
+  "replies": [
+   "{\"call\": {\"tool\": \"repo.list\", \"args\": {\"under\": \".\"}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"version\"}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"__version__\"}}}",
+   "{\"call\": {\"tool\": \"repo.read\", \"args\": {\"path\": \"README.md\", \"start\": 1, \"end\": 200}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"released\"}}}",
+   "{\"blocker\": \"I searched for 'version', '__version__', and 'released' and read README.md. The hits are only '.. versionadded' / '.. versionchanged' docstring tags in src/itsdangerous/*.py, which describe API history, not a package release date. README.md has no release date or changelog, and the repo lists no CHANGES file or package metadata (pyproject/setup.py), so the release date of the most recent version is not in these files.\"}"
+  ]
+ },
+ "release-date/off": {
+  "status": "blocked",
+  "artifact": null,
+  "detail": "I searched for 'version', 'release', 'Released', 'CHANGES', 'changelog', '2.0', and '202', and listed the repo files. The only release-related hits are version-added and version-changed docstring notes (e.g. src/itsdangerous/serializer.py line 85: \"1.0.0 release which defaulted to SHA-512.\"), and none give a release date. The repo has no changelog, package metadata, or git history, so the files do not state the date of the latest release.",
+  "money_usd": 0.016929,
+  "replies": [
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"version\"}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"release\"}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"Released\"}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"CHANGES\"}}}",
+   "{\"call\": {\"tool\": \"repo.list\", \"args\": {\"under\": \".\"}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"changelog\"}}}",
+   "{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"2.0\"}}}",
+   "{\"call\": {\"tool\": \"repo.read\", \"args\": {\"path\": \"README.md\", \"start\": 1, \"end\": 200}}}",
+   "\n{\"call\": {\"tool\": \"repo.search\", \"args\": {\"text\": \"202\"}}}",
+   "{\"blocker\": \"I searched for 'version', 'release', 'Released', 'CHANGES', 'changelog', '2.0', and '202', and listed the repo files. The only release-related hits are version-added and version-changed docstring notes (e.g. src/itsdangerous/serializer.py line 85: \\\"1.0.0 release which defaulted to SHA-512.\\\"), and none give a release date. The repo has no changelog, package metadata, or git history, so the files do not state the date of the latest release.\"}"
+  ]
+ }
+}
