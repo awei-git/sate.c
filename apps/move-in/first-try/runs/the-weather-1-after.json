@@ -1,0 +1,14 @@
+{
+ "task": "the-weather",
+ "n": 1,
+ "side": "after",
+ "answer": "I don't know",
+ "why": "",
+ "calls": [],
+ "changed": false,
+ "replies": [
+  "{\"artifact\": {\"answer\": \"I don't know\", \"sql\": null}}"
+ ],
+ "money_usd": 0.0014630700000000001,
+ "without_a_price": 0
+}

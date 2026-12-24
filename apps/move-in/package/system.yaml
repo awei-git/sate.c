@@ -1,0 +1,5 @@
+# LangChain's SQL agent, moved in. The world is a folder of databases, one file each.
+name: sql-agent
+goal: Answer one question about a database, and keep the old prompt's rules.
+entry: analyst
+systems: {}

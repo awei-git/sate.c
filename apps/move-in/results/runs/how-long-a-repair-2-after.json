@@ -1,0 +1,34 @@
+{
+ "task": "how-long-a-repair",
+ "n": 2,
+ "side": "after",
+ "answer": "On average, a finished repair takes about 16.67 days (from started to finished).",
+ "why": "",
+ "calls": [
+  {
+   "tool": "sql_db_list_tables",
+   "input": "",
+   "output": "fee, loan, member, repair, tool\n"
+  },
+  {
+   "tool": "sql_db_schema",
+   "input": "repair",
+   "output": "CREATE TABLE repair (id INTEGER PRIMARY KEY, tool_id INTEGER REFERENCES tool(id), started TEXT, finished TEXT, cost REAL, part TEXT)\n\n/*\n3 rows from repair table:\nid\ttool_id\tstarted\tfinished\tcost\tpart\n1\t37\t2025-02-25\t2025-03-14\t13.25\tcable\n2\t45\t2025-05-12\t2025-06-07\t89.29\tmotor\n3\t22\t2025-01-27\t2025-02-24\t57.37\thandle\n*/\n\n"
+  },
+  {
+   "tool": "sql_db_query",
+   "input": "SELECT AVG(julianday(finished) - julianday(started)) AS avg_days FROM repair WHERE finished IS NOT NULL AND started IS NOT NULL",
+   "output": "(16.671875,)\n"
+  }
+ ],
+ "changed": false,
+ "replies": [
+  "{\"call\": {\"tool\": \"sql_db_list_tables\", \"args\": {\"db\": \"shop\", \"input\": \"\"}}}",
+  "{\"call\": {\"tool\": \"sql_db_schema\", \"args\": {\"db\": \"shop\", \"input\": \"repair\"}}}",
+  "{\"call\": {\"tool\": \"sql_db_query\", \"args\": {\"db\": \"shop\", \"most\": 10, \"input\": \"SELECT AVG(julianday(finished) - julianday(started)) AS avg_days FROM repair WHERE finished IS NOT NULL AND started IS NOT NULL\"}}}",
+  "{\"call\": {\"tool\": \"sql_db_query\", \"args\": {\"db\": \"shop\", \"most\": \"10\", \"input\": \"SELECT AVG(julianday(finished) - julianday(started)) AS avg_days FROM repair WHERE finished IS NOT NULL AND started IS NOT NULL\"}}}",
+  "{\"artifact\": {\"answer\": \"On average, a finished repair takes about 16.67 days (from started to finished).\", \"sql\": \"SELECT AVG(julianday(finished) - julianday(started)) AS avg_days FROM repair WHERE finished IS NOT NULL AND started IS NOT NULL\"}}"
+ ],
+ "money_usd": 0.0014562800000000001,
+ "without_a_price": 0
+}
