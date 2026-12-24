@@ -282,6 +282,8 @@ def wrap(argv: list, limits: Limits | None) -> list:
     """ARGV as it is started: inside the mechanism in force, held to LIMITS."""
     how = backend() if limits is not None else "none"
     if how == "none":
+        if limits is not None:
+            gate()                                   # it is named and nothing would hold ARGV to it: ARGV is not started
         return list(argv)
     rules, network = _rules(argv, limits, how), limits.network and (gate() or True)
     if how == "seatbelt":

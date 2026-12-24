@@ -8,6 +8,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 from pathlib import Path
 
 import pytest
@@ -15,7 +16,7 @@ import yaml
 from conftest import FIXTURES, build, edit
 
 import build_agentic_system
-from hurm import sandbox
+from hurm import gate, sandbox
 from hurm.runtime import Runtime
 from hurm.tooluse import ToolContext
 from records import Assignment, PackageError
@@ -863,6 +864,11 @@ def test_a_gate_with_no_mechanism_starts_nothing(projects, tmp_path, monkeypatch
     monkeypatch.setenv("SATEC_SANDBOX_GATE", "8123")
     with pytest.raises(PackageError, match="no sandbox mechanism is in force"):
         system.hurm.runtime.held("clerk.agent_run")
+    for limits in (sandbox.Limits(network=True), sandbox.Limits()):       # nor by the way that asks nobody first
+        with pytest.raises(PackageError, match="no sandbox mechanism is in force"):
+            Runtime.launch(["touch", str(tmp_path / "started")], None, 30, dict(os.environ), limits)
+    assert not (tmp_path / "started").exists()
+    assert Runtime.launch(["echo", "ours"], None, 30, dict(os.environ))[0] == "ours\n"      # the system's own commands
 
 
 ASK = """
@@ -880,8 +886,6 @@ sys.exit(3)
 
 
 def test_a_client_reaches_the_gate_and_no_other_port(monkeypatch, boxed):
-    import threading
-
     def serve(listener, answer):
         while True:
             try:
@@ -890,10 +894,10 @@ def test_a_client_reaches_the_gate_and_no_other_port(monkeypatch, boxed):
                 return
             with line:
                 line.sendall(answer + line.makefile("rb").read())
-    with socket.create_server(("127.0.0.1", 0)) as gate, socket.create_server(("127.0.0.1", 0)) as other:
-        for listener, answer in ((gate, b"gate: "), (other, b"other: ")):
+    with socket.create_server(("127.0.0.1", 0)) as named, socket.create_server(("127.0.0.1", 0)) as other:
+        for listener, answer in ((named, b"gate: "), (other, b"other: ")):
             threading.Thread(target=serve, args=(listener, answer), daemon=True).start()
-        ports = [str(x.getsockname()[1]) for x in (gate, other)]
+        ports = [str(x.getsockname()[1]) for x in (named, other)]
         ask = [sys.executable, "-I", "-c", ASK, *ports]
         monkeypatch.setenv("SATEC_SANDBOX_GATE", ports[0])
         out, problem = Runtime.launch(ask, None, 30, dict(os.environ), sandbox.Limits(network=True))
@@ -903,3 +907,48 @@ def test_a_client_reaches_the_gate_and_no_other_port(monkeypatch, boxed):
         monkeypatch.delenv("SATEC_SANDBOX_GATE")
         out, _ = Runtime.launch(ask, None, 30, dict(os.environ), sandbox.Limits(network=True))
         assert out.split("\n")[:2] == ["gate: may I", "other: may I"]
+
+
+def free_port() -> int:
+    with socket.create_server(("127.0.0.1", 0)) as line:
+        return line.getsockname()[1]
+
+
+def test_the_way_to_the_gate_has_no_name_and_ends_with_the_command(tmp_path):
+    """The part of the gate that bwrap needs, without bwrap: a connection is handed over, by nothing that lies in a folder, and
+    none is left open when the command is over, though the gate never closes its end."""
+    port, held = free_port(), []                     # in here for the command, and the gate's own beside it
+    with socket.create_server(("127.0.0.1", 0)) as listener:
+        with gate.way(listener.getsockname()[1]) as (through, handed):
+            assert not [a for a in through[1:] if a.startswith("/") and a != gate.__file__], through
+            with subprocess.Popen([*through[:-1], str(port), sys.executable, "-I", "-c", LINGER, str(port)], pass_fds=handed,
+                                  stdout=subprocess.PIPE) as command:
+                line, _ = listener.accept()
+                held.append(line)
+                line.settimeout(20)
+                assert line.recv(5) == b"may I"
+                line.sendall(b"yes")
+                assert command.stdout.readline() == b"yes []\n"            # and it was given nothing but its three
+                command.kill()
+        assert line.recv(5) == b""                   # closed from the command's side, as soon as `way` is over
+        assert not [t for t in threading.enumerate() if t.name.endswith(("(_copy)", "(_take)"))]
+    for line in held:
+        line.close()
+
+
+LINGER = """
+import os, socket, sys, time
+line = socket.create_connection(("127.0.0.1", int(sys.argv[1])))
+line.sendall(b"may I")
+said = line.recv(3).decode()
+given = []
+for fd in range(3, 50):
+    try:
+        os.fstat(fd)
+    except OSError:
+        continue
+    if fd != line.fileno():
+        given.append(fd)
+print(said, given, flush=True)
+time.sleep(60)
+"""

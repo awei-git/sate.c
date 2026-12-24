@@ -256,10 +256,10 @@ class Runtime:
         killed with every process it started. LIMITS is what the operating system holds it to
         (hurm/sandbox.py); None is for the system's own commands, which nothing in a package names.
         STDIN is text handed to it; without it the command reads nothing."""
-        with gate.way(sandbox.way_out(limits)) as through:
+        with gate.way(sandbox.way_out(limits)) as (through, handed):
             proc = subprocess.Popen(sandbox.wrap([*through, *argv], limits), cwd=cwd,
                                     stdin=subprocess.DEVNULL if stdin is None else subprocess.PIPE, stdout=subprocess.PIPE,
-                                    stderr=subprocess.PIPE, start_new_session=True, env=env)
+                                    stderr=subprocess.PIPE, start_new_session=True, env=env, pass_fds=handed)
             try:
                 out, err = proc.communicate(timeout=timeout_s) if stdin is None else \
                     proc.communicate(stdin.encode(), timeout=timeout_s)
