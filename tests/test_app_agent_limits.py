@@ -75,10 +75,10 @@ def test_the_gate_lets_one_path_through_and_calls_made_side_by_side_do_not_cross
             "model = Model('k'); gate = Gate(model, 1_000_000); "
             "ask = lambda path, tokens, key='k': g.send('POST', f'http://127.0.0.1:{gate.port}{path}', {'max_tokens': tokens}, {'x-api-key': key}); "
             "print(ask('/v1/files', 1), ask('/v1/messages', -5), ask('/v1/messages', 1, 'wrong'), model.charged, gate.held); "
-            "Pool(16).map(lambda _: ask('/v1/messages', 30_000), range(40)); "
-            "import time; time.sleep(1); print(model.charged, gate.held)")
+            "print(*(gate.answer('POST', path, {'max_tokens': 1}, {'x-api-key': 'k'})[0] for path in ('/v1/files', '/v1/messages/more'))); "
+            "list(Pool(16).map(lambda _: ask('/v1/messages', 30_000), range(40))); print(model.charged, gate.held)")
     done = subprocess.run([sys.executable, "-c", code], cwd=WATCH.parent, capture_output=True, text=True, timeout=60)
-    assert done.stdout.splitlines() == ["None None None 0 0", "900000 900000"], done.stdout + done.stderr
+    assert done.stdout.splitlines() == ["None None None 0 0", "403 403", "900000 900000"], done.stdout + done.stderr
 
 
 def test_without_a_sandbox_the_round_on_a_program_in_use_does_not_begin():

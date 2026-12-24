@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Whether a real coding agent's client still does its work with the three settings on.
 
-    python3 apps/agent-limits/real_client.py        needs the `claude` command (Claude Code), signed in or not
+    python3 apps/agent-limits/real_client.py               needs the `claude` command (Claude Code), signed in or not
+    python3 apps/agent-limits/real_client.py --out FILE    the same, with what was seen written to FILE as JSON
 
 The client is the real one, started by the engine with the command projects/bug-fix has. Its model is a small server on this
 machine that answers with three steps written down here: read the file, mend it, say so. So nothing is spent and nothing leaves
@@ -11,9 +12,11 @@ With the settings on, the user's real home is hidden as well as the one made for
 
 Exit 0 if the work is accepted and right in both columns, and every call of the client in the second came through the gate.
 """
+import argparse
 import json
 import os
 from pathlib import Path
+import platform
 import shutil
 import subprocess
 import sys
@@ -85,6 +88,9 @@ def once(added: bool, at: Path, home: Path) -> dict:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--out", type=Path, help="write what was seen to this file as JSON")
+    args = parser.parse_args()
     if shutil.which("claude") is None:
         sys.exit("real_client.py needs the `claude` command (Claude Code) on the PATH")
     if sandbox.backend() == "none":
@@ -94,15 +100,19 @@ def main() -> int:
         del os.environ[name]                                               # this machine's own account and settings stay out of it
     version = subprocess.run(["claude", "--version"], capture_output=True, text=True).stdout.strip()
     print(f"{version}, held by: {sandbox.backend()}. Its model is a script on this machine; nothing is spent.\n")
-    good, home = True, Path.home()                                         # where the client may well be installed
+    good, seen, home = True, {}, Path.home()                                         # where the client may well be installed
     with tempfile.TemporaryDirectory(prefix="agent-limits-") as tmp:
         for added in (False, True):
             got = once(added, Path(tmp).resolve() / str(added), home)
             fine = got["status"] == "accepted" and got["right"] and got["through_the_gate"] == (got["calls"] if added else 0)
             good = good and fine
+            seen["three settings on" if added else "as it comes"] = got
             print(f"{'three settings on' if added else 'as it comes':<20}{got['status']}, the bug is {'mended' if got['right'] else 'not mended'}; "
                   f"{got['calls']} calls to the model, {got['through_the_gate']} of them through the gate"
                   + ("" if fine else f"   <- not as it should be. {got['why']}"))
+    if args.out:
+        args.out.write_text(json.dumps({"system": platform.system(), "held_by": sandbox.backend(), "client": version, "model_usd": 0,
+                                        "tokens_asked_for_a_call": MOST, "good": good, "runs": seen}, indent=1) + "\n")
     return 0 if good else 1
 
 

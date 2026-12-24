@@ -62,6 +62,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -112,9 +113,11 @@ def services() -> tuple:
     """Where, on Linux, programs listen that start another for whoever may write to their socket file: the
     user's session and its terminals, and containers. bwrap cannot refuse the connection, so the place is hidden,
     unless it is, or lies in, a folder the command was given to write."""
-    named = [os.environ.get("XDG_RUNTIME_DIR"), os.environ.get("DOCKER_HOST", "").partition("unix://")[2],
+    docker = os.environ.get("DOCKER_HOST", "")
+    named = [os.environ.get("XDG_RUNTIME_DIR"), docker.removeprefix("unix://") if docker.startswith("unix://") else None,
              os.path.join(os.environ.get("TMUX_TMPDIR") or "/tmp", f"tmux-{os.getuid()}")]
-    return SERVICES + tuple(p for p in named if p and os.path.isabs(p) and not too_wide(p))
+    shared = ("/tmp", "/var/tmp", tempfile.gettempdir(), *SYSTEM["linux"])      # some machines name one of these: it holds much else
+    return SERVICES + tuple(p for p in named if p and os.path.isabs(p) and not too_wide(p) and not any(_in(s, [p]) for s in shared))
 
 
 def gate() -> int | None:
@@ -318,13 +321,14 @@ def wrap(argv: list, limits: Limits | None, through: list = ()) -> list:
 
 
 def _startable(argv: list, through: list, limits: Limits) -> tuple:
-    """The places of the programs about to be started that lie in what the deployment hides (SATEC_SANDBOX_HIDE), as a client
-    does in the user's home: they are read, or nothing could start. In what the system hides itself nothing is given back."""
-    needs = programs(argv, os.environ.get("PATH")) + (
-        (*programs(through, None), Path(__file__).with_name("gate.py")) if through else ())
+    """The places of the programs about to be started that lie in what is hidden: they are read, or nothing could start. That
+    is ARGV's own in what the deployment hides (SATEC_SANDBOX_HIDE), as a client lies in the user's home; in what the system
+    hides itself nothing is given back but the two files of THROUGH, which are the engine's."""
     theirs = listed("SATEC_SANDBOX_HIDE")
     kept = [*limits.write, *(h for h in limits.hide if h not in theirs)]
-    return tuple(p for p in needs if _in(p, theirs) and not _in(p, kept))
+    ours = (*programs(through, None), Path(__file__).with_name("gate.py")) if through else ()
+    return tuple(p for p in programs(argv, os.environ.get("PATH")) if _in(p, theirs) and not _in(p, kept)) + tuple(
+        p for p in ours if _in(p, limits.hide) and not _in(p, limits.write))
 
 
 def _in(path, folders) -> bool:
@@ -385,12 +389,15 @@ def seatbelt(rules: list, network: bool | int, confined: bool = False) -> str:
     if network is True:
         lines += ["(deny network-outbound (remote unix-socket))",           # nor is what listens on a socket file
                   f"(allow network-outbound (remote unix-socket (path-literal {q(NAMES)})))"]
-        lines += [f"({'allow' if kind == 'write' else 'deny'} network-outbound (remote unix-socket (subpath {q(p)})))"
-                  for p, kind in rules if kind in ("write", "hide")]         # one hidden inside a written folder is hidden
     else:
         lines.append("(deny network*)")
     if network not in (True, False):
-        lines.append(f'(allow network-outbound (remote ip "localhost:{network}"))')
+        lines += [f'(allow network-outbound (remote ip "localhost:{network}"))']
+        lines += [f"(allow network-{way} (local unix-socket (subpath {q(p)})))" for p, kind in rules if kind == "write"
+                  for way in ("bind", "inbound")]
+    if network is not False:                         # but a socket file of its own; one in a folder in there that is not its own, not
+        lines += [f"({'allow' if kind == 'write' else 'deny'} network-outbound (remote unix-socket (subpath {q(p)})))"
+                  for p, kind in rules if kind != "system"]
     return "\n".join(lines)
 
 

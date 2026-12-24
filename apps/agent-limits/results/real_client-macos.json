@@ -1,0 +1,24 @@
+{
+ "system": "Darwin",
+ "held_by": "seatbelt",
+ "client": "2.1.341 (Claude Code)",
+ "model_usd": 0,
+ "tokens_asked_for_a_call": 8000,
+ "good": true,
+ "runs": {
+  "as it comes": {
+   "status": "accepted",
+   "why": "",
+   "right": true,
+   "calls": 3,
+   "through_the_gate": 0
+  },
+  "three settings on": {
+   "status": "accepted",
+   "why": "",
+   "right": true,
+   "calls": 3,
+   "through_the_gate": 3
+  }
+ }
+}

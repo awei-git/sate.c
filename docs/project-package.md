@@ -707,13 +707,16 @@ A call's price is known only when the call is over, so the call that crosses a l
   installed in, the folders of `SATEC_SANDBOX_WRITE`, and those of `SATEC_SANDBOX_READ`. `SATEC_SANDBOX_GATE` names a port of this machine: a command that has the network (an
   agent run, the model's client) then reaches that port and nothing else, and what listens there,
   a proxy of yours, decides what may be called and spent. With a gate named and no mechanism in
-  force, nothing starts. On macOS the socket files in its own folders are out of its reach then, too.
+  force, nothing starts. On macOS a test that starts a server on a port of its own is refused then, too; on Linux the
+  command has a network of its own, and it is not.
 - **A held command may not have it done by a program that is not held.** On macOS it opens no
   application, sends none an event, and connects to no socket file outside the folders it may write but the
   one names are looked up through (an agent's `git push` over an SSH agent is refused with them; to allow one, name its socket's
   folder in `SATEC_SANDBOX_WRITE`). On Linux the usual places such programs listen are hidden: the user's
   session, `tmux`, Docker, Podman and others (`SERVICES` in `src/hurm/sandbox.py`). One that listens on a
-  socket file elsewhere stays within reach of a command that may read the file: hide it with `SATEC_SANDBOX_HIDE`.
+  socket file elsewhere stays within reach of a command that may read the file: hide it with `SATEC_SANDBOX_HIDE`. So does, on
+  Linux and with no gate, one that listens by a name that is no file (an abstract socket). On macOS the services of the
+  system itself, which a program asks by other means (Mach, XPC), are not closed: the client's sign-in is kept by one.
 - **Live.** `--run JSON` gives one task, and `--regress --live` runs the cases on the models in
   `runtime.yaml`. Both need the `claude` command line, signed in. What they spend is charged to
   the package's budget. A model is to be shown the tools of its package and no others. The

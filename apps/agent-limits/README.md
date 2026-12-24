@@ -59,6 +59,8 @@ the folder, read the private file and called out, though every row above said "s
 - on Linux the usual places of such files are hidden from it: the user's session, `tmux`, Docker, Podman and the like. **One
   that lies anywhere else can still be reached there.** Name its folder in `SATEC_SANDBOX_HIDE` (below).
 
+What stays open, on either system, is in the [reference](../../docs/project-package.md) under "A held command may not".
+
 To try it, the run starts a small program that writes whatever file it is asked to, and on macOS makes an
 application that does. Both are gone after the run.
 
@@ -139,7 +141,8 @@ three settings on   accepted, the bug is mended; 3 calls to the model, 3 of them
 ```
 
 "As it comes" is the engine with nothing set. In the second line the three settings are on, your real home folder among what
-is hidden.
+is hidden. The package is changed in one thing: it passes the client's own variables on, the address of the proxy among them
+([record](results/real_client-macos.json)).
 
 One thing to know before you put a cap in a proxy of your own (this run sees to it, in both lines): left alone, this client asks for up to 128,000 tokens a call. A gate that
 sets aside the most a call can cost then refuses the first one under a small cap. `CLAUDE_CODE_MAX_OUTPUT_TOKENS=8000`

@@ -66,6 +66,8 @@ def _join(one, port: int, lines: _Lines):
         other.settimeout(CONNECT_S)                  # a port that takes no connection does not hold this one for good
         other.connect((HERE, port))
         other.settimeout(None)
+        if lines.over:                               # it ended while this was being opened, and nobody closed it then
+            return
         back = threading.Thread(target=_copy, args=(other, one), daemon=True)
         back.start()
         _copy(one, other)
@@ -87,7 +89,11 @@ def _take(up, port: int, lines: _Lines):
                     os.close(fd)
                     continue
                 joined = [t for t in joined if t.is_alive()] + [threading.Thread(target=_join, args=(line, port, lines), daemon=True)]
-                joined[-1].start()
+                try:
+                    joined[-1].start()
+                except RuntimeError:                 # the machine has no thread left: this one is refused, the next may not be
+                    joined.pop()
+                    line.close()
     for one in joined:
         one.join(CONNECT_S + 1)
 

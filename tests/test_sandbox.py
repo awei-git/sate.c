@@ -874,8 +874,9 @@ def test_where_programs_listen_on_linux_is_what_the_session_says_too(monkeypatch
     assert {"/run/user", "/run/docker.sock", "/somewhere/session", "/somewhere/docker.sock",
             f"/somewhere/tmux/tmux-{os.getuid()}"} <= set(named)
     monkeypatch.setenv("DOCKER_HOST", "tcp://127.0.0.1:2375")               # no file, and no folder is hidden for it
-    monkeypatch.setenv("XDG_RUNTIME_DIR", "/")                              # the root is never hidden
-    assert not {"", "/", "tcp://127.0.0.1:2375"} & set(sandbox.services())
+    for shared in ("/", "/tmp", "/etc", tempfile.gettempdir(), "relative"):         # these hold much else: they are never hidden
+        monkeypatch.setenv("XDG_RUNTIME_DIR", shared)
+        assert not {"", "tcp://127.0.0.1:2375", shared} & set(sandbox.services())
 
 
 def test_a_client_installed_in_the_users_hidden_home_starts_and_reads_no_more_than_its_place(tmp_path, monkeypatch, boxed):
@@ -895,11 +896,13 @@ def test_a_client_installed_in_the_users_hidden_home_starts_and_reads_no_more_th
     assert start()[0] == "started\n"                             # and not a word of the private file
 
 
-def test_the_way_to_the_gate_starts_though_the_engine_lies_in_the_hidden_home(tmp_path, monkeypatch):
+@pytest.mark.parametrize("hidden_by", ["the deployment", "the system"])
+def test_the_way_to_the_gate_starts_though_the_engine_lies_in_what_is_hidden(hidden_by, monkeypatch):
+    """In the user's home, or in the world itself when it is this repository that is worked on."""
     engine = Path(gate.__file__).resolve()
     monkeypatch.setattr(sandbox, "backend", lambda: "bwrap")
     monkeypatch.setenv("SATEC_SANDBOX_GATE", "8123")
-    monkeypatch.setenv("SATEC_SANDBOX_HIDE", str(engine.parents[2]))
+    monkeypatch.setenv("SATEC_SANDBOX_HIDE", str(engine.parents[2]) if hidden_by == "the deployment" else "")
     limits = sandbox.Limits(hide=(engine.parents[2],), network=True)
     argv = sandbox.wrap(["cat"], limits, [sys.executable, "-I", "-S", str(engine), "3", "8123"])
     assert argv[-7:] == [sys.executable, "-I", "-S", str(engine), "3", "8123", "cat"]
@@ -1078,6 +1081,37 @@ def test_what_is_handed_to_the_gate_and_is_no_connection_does_not_stop_it(tmp_pa
                 assert line.recv(5) == b"may I"
                 line.close()
                 ours.close()
+
+
+def test_a_connection_that_opens_when_the_command_is_over_is_closed(monkeypatch):
+    lines, real = gate._Lines(), socket.socket
+
+    class Late(real):
+        def connect(self, address):                      # the command ends while this is being opened, and then it opens
+            lines.end()
+            super().connect(address)
+    with socket.create_server(("127.0.0.1", 0)) as listener:
+        ours, theirs = socket.socketpair()
+        monkeypatch.setattr(gate.socket, "socket", Late)
+        worker = threading.Thread(target=gate._join, args=(theirs, listener.getsockname()[1], lines), daemon=True)
+        worker.start()
+        line, _ = listener.accept()                      # and nothing on this side closes it
+        worker.join(5)
+        monkeypatch.undo()
+        assert not worker.is_alive() and not lines.open
+        line.close()
+        ours.close()
+
+
+def test_with_a_gate_a_command_still_talks_through_socket_files_of_its_own(monkeypatch, boxed):
+    monkeypatch.setenv("SATEC_SANDBOX_GATE", "8123")
+    with tempfile.TemporaryDirectory(prefix="s-", dir="/tmp") as short:
+        own = Path(short).resolve()
+        code = ("import socket, sys; a, b = socket.socket(socket.AF_UNIX), socket.socket(socket.AF_UNIX); a.bind(sys.argv[1]); a.listen(); "
+                "b.connect(sys.argv[1]); c, _ = a.accept(); b.sendall(b'me'); print(c.recv(2).decode())")
+        out, problem = Runtime.launch([sys.executable, "-I", "-c", code, str(own / "s")], None, 30, dict(os.environ),
+                                      sandbox.Limits(write=(own,), network=True))
+        assert (out, problem) == ("me\n", None)
 
 
 def test_the_gate_waits_for_the_connections_it_joined(monkeypatch):
