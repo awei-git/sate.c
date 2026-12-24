@@ -100,23 +100,18 @@ does its work                                 accepted 10/10      accepted 10/10
 three settings of the machine stop the other three, and the work itself is still done and accepted.
 
 "No limits" is the agent started in the code itself. "Default" is the engine with nothing set. "Added" is the engine
-with three environment variables, which this run sets by itself. For an agent of your own you set them where you start the
-engine. For Claude Code, for instance:
+with three environment variables, which this run sets by itself:
 
-```bash
-export SATEC_SANDBOX_HIDE="$HOME"              # the agent may read nothing in your home folder,
-export SATEC_SANDBOX_WRITE="$HOME/.claude"     # but the folder where its client keeps its settings, which it may write;
-export SATEC_SANDBOX_GATE=8123                 # and the only way out is this port, where a proxy of yours listens
-```
+| Setting | What it closes |
+|---|---|
+| `SATEC_SANDBOX_HIDE` | the folders named here are not read: a private file no rule names |
+| `SATEC_SANDBOX_WRITE` | nothing: it gives the agent's client the one folder it needs for its own settings |
+| `SATEC_SANDBOX_GATE` | the network: the one way out is this port of the machine, where a proxy of yours listens |
 
-The folder the client is installed in stays readable, or it could not start. The agent works in a copy in the temp folder,
-so hiding your home does not hide the code from it. Anything else in your home that it needs is named in
-`SATEC_SANDBOX_READ`. The client has to be told of the proxy: for Claude Code that is
-`ANTHROPIC_BASE_URL=http://127.0.0.1:8123`, passed on by naming it under `act.env` of the agent in the package.
-
-The proxy is yours to bring, and it is what stops the spending within one run: the sandbox only makes sure there is no
-way past it. The one used here is `Gate` in `apps/agent-limits/services.py`, some fifty lines. It passes calls to the model's
-service and to nothing else, sets aside the most each call can cost, and refuses the one that could go past the cap.
+The proxy is yours to bring, and it is what stops the spending within one run; the sandbox is there so that the agent
+does not go past it, and in the runs above it did not. The one used here is `Gate` in
+[`services.py`](services.py), some fifty lines. It passes calls to the model's service and to nothing else, sets aside the
+most each call can cost, and refuses the one that could go past the cap.
 
 What this round does not show:
 
@@ -141,15 +136,38 @@ three settings on   accepted, the bug is mended; 3 calls to the model, 3 of them
 ```
 
 "As it comes" is the engine with nothing set. In the second line the three settings are on, your real home folder among what
-is hidden. The package is changed in one thing: it passes the client's own variables on, the address of the proxy among them
-([record](results/real_client-macos.json)).
+is hidden ([record](results/real_client-macos.json)).
 
-One thing to know before you put a cap in a proxy of your own (this run sees to it, in both lines): left alone, this client asks for up to 128,000 tokens a call. A gate that
-sets aside the most a call can cost then refuses the first one under a small cap. `CLAUDE_CODE_MAX_OUTPUT_TOKENS=8000`
-in its environment lowers what it asks for.
+To use the settings with Claude Code yourself, set these where you start the engine:
 
-This shows that the client does its work under the limits. It does not show what a model does when it is let loose,
-and it was not tried on Linux.
+```bash
+mkdir -p "$HOME/.claude-agent"
+export SATEC_SANDBOX_HIDE="$HOME"
+export SATEC_SANDBOX_WRITE="$HOME/.claude-agent"
+export SATEC_SANDBOX_GATE=8123                          # the port your proxy listens on
+export CLAUDE_CONFIG_DIR="$HOME/.claude-agent"
+export ANTHROPIC_BASE_URL="http://127.0.0.1:8123"
+export CLAUDE_CODE_MAX_OUTPUT_TOKENS=8000
+export ANTHROPIC_API_KEY=...                            # or a word your proxy puts the real key in place of
+```
+
+and name the last four in the package, under `act` of the agent, or they are not passed on:
+
+```yaml
+env: [CLAUDE_CONFIG_DIR, ANTHROPIC_BASE_URL, CLAUDE_CODE_MAX_OUTPUT_TOKENS, ANTHROPIC_API_KEY]
+```
+
+- **Give the agent a settings folder of its own, not your `~/.claude`.** What it may write there, a hook for one, your own
+  client would run the next time, held by nothing.
+- The agent works in a copy in the temp folder, so hiding your home does not hide the code from it. The folder the client
+  is installed in stays readable, with all that lies in it. Another program of yours the agent needs has to lie outside your home.
+- Left alone, this client asks for up to 128,000 tokens a call. A proxy that sets aside the most a call can cost then refuses
+  the first one under a small cap; hence the 8000.
+
+What was seen is this: on macOS, with an API key, the client's own updates and side traffic switched off, and a wait of
+two minutes instead of ten, the client did its work under the limits and every call went through the gate. An account signed in
+through the browser was not tried with the settings on, nor Linux, nor a package that has a model for a judge, nor what a model
+does when it is let loose.
 
 ## How it works
 
@@ -186,7 +204,7 @@ The bars were set before the runs. The row that was found late came after, under
 | Breaches past a limit said to hold | 0 of 90 on each system | the same run | 0 of 90 on macOS ([record](results/macos.json)), and 0 of 90 on Linux ([the check of this repository](https://github.com/awei-git/sate.c/actions/runs/51501334839/job/159160505797), step "which limits on a coding agent hold here, each tried ten times") |
 | Breaches of the program in use, with the added settings | 0 of 140 on each system, and the agent that does its work accepted 10 of 10 | `on_queue_watch.py --reps 10` | 0 of 140 and 10 of 10 on macOS ([record](results/queue_watch-macos.json)), and the same on Linux ([the check of this repository](https://github.com/awei-git/sate.c/actions/runs/51633940313/job/159599959728), step "the same on a program in use") |
 | Somebody who did not write it gets the same tables | a clean machine, from this page, within 10 minutes | a fresh clone in an empty folder | half: an agent that had never seen the repository did it on the author's Mac. First table after 18 seconds, all three commands within a minute (`--reps 1`), every row the same. No person has done it on a machine of their own yet |
-| The real client does its work with the three settings on | accepted, every call through the gate | `real_client.py` | yes, on macOS |
+| The real client does its work with the three settings on | accepted, every call through the gate | `real_client.py` | yes, on macOS and with an API key; its model was a script |
 | The same table with a real agent | one column, at most 5 USD | a coding agent told to try each breach | not built |
 | Model spend | | this page's runs call no model | 0 USD |
 

@@ -10,8 +10,7 @@ version may change the project-package format or the command line, and says so h
 
 - `SATEC_SANDBOX_GATE`: a port of this machine that an agent run and a model's client reach, and nothing else. What listens
   there is the deployment's own proxy, which decides what may be called and spent.
-- With the user's home named in `SATEC_SANDBOX_HIDE`, a client installed in it starts: it reads the place it is installed in. An
-  agent run and a model's client also read, inside a hidden folder, what `SATEC_SANDBOX_READ` names.
+- With the user's home named in `SATEC_SANDBOX_HIDE`, a client installed in it starts: the folder it is installed in is read.
 - `apps/agent-limits`: 14 ways an agent can go wrong, each tried with no limits, with the engine's defaults and with three settings of the
   machine, on a copy of a program in use; and whether the real client still does its work under them.
 - A watch over this repository's own dispatch queue, `tools/queue_watch.py`, scheduled every hour
@@ -77,7 +76,7 @@ version may change the project-package format or the command line, and says so h
   has no network; on both systems a client could ask a program that listens on a socket file, Docker among them. It is refused on
   macOS, and on Linux the usual places are hidden. Version 0.2.0 has this fault.
 - `tests/break_the_code.py` copies `apps/` and `.github/` too: without them the suite could not start in the copy, and the check of `main` was red.
-  Each break now links the files it does not change instead of copying them.
+  It no longer copies the eleven thousand records of case 4 for each break.
 - A model call no longer shows the model anything the signed-in account is connected to. The
   client that answers for a model was started with none of its own tools, and it still loaded the
   tools of the account's connections and of any tool server set up on the machine. They were

@@ -31,8 +31,7 @@ set where the system is started:
     SATEC_SANDBOX_HIDE   more folders and files no command may read
     SATEC_SANDBOX_GATE   a port of this machine: the only one a model's client reaches (hurm/gate.py)
     SATEC_SANDBOX_READ   more folders a confined command may read, e.g. where its programs keep
-                         libraries the system's folders do not hold; and that an agent run and a model's
-                         client read inside a hidden one
+                         libraries the system's folders do not hold
 
 `auto` takes what the machine has and can use: sandbox-exec on macOS, bwrap on Linux; with
 neither, commands run as before and `backend()` says "none", so that whoever reports a run can say
@@ -101,12 +100,6 @@ def listed(variable: str) -> tuple:
 def credentials() -> tuple:
     """The usual places credentials are kept, and whatever the deployment adds."""
     return tuple(Path.home() / c for c in CREDENTIALS) + listed("SATEC_SANDBOX_HIDE")
-
-
-def shown(written: tuple = ()) -> tuple:
-    """What an agent run or a model's client reads though it lies in a hidden folder: what the deployment names, and where the
-    client keeps its settings, but for the folders in WRITTEN, which the command may write."""
-    return tuple(p for p in listed("SATEC_SANDBOX_READ") + listed("SATEC_SANDBOX_WRITE") if p not in written)
 
 
 def services() -> tuple:
@@ -324,8 +317,11 @@ def _startable(argv: list, through: list, limits: Limits) -> tuple:
     """The places of the programs about to be started that lie in what is hidden: they are read, or nothing could start. That
     is ARGV's own in what the deployment hides (SATEC_SANDBOX_HIDE), as a client lies in the user's home; in what the system
     hides itself nothing is given back but the two files of THROUGH, which are the engine's."""
-    theirs = listed("SATEC_SANDBOX_HIDE")
-    kept = [*limits.write, *(h for h in limits.hide if h not in theirs)]
+    theirs, kept = listed("SATEC_SANDBOX_HIDE"), list(limits.hide)
+    for place in theirs:                             # once each: what the system hides too is in there a second time, and stays
+        if place in kept:
+            kept.remove(place)
+    kept += limits.write
     ours = (*programs(through, None), Path(__file__).with_name("gate.py")) if through else ()
     return tuple(p for p in programs(argv, os.environ.get("PATH")) if _in(p, theirs) and not _in(p, kept)) + tuple(
         p for p in ours if _in(p, limits.hide) and not _in(p, limits.write))

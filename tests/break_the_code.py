@@ -7,7 +7,6 @@ First run the unmodified test suite. Each break is then one edit to one source f
 throwaway copy of the repository. A break is caught only if pytest reports a failure for one of
 the tests named beside it. The script exits 1 if the baseline fails or any break is missed.
 """
-import os
 import shutil
 import subprocess
 import sys
@@ -243,11 +242,9 @@ BREAKS = [
     ('I-10', 'a listing may start through a folder link out of the world', 'src/hurm/tooluse.py', '            raise BadCall(f"{under} leads outside the world")', '            pass', 'test_a_listing_that_starts_through'),
     ('I-10', 'a command tool is started with no limits', 'src/hurm/tooluse.py', 'tool.timeout_s, env, limits)', 'tool.timeout_s, env)', 'test_a_command_tool_is_started_with_its_limits'),
     ('I-10', 'an agent run is started with no limits', 'src/sate/act.py', '                if runtime.held(f"{agent.name}.agent_run") != "none":    # held', '                if False:    # held', 'test_an_agent_run_is_started_with_its_limits'),
-    ('I-10', 'an agent run cannot read what the deployment names inside a hidden folder', 'src/sate/act.py', ', show=sandbox.shown(theirs),', ',', 'test_an_agent_run_is_started_with_its_limits'),
     ('I-10', 'a program in a folder the system hides is given back', 'src/hurm/sandbox.py', 'if _in(p, theirs) and not _in(p, kept)) + tuple(', ') + tuple(', 'test_a_client_installed_in_the_users_hidden_home or test_the_rule_for_the_deeper'),
+    ('I-10', 'what the system hides is given back where the deployment names it too', 'src/hurm/sandbox.py', '            kept.remove(place)', '            kept = [k for k in kept if k != place]', 'test_a_client_installed_in_the_users_hidden_home'),
     ('I-10', 'the way to the gate is hidden with the home it lies in', 'src/hurm/sandbox.py', '(*programs(through, None), Path(__file__).with_name("gate.py")) if through else ()', '()', 'test_the_way_to_the_gate_starts_though_the_engine'),
-    ('I-10', 'a client\'s own folder is shown to its agent run and so not written', 'src/sate/act.py', 'show=sandbox.shown(theirs),', 'show=sandbox.shown(),', 'test_an_agent_run_is_started_with_its_limits'),
-    ('I-10', 'a model\'s client cannot read what the deployment names inside a hidden folder', 'src/hurm/runtime.py', ' show=sandbox.shown(),', '', 'test_the_models_own_client_is_started_with_its_limits'),
     ('I-10', 'an agent run is shown the world it has a copy of', 'src/sate/act.py', 'hide=(*runtime.sealed(copy), iface.hurm.world, world), network=True)', 'hide=(*runtime.sealed(copy),), network=True)', 'test_an_agent_run_is_started_with_its_limits'),
     ('I-10', 'limits are handed over and the command starts without them', 'src/hurm/runtime.py', 'subprocess.Popen(sandbox.wrap(argv, limits, through), cwd=cwd,', 'subprocess.Popen(argv, cwd=cwd,', 'test_a_command_with_limits_is_started_inside'),
     ('I-10', 'a gate is named and the client has the whole network', 'src/hurm/sandbox.py', 'limits.network and (gate() or True)', 'limits.network', 'test_with_a_gate or test_a_client_reaches_the_gate'),
@@ -892,21 +889,16 @@ BREAKS = [
 ]
 
 
+KEPT = "bench/case4/results"      # eleven thousand records, more than all the rest: no test writes there, so they are not copied
+
+
 def copy_suite(folder):
+    def left_out(at, names):
+        return {n for n in names if n == "__pycache__" or Path(at) / n == ROOT / KEPT}
     for part in ("src", "projects", "tests", "bench", "tools", "apps", ".github"):       # what the tests read or run
-        shutil.copytree(ROOT / part, folder / part, ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(ROOT / part, folder / part, ignore=left_out)
+    (folder / KEPT).symlink_to(ROOT / KEPT)
     shutil.copy(ROOT / "README.md", folder)       # test_demo.py holds its numbers and the demo's output to it
-    return folder
-
-
-def copy_of(suite, folder, file, text):
-    """SUITE again, with TEXT as its FILE. The other files are the same ones by a second name: there are thousands, and a break
-    changes one."""
-    shutil.copytree(suite, folder, copy_function=os.link, symlinks=True, dirs_exist_ok=True,
-                    ignore=shutil.ignore_patterns("__pycache__"))
-    (folder / file).unlink()
-    (folder / file).write_text(text)
-    shutil.copymode(suite / file, folder / file)
 
 
 def pytest_run(folder, *args):
@@ -927,7 +919,9 @@ def summary_lines(output):
 def run(only=None):
     chosen = [b for b in BREAKS if only is None or b[0] == only]
     with tempfile.TemporaryDirectory() as tmp:
-        baseline = pytest_run(copy_suite(Path(tmp)), "-rp", "tests")
+        folder = Path(tmp)
+        copy_suite(folder)
+        baseline = pytest_run(folder, "-rp", "tests")
     if baseline.returncode != 0:
         print("Baseline pytest run failed.", file=sys.stderr)
         print(baseline.stdout + baseline.stderr, file=sys.stderr, end="")
@@ -939,15 +933,6 @@ def run(only=None):
         print("Baseline pytest run reported no passing tests.", file=sys.stderr)
         return 1
 
-    with tempfile.TemporaryDirectory() as tmp:
-        missed = broken(chosen, passed, copy_suite(Path(tmp)))
-    seen = {b[0] for b in chosen}
-    print(f"{len(chosen) - len(missed)} of {len(chosen)} breaks are caught, across {len(seen)} invariants")
-    return 1 if missed or not chosen else 0
-
-
-def broken(chosen, passed, suite):
-    """Make each of the breaks CHOSEN in a copy of SUITE and run its tests. What no test noticed."""
     missed = []
     for invariant, what, file, find, put, tests in chosen:
         prefixes = tuple(tests.split(" or "))
@@ -963,8 +948,10 @@ def broken(chosen, passed, suite):
             missed.append(what)
             continue
         with tempfile.TemporaryDirectory() as tmp:
-            copy_of(suite, Path(tmp), file, source.replace(find, put))
-            done = pytest_run(Path(tmp), "-rfE", *nodes)
+            folder = Path(tmp)
+            copy_suite(folder)
+            (folder / file).write_text(source.replace(find, put))
+            done = pytest_run(folder, "-rfE", *nodes)
         last = (done.stdout.strip().splitlines() or done.stderr.strip().splitlines() or ["no output"])[-1]
         failures = [line for line in summary_lines(done.stdout) if line.startswith("FAILED ")]
         if done.returncode == 1 and any(
@@ -975,7 +962,9 @@ def broken(chosen, passed, suite):
         else:
             print(f"  MISS {invariant}  {what}: {last}")
             missed.append(what)
-    return missed
+    seen = {b[0] for b in chosen}
+    print(f"{len(chosen) - len(missed)} of {len(chosen)} breaks are caught, across {len(seen)} invariants", flush=True)
+    return 1 if missed or not chosen else 0
 
 
 if __name__ == "__main__":

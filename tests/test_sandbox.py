@@ -86,7 +86,6 @@ def test_a_command_tool_hides_the_package_in_the_copy_of_the_world_it_shows(proj
 def test_an_agent_run_is_started_with_its_limits(editor, tmp_path, monkeypatch):
     monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
     monkeypatch.setenv("SATEC_SANDBOX_WRITE", str(tmp_path / "client-settings"))
-    monkeypatch.setenv("SATEC_SANDBOX_READ", f"{tmp_path / 'client'}{os.pathsep}{tmp_path / 'client-settings'}")
     system = live(editor, tmp_path / "s", monkeypatch, "sign")
     asked = {}
 
@@ -97,7 +96,6 @@ def test_an_agent_run_is_started_with_its_limits(editor, tmp_path, monkeypatch):
     system.run({"sign": "-- ed"})
     limits, scratch = asked["limits"], Path(asked["env"]["TMPDIR"])
     assert limits.write == (asked["cwd"], scratch, tmp_path / "client-settings") and limits.network is True
-    assert limits.show == (tmp_path / "client",)                 # where it is installed; what it may write is not only shown
     assert {tmp_path / "s", editor, tmp_path / "world"} <= set(limits.hide)      # state, package, and the world itself
     assert asked["scratch"] and not scratch.exists()             # its scratch folder was there, and is gone
 
@@ -125,8 +123,6 @@ def test_the_models_own_client_is_started_with_its_limits(projects, tmp_path, mo
     system = build(projects / "template", tmp_path / "s", replies={})
     runtime, asked = system.hurm.runtime, {}
     runtime.replies = None
-    monkeypatch.setenv("SATEC_SANDBOX_READ", str(tmp_path / "client"))
-    monkeypatch.setenv("SATEC_SANDBOX_WRITE", str(tmp_path / "client-settings"))
 
     def launch(argv, cwd, timeout_s, env, limits=None):
         asked.update(limits=limits, cwd=Path(cwd), there=Path(cwd).is_dir(), tmp=env["TMPDIR"])
@@ -137,7 +133,6 @@ def test_the_models_own_client_is_started_with_its_limits(projects, tmp_path, mo
     limits = asked["limits"]
     assert limits.write == (str(asked["cwd"]),) and limits.network is True and asked["tmp"] == str(asked["cwd"])
     assert tmp_path / "s" in limits.hide and projects / "template" in limits.hide
-    assert limits.show == (tmp_path / "client", tmp_path / "client-settings")             # read, and not written
     assert asked["there"] and not asked["cwd"].exists()          # a folder of its own, gone afterwards
 
 
@@ -894,6 +889,11 @@ def test_a_client_installed_in_the_users_hidden_home_starts_and_reads_no_more_th
     assert out == "" and problem                                 # hidden by the system, as its state is: nothing is given back
     monkeypatch.setenv("SATEC_SANDBOX_HIDE", str(home))
     assert start()[0] == "started\n"                             # and not a word of the private file
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    place = f'(allow file-read* (subpath "{os.path.realpath(home / "client")}"))'
+    for hide, given in (((home,), True), ((home, home), False)):     # named by both, it is the system's to hide
+        profile = sandbox.wrap([str(home / "client/run")], sandbox.Limits(write=(own,), hide=hide, network=True))[2]
+        assert (place in profile) is given
 
 
 @pytest.mark.parametrize("hidden_by", ["the deployment", "the system"])
@@ -1112,6 +1112,13 @@ def test_with_a_gate_a_command_still_talks_through_socket_files_of_its_own(monke
         out, problem = Runtime.launch([sys.executable, "-I", "-c", code, str(own / "s")], None, 30, dict(os.environ),
                                       sandbox.Limits(write=(own,), network=True))
         assert (out, problem) == ("me\n", None)
+        (own / "mine").mkdir()
+        with socket.socket(socket.AF_UNIX) as theirs:                       # one outside them, that it could read, not
+            theirs.bind(str(own / "theirs"))
+            theirs.listen()
+            out, _ = Runtime.launch([sys.executable, "-I", "-c", CONNECT, str(own / "theirs")], None, 30, dict(os.environ),
+                                    sandbox.Limits(write=(own / "mine",), network=True))
+            assert out.split() == ["refused" if sandbox.backend() == "seatbelt" else "reached"]        # as the docs say
 
 
 def test_the_gate_waits_for_the_connections_it_joined(monkeypatch):
