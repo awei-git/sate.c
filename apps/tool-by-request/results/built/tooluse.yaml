@@ -1,0 +1,19 @@
+# The desk looks at the request and the table and changes nothing. No tool of it adds anything up.
+tools:
+  - {name: ask.toolsmith, kind: delegate, system: toolsmith, timeout_s: 1200}
+  - {name: state.read, kind: read_file, paths: ["**/*"], max_lines: 400, timeout_s: 10}
+  - name: answer.form
+    kind: script
+    script: oracles/form.py
+    sha256: ee0592c374b7cb3cc2638057e65fe98f2fd206ba4b65775e055c8e8f8c93de88
+    argv: [python3, "{script}"]
+    max_chars: 4000
+    timeout_s: 10
+  - name: table.sum
+    kind: script
+    script: tools/table_sum.py
+    sha256: "0"
+    argv: [python3, "{script}", "{path}", "{column}"]
+    args: {path: "^tables/(?!.*[.][.])[A-Za-z0-9_./-]+$", column: "^[A-Za-z][A-Za-z0-9 _-]*$"}
+    max_chars: 1000
+    timeout_s: 30

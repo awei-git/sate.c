@@ -1,0 +1,20 @@
+- id: desk-needs-totals
+  payload: {package: tree/target, agent: desk, status: not_accepted}
+  world:
+    error.json: '{"package": "tree/target", "agent": "desk", "status": "not_accepted"}'
+    tree/target/system.yaml: |
+      name: totals-desk
+      goal: Report the total of each column a request names.
+      entry: desk
+      systems: {}
+    tree/target/tooluse.yaml: |
+      tools:
+        - {name: state.read, kind: read_file, paths: ["**/*"], timeout_s: 10}
+    tree/target/agents/desk.yaml: |
+      role: worker
+      recreate:
+        tools: [state.read]
+      act:
+        kind: model
+        prompt: Report the total of every column asked for.
+  expect: {status: accepted}

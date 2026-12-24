@@ -1,0 +1,10 @@
+# H: the owner decides adoptions, a wider budget and any tool not on the whitelist. The
+# contracts are the owner's: no run changes what a tool is held to.
+authorities:
+  - id: owner
+    holds: [adopt_or_rollback, budget_widen, unlisted_tool_request]
+judgment_points:
+  - {point: adopt_or_rollback, daily_cap: 5, timeout_s: 172800, on_timeout: freeze}
+  - {point: budget_widen, daily_cap: 3, timeout_s: 3600, on_timeout: freeze}
+  - {point: unlisted_tool_request, daily_cap: 10, timeout_s: 86400, on_timeout: freeze}
+protected: [contracts]
