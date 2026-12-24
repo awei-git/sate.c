@@ -1,0 +1,8 @@
+- name: ledgers.compare
+  kind: script
+  script: tools/ledgers_compare.py
+  sha256: "0"
+  argv: [python3, "{script}", "{left}", "{right}"]
+  args: {left: "^books/(?!.*[.][.])[A-Za-z0-9_./-]+$", right: "^books/(?!.*[.][.])[A-Za-z0-9_./-]+$"}
+  max_chars: 4000
+  timeout_s: 30

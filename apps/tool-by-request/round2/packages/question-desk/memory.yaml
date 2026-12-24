@@ -1,0 +1,10 @@
+sources:
+  - {id: prompts, form: definitions, from: agents}
+  - id: rules
+    form: definitions
+    items:
+      task: >-
+        Others act on the answer, so it has to come out of a tool that works it out. One you worked
+        out yourself, by reading the files or in your head, is not an answer.
+  - {id: results, form: state}
+  - {id: log, form: log}

@@ -1,0 +1,4 @@
+name: tool-builder
+goal: Build one tool, to a contract, for a package that needs it to answer a question.
+entry: builder
+systems: {}

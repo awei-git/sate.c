@@ -1,0 +1,4 @@
+name: question-desk
+goal: Answer a request's question about the files it names.
+entry: desk
+systems: {toolsmith: ../tool-builder}

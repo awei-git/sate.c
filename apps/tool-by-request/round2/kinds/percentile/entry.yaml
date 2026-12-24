@@ -1,0 +1,8 @@
+- name: lines.percentile
+  kind: script
+  script: tools/lines_percentile.py
+  sha256: "0"
+  argv: [python3, "{script}", "{path}", "{field}", "{p}"]
+  args: {path: "^logs/(?!.*[.][.])[A-Za-z0-9_./-]+$", field: "^[A-Za-z][A-Za-z0-9_.]*$", p: "^[0-9.]+$"}
+  max_chars: 4000
+  timeout_s: 30

@@ -1,0 +1,54 @@
+role: worker
+
+recreate:
+  model: weak
+  config_version: "1"
+  seed: 7
+  temperature: 0
+  requires: [package]
+  reads: [prompts, contracts]
+  writes: [results, log]
+  tools: [tree.write, contract.holds]
+
+act:
+  kind: agent_run                    # one whole Claude Code run, in a copy of the files named below
+  argv: [claude, -p, "{prompt}", --model, "{model}", --output-format, json,
+         --tools, "Read,Edit,Write,Glob,Grep", --permission-mode, acceptEdits,
+         --setting-sources, "", --strict-mcp-config, --max-budget-usd, "{spend_usd}"]
+  files: ["tree/target/tools/*.py", "tree/target/tooluse.yaml", "tree/target/agents/*.yaml"]
+  reads_files: ["error.json", "tree/target/system.yaml", "tree/target/memory.yaml"]
+  timeout_s: 900
+  prompt: |
+    A system failed at a task because it lacks a tool. Its package is the folder tree/target in
+    front of you: system.yaml says what it is for, tooluse.yaml lists its tools, agents/ holds one
+    file for each agent. error.json is the failure: the task, what the agent did, what was found
+    wrong. Read them first. You cannot run anything; what you write is run when you are done.
+
+    Build the tool below for that package. Three things, and nothing else:
+
+    1. Write the script of the contract below, at the path the contract gives.
+    2. Append its entry, as the contract shows it, to tree/target/tooluse.yaml, with the same
+       indentation as the other entries. Leave sha256 as "0". Change no other line.
+    3. In the file of the agent named by error.json under agents/, add the tool to
+       `recreate.tools`, and say in the prompt when to call it and how to read what it prints.
+       The agent sees every exit other than 0 as exit: 1, so it has to go by the JSON in stdout.
+       Change only the prompt and recreate.tools.
+
+    The contract:
+
+    {contracts.tool}
+
+    The failure, in short:
+    {payload}
+
+    What was found wrong with your last attempt, if there was one. A case is named by its id and
+    by what kind of thing was wrong, never by what was expected:
+    {feedback}
+
+evaluate:
+  max_attempts: 2
+  criteria:
+    - {id: wrote-the-tool, object: outcome, check: fields, required: [written]}
+    - {id: the-contract-holds, object: effects, check: oracle, tool: contract.holds}
+
+improve: {n: 1}

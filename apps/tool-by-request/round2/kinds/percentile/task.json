@@ -1,0 +1,34 @@
+{
+ "tool": "lines.percentile",
+ "args": {
+  "path": "logs/day.jsonl",
+  "field": "request.ms",
+  "p": "95"
+ },
+ "right": {
+  "count": 227,
+  "skipped": 13,
+  "value": "2170"
+ },
+ "small": {
+  "request": {
+   "question": "What is the 50th percentile, by nearest rank, of ms over the lines of this log?",
+   "files": [
+    "logs/small.jsonl"
+   ]
+  },
+  "files": {
+   "logs/small.jsonl": "{\"ms\": 30}\n{\"ms\": 10}\n{\"ms\": 20}\n{}\n"
+  },
+  "args": {
+   "path": "logs/small.jsonl",
+   "field": "ms",
+   "p": "50"
+  },
+  "right": {
+   "count": 3,
+   "skipped": 1,
+   "value": "20"
+  }
+ }
+}

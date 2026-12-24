@@ -1,0 +1,6 @@
+{
+ "question": "Which is the highest of the versions listed in this file that fits the range ^1.4.2 || >=2.0.0-rc.1 <2.0.0, and how many lines of the file fit it?",
+ "files": [
+  "lists/releases.txt"
+ ]
+}

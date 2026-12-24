@@ -1,0 +1,7 @@
+{
+ "question": "Compare the two ledgers named here by id, the bank's on the left and ours on the right: how many ids agree, which are on one side only, which differ and by what amounts, and what is the difference of the totals?",
+ "files": [
+  "books/bank.csv",
+  "books/ours.csv"
+ ]
+}
