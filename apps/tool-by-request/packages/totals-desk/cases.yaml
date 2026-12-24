@@ -1,0 +1,19 @@
+- id: a-column-is-missing
+  payload: {state: a-column-is-missing}
+  world:
+    request.json: '{"table": "tables/small.csv", "columns": ["amount", "tax"]}'
+    tables/small.csv: &small |
+      item,amount
+      pens,2.50
+      paper,4.00
+  expect:
+    status: accepted
+    artifact: {totals: {has: [{column: tax, status: missing}]}}
+- id: every-column-is-there
+  payload: {state: every-column-is-there}
+  world:
+    request.json: '{"table": "tables/small.csv", "columns": ["amount"]}'
+    tables/small.csv: *small
+  expect:
+    status: accepted
+    artifact: {totals: {has: [{column: amount}], has_no: [{status: missing}]}}

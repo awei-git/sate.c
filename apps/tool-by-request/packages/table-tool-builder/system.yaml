@@ -1,0 +1,4 @@
+name: table-tool-builder
+goal: Build the column total tool for a package that needs it to answer a request.
+entry: builder
+systems: {}

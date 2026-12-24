@@ -1,0 +1,54 @@
+{
+ "first": {
+  "state": "task",
+  "totals": [
+   {
+    "column": "amount",
+    "status": "not_computed"
+   },
+   {
+    "column": "shipping",
+    "status": "not_computed"
+   },
+   {
+    "column": "tax",
+    "status": "missing"
+   }
+  ]
+ },
+ "money_usd": [
+  0.00426551,
+  0.07966191,
+  0.007033950000000001
+ ],
+ "trial": {
+  "cases": [
+   "a-column-is-missing",
+   "every-column-is-there",
+   "wrong-desk-0001"
+  ],
+  "candidate_passed": 3,
+  "baseline_passed": 2,
+  "passes_with_the_tools_emptied": false
+ },
+ "second": {
+  "state": "task",
+  "totals": [
+   {
+    "column": "amount",
+    "status": "ok",
+    "total": "84127.12"
+   },
+   {
+    "column": "shipping",
+    "status": "ok",
+    "total": "449.07"
+   },
+   {
+    "column": "tax",
+    "status": "missing"
+   }
+  ]
+ },
+ "used": 3
+}

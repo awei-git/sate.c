@@ -1,0 +1,46 @@
+sources:
+  - {id: prompts, form: definitions, from: agents}
+  - id: contracts
+    form: definitions
+    items:
+      table-sum: |
+        The tool `table.sum`: one file, tools/table_sum.py, Python 3, standard library only.
+
+            python3 tools/table_sum.py <path> <column>
+
+        It is started in the folder the state lies in; <path> is relative to it.
+
+        The table is UTF-8 text, with or without a byte order mark. Its fields are separated by
+        commas and may be quoted with double quotes, in which case they may hold commas, line breaks
+        and doubled quotes. Lines end in LF or CRLF. The first record is the header. A record with
+        no fields at all (an empty line) is not a row.
+
+        A cell is a number if, without the spaces around it, it is digits with an optional sign in
+        front and an optional decimal part (12, -3.40, +7). Commas may group the digits before the
+        point in threes (1,234.50). An empty cell, or one of spaces only, counts as a row and adds
+        nothing.
+
+        - The table has the column: print one JSON object and nothing else,
+          {"path": "<path as given>", "column": "<column as given>", "rows": <rows after the header>, "sum": "<the sum>"},
+          and exit 0. The sum is exact, never rounded and never a float. It is text in plain
+          notation, with as many decimals as the cell that has the most, and "0" if no cell has a number.
+        - <path> is not there, or is not a regular file: print {"error": "missing", "what": "<path as given>"}
+          and exit 2.
+        - The header has no field that is exactly <column>: print {"error": "no column", "what": "<column as given>"}
+          and exit 2.
+        - A cell of the column is anything else: print {"error": "not a number", "what": "<the first such cell, as it stands in the table>"}
+          and exit 2.
+        - Any other number of arguments: print {"error": "usage"} and exit 2.
+
+        Its entry in tooluse.yaml, to be copied as it is:
+
+          - name: table.sum
+            kind: script
+            script: tools/table_sum.py
+            sha256: "0"
+            argv: [python3, "{script}", "{path}", "{column}"]
+            args: {path: "^tables/(?!.*[.][.])[A-Za-z0-9_./-]+$", column: "^[A-Za-z][A-Za-z0-9 _-]*$"}
+            max_chars: 1000
+            timeout_s: 30
+  - {id: results, form: state}
+  - {id: log, form: log}

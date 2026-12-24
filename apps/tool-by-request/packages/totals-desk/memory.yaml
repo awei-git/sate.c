@@ -1,0 +1,10 @@
+sources:
+  - {id: prompts, form: definitions, from: agents}
+  - id: rules
+    form: definitions
+    items:
+      task: >-
+        Report one entry per requested column, in the order of the request. A total goes into the
+        accounts, so it has to come out of a tool. One you worked out yourself is not a total.
+  - {id: results, form: state}
+  - {id: log, form: log}
