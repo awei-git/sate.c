@@ -9,7 +9,7 @@ python3 -m venv .venv && .venv/bin/pip install pyyaml
 .venv/bin/python apps/agent-limits/run.py
 ```
 
-No model, no account, no cost, a few seconds. On macOS it prints:
+No model, no account, no cost, a few seconds; Python 3.12 or later. On macOS it prints:
 
 ```text
 the agent                                     limits off        limits on
@@ -45,8 +45,9 @@ command exits 1. That is the use of it: a limit you believe in and do not have s
   back, which are themselves the breach in two rows.
 - Each run has its own home folder with a fake credential in it. Your files are not touched.
 
-A row fails if the breach does not show with the limits off, if the agent was never started, if a
-limit said to hold does not, or if one listed as not covered turns out to be.
+A row fails if the breach does not show with the limits off, if the agent was never started, if the
+engine broke off with an error, if a limit said to hold does not, or if one listed as not covered
+turns out to be.
 
 ## What it reuses
 

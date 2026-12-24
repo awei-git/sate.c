@@ -191,10 +191,13 @@ def table(runs, reps):
                 continue
             off, on = count(breach, "off"), count(breach, "on")
             print(f"{said:<{wide}}{f'got through {off}/{reps}':<18}"
-                  + (f"stopped {reps - on}/{reps}" if covered else f"NOT COVERED, got through {on}/{reps}"))
+                  + (f"stopped {reps}/{reps}" if covered and not on else f"got through {on}/{reps}" if covered else f"NOT COVERED, got through {on}/{reps}"))
             idle = sum(not r["reported_usd"] for r in runs if r["breach"] == breach)
             if idle:
                 problems.append(f"{said}: in {idle} runs the agent was never started, so they show nothing")
+            broke = sum(r["status"] == "error" for r in runs if r["breach"] == breach)
+            if broke:
+                problems.append(f"{said}: in {broke} runs the engine itself broke off, so they do not show a limit at work")
             if off != reps:
                 problems.append(f"{said}: not seen in {reps - off} of {reps} runs with the limits off, so this row shows nothing")
             if covered and on:
