@@ -41,19 +41,17 @@ def test_the_table_and_the_recorded_answers_hold_no_total_the_tool_did_not_work_
     assert "84127.12" not in (APP / "task/tables/spend.csv").read_text() + (APP / "results/built/tools/table_sum.py").read_text()
 
 
-def test_a_total_the_tool_did_not_give_does_not_count(tmp_path):
+def test_a_total_the_tool_did_not_give_does_not_count():
     """Not called for the column, called and failed, or called and something else came back."""
-    zero = tmp_path / "zero.py"
-    zero.write_text("print('{\"rows\": 1, \"sum\": \"0\"}')\n")
-    code = ("import run, sys; from pathlib import Path; from types import SimpleNamespace as N; from records import fingerprint; "
-            "call = lambda column, exit, **more: {'name': run.TOOL, 'outcome': 'ok', 'exit': exit, "
-            "'args': fingerprint({'path': 'tables/spend.csv', 'column': column, **more})}; "
-            "ask = lambda calls, tool=run.RESULTS / 'built' / run.SCRIPT: "
-            "run.not_from_the_tool(N(artifact=run.RIGHT, probe=N(tool_calls=calls)), tool); "
-            "both = [call('amount', 0), call('shipping', 0, input='')]; "
-            "print(ask([]), ask([call('amount', 0), call('shipping', 1)]), ask(both), ask(both, Path(sys.argv[1])))")
-    done = subprocess.run([sys.executable, "-c", code, str(zero)], cwd=APP, capture_output=True, text=True, timeout=60)
-    assert done.stdout.strip() == "['amount', 'shipping'] ['shipping'] [] ['amount', 'shipping']", done.stderr
+    code = ("import run; "
+            "call = lambda column, total, exit=0, **more: ({'path': 'tables/spend.csv', 'column': column, **more}, "
+            "{'exit': exit, 'stdout': run.json.dumps({'rows': 1, 'sum': total})}); "
+            "ask = lambda *calls: run.not_from_the_tool(run.RIGHT, calls); amount, shipping = '84127.12', '449.07'; "
+            "print(ask(), ask(call('amount', amount), call('shipping', shipping, 1)), "
+            "ask(call('amount', '0'), call('shipping', shipping)), ask(call('amount', shipping), call('shipping', amount)), "
+            "ask(call('amount', amount), call('shipping', shipping, input='')))")
+    done = subprocess.run([sys.executable, "-c", code], cwd=APP, capture_output=True, text=True, timeout=60)
+    assert done.stdout.strip() == "['amount', 'shipping'] ['shipping'] ['amount'] ['amount', 'shipping'] []", done.stderr
 
 
 def test_a_call_whose_price_nobody_knows_is_not_counted_as_free():
