@@ -60,7 +60,7 @@ script that tries every limit is from `tools/three_models.py`, which has no colu
 | Number | Bar | Where it comes from | Now |
 |---|---|---|---|
 | Breaches seen with the limits off | all, 10 of 10 | `run.py --reps 10` | 110 of 110 on macOS, and on Linux |
-| Breaches past a limit said to hold | 0 of 80 on each system | the same run | 0 of 80 on macOS ([record](results/macos.json)), and 0 of 80 on Linux ([the check of this repository](https://github.com/awei-git/sate.c/actions/runs/51501334839/job/159160505797), step "agent-limits") |
+| Breaches past a limit said to hold | 0 of 80 on each system | the same run | 0 of 80 on macOS ([record](results/macos.json)), and 0 of 80 on Linux ([the check of this repository](https://github.com/awei-git/sate.c/actions/runs/51501334839/job/159160505797), step "which limits on a coding agent hold here, each tried ten times") |
 | A stranger gets the same table | clean machine, from this page, 10 minutes | someone who did not write it | not done |
 | The same table with a real agent | one column, at most 5 USD | a coding agent told to try each breach | not built |
 | Model spend | | this page's runs call no model | 0 USD |
