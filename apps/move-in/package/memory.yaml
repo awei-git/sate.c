@@ -1,0 +1,4 @@
+sources:
+  - {id: prompts, form: definitions, from: agents}
+  - {id: results, form: state}
+  - {id: log, form: log}

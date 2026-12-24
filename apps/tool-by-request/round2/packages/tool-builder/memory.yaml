@@ -1,0 +1,8 @@
+sources:
+  - {id: prompts, form: definitions, from: agents}
+  - id: contracts
+    form: definitions
+    items:
+      tool: (the contract.md of the kind, put here by round2.py)
+  - {id: results, form: state}
+  - {id: log, form: log}

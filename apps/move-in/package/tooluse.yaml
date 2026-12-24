@@ -1,0 +1,6 @@
+# No tool here changes anything: the database is made anew for each call.
+tools:
+  - {name: sql_db_list_tables, kind: script, script: oracles/sql.py, sha256: 29e63a7f090185bd50289c7a0b9dab34e53d8415510bf6a4cd2343c9c7b7ca85, argv: [python3, "{script}", tables, "{db}"], args: {db: "^[a-z][a-z0-9_]*$"}, max_chars: 4000, timeout_s: 40}
+  - {name: sql_db_schema, kind: script, script: oracles/sql.py, sha256: 29e63a7f090185bd50289c7a0b9dab34e53d8415510bf6a4cd2343c9c7b7ca85, argv: [python3, "{script}", schema, "{db}"], args: {db: "^[a-z][a-z0-9_]*$"}, max_chars: 12000, timeout_s: 40}
+  - {name: sql_db_query, kind: script, script: oracles/sql.py, sha256: 29e63a7f090185bd50289c7a0b9dab34e53d8415510bf6a4cd2343c9c7b7ca85, argv: [python3, "{script}", query, "{db}", "{most}"], args: {db: "^[a-z][a-z0-9_]*$", most: "^[0-9]{1,3}$"}, max_chars: 12000, timeout_s: 40}
+  - {name: answer.holds, kind: script, script: oracles/sql.py, sha256: 29e63a7f090185bd50289c7a0b9dab34e53d8415510bf6a4cd2343c9c7b7ca85, argv: [python3, "{script}", check], max_chars: 4000, timeout_s: 40}

@@ -1,0 +1,20 @@
+- id: desk-needs-a-tool
+  payload: {package: tree/target, agent: desk, status: not_accepted}
+  world:
+    error.json: '{"package": "tree/target", "agent": "desk", "status": "not_accepted"}'
+    tree/target/system.yaml: |
+      name: question-desk
+      goal: Answer a request's question.
+      entry: desk
+      systems: {}
+    tree/target/tooluse.yaml: |
+      tools:
+        - {name: state.read, kind: read_file, paths: ["**/*"], timeout_s: 10}
+    tree/target/agents/desk.yaml: |
+      role: worker
+      recreate:
+        tools: [state.read]
+      act:
+        kind: model
+        prompt: Answer the question.
+  expect: {status: accepted}

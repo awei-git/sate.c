@@ -1,0 +1,36 @@
+{
+ "tool": "workday.shift",
+ "args": {
+  "path": "days/plant.txt",
+  "start": "2025-12-19",
+  "direction": "after",
+  "days": "187"
+ },
+ "right": {
+  "start": "2025-12-19",
+  "date": "2026-10-21",
+  "days_off": 31
+ },
+ "small": {
+  "request": {
+   "question": "What is the 3rd working day after 2025-03-06? The days off are in the file named here.",
+   "files": [
+    "days/small.txt"
+   ]
+  },
+  "files": {
+   "days/small.txt": "2025-03-10 fair\n"
+  },
+  "args": {
+   "path": "days/small.txt",
+   "start": "2025-03-06",
+   "direction": "after",
+   "days": "3"
+  },
+  "right": {
+   "start": "2025-03-06",
+   "date": "2025-03-12",
+   "days_off": 1
+  }
+ }
+}

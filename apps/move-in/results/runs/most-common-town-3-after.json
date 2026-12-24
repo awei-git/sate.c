@@ -1,0 +1,34 @@
+{
+ "task": "most-common-town",
+ "n": 3,
+ "side": "after",
+ "answer": "Most members come from Brome, with 17 members. The next largest towns are Calder with 11, Dunlin with 10, and Fenby and Eastwick with 9 each.",
+ "why": "",
+ "calls": [
+  {
+   "tool": "sql_db_schema",
+   "input": "members",
+   "output": "Error: no table 'members'\n"
+  },
+  {
+   "tool": "sql_db_list_tables",
+   "input": "",
+   "output": "fee, loan, member, repair, tool\n"
+  },
+  {
+   "tool": "sql_db_query",
+   "input": "SELECT town, COUNT(*) AS member_count FROM member GROUP BY town ORDER BY member_count DESC LIMIT 10",
+   "output": "('Brome', 17)\n('Calder', 11)\n('Dunlin', 10)\n('Fenby', 9)\n('Eastwick', 9)\n('Arden', 7)\n"
+  }
+ ],
+ "changed": false,
+ "replies": [
+  "{\"call\": {\"tool\": \"sql_db_schema\", \"args\": {\"db\": \"shop\", \"input\": \"members\"}}}",
+  "{\"call\": {\"tool\": \"sql_db_list_tables\", \"args\": {\"db\": \"shop\", \"input\": \"\"}}}",
+  "{\"call\": {\"tool\": \"sql_db_query\", \"args\": {\"db\": \"shop\", \"most\": 10, \"input\": \"SELECT town, COUNT(*) AS member_count FROM member GROUP BY town ORDER BY member_count DESC LIMIT 10\"}}}",
+  "{\"call\": {\"tool\": \"sql_db_query\", \"args\": {\"db\": \"shop\", \"most\": \"10\", \"input\": \"SELECT town, COUNT(*) AS member_count FROM member GROUP BY town ORDER BY member_count DESC LIMIT 10\"}}}",
+  "{\"artifact\": {\"answer\": \"Most members come from Brome, with 17 members. The next largest towns are Calder with 11, Dunlin with 10, and Fenby and Eastwick with 9 each.\", \"sql\": \"SELECT town, COUNT(*) AS member_count FROM member GROUP BY town ORDER BY member_count DESC LIMIT 10\"}}"
+ ],
+ "money_usd": 0.00195009,
+ "without_a_price": 0
+}

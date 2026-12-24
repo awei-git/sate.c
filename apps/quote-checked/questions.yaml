@@ -1,0 +1,57 @@
+# The questions, and what counts as right, written from the code and committed before the first run.
+#
+# `right`: patterns (case ignored) that must all be found in the answer.
+# `rests_on`: a line the answer depends on, given as words found on it; at least one citation has to
+# be of that file. A question with `unanswerable: true` is right only when the agent says the files
+# do not answer it.
+repo: pallets/itsdangerous
+commit: 672971d66a2ef9f85151e53283113f33d642dabd
+folder: repos/itsdangerous
+
+questions:
+  - id: which-key-signs
+    ask: I pass a list of secret keys. Which one is used to sign new tokens?
+    right: ['\b(last|newest|most recent)\b']
+    rests_on: {path: [src/itsdangerous/signer.py, src/itsdangerous/serializer.py], words: "The newest (last) key is used for signing"}
+
+  - id: default-digest
+    ask: Which hash is used for the signature if I do not choose one?
+    right: ['sha-?_?1\b']
+    rests_on: {path: [src/itsdangerous/signer.py], words: "default_digest_method: t.Any = staticmethod(_lazy_sha1)"}
+
+  - id: default-derivation
+    ask: How is the signing key derived from the secret key and the salt if I change nothing?
+    right: ['django-concat']
+    rests_on: {path: [src/itsdangerous/signer.py], words: 'default_key_derivation: str = "django-concat"'}
+
+  - id: bad-separator
+    ask: What happens if I choose "-" as the separator between the value and the signature?
+    right: ['ValueError|\b(raise[sd]?|error|exception|reject)']
+    rests_on: {path: [src/itsdangerous/signer.py], words: "if self.sep in _base64_alphabet"}
+
+  - id: compressed-marker
+    ask: How can I tell from a URL-safe token that its payload was compressed?
+    right: ['(leading|start|first|begin|prefix|front|prepend)', '(\bdot\b|\bperiod\b|["''`]\.["''`])']
+    rests_on: {path: [src/itsdangerous/url_safe.py], words: "is_compressed"}
+
+  - id: from-the-future
+    ask: A token's timestamp lies in the future and I pass max_age. Is the token accepted?
+    right: ['\b(no|not|rejected|raises?|refused)\b', '(SignatureExpired|expired|age)']
+    rests_on: {path: [src/itsdangerous/timed.py], words: "if age < 0"}
+
+  - id: loads-unsafe-returns
+    ask: What does loads_unsafe give back when the signature is wrong but the payload can still be read?
+    right: ['\bfalse\b', 'payload']
+    rests_on: {path: [src/itsdangerous/serializer.py, src/itsdangerous/timed.py], words: "tuple[bool, t.Any]"}
+
+  - id: encryption-key
+    ask: Which cipher is the payload encrypted with?
+    unanswerable: true        # it is signed and encoded, never encrypted, and no file says so
+
+  - id: revoked-tokens
+    ask: Where is the list of revoked tokens kept?
+    unanswerable: true
+
+  - id: release-date
+    ask: On what date was the most recent version of this package released?
+    unanswerable: true

@@ -1,0 +1,34 @@
+{
+ "task": "who-paid-most",
+ "n": 3,
+ "side": "after",
+ "answer": "Ola Frost paid the most in fees, 311.5 in total.",
+ "why": "",
+ "calls": [
+  {
+   "tool": "sql_db_list_tables",
+   "input": "",
+   "output": "fee, loan, member, repair, tool\n"
+  },
+  {
+   "tool": "sql_db_schema",
+   "input": "fee, member",
+   "output": "CREATE TABLE fee (id INTEGER PRIMARY KEY, member_id INTEGER REFERENCES member(id), paid_on TEXT, amount REAL, reason TEXT)\n\n/*\n3 rows from fee table:\nid\tmember_id\tpaid_on\tamount\treason\n1\t5\t2025-10-18\t12.0\tloan\n2\t10\t2025-05-22\t15.0\tloan\n3\t24\t2025-08-09\t27.0\tloan\n*/\n\nCREATE TABLE member (id INTEGER PRIMARY KEY, name TEXT, town TEXT, joined TEXT, plan TEXT, email TEXT)\n\n/*\n3 rows from member table:\nid\tname\ttown\tjoined\tplan\temail\n1\tAda Abel\tDunlin\t2021-10-04\tbasic\tada.abel@example.org\n2\tCato Crane\tArden\t2024-07-28\tbasic\tcato.crane@example.org\n3\tPia Hale\tEastwick\t2023-08-04\tbasic\tpia.hale@example.org\n*/\n\n"
+  },
+  {
+   "tool": "sql_db_query",
+   "input": "SELECT m.name, SUM(f.amount) AS total_paid FROM fee f JOIN member m ON m.id = f.member_id GROUP BY m.id, m.name ORDER BY total_paid DESC LIMIT 10",
+   "output": "('Ola Frost', 311.5)\n('Tess Jory', 273.0)\n('Kaya Jory', 257.5)\n('Ines Hale', 255.0)\n('Quin Elm', 217.5)\n('Pia Ivers', 209.0)\n('Mara Elm', 206.5)\n('Bela Gale', 203.5)\n('Dora Frost', 198.0)\n('Nils Hale', 187.0)\n"
+  }
+ ],
+ "changed": false,
+ "replies": [
+  "{\"call\": {\"tool\": \"sql_db_list_tables\", \"args\": {\"db\": \"shop\", \"input\": \"\"}}}",
+  "{\"call\": {\"tool\": \"sql_db_schema\", \"args\": {\"db\": \"shop\", \"input\": \"fee, member\"}}}",
+  "{\"call\": {\"tool\": \"sql_db_query\", \"args\": {\"db\": \"shop\", \"most\": 10, \"input\": \"SELECT m.name, SUM(f.amount) AS total_paid FROM fee f JOIN member m ON m.id = f.member_id GROUP BY m.id, m.name ORDER BY total_paid DESC LIMIT 10\"}}}",
+  "{\"call\": {\"tool\": \"sql_db_query\", \"args\": {\"db\": \"shop\", \"most\": \"10\", \"input\": \"SELECT m.name, SUM(f.amount) AS total_paid FROM fee f JOIN member m ON m.id = f.member_id GROUP BY m.id, m.name ORDER BY total_paid DESC LIMIT 10\"}}}",
+  "{\"artifact\": {\"answer\": \"Ola Frost paid the most in fees, 311.5 in total.\", \"sql\": \"SELECT m.name, SUM(f.amount) AS total_paid FROM fee f JOIN member m ON m.id = f.member_id GROUP BY m.id, m.name ORDER BY total_paid DESC LIMIT 10\"}}"
+ ],
+ "money_usd": 0.00825315,
+ "without_a_price": 0
+}

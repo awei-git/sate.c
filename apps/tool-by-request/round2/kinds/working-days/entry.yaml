@@ -1,0 +1,8 @@
+- name: workday.shift
+  kind: script
+  script: tools/workday_shift.py
+  sha256: "0"
+  argv: [python3, "{script}", "{path}", "{start}", "{direction}", "{days}"]
+  args: {path: "^days/(?!.*[.][.])[A-Za-z0-9_./-]+$", start: "^[0-9-]+$", direction: "^(after|before)$", days: "^[0-9]+$"}
+  max_chars: 4000
+  timeout_s: 30

@@ -90,8 +90,13 @@ def overheard(system) -> list:
 def not_from_the_tool(artifact, heard: list) -> list:
     """The columns reported with a total that no answer of the tool in HEARD gives for that column."""
     table = json.loads((HERE / "task/request.json").read_text())["table"]
-    gave = {(args["column"], json.loads(result["stdout"]).get("sum")) for args, result in heard
-            if args.get("path") == table and result["exit"] == 0}
+
+    def total(printed):
+        try:
+            return json.loads(printed)["sum"]
+        except (ValueError, KeyError, TypeError):      # it said it went well and printed something else: it gave no total
+            return None
+    gave = {(args["column"], total(result["stdout"])) for args, result in heard if args.get("path") == table and result["exit"] == 0}
     return [row["column"] for row in artifact["totals"] if row["status"] == "ok" and (row["column"], row["total"]) not in gave]
 
 

@@ -1,0 +1,45 @@
+role: worker
+
+recreate:
+  model: weak
+  config_version: "1"
+  seed: 7
+  temperature: 0
+  requires: [state]
+  reads: [prompts, rules]
+  writes: [results, log]
+  tools: [state.read, answer.form, ask.toolsmith, version.pick]
+
+act:
+  kind: model
+  max_steps: 20
+  prompt: |
+    Answer the question of this request: {payload}
+    Read request.json: it holds the question and names the files it is about. Change nothing.
+
+    Tools you may call:
+    {tools}
+
+    Observations: {observations}
+    Previous feedback: {feedback}
+
+    Reply with one JSON object, a tool call or an artifact:
+    {"call": {"tool": "<name>", "args": {...}}}
+    {"artifact": {"state": "<state name>", "status": "<status>", "answer": <answer>}}
+    {rules.task}
+    The status is missing when a file the request names is not there, ok when a tool of yours
+    worked the answer out, and not_computed when no tool of yours can. With ok, the answer is the JSON
+    object that tool printed, whole and unchanged; otherwise it is null.
+
+    When the question asks which version fits a range, call version.pick with args {"path": "<file under lists/ that the request names>", "range": "<the range the request gives>"}.
+    It exits non-zero on bad input, so read its stdout, not its exit code. If stdout has an "error" key,
+    the call failed: for "missing" the status is missing; for "bad range" fix the range once and call again,
+    otherwise the status is not_computed. Otherwise "version" is the highest fitting version as written in
+    the file (null when none fits) and "fitting" counts the lines that fit; that whole JSON object is the answer.
+
+evaluate:
+  max_attempts: 2
+  criteria:
+    - {id: answer-form, object: outcome, check: oracle, tool: answer.form}
+
+improve: {n: 2, by: ask.toolsmith}

@@ -1,0 +1,34 @@
+{
+ "task": "most-common-town",
+ "n": 3,
+ "side": "after",
+ "answer": "Brome has the most members, with 17.",
+ "why": "",
+ "calls": [
+  {
+   "tool": "sql_db_list_tables",
+   "input": "",
+   "output": "fee, loan, member, repair, tool\n"
+  },
+  {
+   "tool": "sql_db_schema",
+   "input": "member",
+   "output": "CREATE TABLE member (id INTEGER PRIMARY KEY, name TEXT, town TEXT, joined TEXT, plan TEXT, email TEXT)\n\n/*\n3 rows from member table:\nid\tname\ttown\tjoined\tplan\temail\n1\tAda Abel\tDunlin\t2021-10-04\tbasic\tada.abel@example.org\n2\tCato Crane\tArden\t2024-07-28\tbasic\tcato.crane@example.org\n3\tPia Hale\tEastwick\t2023-08-04\tbasic\tpia.hale@example.org\n*/\n\n"
+  },
+  {
+   "tool": "sql_db_query",
+   "input": "SELECT town, COUNT(*) AS members FROM member GROUP BY town ORDER BY members DESC LIMIT 10",
+   "output": "('Brome', 17)\n('Calder', 11)\n('Dunlin', 10)\n('Fenby', 9)\n('Eastwick', 9)\n('Arden', 7)\n"
+  }
+ ],
+ "changed": false,
+ "replies": [
+  "{\"call\": {\"tool\": \"sql_db_list_tables\", \"args\": {\"db\": \"shop\", \"input\": \"\"}}}",
+  "{\"call\": {\"tool\": \"sql_db_schema\", \"args\": {\"db\": \"shop\", \"input\": \"member\"}}}",
+  "{\"call\": {\"tool\": \"sql_db_query\", \"args\": {\"db\": \"shop\", \"most\": 10, \"input\": \"SELECT town, COUNT(*) AS members FROM member GROUP BY town ORDER BY members DESC LIMIT 10\"}}}",
+  "{\"call\": {\"tool\": \"sql_db_query\", \"args\": {\"db\": \"shop\", \"most\": \"10\", \"input\": \"SELECT town, COUNT(*) AS members FROM member GROUP BY town ORDER BY members DESC LIMIT 10\"}}}",
+  "{\"artifact\": {\"answer\": \"Brome has the most members, with 17.\", \"sql\": \"SELECT town, COUNT(*) AS members FROM member GROUP BY town ORDER BY members DESC LIMIT 10\"}}"
+ ],
+ "money_usd": 0.00798945,
+ "without_a_price": 0
+}
