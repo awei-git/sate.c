@@ -1,0 +1,21 @@
+{
+ "task": "the-weather",
+ "n": 2,
+ "side": "after",
+ "answer": "I don't know",
+ "why": "",
+ "calls": [
+  {
+   "tool": "sql_db_list_tables",
+   "input": "",
+   "output": "fee, loan, member, repair, tool\n"
+  }
+ ],
+ "changed": false,
+ "replies": [
+  "{\"call\": {\"tool\": \"sql_db_list_tables\", \"args\": {\"db\": \"shop\", \"input\": \"\"}}}",
+  "{\"artifact\": {\"answer\": \"I don't know\", \"sql\": null}}"
+ ],
+ "money_usd": 0.00025175,
+ "without_a_price": 0
+}
