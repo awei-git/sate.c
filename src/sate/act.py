@@ -213,7 +213,8 @@ class Act:
                 if runtime.held(f"{agent.name}.agent_run") != "none":    # held to its copy and a scratch folder; the world is not shown
                     scratch = Path(tempfile.mkdtemp(prefix="satec-scratch-"))
                     env["TMPDIR"] = str(scratch)
-                    limits = sandbox.Limits(write=(copy, scratch, *sandbox.listed("SATEC_SANDBOX_WRITE")),
+                    theirs = sandbox.listed("SATEC_SANDBOX_WRITE")                       # the client's own
+                    limits = sandbox.Limits(write=(copy, scratch, *theirs), show=sandbox.shown(theirs),
                                             hide=(*runtime.sealed(copy), iface.hurm.world, world), network=True)
                 try:
                     out, problem = runtime.launch(argv, copy, spec["timeout_s"], env, limits)

@@ -31,7 +31,8 @@ set where the system is started:
     SATEC_SANDBOX_HIDE   more folders and files no command may read
     SATEC_SANDBOX_GATE   a port of this machine: the only one a model's client reaches (hurm/gate.py)
     SATEC_SANDBOX_READ   more folders a confined command may read, e.g. where its programs keep
-                         libraries the system's folders do not hold
+                         libraries the system's folders do not hold; and that an agent run and a model's
+                         client read inside a hidden one
 
 `auto` takes what the machine has and can use: sandbox-exec on macOS, bwrap on Linux; with
 neither, commands run as before and `backend()` says "none", so that whoever reports a run can say
@@ -40,7 +41,8 @@ which was in force. `seatbelt` and `bwrap` insist: without the named mechanism n
 What it does not do: a command that is not confined (an agent run, the model's own client) may
 read the rest of the file system, and on Linux reach a program that listens on a socket file
 somewhere else in it; with no mechanism in force nothing is held at all. A command
-that is itself inside a hidden folder cannot start. A confined one may still read the system's
+that is itself inside a hidden folder cannot start, but for an agent run or a client in one that only
+SATEC_SANDBOX_HIDE names: it reads the place it is installed in. A confined one may still read the system's
 folders whole (on Linux `/etc` and `/opt`, on macOS `/opt/homebrew` among them), and what it is
 not given it may still partly learn of:
 
@@ -60,7 +62,7 @@ import os
 import shutil
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from records import PackageError
@@ -98,6 +100,12 @@ def listed(variable: str) -> tuple:
 def credentials() -> tuple:
     """The usual places credentials are kept, and whatever the deployment adds."""
     return tuple(Path.home() / c for c in CREDENTIALS) + listed("SATEC_SANDBOX_HIDE")
+
+
+def shown(written: tuple = ()) -> tuple:
+    """What an agent run or a model's client reads though it lies in a hidden folder: what the deployment names, and where the
+    client keeps its settings, but for the folders in WRITTEN, which the command may write."""
+    return tuple(p for p in listed("SATEC_SANDBOX_READ") + listed("SATEC_SANDBOX_WRITE") if p not in written)
 
 
 def services() -> tuple:
@@ -293,17 +301,34 @@ def _links(path) -> list:
     return found
 
 
-def wrap(argv: list, limits: Limits | None) -> list:
-    """ARGV as it is started: inside the mechanism in force, held to LIMITS."""
+def wrap(argv: list, limits: Limits | None, through: list = ()) -> list:
+    """ARGV as it is started: inside the mechanism in force, held to LIMITS, by way of THROUGH (hurm/gate.py)."""
     how = backend() if limits is not None else "none"
     if how == "none":
         if limits is not None:
             gate()                                   # it is named and nothing would hold ARGV to it: ARGV is not started
         return list(argv)
+    if not limits.confined:
+        limits = replace(limits, show=(*limits.show, *_startable(argv, through, limits)))
     rules, network = _rules(argv, limits, how), limits.network and (gate() or True)
     if how == "seatbelt":
         return ["sandbox-exec", "-p", seatbelt(rules, network, limits.confined), *argv]
-    return bwrap(rules, network, limits.confined) + ["--", *argv]
+    return bwrap(rules, network, limits.confined) + ["--", *through, *argv]
+
+
+def _startable(argv: list, through: list, limits: Limits) -> tuple:
+    """The places of the programs about to be started that lie in what the deployment hides (SATEC_SANDBOX_HIDE), as a client
+    does in the user's home: they are read, or nothing could start. In what the system hides itself nothing is given back."""
+    needs = programs(argv, os.environ.get("PATH")) + (
+        (*programs(through, None), Path(__file__).with_name("gate.py")) if through else ())
+    theirs = listed("SATEC_SANDBOX_HIDE")
+    kept = [*limits.write, *(h for h in limits.hide if h not in theirs)]
+    return tuple(p for p in needs if _in(p, theirs) and not _in(p, kept))
+
+
+def _in(path, folders) -> bool:
+    real = Path(os.path.realpath(path))
+    return any(real == f or f in real.parents for f in (Path(os.path.realpath(f)) for f in folders))
 
 
 def _rules(argv: list, limits: Limits, how: str) -> list:

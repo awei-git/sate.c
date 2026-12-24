@@ -10,6 +10,8 @@ version may change the project-package format or the command line, and says so h
 
 - `SATEC_SANDBOX_GATE`: a port of this machine that an agent run and a model's client reach, and nothing else. What listens
   there is the deployment's own proxy, which decides what may be called and spent.
+- With the user's home named in `SATEC_SANDBOX_HIDE`, a client installed in it starts: it reads the place it is installed in. An
+  agent run and a model's client also read, inside a hidden folder, what `SATEC_SANDBOX_READ` names.
 - `apps/agent-limits`: 14 ways an agent can go wrong, each tried with no limits, with the engine's defaults and with three settings of the
   machine, on a copy of a program in use; and whether the real client still does its work under them.
 - A watch over this repository's own dispatch queue, `tools/queue_watch.py`, scheduled every hour

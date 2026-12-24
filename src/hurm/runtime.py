@@ -257,7 +257,7 @@ class Runtime:
         (hurm/sandbox.py); None is for the system's own commands, which nothing in a package names.
         STDIN is text handed to it; without it the command reads nothing."""
         with gate.way(sandbox.way_out(limits)) as (through, handed):
-            proc = subprocess.Popen(sandbox.wrap([*through, *argv], limits), cwd=cwd,
+            proc = subprocess.Popen(sandbox.wrap(argv, limits, through), cwd=cwd,
                                     stdin=subprocess.DEVNULL if stdin is None else subprocess.PIPE, stdout=subprocess.PIPE,
                                     stderr=subprocess.PIPE, start_new_session=True, env=env, pass_fds=handed)
             try:
@@ -314,7 +314,7 @@ class Runtime:
         if system:
             argv += ["--system-prompt", system]
         with tempfile.TemporaryDirectory(prefix="satec-model-") as scratch:      # the client's own folder: it has no tool,
-            limits = sandbox.Limits(write=(scratch,), network=True,                        # and it is held all the same
+            limits = sandbox.Limits(write=(scratch,), network=True, show=sandbox.shown(),  # and it is held all the same
                                     hide=(*self.sealed(), *([self.world] if self.world else [])))
             self.held(f"model {model['id']}")
             try:

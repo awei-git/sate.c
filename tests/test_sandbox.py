@@ -86,6 +86,7 @@ def test_a_command_tool_hides_the_package_in_the_copy_of_the_world_it_shows(proj
 def test_an_agent_run_is_started_with_its_limits(editor, tmp_path, monkeypatch):
     monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
     monkeypatch.setenv("SATEC_SANDBOX_WRITE", str(tmp_path / "client-settings"))
+    monkeypatch.setenv("SATEC_SANDBOX_READ", f"{tmp_path / 'client'}{os.pathsep}{tmp_path / 'client-settings'}")
     system = live(editor, tmp_path / "s", monkeypatch, "sign")
     asked = {}
 
@@ -96,6 +97,7 @@ def test_an_agent_run_is_started_with_its_limits(editor, tmp_path, monkeypatch):
     system.run({"sign": "-- ed"})
     limits, scratch = asked["limits"], Path(asked["env"]["TMPDIR"])
     assert limits.write == (asked["cwd"], scratch, tmp_path / "client-settings") and limits.network is True
+    assert limits.show == (tmp_path / "client",)                 # where it is installed; what it may write is not only shown
     assert {tmp_path / "s", editor, tmp_path / "world"} <= set(limits.hide)      # state, package, and the world itself
     assert asked["scratch"] and not scratch.exists()             # its scratch folder was there, and is gone
 
@@ -123,6 +125,8 @@ def test_the_models_own_client_is_started_with_its_limits(projects, tmp_path, mo
     system = build(projects / "template", tmp_path / "s", replies={})
     runtime, asked = system.hurm.runtime, {}
     runtime.replies = None
+    monkeypatch.setenv("SATEC_SANDBOX_READ", str(tmp_path / "client"))
+    monkeypatch.setenv("SATEC_SANDBOX_WRITE", str(tmp_path / "client-settings"))
 
     def launch(argv, cwd, timeout_s, env, limits=None):
         asked.update(limits=limits, cwd=Path(cwd), there=Path(cwd).is_dir(), tmp=env["TMPDIR"])
@@ -133,6 +137,7 @@ def test_the_models_own_client_is_started_with_its_limits(projects, tmp_path, mo
     limits = asked["limits"]
     assert limits.write == (str(asked["cwd"]),) and limits.network is True and asked["tmp"] == str(asked["cwd"])
     assert tmp_path / "s" in limits.hide and projects / "template" in limits.hide
+    assert limits.show == (tmp_path / "client", tmp_path / "client-settings")             # read, and not written
     assert asked["there"] and not asked["cwd"].exists()          # a folder of its own, gone afterwards
 
 
@@ -867,6 +872,35 @@ def test_where_programs_listen_on_linux_is_what_the_session_says_too(monkeypatch
     monkeypatch.setenv("DOCKER_HOST", "tcp://127.0.0.1:2375")               # no file, and no folder is hidden for it
     monkeypatch.setenv("XDG_RUNTIME_DIR", "/")                              # the root is never hidden
     assert not {"", "/", "tcp://127.0.0.1:2375"} & set(sandbox.services())
+
+
+def test_a_client_installed_in_the_users_hidden_home_starts_and_reads_no_more_than_its_place(tmp_path, monkeypatch, boxed):
+    home, own = tmp_path / "home", tmp_path / "own"
+    (home / "client").mkdir(parents=True)
+    own.mkdir()
+    (home / "client/run").write_text("#!/bin/sh\necho started; cat ../home/private.txt\n")
+    (home / "client/run").chmod(0o755)
+    (home / "private.txt").write_text("private")
+
+    def start():
+        return Runtime.launch([str(home / "client/run")], str(own), 30, dict(os.environ),
+                              sandbox.Limits(write=(own,), hide=(home,), network=True))
+    out, problem = start()
+    assert out == "" and problem                                 # hidden by the system, as its state is: nothing is given back
+    monkeypatch.setenv("SATEC_SANDBOX_HIDE", str(home))
+    assert start()[0] == "started\n"                             # and not a word of the private file
+
+
+def test_the_way_to_the_gate_starts_though_the_engine_lies_in_the_hidden_home(tmp_path, monkeypatch):
+    engine = Path(gate.__file__).resolve()
+    monkeypatch.setattr(sandbox, "backend", lambda: "bwrap")
+    monkeypatch.setenv("SATEC_SANDBOX_GATE", "8123")
+    monkeypatch.setenv("SATEC_SANDBOX_HIDE", str(engine.parents[2]))
+    limits = sandbox.Limits(hide=(engine.parents[2],), network=True)
+    argv = sandbox.wrap(["cat"], limits, [sys.executable, "-I", "-S", str(engine), "3", "8123"])
+    assert argv[-7:] == [sys.executable, "-I", "-S", str(engine), "3", "8123", "cat"]
+    hidden, given = argv.index(str(engine.parents[2])), argv.index(str(engine))
+    assert argv[hidden - 1] == "--tmpfs" and argv[given - 1:given + 2] == ["--ro-bind", str(engine), str(engine)] and given > hidden
 
 
 CONNECT = """

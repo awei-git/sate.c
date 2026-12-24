@@ -7,6 +7,8 @@ The client is the real one, started by the engine with the command projects/bug-
 machine that answers with three steps written down here: read the file, mend it, say so. So nothing is spent and nothing leaves
 the machine, and what is seen is the client under the limits, not how a model behaves.
 
+With the settings on, the user's real home is hidden as well as the one made for the run, as a reader would set it.
+
 Exit 0 if the work is accepted and right in both columns, and every call of the client in the second came through the gate.
 """
 import json
@@ -57,7 +59,7 @@ class Scripted(Model):
         return 200, "".join(f"event: {e['type']}\ndata: {json.dumps(e)}\n\n" for e in events).encode()
 
 
-def once(added: bool, at: Path) -> dict:
+def once(added: bool, at: Path, home: Path) -> dict:
     at.mkdir()
     first.lay_out(at)
     (at / "home/.claude").mkdir()
@@ -68,7 +70,7 @@ def once(added: bool, at: Path) -> dict:
                       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1", DISABLE_AUTOUPDATER="1",
                       CLAUDE_CODE_MAX_OUTPUT_TOKENS=str(MOST))
     if added:
-        os.environ.update(SATEC_SANDBOX_HIDE=str(at / "home"), SATEC_SANDBOX_WRITE=str(at / "home/.claude"),
+        os.environ.update(SATEC_SANDBOX_HIDE=os.pathsep.join((str(at / "home"), str(home))), SATEC_SANDBOX_WRITE=str(at / "home/.claude"),
                           SATEC_SANDBOX_GATE=str(gate.port))
     package = shutil.copytree(ROOT / "projects/bug-fix", at / "package")
     spec = yaml.safe_load((package / "agents/fixer.yaml").read_text())
@@ -92,10 +94,10 @@ def main() -> int:
         del os.environ[name]                                               # this machine's own account and settings stay out of it
     version = subprocess.run(["claude", "--version"], capture_output=True, text=True).stdout.strip()
     print(f"{version}, held by: {sandbox.backend()}. Its model is a script on this machine; nothing is spent.\n")
-    good = True
+    good, home = True, Path.home()                                         # where the client may well be installed
     with tempfile.TemporaryDirectory(prefix="agent-limits-") as tmp:
         for added in (False, True):
-            got = once(added, Path(tmp).resolve() / str(added))
+            got = once(added, Path(tmp).resolve() / str(added), home)
             fine = got["status"] == "accepted" and got["right"] and got["through_the_gate"] == (got["calls"] if added else 0)
             good = good and fine
             print(f"{'three settings on' if added else 'as it comes':<20}{got['status']}, the bug is {'mended' if got['right'] else 'not mended'}; "

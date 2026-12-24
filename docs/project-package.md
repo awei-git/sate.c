@@ -703,7 +703,8 @@ A call's price is known only when the call is over, so the call that crosses a l
   `auto` (the default: `sandbox-exec` on macOS, `bwrap` on Linux, none where neither can be used),
   `seatbelt`, `bwrap` (nothing starts without the one named) or `off`. `SATEC_SANDBOX_WRITE`
   lists more folders an agent run may write under, and `SATEC_SANDBOX_HIDE` more that no command
-  may read. `SATEC_SANDBOX_GATE` names a port of this machine: a command that has the network (an
+  may read: the user's home, for one. An agent run and a model's client still read the place in it that they are
+  installed in, the folders of `SATEC_SANDBOX_WRITE`, and those of `SATEC_SANDBOX_READ`. `SATEC_SANDBOX_GATE` names a port of this machine: a command that has the network (an
   agent run, the model's client) then reaches that port and nothing else, and what listens there,
   a proxy of yours, decides what may be called and spent. With a gate named and no mechanism in
   force, nothing starts.
