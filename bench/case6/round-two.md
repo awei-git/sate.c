@@ -233,7 +233,8 @@ agent as it was moved in.
   notes was not run.
 - **That the engine does this by itself.** The engine's own way, one mistake told and tried once, is round one, and with it
   this agent did not pass. Here the improver is a package of its own, and gathering the wrong answers, trying the change on 150 questions
-  and deciding by the count stand in `many.py`, beside the engine. No line of `src/` can do that yet.
+  and deciding by the count stand in `many.py`, beside the engine. No line of `src/` could do that then; the trial and
+  the count are the engine's own since [case 7](../case7/README.md), the gathering is not.
 - **That it works without right answers.** The improver had the right query for every practice question it was shown. Where
   nobody has those, this says nothing.
 - **That nothing simpler would do as well.** Round one was not allowed to take the ten-row limit out of the old prompt, and what

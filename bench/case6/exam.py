@@ -17,17 +17,17 @@ import argparse
 import difflib
 import hashlib
 import json
-import random
 import sys
 from pathlib import Path
 
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+for place in (str(ROOT), str(ROOT / "src")):
+    if place not in sys.path:
+        sys.path.insert(0, place)
+from admit import LEAST_PIECES, interval  # noqa: E402  worked out here first, and the engine's since case 7
 
-DRAWS, LEAST_PIECES = 10_000, 5
 BEGIN, END = "----- BEGIN ORIGINAL", "----- END ORIGINAL"
 
 
@@ -82,25 +82,10 @@ def same(was: Path, now: Path) -> dict:
     return {"digest": {"was": digest(was), "is": digest(now)}, "added": added, "not_allowed": bad}
 
 
-def interval(rows: list, by: str = "in") -> list:
-    """The middle 95 in 100 of the gain, in points of 100, over DRAWS draws of whole pieces."""
-    pieces = {}
-    for row in rows:
-        piece = pieces.setdefault(row[by], [0, 0])
-        piece[0] += row["is"] - row["was"]
-        piece[1] += row.get("of", 1)
-    pieces, rng, gains = [pieces[k] for k in sorted(pieces)], random.Random("case6"), []
-    for _ in range(DRAWS):
-        drawn = rng.choices(pieces, k=len(pieces))
-        gains.append(100 * sum(d[0] for d in drawn) / sum(d[1] for d in drawn))
-    gains.sort()
-    return [gains[int(DRAWS * .025)], gains[int(DRAWS * .975) - 1]]
-
-
 def pairs(rows: list) -> dict:
     of = sum(r.get("of", 1) for r in rows)
     was, now = sum(r["was"] for r in rows), sum(r["is"] for r in rows)
-    over = interval(rows)
+    over = interval(rows, seed="case6")
     return {"items": of, "pieces": len({r["in"] for r in rows}), "was": was, "is": now,
             "was_in_100": round(100 * was / of, 1), "is_in_100": round(100 * now / of, 1), "gain_in_points": round(100 * (now - was) / of, 1),
             "middle_95_of_the_gain": [round(end, 1) for end in over],

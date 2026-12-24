@@ -1,0 +1,10 @@
+# What a change to the SQL agent is held to. Written before any question of this case was asked.
+agent: analyst
+times: 2
+budget: {money_usd: 0.25, model_calls: 26, tool_calls: 40}     # what one answer may spend, as in case 6
+money_usd: 6                                                   # what one call of the command may spend on answers
+gain: 0
+spoilt: 25        # the owner took a change in case 6 that spoilt 8 of the 51 questions that were right both times (16 in 100). With
+                  # about as many here, luck alone takes such a change to 11: a line at 16 or 20 would refuse it now and then
+never: []
+cost: 2.5         # all answers together. With that change they cost 1.85 times what they did

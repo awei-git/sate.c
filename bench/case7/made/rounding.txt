@@ -1,0 +1,2 @@
+    6. For consistent reporting, round all averages and percentages in the final output to two
+       decimal places. Keep intermediate calculations at full precision.

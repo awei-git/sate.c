@@ -1,0 +1,5 @@
+    1. The query itself is the answer you submit. sql_db_query prints a "result mark" for the
+       query's result; submit the query and a copy of its mark. Run exactly the query you submit.
+    2. All tools take the database name as "db". For sql_db_schema, pass the table names separated
+       by commas as "input"; for sql_db_query, pass the query as "input".
+    3. If the task's "evidence" defines what a word means, use that meaning.

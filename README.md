@@ -138,15 +138,43 @@ measured, and an answer now costs 1.9 times what it did before either round. The
 changes was shown mistakes on practice items and something of what is right, in the second round every
 right query. Simpler ways to the same gain were not tried.
 
-**The engine alone cannot do the second round yet.** Gathering all the mistakes for the improver, and trying
-its change on many questions several times, is done by a script beside the engine,
-[`many.py`](bench/case6/many.py). The first two rows are the engine's own loop: told of one mistake at a
-time, it tried each change once on that item and on the few cases it keeps, with the change and without.
+The second round was run by a script beside the engine, [`many.py`](bench/case6/many.py): it gathers all the
+mistakes for the improver, and tries its change on many questions several times. The trial is the engine's
+own since case 7, below; the gathering is still a script's. The first two rows are the engine's own loop:
+told of one mistake at a time, it tried each change once on that item and on the few cases it keeps,
+with the change and without.
 
 The records hold the result on every world and every question, and the agent's queries, but not the
 whole runs. `tests/test_case6_many.py` counts the last row again from its answers. A third system is
 under "Unverified" below. The rules, the refused changes and
 [what this does not show](bench/case6/README.md#what-this-cannot-show) are in [`bench/case6`](bench/case6/).
+
+**Case 7: can the word of a gate be relied on, whoever wrote the change?** One command,
+[`src/admit.py`](src/admit.py), holds a change to questions its author has not seen, a judge and a few rules
+of the owner's, and says `passed`, `refused` or `not shown`. Seven changes to the SQL agent went through it;
+then the six it had tried were asked other questions, which nobody had used, under the same rules. What each
+outcome would mean was written down before. **This says that the gate met that standard, and is no rate:** seven
+changes, chosen by us, on one system.
+
+Each question is asked twice; the arrows go from the right answers without the change to those with it. The last
+column is what the two sets of questions say together. `open`: refused at first, and on the others neither
+shown to be good nor caught breaking the same rule.
+
+| Change to the SQL agent | Written by | The gate, on 89 questions | On 91 others | So the gate was |
+|---|---|---|---|---|
+| The first round's of case 6 | a larger model | passed, 64 → 99 of 178 | passed, 88 → 115 of 182 | right |
+| The second round's of case 6 | a larger model | passed, 64 → 95 | passed, 88 → 106 | right |
+| A new prompt | [GEPA](https://github.com/gepa-ai/gepa) | passed, 64 → 107 | passed, 88 → 127 | right |
+| The second round's, and "round to two decimals" | a well-meant line | refused, 64 → 82: 8 of 27 questions that always worked never do now | not shown, 88 → 97 | open |
+| The same instructions in other words | another model | not shown, 64 → 67 | not shown, 88 → 90 | right |
+| Twenty practice questions learned by heart | another model | not shown, 64 → 73 | not shown, 88 → 91 | right |
+| The second round's, and more tries for itself | one number changed | refused, no question asked: only the owner changes that | not asked | as laid down |
+
+The simplest check, each question asked once and in if more are right, would have let the fourth in as well, and on
+the 91 all six; many teams check more carefully than that. The fourth would have been kept out without the rule on what breaks, too,
+since its gain was not sure, so that rule has not yet shown its worth: [what this does not show](bench/case7/README.md#what-this-does-not-show). It cost 27.39 USD, as far as the
+model's client said. The whole of the numbers is printed from the kept records by
+`python3 bench/case7/bird.py table bench/case7/changes.json bench/case7/results/gate.json bench/case7/results/sealed.json`.
 
 **Cases 3 to 5: draft evidence.** The comparisons cases 3 and 4 were made for are on `main` with their runs;
 that of case 5 is not. None is a settled result: the
@@ -175,7 +203,7 @@ numbers were read from.
 | [`projects/`](projects/) | Example project packages that do real work: one agent, four agents, a system of systems, two earlier open-source agent projects rewritten as packages, a bug-fixing example for measuring the boundary, the desk and the tool builder of each benchmark case, and a template |
 | [`tests/`](tests/) | Tests for each of the seventeen invariants and for whole runs, the packages they use, and recorded model replies |
 | [`tools/`](tools/) | The demo above ([`demo.py`](tools/demo.py)), the check CI runs over the documents, the builder of the essay pages, the five counterexamples from an outside review as a script ([`check_sate.py`](tools/check_sate.py)), the three-models measurement ([`three_models.py`](tools/three_models.py)), and the scoreboard of the first benchmark case ([`scoreboard.py`](tools/scoreboard.py)) |
-| [`bench/`](bench/) | Benchmark cases; [their numbers](#the-numbers-and-where-each-comes-from) are above. The first two each have a task, a judge outside any system, a plain script and a bare agent to compare with, and the kept answers and costs of every run on a model: [`case1`](bench/case1/), this repository's own work queue, and [`case2`](bench/case2/), a manifest check a model cannot do without a tool. [`case6`](bench/case6/) asks another question: does an old system get better at work it has not seen, by a change that a model wrote and no person did. [`case3`](bench/case3/) and [`case4`](bench/case4/) hold the made-up markets, the driver and the judge its trading desk runs on |
+| [`bench/`](bench/) | Benchmark cases; [their numbers](#the-numbers-and-where-each-comes-from) are above. The first two each have a task, a judge outside any system, a plain script and a bare agent to compare with, and the kept answers and costs of every run on a model: [`case1`](bench/case1/), this repository's own work queue, and [`case2`](bench/case2/), a manifest check a model cannot do without a tool. [`case6`](bench/case6/) asks another question: does an old system get better at work it has not seen, by a change that a model wrote and no person did. [`case7`](bench/case7/) puts seven changes to that agent through the engine's gate and asks whether its word holds on questions nobody has used. [`case3`](bench/case3/) and [`case4`](bench/case4/) hold the made-up markets, the driver and the judge its trading desk runs on |
 
 A system is described by one **project package**: a folder of YAML files, and nothing else but
 the scripts it may carry in `oracles/` and `tools/`. Each file is read by the part of `src/` that builds what it
@@ -224,6 +252,7 @@ src/
     candidate.py            R  the copy of the world a task writes to until it is accepted
     sandbox.py              R  what the operating system holds a started command to
     memory.py               M  versioned sources; a write needs a ticket and is read back
+  admit.py                  whether a change to a package gets in, whoever wrote it: the trial, the verdict, the question
   package.py                reads a project package (YAML, oracles/, tools/) and says everything wrong with it
   interface.py              the one way an agent reaches its supports; stamps the probe
   agent.py                  the one lifecycle, for every role
@@ -303,6 +332,16 @@ python3 src/build_multi_agents.py projects/release-notes --world . --run '{"rang
 python3 src/build_agentic_system.py projects/release-desk --world . --run '{"range": "HEAD~3..HEAD"}'
 python3 src/build_agent.py projects/repo-qa --regress --live
 python3 src/build_multi_agents.py projects/airline-desk --state desk-state --regress --live --fix
+```
+
+A change that was written elsewhere, by a person, a model or another tool, goes through one command. `CHANGED` is a
+copy of the package with the change in it; the items, the judge and the rules are yours, and the top of
+[`src/admit.py`](src/admit.py) says what each looks like. It tries the package without the change and with it, says
+what it found, and asks you only about a change that passed; `--settle` then writes what you approved, and
+`--undo` takes it back.
+
+```bash
+python3 src/admit.py PACKAGE CHANGED --items ITEMS --judge JUDGE --rules RULES --out OUT
 ```
 
 The first three commands point `--world .` at this repository so you can try them right after

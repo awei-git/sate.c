@@ -25,6 +25,7 @@ import contextvars
 import fcntl
 import hashlib
 import json
+import math
 import os
 import shutil
 import signal
@@ -38,7 +39,7 @@ from pathlib import Path
 
 from hurm import sandbox
 from hurm.budget import Budget, Frame
-from records import LOCK, ModelFailed, PackageError, Timeout, case_id_problem, write_atomic
+from records import LOCK, ModelFailed, NoService, PackageError, Timeout, case_id_problem, write_atomic
 
 DIMENSIONS = ("money_usd", "model_calls", "attempts", "tool_calls", "delegations")
 REQUIRED = ("money_usd", "model_calls", "attempts")
@@ -92,6 +93,7 @@ class Runtime:
         self.dir.mkdir(parents=True, exist_ok=True)
         self.runs.mkdir(parents=True, exist_ok=True)
         self.budget = Budget(spec["budget"], human, name, self.log)
+        self.unpriced = 0                   # calls to a model that ended without telling what they cost
         self.window_s = spec["claim_window_s"]
         self.rebuild = None                 # set by the build file: a fresh copy of this system for one case
         self.package_dirs = ()              # set by the build file: the folders the packages of the whole tree
@@ -313,17 +315,30 @@ class Runtime:
             limits = sandbox.Limits(write=(scratch,), network=True,                        # and it is held all the same
                                     hide=(*self.sealed(), *([self.world] if self.world else [])))
             self.held(f"model {model['id']}")
-            out, problem = self.launch(argv, scratch, model["timeout_s"], {**os.environ, "TMPDIR": scratch, **NO_CONNECTORS}, limits)
+            try:
+                out, problem = self.launch(argv, scratch, model["timeout_s"], {**os.environ, "TMPDIR": scratch, **NO_CONNECTORS}, limits)
+            except Timeout as late:
+                self.priced(None)
+                raise NoService(f"model {model['id']}: {late}") from None
         try:
             reply = json.loads(out)
-            cost = float(reply.get("total_cost_usd") or 0.0)
+            cost = self.priced(reply.get("total_cost_usd"))
         except (ValueError, AttributeError, TypeError):   # a call that timed out or printed no JSON: its price is not known
-            raise ModelFailed(f"model {model['id']}: {problem or 'the reply was not JSON'}") from None
+            self.priced(None)
+            raise NoService(f"model {model['id']}: {problem or 'the reply was not JSON'}") from None
         if problem or reply.get("is_error") or not isinstance(reply.get("result"), str):
-            failed = ModelFailed(f"model {model['id']}: {problem or str(reply.get('result'))[:300]}")
+            failed = NoService(f"model {model['id']}: {problem or str(reply.get('result'))[:300]}")
             failed.cost = cost
             raise failed
         return reply["result"], cost
+
+    def priced(self, price) -> float:
+        """What a call cost, as its client says it. Anything but a number from nothing up is no price: the call is counted as one
+        whose price nobody knows (`unpriced`), and as nothing on the budget."""
+        if isinstance(price, (int, float)) and not isinstance(price, bool) and 0 <= price < math.inf:
+            return float(price)
+        self.unpriced += 1
+        return 0.0
 
     # -- claims: a status is a claim tied to evidence, and it expires with the evidence
 
@@ -510,6 +525,8 @@ class Runtime:
                         out = unit.run(dict(case["payload"]), to=case.get("to")).as_dict()
                 except Exception as exc:              # a case that cannot run has failed
                     out = {"status": "error" if began else "not run", "detail": f"{type(exc).__name__}: {exc}"}
+                finally:                              # also of a case somebody broke off
+                    self.unpriced += unpriced(unit) if unit is not None else 0
                 called = sorted({c["name"] for c in unit.hurm.runtime.logged("tool-calls")   # a command that failed
                                  if c["outcome"] == "ok" and not c.get("exit")}) if unit is not None else []   # was called, and not well
                 if live:
@@ -521,6 +538,7 @@ class Runtime:
                 results.append({"id": case["id"], "passed": not problems, "problems": problems,
                                 "status": out.get("status"), "detail": out.get("detail", ""),
                                 "failed": out.get("failed", []), "artifact": out.get("artifact"),
+                                "error_class": (out.get("probe") or {}).get("error_class"),
                                 "called": called, "began": began})   # False: it failed before the system was asked
         return results
 
@@ -563,6 +581,11 @@ class Runtime:
                 "unstable": unstable, "must_fix": {i: next(r["passed"] for r in results if r["id"] == i) for i in must},
                 "clashes": clashes,
                 "passed": bool(results) and not clashes and all(r["passed"] or r["id"] in unstable for r in results)}
+
+
+def unpriced(system) -> int:
+    """The calls of SYSTEM, and of every system under it, whose price nobody knows."""
+    return system.hurm.runtime.unpriced + sum(map(unpriced, system.children.values()))
 
 
 def has_original_input(case: dict) -> bool:

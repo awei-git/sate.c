@@ -61,7 +61,7 @@ What the first three rows say together:
 - **Practice flatters.** For the SQL agent, 10.7 points there and 4.8 in the exam.
 
 Round two was made because of these: more to see, more it may change, and a trial on many questions, more than once, counted
-by cause. That trial is still not part of the engine; it stands in `many.py`.
+by cause. That trial stands in `many.py`; since case 7 the engine has one of its own (`src/admit.py`).
 
 ## One ruler for all three
 
