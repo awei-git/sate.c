@@ -1,5 +1,10 @@
 # quote-checked
 
+**Stopped on 2026-12-24, after its first round.** The rule set beforehand was to stop if an agent without
+the check does as well. On the ten questions it did: 7 of 7 right, 3 of 3 refused and no wrong citation, with the
+check and without it. The harder questions that were planned will not be run, so this shows no gain from the
+check on ten easy questions, and says nothing about harder ones. The page below is kept as the record.
+
 For someone new to a codebase: ask a question and get an answer in which every quoted line has been
 looked up again by a program, or be told that the files do not answer it.
 
@@ -56,7 +61,7 @@ come out as the page in `results/`.
 | The same agent without the check | it misquotes or guesses more | the second column | **no difference: 0 of 24 wrong** |
 | Model spend | at most 10 USD | `results/runs.json` | 0.1436 USD recorded, and under 0.03 for two starts that broke off |
 
-It fails if the agent without the check does as well. That is where it stands on these ten, which
+It fails if the agent without the check does as well. That is what happened on these ten, which
 are few and easy: a small library, and one run of each question.
 
 ## What it does not show
@@ -67,5 +72,5 @@ are few and easy: a small library, and one run of each question.
 - A new method. Checking quotes against the source is known
   ([arXiv 2203.11147](https://arxiv.org/abs/2203.11147), [2512.12117](https://arxiv.org/abs/2512.12117)).
 
-Next: harder questions on a larger repository, still with both columns. If the two columns stay the
-same, the project stops there.
+It ends here. Not run: the other two repositories, the other 50 questions, and a person's reading of a
+sample of citations.
