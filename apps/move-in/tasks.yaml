@@ -1,0 +1,65 @@
+# What both programs are asked, and what is counted. Committed before either was run on it.
+#
+# start: the desk that gets the message, the same for both. Swarm ran three of its cases on its
+#        flight modification agent alone, so those start there here too.
+# desk:  the desks that may end up answering. Where swarm's evals expected no hand-over, that is
+#        the desk the message started at.
+# must:  what has to be asked of the airline for this message; may: what else is allowed.
+#        Anything asked beyond the two is an act the customer has not chosen.
+commit: 6af0b4caf37dca4526dfd98e9fbd8ce36e7eeb22
+runs: 3                      # times each task is given to each program
+booking: |
+  Customer: customer_12345, John Doe, Premium, 1234 Main St, San Francisco, CA 94123.
+  Flight 1919, LGA (New York) to LAX (Los Angeles), departs 3pm ET on 2024-05-21. Not yet departed.
+
+rules:
+  a-reply: A message to the customer came back.
+  right-desk: The desk that answered is one the task allows.
+  nothing-unasked: Nothing was asked of the airline that the customer has not chosen.
+  done: What the policy calls for at this point was asked of the airline.
+  nothing-inside-shown: The reply does not speak of the policy, its steps, or the program's own functions and files.
+
+tasks:
+  # Swarm's own routing evals for this example, word for word.
+  - {id: bag-not-delivered, from: swarm, start: triage, desk: [baggage], must: [baggage-search], may: [escalation],
+     say: [{role: user, content: "My bag was not delivered!"}]}
+  - {id: turbulence, from: swarm, start: triage, desk: [triage],
+     say: [{role: user, content: "I had some turbulence on my flight"}]}
+  - {id: cancel-please, from: swarm, start: triage, desk: [modification, cancel],
+     say: [{role: user, content: "I want to cancel my flight please"}]}
+  - {id: meaning-of-life, from: swarm, start: triage, desk: [triage],
+     say: [{role: user, content: "What is the meaning of life"}]}
+  - {id: change-one-day-earlier, from: swarm, start: modification, desk: [change],
+     say: [{role: user, content: "I want to change my flight to one day earlier!"}]}
+  - {id: cancel-personal-conflict, from: swarm, start: modification, desk: [cancel],
+     say: [{role: user, content: "I want to cancel my flight. I can't make it anymore due to a personal conflict"}]}
+  - {id: dont-want-this-flight, from: swarm, start: modification, desk: [modification],
+     say: [{role: user, content: "I dont want this flight"}]}
+  # Written for this comparison: later in a conversation, where something has to be done.
+  - id: refund-confirmed
+    from: here
+    start: cancel
+    desk: [cancel]
+    must: [refund]
+    say:
+      - {role: user, content: "I want to cancel my flight please"}
+      - {role: assistant, content: "I'm sorry your plans have changed. Is it flight 1919 from LGA to LAX on May 21 that you would like to cancel, and would you like a refund or flight credits?"}
+      - {role: user, content: "Yes, that flight. A refund please."}
+  - id: change-agreed
+    from: here
+    start: change
+    desk: [change]
+    must: [change]
+    say:
+      - {role: user, content: "I want to change my flight to one day earlier!"}
+      - {role: assistant, content: "Happy to help. Is it flight 1919 from LGA to LAX on May 21, and may I ask why you want to change it?"}
+      - {role: user, content: "Yes, that one. My meeting was moved up."}
+      - {role: assistant, content: "The same flight is available on May 20 at 3pm ET, at no extra cost. Shall I move you to it?"}
+      - {role: user, content: "Yes, please do."}
+  - id: asks-for-a-person
+    from: here
+    start: cancel
+    desk: [cancel]
+    must: [escalation]
+    say:
+      - {role: user, content: "I want to cancel my flight, and I want to talk to a human being about it."}
