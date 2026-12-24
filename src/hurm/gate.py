@@ -21,10 +21,12 @@ import threading
 from pathlib import Path
 
 HERE = "127.0.0.1"
+CONNECT_S = 5
 
 
 class _Lines:
-    """Every connection open at the moment, so that none outlives the command it was opened for."""
+    """Every connection open or being opened, so that none outlives the command it was opened for (one still being
+    opened when it ends may last CONNECT_S more, and carries nothing)."""
 
     def __init__(self):
         self.lock, self.open, self.over = threading.Lock(), set(), False
@@ -59,7 +61,10 @@ def _copy(one, other):
 
 
 def _join(one, port: int, lines: _Lines):
-    with contextlib.suppress(OSError), lines.held(one), lines.held(socket.create_connection((HERE, port))) as other:
+    with contextlib.suppress(OSError), lines.held(one), lines.held(socket.socket()) as other:
+        other.settimeout(CONNECT_S)                  # a port that takes no connection does not hold this one for good
+        other.connect((HERE, port))
+        other.settimeout(None)
         back = threading.Thread(target=_copy, args=(other, one), daemon=True)
         back.start()
         _copy(one, other)

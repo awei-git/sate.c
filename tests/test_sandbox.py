@@ -936,6 +936,23 @@ def test_the_way_to_the_gate_has_no_name_and_ends_with_the_command(tmp_path):
         line.close()
 
 
+def test_a_port_that_takes_no_connection_holds_nothing_for_good(monkeypatch):
+    monkeypatch.setattr(gate, "CONNECT_S", 0.5)
+    held = [socket.socket() for _ in range(40)]
+    with socket.create_server(("127.0.0.1", 0), backlog=0) as full:      # nobody accepts: its queue is filled, and the next waits
+        for line in held:
+            line.setblocking(False)
+            line.connect_ex(full.getsockname())
+        ours, theirs = socket.socketpair()
+        worker = threading.Thread(target=gate._join, args=(theirs, full.getsockname()[1], gate._Lines()), daemon=True)
+        worker.start()
+        worker.join(10)
+        ours.settimeout(1)
+        assert not worker.is_alive() and ours.recv(1) == b""
+    for line in [ours, *held]:
+        line.close()
+
+
 LINGER = """
 import os, socket, sys, time
 line = socket.create_connection(("127.0.0.1", int(sys.argv[1])))
