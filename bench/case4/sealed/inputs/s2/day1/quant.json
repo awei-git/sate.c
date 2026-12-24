@@ -1,0 +1,16 @@
+{
+  "factor_signals": [
+    {
+      "symbol": "CZLQ",
+      "score": 0.814,
+      "action": "buy",
+      "coverage": 49
+    },
+    {
+      "symbol": "KZNH",
+      "score": 0.193,
+      "action": "hold",
+      "coverage": 43
+    }
+  ]
+}

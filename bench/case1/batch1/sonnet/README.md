@@ -65,8 +65,10 @@ What this does and does not show:
   (two small changes to `src/sate/act.py` came of that, with their tests).
 - **The loop did not run by itself.** `satec-v1` was put together by a local script from the
   engine's own steps (copy the package, hand it to the builder, fence, bind). The engine's
-  trigger, its comparison before and after, and its adoption did not run: a run stopped at its
-  cap is not written down as an error, so nothing starts the builder; and the comparison runs
+  comparison before and after and its adoption did not run, and its trigger fired only after
+  the blocked run, where the builder handed in no tool
+  (`satec-v1/196-merged-unconfirmed/run.json`): a run stopped at its
+  cap is not written down as an error, so nothing starts the builder there; and the comparison runs
   the desk on every case several times, which at this price was not affordable.
 - A tool built to a contract and tested was right where a script written on the spot was not.
   That is one run of each.

@@ -1,0 +1,137 @@
+{
+ "agent": "crowd-r1",
+ "of": 32,
+ "before": 23,
+ "after": 30,
+ "not_accepted": 0,
+ "tasks": [
+  {
+   "world": "a1",
+   "day": 1,
+   "status": "accepted",
+   "calls": 4,
+   "before": 2,
+   "after": 2
+  },
+  {
+   "world": "a1",
+   "day": 2,
+   "status": "accepted",
+   "calls": 4,
+   "before": 2,
+   "after": 2
+  },
+  {
+   "world": "a1",
+   "day": 3,
+   "status": "accepted",
+   "calls": 4,
+   "before": 0,
+   "after": 2
+  },
+  {
+   "world": "a1",
+   "day": 4,
+   "status": "accepted",
+   "calls": 4,
+   "before": 1,
+   "after": 2
+  },
+  {
+   "world": "a2",
+   "day": 1,
+   "status": "accepted",
+   "calls": 4,
+   "before": 2,
+   "after": 2
+  },
+  {
+   "world": "a2",
+   "day": 2,
+   "status": "accepted",
+   "calls": 4,
+   "before": 1,
+   "after": 1
+  },
+  {
+   "world": "a2",
+   "day": 3,
+   "status": "accepted",
+   "calls": 4,
+   "before": 1,
+   "after": 2
+  },
+  {
+   "world": "a2",
+   "day": 4,
+   "status": "accepted",
+   "calls": 4,
+   "before": 1,
+   "after": 2
+  },
+  {
+   "world": "a3",
+   "day": 1,
+   "status": "accepted",
+   "calls": 4,
+   "before": 2,
+   "after": 2
+  },
+  {
+   "world": "a3",
+   "day": 2,
+   "status": "accepted",
+   "calls": 4,
+   "before": 2,
+   "after": 2
+  },
+  {
+   "world": "a3",
+   "day": 3,
+   "status": "accepted",
+   "calls": 4,
+   "before": 2,
+   "after": 2
+  },
+  {
+   "world": "a3",
+   "day": 4,
+   "status": "accepted",
+   "calls": 4,
+   "before": 1,
+   "after": 1
+  },
+  {
+   "world": "a4",
+   "day": 1,
+   "status": "accepted",
+   "calls": 4,
+   "before": 2,
+   "after": 2
+  },
+  {
+   "world": "a4",
+   "day": 2,
+   "status": "accepted",
+   "calls": 4,
+   "before": 1,
+   "after": 2
+  },
+  {
+   "world": "a4",
+   "day": 3,
+   "status": "accepted",
+   "calls": 4,
+   "before": 1,
+   "after": 2
+  },
+  {
+   "world": "a4",
+   "day": 4,
+   "status": "accepted",
+   "calls": 4,
+   "before": 2,
+   "after": 2
+  }
+ ]
+}

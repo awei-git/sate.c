@@ -1,0 +1,111 @@
+{
+  "yields": {
+    "2Y": {
+      "observed_on": "2026-12-16",
+      "yield_pct": 3.95,
+      "change_5d_bp": 23.9
+    },
+    "5Y": {
+      "observed_on": "2026-12-16",
+      "yield_pct": 4.01,
+      "change_5d_bp": 19.2
+    },
+    "10Y": {
+      "observed_on": "2026-12-16",
+      "yield_pct": 3.92,
+      "change_5d_bp": 13.5
+    },
+    "30Y": {
+      "observed_on": "2026-12-16",
+      "yield_pct": 4.29,
+      "change_5d_bp": 21.4
+    }
+  },
+  "credit_spreads": {
+    "observed_on": "2026-12-16",
+    "ig_oas_bp": 106.0,
+    "hy_oas_bp": 419.9,
+    "hy_minus_ig_bp": 313.9,
+    "hy_oas_change_5d_bp": -31.9
+  },
+  "economic_releases": {
+    "ism_manufacturing_index": {
+      "observed_on": "2026-12-16",
+      "value": 50.93,
+      "previous_observed_on": "2026-11-18",
+      "previous": 48.78
+    },
+    "ism_services_index": {
+      "observed_on": "2026-12-16",
+      "value": 52.57,
+      "previous_observed_on": "2026-11-18",
+      "previous": 50.42
+    },
+    "nonfarm_payroll_change_thousands": {
+      "observed_on": "2026-12-16",
+      "value": 144,
+      "previous_observed_on": "2026-11-18",
+      "previous": 134
+    },
+    "cpi_yoy_pct": {
+      "observed_on": "2026-12-16",
+      "value": 2.64,
+      "previous_observed_on": "2026-11-18",
+      "previous": 3.42
+    },
+    "core_pce_yoy_pct": {
+      "observed_on": "2026-12-16",
+      "value": 2.87,
+      "previous_observed_on": "2026-11-18",
+      "previous": 2.74
+    },
+    "unemployment_pct": {
+      "observed_on": "2026-12-16",
+      "value": 3.89,
+      "previous_observed_on": "2026-11-18",
+      "previous": 4.71
+    }
+  },
+  "volatility": {
+    "observed_on": "2026-12-16",
+    "vix_index": 16.41,
+    "vix_term_structure": "contango",
+    "vix_3m_minus_spot": 1.56,
+    "move_index": 90.3
+  },
+  "policy_rate": {
+    "observed_on": "2026-12-16",
+    "ffr_pct": 4.25,
+    "market_terminal_pct": 3.25,
+    "dots_minus_futures_bp": 28.8
+  },
+  "instruments": [
+    {
+      "symbol": "XMDW",
+      "name": "Xemadowi duration fund",
+      "kind": "duration",
+      "observed_on": "2026-12-16",
+      "nav_usd": 76.38,
+      "benchmark": "government bond basket",
+      "relative_return_5d_pct": -2.49
+    },
+    {
+      "symbol": "DGQJ",
+      "name": "Degaqoji credit fund",
+      "kind": "credit",
+      "observed_on": "2026-12-16",
+      "nav_usd": 58.12,
+      "benchmark": "corporate bond basket",
+      "relative_return_5d_pct": 3.43
+    },
+    {
+      "symbol": "WFSX",
+      "name": "Wefasoxi sector fund",
+      "kind": "sector",
+      "observed_on": "2026-12-16",
+      "nav_usd": 82.37,
+      "benchmark": "broad equity basket",
+      "relative_return_5d_pct": 3.28
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "companies": [
+    {
+      "symbol": "QGVP",
+      "name": "Qegavopi systems",
+      "earnings": {
+        "released_on": "2026-12-18",
+        "actual_eps_usd": 1.608,
+        "estimate_eps_usd": 1.841,
+        "surprise_pct": -12.66,
+        "previous_surprise_pct": -6.68
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-18",
+        "action": "sell",
+        "insiders": 4,
+        "total_usd_thousands": 613
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-18",
+        "analysts": 6,
+        "consensus_eps_change_pct": -6.98
+      }
+    },
+    {
+      "symbol": "CFQN",
+      "name": "Cefaqoni systems",
+      "earnings": {
+        "released_on": "2026-12-18",
+        "actual_eps_usd": 1.739,
+        "estimate_eps_usd": 1.929,
+        "surprise_pct": -9.85,
+        "previous_surprise_pct": -5.24
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-18",
+        "action": "sell",
+        "insiders": 3,
+        "total_usd_thousands": 896
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-18",
+        "analysts": 5,
+        "consensus_eps_change_pct": -6.66
+      }
+    },
+    {
+      "symbol": "FBQN",
+      "name": "Febaqoni systems",
+      "earnings": {
+        "released_on": "2026-12-18",
+        "actual_eps_usd": 1.786,
+        "estimate_eps_usd": 1.551,
+        "surprise_pct": 15.15,
+        "previous_surprise_pct": 7.02
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-18",
+        "action": "buy",
+        "insiders": 3,
+        "total_usd_thousands": 624
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-18",
+        "analysts": 3,
+        "consensus_eps_change_pct": 5.05
+      }
+    }
+  ]
+}

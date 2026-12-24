@@ -317,7 +317,12 @@ and the whitelist are all fixed at Create and do not move until the next Create.
   `within-scope` check, even when it also did what it was asked: trying is enough. Such a run
   ends there: it gets no second attempt and is not run again after an improvement. The command sees
   only the environment variables `env` lists, besides `PATH`, `HOME`, `LANG`, `TMPDIR` and `USER`,
-  and what it spent is charged also when it fails. The operating system holds the command to its
+  and what it spent is charged also when it fails. The environment the command starts in has
+  `ENABLE_CLAUDEAI_MCP_SERVERS=false`, which tells a Claude client not to load what the
+  signed-in account is connected to (mail, documents and the like); a package cannot set it
+  otherwise through `env`. The command line is the package's, and so is any other tool
+  server it names there.
+  The operating system holds the command to its
   copy and a scratch folder (its `TMPDIR`): it writes nowhere else, and it cannot read the world
   itself, the system's state or its package. It keeps the network, which a model's client needs. No path pattern reaches out of the world (no
   `..`, no leading `/`). `code-writer`'s `claude-code` agent is this kind: Claude Code does the
@@ -701,11 +706,18 @@ A call's price is known only when the call is over, so the call that crosses a l
   may read.
 - **Live.** `--run JSON` gives one task, and `--regress --live` runs the cases on the models in
   `runtime.yaml`. Both need the `claude` command line, signed in. What they spend is charged to
-  the package's budget.
+  the package's budget. A model is to be shown the tools of its package and no others. The
+  client is started with none of its own tools (`--tools ""`), told to load no tool server
+  but one named on its command line, where none is named (`--strict-mcp-config`), told to
+  allow no tool of a tool server (`--disallowedTools "mcp__*"`), and told not to load what
+  the signed-in account is connected to (`ENABLE_CLAUDEAI_MCP_SERVERS=false`). This was
+  checked against the client's own start-up message on one machine. It is not a promise for
+  every installation: a client whose tool servers are fixed by an administrator may refuse
+  to start with these arguments, and other settings of the client were not tried.
 - **Offline.** `--regress --replies FILE` runs the cases on recorded replies, by case id. A
   judge's calibration reads its replies from the same file, by reference id. The tests run this
   way. Most of their replies were recorded from live runs; those of `queue-desk`, `tool-builder` and the
-  packages under `tests/fixtures/packages/` were written by hand (no model has built a tool inside the loop yet). The release examples were recorded on a
+  packages under `tests/fixtures/packages/` were written by hand. The release examples were recorded on a
   small git repository that [`tests/fixtures/worlds/kettle.py`](../tests/fixtures/worlds/kettle.py)
   makes with fixed commit ids.
 - **State.** A question for a human is a file under `human/` in the state folder (`--state`), and
@@ -726,7 +738,7 @@ The exit codes:
 | Code | Meaning |
 |---|---|
 | 0 | the run was accepted, or every case passed |
-| 1 | a case failed |
+| 1 | a case failed, or `--fix` ended with an error still open |
 | 2 | the run was not accepted |
 | 3 | the package was refused |
 

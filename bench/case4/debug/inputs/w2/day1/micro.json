@@ -1,0 +1,70 @@
+{
+  "companies": [
+    {
+      "symbol": "FXNM",
+      "name": "Fexanomi systems",
+      "earnings": {
+        "released_on": "2026-12-16",
+        "actual_eps_usd": 1.305,
+        "estimate_eps_usd": 1.134,
+        "surprise_pct": 15.08,
+        "previous_surprise_pct": 8.37
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-16",
+        "action": "buy",
+        "insiders": 5,
+        "total_usd_thousands": 824
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-16",
+        "analysts": 3,
+        "consensus_eps_change_pct": 5.53
+      }
+    },
+    {
+      "symbol": "TQQD",
+      "name": "Teqaqodi systems",
+      "earnings": {
+        "released_on": "2026-12-16",
+        "actual_eps_usd": 1.591,
+        "estimate_eps_usd": 1.788,
+        "surprise_pct": -11.02,
+        "previous_surprise_pct": -5.15
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-16",
+        "action": "sell",
+        "insiders": 5,
+        "total_usd_thousands": 744
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-16",
+        "analysts": 4,
+        "consensus_eps_change_pct": -5.38
+      }
+    },
+    {
+      "symbol": "LZJV",
+      "name": "Lezajovi systems",
+      "earnings": {
+        "released_on": "2026-12-16",
+        "actual_eps_usd": 1.697,
+        "estimate_eps_usd": 1.455,
+        "surprise_pct": 16.63,
+        "previous_surprise_pct": 6.21
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-16",
+        "action": "buy",
+        "insiders": 4,
+        "total_usd_thousands": 622
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-16",
+        "analysts": 5,
+        "consensus_eps_change_pct": 4.42
+      }
+    }
+  ]
+}

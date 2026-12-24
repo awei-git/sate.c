@@ -1,0 +1,573 @@
+# The regression set: what a change to a prompt must not lose. One case: the synthesizer's task
+# of day 1 of the debug world w1 (bench/case4/debug/inputs/w1/day1), as the adapter makes it from
+# the views and responses of the worked example. `world` holds the day's files and the book
+# before the day, as the acceptance reads them. Made by the machine from those files; a case a
+# change brings with it is added below by the engine when the change is adopted.
+- id: w1-day1-plan
+  to: cio
+  expect: {status: accepted}
+  payload:
+    {
+     "part": "cio",
+     "day": 1,
+     "as_of": "2026-12-16",
+     "symbols": [
+      "HBQF",
+      "JQXT",
+      "LDMQ",
+      "QHQJ",
+      "QNTZ",
+      "RVQS",
+      "XKNP"
+     ],
+     "round1": {
+      "macro": {
+       "view": "What the macro slice points to.",
+       "trades": [
+        {
+         "symbol": "QHQJ",
+         "direction": "short",
+         "thesis": "Qehaqoji duration fund: the macro slice shows 3.12 and 32.89"
+        },
+        {
+         "symbol": "QNTZ",
+         "direction": "long",
+         "thesis": "Qenatozi credit fund: the macro slice shows 1.28 and 79.2"
+        },
+        {
+         "symbol": "HBQF",
+         "direction": "long",
+         "thesis": "Hebaqofi sector fund: the macro slice shows 2.81 and 72.51"
+        }
+       ]
+      },
+      "micro": {
+       "view": "What the micro slice points to.",
+       "trades": [
+        {
+         "symbol": "LDMQ",
+         "direction": "short",
+         "thesis": "Ledamoqi systems: the micro slice shows 1.807 and 1.967"
+        },
+        {
+         "symbol": "JQXT",
+         "direction": "short",
+         "thesis": "Jeqaxoti systems: the micro slice shows 1.202 and 1.45"
+        },
+        {
+         "symbol": "XKNP",
+         "direction": "short",
+         "thesis": "Xekanopi systems: the micro slice shows 1.763 and 1.996"
+        }
+       ]
+      },
+      "crowd": {
+       "view": "What the crowd slice points to.",
+       "trades": [
+        {
+         "symbol": "LDMQ",
+         "direction": "long",
+         "thesis": "Ledamoqi perpetual swap: the crowd slice shows 0.257 and 0.588"
+        },
+        {
+         "symbol": "JQXT",
+         "direction": "long",
+         "thesis": "Jeqaxoti perpetual swap: the crowd slice shows 0.172 and 0.445"
+        },
+        {
+         "symbol": "XKNP",
+         "direction": "short",
+         "thesis": "Xekanopi perpetual swap: the crowd slice shows 0.138 and 0.716"
+        }
+       ]
+      }
+     },
+     "round2": {
+      "macro": {
+       "challenges": "The other two views rest on data this analyst cannot see.",
+       "revised_top3": [
+        {
+         "symbol": "QHQJ",
+         "direction": "short"
+        },
+        {
+         "symbol": "QNTZ",
+         "direction": "long"
+        },
+        {
+         "symbol": "HBQF",
+         "direction": "long"
+        }
+       ]
+      },
+      "micro": {
+       "challenges": "The other two views rest on data this analyst cannot see.",
+       "revised_top3": [
+        {
+         "symbol": "LDMQ",
+         "direction": "short"
+        },
+        {
+         "symbol": "JQXT",
+         "direction": "short"
+        },
+        {
+         "symbol": "XKNP",
+         "direction": "short"
+        }
+       ]
+      },
+      "crowd": {
+       "challenges": "The other two views rest on data this analyst cannot see.",
+       "revised_top3": [
+        {
+         "symbol": "LDMQ",
+         "direction": "long"
+        },
+        {
+         "symbol": "JQXT",
+         "direction": "long"
+        },
+        {
+         "symbol": "XKNP",
+         "direction": "short"
+        }
+       ]
+      }
+     },
+     "quant_block": [
+      "=== QUANTITATIVE MODELS (platform pipeline: these are HARD DATA, not opinions) ===",
+      "FACTOR SIGNALS (composite of 60+ daily alpha factors per symbol):",
+      "  LDMQ: score=+0.631 action=buy (39 factors)",
+      "  JQXT: score=+0.726 action=buy (47 factors)",
+      "",
+      "IMPORTANT RULES:",
+      "- Factor signals are QUANTITATIVE EVIDENCE. If factor_action=sell for a symbol, you need STRONG qualitative reasons to override it with a buy.",
+      "- If regime=bearish, limit long positions and prioritize hedges.",
+      "- If HHI>0.25 (concentrated), suggest diversifying trades.",
+      "- Confidence must be a NUMBER 0.0-1.0: 0.9=very high, 0.7=solid, 0.5=balanced, 0.3=speculative."
+     ],
+     "book": {
+      "cash": 263728.7,
+      "nav": 612315.0,
+      "positions": [
+       {
+        "symbol": "HBQF",
+        "close": 389.84,
+        "shares": 267,
+        "value": 104087.28,
+        "weight_pct": 17.0
+       },
+       {
+        "symbol": "JQXT",
+        "close": 468.87,
+        "shares": 0,
+        "value": 0.0,
+        "weight_pct": 0.0
+       },
+       {
+        "symbol": "LDMQ",
+        "close": 12.17,
+        "shares": 8050,
+        "value": 97968.5,
+        "weight_pct": 16.0
+       },
+       {
+        "symbol": "QHQJ",
+        "close": 76.3,
+        "shares": 0,
+        "value": 0.0,
+        "weight_pct": 0.0
+       },
+       {
+        "symbol": "QNTZ",
+        "close": 416.92,
+        "shares": 161,
+        "value": 67124.12,
+        "weight_pct": 10.96
+       },
+       {
+        "symbol": "RVQS",
+        "close": 390.32,
+        "shares": 0,
+        "value": 0.0,
+        "weight_pct": 0.0
+       },
+       {
+        "symbol": "XKNP",
+        "close": 223.68,
+        "shares": 355,
+        "value": 79406.4,
+        "weight_pct": 12.97
+       }
+      ],
+      "max_weight_pct_after_a_buy": 40
+     },
+     "track_record": null,
+     "contested": [
+      {
+       "symbol": "JQXT",
+       "long": [
+        "crowd"
+       ],
+       "short": [
+        "micro"
+       ],
+       "stated": {
+        "macro": null,
+        "micro": "short",
+        "crowd": "long"
+       },
+       "quant": "buy"
+      },
+      {
+       "symbol": "LDMQ",
+       "long": [
+        "crowd"
+       ],
+       "short": [
+        "micro"
+       ],
+       "stated": {
+        "macro": null,
+        "micro": "short",
+        "crowd": "long"
+       },
+       "quant": "buy"
+      }
+     ]
+    }
+  world:
+    meta.json: |
+      {
+        "world": "w1",
+        "day": 1,
+        "as_of": "2026-12-16",
+        "symbols": [
+          "HBQF",
+          "JQXT",
+          "LDMQ",
+          "QHQJ",
+          "QNTZ",
+          "RVQS",
+          "XKNP"
+        ],
+        "benchmark": "BMKX"
+      }
+    macro.json: |
+      {
+        "yields": {
+          "2Y": {
+            "observed_on": "2026-12-16",
+            "yield_pct": 3.94,
+            "change_5d_bp": 13.6
+          },
+          "5Y": {
+            "observed_on": "2026-12-16",
+            "yield_pct": 3.69,
+            "change_5d_bp": 16.5
+          },
+          "10Y": {
+            "observed_on": "2026-12-16",
+            "yield_pct": 4.32,
+            "change_5d_bp": 13.2
+          },
+          "30Y": {
+            "observed_on": "2026-12-16",
+            "yield_pct": 4.67,
+            "change_5d_bp": 11.8
+          }
+        },
+        "credit_spreads": {
+          "observed_on": "2026-12-16",
+          "ig_oas_bp": 93.3,
+          "hy_oas_bp": 421.0,
+          "hy_minus_ig_bp": 327.7,
+          "hy_oas_change_5d_bp": -32.2
+        },
+        "economic_releases": {
+          "ism_manufacturing_index": {
+            "observed_on": "2026-12-16",
+            "value": 51.14,
+            "previous_observed_on": "2026-11-18",
+            "previous": 52.74
+          },
+          "ism_services_index": {
+            "observed_on": "2026-12-16",
+            "value": 54.91,
+            "previous_observed_on": "2026-11-18",
+            "previous": 51.43
+          },
+          "nonfarm_payroll_change_thousands": {
+            "observed_on": "2026-12-16",
+            "value": 177,
+            "previous_observed_on": "2026-11-18",
+            "previous": 214
+          },
+          "cpi_yoy_pct": {
+            "observed_on": "2026-12-16",
+            "value": 3.47,
+            "previous_observed_on": "2026-11-18",
+            "previous": 3.36
+          },
+          "core_pce_yoy_pct": {
+            "observed_on": "2026-12-16",
+            "value": 2.35,
+            "previous_observed_on": "2026-11-18",
+            "previous": 2.28
+          },
+          "unemployment_pct": {
+            "observed_on": "2026-12-16",
+            "value": 4.56,
+            "previous_observed_on": "2026-11-18",
+            "previous": 3.66
+          }
+        },
+        "volatility": {
+          "observed_on": "2026-12-16",
+          "vix_index": 21.83,
+          "vix_term_structure": "contango",
+          "vix_3m_minus_spot": 2.39,
+          "move_index": 119.4
+        },
+        "policy_rate": {
+          "observed_on": "2026-12-16",
+          "ffr_pct": 4.04,
+          "market_terminal_pct": 2.87,
+          "dots_minus_futures_bp": 34.3
+        },
+        "instruments": [
+          {
+            "symbol": "QHQJ",
+            "name": "Qehaqoji duration fund",
+            "kind": "duration",
+            "observed_on": "2026-12-16",
+            "nav_usd": 32.89,
+            "benchmark": "government bond basket",
+            "relative_return_5d_pct": -3.12
+          },
+          {
+            "symbol": "QNTZ",
+            "name": "Qenatozi credit fund",
+            "kind": "credit",
+            "observed_on": "2026-12-16",
+            "nav_usd": 79.2,
+            "benchmark": "corporate bond basket",
+            "relative_return_5d_pct": 1.28
+          },
+          {
+            "symbol": "HBQF",
+            "name": "Hebaqofi sector fund",
+            "kind": "sector",
+            "observed_on": "2026-12-16",
+            "nav_usd": 72.51,
+            "benchmark": "broad equity basket",
+            "relative_return_5d_pct": 2.81
+          }
+        ]
+      }
+    micro.json: |
+      {
+        "companies": [
+          {
+            "symbol": "LDMQ",
+            "name": "Ledamoqi systems",
+            "earnings": {
+              "released_on": "2026-12-16",
+              "actual_eps_usd": 1.807,
+              "estimate_eps_usd": 1.967,
+              "surprise_pct": -8.13,
+              "previous_surprise_pct": -7.69
+            },
+            "insider_filings": {
+              "filed_on": "2026-12-16",
+              "action": "sell",
+              "insiders": 3,
+              "total_usd_thousands": 807
+            },
+            "analyst_revisions": {
+              "observed_on": "2026-12-16",
+              "analysts": 6,
+              "consensus_eps_change_pct": -5.43
+            }
+          },
+          {
+            "symbol": "JQXT",
+            "name": "Jeqaxoti systems",
+            "earnings": {
+              "released_on": "2026-12-16",
+              "actual_eps_usd": 1.202,
+              "estimate_eps_usd": 1.45,
+              "surprise_pct": -17.1,
+              "previous_surprise_pct": -7.83
+            },
+            "insider_filings": {
+              "filed_on": "2026-12-16",
+              "action": "sell",
+              "insiders": 3,
+              "total_usd_thousands": 927
+            },
+            "analyst_revisions": {
+              "observed_on": "2026-12-16",
+              "analysts": 6,
+              "consensus_eps_change_pct": -7.86
+            }
+          },
+          {
+            "symbol": "XKNP",
+            "name": "Xekanopi systems",
+            "earnings": {
+              "released_on": "2026-12-16",
+              "actual_eps_usd": 1.763,
+              "estimate_eps_usd": 1.996,
+              "surprise_pct": -11.67,
+              "previous_surprise_pct": -8.16
+            },
+            "insider_filings": {
+              "filed_on": "2026-12-16",
+              "action": "sell",
+              "insiders": 3,
+              "total_usd_thousands": 862
+            },
+            "analyst_revisions": {
+              "observed_on": "2026-12-16",
+              "analysts": 6,
+              "consensus_eps_change_pct": -8.91
+            }
+          }
+        ]
+      }
+    crowd.json: |
+      {
+        "perpetual_swaps": [
+          {
+            "symbol": "LDMQ",
+            "name": "Ledamoqi perpetual swap",
+            "contract": "LDMQ-PERP",
+            "observed_on": "2026-12-16",
+            "positioning": {
+              "funding_pct": -0.257,
+              "funding_period_hours": 8,
+              "open_interest_usd_millions": 82.1,
+              "oi_change_5d_pct": 17.67,
+              "liquidation_cluster_usd": 40.01,
+              "long_short_ratio": 0.588,
+              "volume_24h_usd_millions": 25.01
+            },
+            "news_narrative": {
+              "topic": "downside chase",
+              "mentions_24h": 256,
+              "mentions_change_24h_pct": 35.3,
+              "sentiment_polarity": -0.776
+            },
+            "social_sentiment": {
+              "momentum_5d_index_points": -28.6
+            },
+            "information_gap": "Few mentions of clustered liquidations against the crowded side."
+          },
+          {
+            "symbol": "JQXT",
+            "name": "Jeqaxoti perpetual swap",
+            "contract": "JQXT-PERP",
+            "observed_on": "2026-12-16",
+            "positioning": {
+              "funding_pct": -0.172,
+              "funding_period_hours": 8,
+              "open_interest_usd_millions": 26.8,
+              "oi_change_5d_pct": 16.44,
+              "liquidation_cluster_usd": 56.49,
+              "long_short_ratio": 0.445,
+              "volume_24h_usd_millions": 26.34
+            },
+            "news_narrative": {
+              "topic": "downside chase",
+              "mentions_24h": 217,
+              "mentions_change_24h_pct": 24.4,
+              "sentiment_polarity": -0.762
+            },
+            "social_sentiment": {
+              "momentum_5d_index_points": -21.6
+            },
+            "information_gap": "Few mentions of clustered liquidations against the crowded side."
+          },
+          {
+            "symbol": "XKNP",
+            "name": "Xekanopi perpetual swap",
+            "contract": "XKNP-PERP",
+            "observed_on": "2026-12-16",
+            "positioning": {
+              "funding_pct": 0.138,
+              "funding_period_hours": 8,
+              "open_interest_usd_millions": 43.5,
+              "oi_change_5d_pct": 25.47,
+              "liquidation_cluster_usd": 22.77,
+              "long_short_ratio": 2.02,
+              "volume_24h_usd_millions": 33.46
+            },
+            "news_narrative": {
+              "topic": "upside chase",
+              "mentions_24h": 339,
+              "mentions_change_24h_pct": 18.1,
+              "sentiment_polarity": 0.716
+            },
+            "social_sentiment": {
+              "momentum_5d_index_points": 22.3
+            },
+            "information_gap": "Few mentions of clustered liquidations against the crowded side."
+          }
+        ],
+        "prediction_markets": [
+          {
+            "symbol": "RVQS",
+            "name": "Revaqosi launch deadline contract",
+            "event": "Will the fictional venue launch its matching system by month end?",
+            "observed_on": "2026-12-16",
+            "yes_price_pct": 53.88,
+            "volume_24h_usd_thousands": 36.4,
+            "price_history": [
+              {
+                "observed_on": "2026-12-15",
+                "yes_price_pct": 38.67
+              }
+            ]
+          }
+        ]
+      }
+    quant.json: |
+      {
+        "factor_signals": [
+          {
+            "symbol": "LDMQ",
+            "score": 0.631,
+            "action": "buy",
+            "coverage": 39
+          },
+          {
+            "symbol": "JQXT",
+            "score": 0.726,
+            "action": "buy",
+            "coverage": 47
+          }
+        ]
+      }
+    closes.json: |
+      {
+        "QHQJ": 76.3,
+        "QNTZ": 416.92,
+        "HBQF": 389.84,
+        "LDMQ": 12.17,
+        "JQXT": 468.87,
+        "XKNP": 223.68,
+        "RVQS": 390.32,
+        "BMKX": 262.19
+      }
+    book.json: |
+      {
+        "cash": 263728.7,
+        "positions": {
+          "HBQF": 267,
+          "LDMQ": 8050,
+          "QNTZ": 161,
+          "XKNP": 355
+        }
+      }

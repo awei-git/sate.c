@@ -2,16 +2,17 @@
 
 > An architecture for agentic systems, and the code that builds a system from it. A stronger model gets better at the work inside an agent; it cannot give itself authority, limits, the record of what happened, an owner of acceptance, or the ability to be replaced. SATE.C keeps those outside the agent, in code, the same at every size: one agent, several agents, a system of systems. SATE is the four stages every agent runs (Survival, Action, Trust, Evolution); C is what happens between agents, with four roles (Orchestrator, Worker, Evaluator, Evolver); HURM is the four supports (Human, toolUse, Runtime, Memory). Seventeen invariants hold whatever model is inside. It comes from nine months of running a real system. Four essays explain it; read them in the order 3, 2, 1, 4.
 
-## Essays (recommended order)
+## Essays (by number; recommended reading order 3, 2, 1, 4)
 
-- [Part 3: SATE.C: Where Things Go Wrong](https://raw.githubusercontent.com/awei-git/sate.c/main/docs/part3-mistakes.md)
-- [Part 2: SATE.C: Let's Build an Agentic System](https://raw.githubusercontent.com/awei-git/sate.c/main/docs/part2-build.md)
 - [Part 1: SATE.C: A Needs Hierarchy for Agents](https://raw.githubusercontent.com/awei-git/sate.c/main/docs/part1-needs-hierarchy.md)
+- [Part 2: SATE.C: Let's Build an Agentic System](https://raw.githubusercontent.com/awei-git/sate.c/main/docs/part2-build.md)
+- [Part 3: SATE.C: Where Things Go Wrong](https://raw.githubusercontent.com/awei-git/sate.c/main/docs/part3-mistakes.md)
 - [Part 4: SATE.C: Trust, but Verify](https://raw.githubusercontent.com/awei-git/sate.c/main/docs/part4-outside.md)
 
 ## Code
 
-- [README: layout, how to run, the seventeen invariants and where each is enforced](https://raw.githubusercontent.com/awei-git/sate.c/main/README.md)
+- [README: a one-command demo, the numbers and their sources, layout, how to run, the seventeen invariants and where each is enforced](https://raw.githubusercontent.com/awei-git/sate.c/main/README.md)
+- [One task through the whole lifecycle, played back with no model](https://raw.githubusercontent.com/awei-git/sate.c/main/tools/demo.py)
 - [The one lifecycle every agent runs](https://raw.githubusercontent.com/awei-git/sate.c/main/src/agent.py)
 - [The project package: its design, every file and key, and how src builds and runs it](https://raw.githubusercontent.com/awei-git/sate.c/main/docs/project-package.md)
 - [How a project package (a folder of YAML files) is read and checked](https://raw.githubusercontent.com/awei-git/sate.c/main/src/package.py)

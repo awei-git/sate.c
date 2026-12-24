@@ -1,0 +1,1 @@
+{"command": "run", "status": "not_accepted", "usd": null, "desk_usd": null, "builder_usd": 0.005768, "known_usd": 0.042648, "unknown": true, "state": "k2", "run_id": "desk-0001", "seconds": 78.81748294830322, "tool_calls_by_name": {"state.list": 3, "state.read": 2, "file.sha256": 10, "ask.toolsmith": 1}, "engine_exit": 2}
