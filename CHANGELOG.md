@@ -23,6 +23,9 @@ version may change the project-package format or the command line, and says so h
   open, and the seventh was refused with no question asked.
 - A model call whose service gave no reply is told apart from one whose reply cannot be read (`NoService`), and a call that never told its
   price is counted (`Runtime.unpriced`).
+- README: two projects built on this repository and stopped after their first round, with what it showed. A
+  check on quoted lines made no difference on ten easy questions, and an old program moved into a package kept
+  its rules no better at 3.9 times the cost. Their code is not on `main`.
 - `tools/demo.py`: one task through the whole lifecycle in a few seconds, with no model and no
   account. The desk of case 2 answers wrong, a tool is built for it, tried, approved and adopted,
   and the same task comes out right. What the models say is played back from a kept live run; the
