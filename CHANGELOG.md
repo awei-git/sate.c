@@ -8,6 +8,12 @@ version may change the project-package format or the command line, and says so h
 
 ### Added
 
+- A watch over this repository's own dispatch queue, `tools/queue_watch.py`, scheduled every hour
+  by `.github/workflows/queue-watch.yml`. It says on one standing ticket which open tickets have
+  waited too long to be claimed, answered or unblocked, once for each stay in one place as long as
+  its earlier comments are there, and keeps on that ticket the time its last whole round ended. It
+  calls no model, reads no secret and changes no ticket but its own. It cannot report its own stop
+  while it is stopped, and it does not see a wait that began and ended between two rounds.
 - `src/admit.py`: whether a change to a package gets in, whoever wrote it. One command tries the package without the change
   and with it on items the author has not seen, several times each, has a script of the owner's say which answers are right, and says `passed`,
   `refused` or `not shown` by the owner's rules: how sure the gain must be, how much of what worked may break, what it may cost. A change that passed is
