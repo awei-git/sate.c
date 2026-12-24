@@ -16,6 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -39,6 +40,8 @@ from hurm.runtime import Runtime  # noqa: E402
 from records import NoService  # noqa: E402
 
 SIDES = {"before": "before (LangChain)", "after": "after (package)"}
+PLAIN = ("You are the language model inside a program. The program sends you a text. Reply with exactly what the text asks for next, "
+         "in the form it describes, and with nothing else. You have no tools, files or session of your own.")
 STOP_AT = 5.0                           # USD: a live round that has spent this much starts nothing more
 spent = []                              # what every call of a model cost, in the order they were made; None: nobody knows
 said = []                               # the words of every reply
@@ -46,7 +49,16 @@ out_of_service = []                     # and every call that the model's servic
 
 
 def listen():
-    priced, infer = Runtime.priced, Runtime.infer
+    """Keeps what the model says and costs, and sends PLAIN with every call of either side: the client's own system prompt is one of
+    an assistant with a session and tools, which the old program's text does not expect (first-try/ is a round with it)."""
+    priced, infer, launch = Runtime.priced, Runtime.infer, Runtime.launch
+    declined = []
+
+    def kept_launch(argv, *args, **kwargs):
+        out, problem = launch(argv, *args, **kwargs)
+        if problem and re.search(r'"stop_reason": ?"refusal"', out):
+            declined.append(problem)
+        return out, problem
 
     def kept_price(self, price):
         unknown = self.unpriced
@@ -54,14 +66,16 @@ def listen():
         spent.append(None if self.unpriced > unknown else cost)
         return cost
 
-    def kept_reply(self, binding, *args, **kwargs):
+    def kept_reply(self, binding, prompt, system=None):
+        before = len(declined)
         try:
-            said.append(infer(self, binding, *args, **kwargs))
-        except NoService as why:
-            out_of_service.append(str(why))
+            said.append(infer(self, binding, prompt, system or PLAIN))
+        except NoService as why:                           # a model that declines has answered: the run ends, and counts
+            if len(declined) == before:
+                out_of_service.append(str(why))
             raise
         return said[-1]
-    Runtime.priced, Runtime.infer = kept_price, kept_reply
+    Runtime.priced, Runtime.infer, Runtime.launch = kept_price, kept_reply, staticmethod(kept_launch)
 
 
 def overheard(system) -> list:
