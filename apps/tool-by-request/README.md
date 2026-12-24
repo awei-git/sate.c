@@ -81,6 +81,9 @@ and the three files are the recorded ones. The tool calls between them, and the 
 the package's two small cases, are written in `run.py`, and the right answer is only given once the tool
 has returned the right total for each column.
 
+In round two the desk's words in a replay are written by `round2.py`, so it first holds each record to the rule by
+itself: the recorded first answer, the second, and a call of the tool that printed the right one.
+
 ## What it reuses
 
 The improvement loop of the engine (`src/sate/improve.py`, `src/sate/tree.py`: what a builder may

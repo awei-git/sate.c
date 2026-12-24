@@ -4,6 +4,8 @@ import shutil
 import subprocess
 import sys
 
+import pytest
+
 from conftest import ROOT
 
 APP = ROOT / "apps/tool-by-request"
@@ -89,6 +91,24 @@ def test_a_tool_of_round_two_that_was_changed_does_not_get_in_again(tmp_path):
     script.write_text('print(\'{"count": 227, "skipped": 13, "value": "2170"}\')\n')      # it knows the one answer
     done = second(app)
     assert done.returncode == 1 and "percentile 1: no tool to ask about" in done.stdout, done.stdout + done.stderr
+
+
+@pytest.mark.parametrize("change, said", [
+    (lambda r: r["first"].update(answer=r["second"]["answer"]), "the recorded first answer was already right"),
+    (lambda r: r["second"].update(answer=None), "the recorded second answer is not right"),
+    (lambda r: [c.update(exit=1) for c in r["calls"]], "no recorded call of the tool printed the right answer")])
+def test_a_record_that_does_not_hold_the_rule_does_not_count_again(tmp_path, change, said):
+    (tmp_path / "src").symlink_to(ROOT / "src")
+    app = shutil.copytree(APP, tmp_path / "apps/tool-by-request")
+    for file in (app / "round2/results").glob("*.json"):
+        if file.name != "percentile-1.json":
+            file.unlink()
+    file = app / "round2/results/percentile-1.json"
+    record = json.loads(file.read_text())
+    change(record)
+    file.write_text(json.dumps(record))
+    done = second(app)
+    assert done.returncode == 1 and f"percentile 1: {said}" in done.stdout, done.stdout + done.stderr
 
 
 def test_the_hidden_tests_and_the_right_answers_are_what_the_reference_gives(tmp_path):

@@ -12,7 +12,7 @@ right answer (task.json, worked out by reference.py).
 A run counts if, in this order: the first answer is not right; a tool is built and passes every hidden test; it is
 approved and put in; and the same question is then answered with exactly the right object, which a call of the tool
 printed in that run. Anything else, a run that broke off among them, is a run that failed. Fewer than 10 of 12: stop.
-Exit 0 if every run that counted counts again in the replay, 1 otherwise.
+Exit 0 if all twelve are recorded and every one that counted counts again, by its record and in the replay; 1 otherwise.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -158,6 +158,15 @@ def same(text, right) -> bool:
         return False
 
 
+def holds(kind, record):
+    """The rule again, on what was recorded of the two answers and the calls: a replay gives the desk's words by itself."""
+    right, second = of(kind, "task.json")["right"], record.get("second") or {}
+    must((record.get("first") or {}).get("answer") != right, "the recorded first answer was already right")
+    must(second.get("status") == "ok" and second.get("answer") == right, "the recorded second answer is not right")
+    must(any(c["exit"] == 0 and same(c["printed"], right) for c in record.get("calls", [])),
+         "no recorded call of the tool printed the right answer")
+
+
 def one(kind, number) -> bool:
     """One live run, on the record however it ends."""
     record, folder = {"kind": kind, "run": number, "counts": False, "why": None}, Path(tempfile.mkdtemp(prefix=f"{kind}-{number}-"))
@@ -208,6 +217,7 @@ def replay() -> int:
                 continue
             with tempfile.TemporaryDirectory(prefix="tool-by-request-") as tmp:
                 try:
+                    holds(kind, r)
                     loop(kind, Path(tmp).resolve(), {}, r, {str(f.relative_to(at)): f.read_text() for f in at.rglob("*") if f.is_file()})
                     line += f"{'right':<10}"
                 except Unexpected as problem:
@@ -223,7 +233,7 @@ def replay() -> int:
           f"No model was called now. The recorded runs cost {cost:.4f} USD, {cost / counts if counts else 0:.4f} for each one that counted.")
     if odd:
         print("\nNot as recorded:", *odd, sep="\n  ")
-    return int(bool(odd))
+    return int(bool(odd) or len(kept) < total)
 
 
 def main():
