@@ -1,8 +1,8 @@
 # quote-checked
 
 **Closed on 2026-12-24, after its second round: no gain shown.** The question was whether an agent that
-answers questions about code does better when a program looks up every line it quotes. In 116 answers and
-refusals over two public libraries, the agent without the check did not misquote once in 163 citations, and
+answers questions about code does better when a program looks up every line it quotes. In 116 runs
+over two public libraries, the agent without the check did not misquote once in 163 citations, and
 the check never sent an answer back. There was nothing for it to catch. The page below is kept as the record.
 
 For someone new to a codebase: ask a question and get an answer in which every quoted line has been
