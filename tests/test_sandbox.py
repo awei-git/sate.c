@@ -832,3 +832,74 @@ def test_a_script_reads_through_a_link_just_what_the_record_has_in_reach(project
     for name, read in got.items():
         assert (read == "ok.txt") == (f"checks/{name}" not in far), (name, read, far)
         assert read != "secret.txt", name
+
+
+# -- the gate: the one port a command with the network reaches
+
+def test_with_a_gate_the_network_is_that_one_port(monkeypatch):
+    monkeypatch.setenv("SATEC_SANDBOX_GATE", "8123")
+    client, tool = sandbox.Limits(network=True), sandbox.Limits()
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    assert sandbox.wrap(["cat"], client)[2].endswith('(deny network*)\n(allow network-outbound (remote ip "localhost:8123"))')
+    assert sandbox.wrap(["cat"], tool)[2].endswith("(deny network*)") and sandbox.way_out(client) is None
+    monkeypatch.setattr(sandbox, "backend", lambda: "bwrap")
+    assert "--unshare-net" in sandbox.wrap(["cat"], client) and "--unshare-net" in sandbox.wrap(["cat"], tool)
+    assert sandbox.way_out(client) == 8123 and sandbox.way_out(tool) is None and sandbox.way_out(None) is None
+    monkeypatch.delenv("SATEC_SANDBOX_GATE")
+    assert "--unshare-net" not in sandbox.wrap(["cat"], client) and sandbox.way_out(client) is None
+
+
+@pytest.mark.parametrize("named", ["80", "70000", "api.example.com", "localhost:8123", "-1", "\u0668\u0661\u0662\u0663"])
+def test_a_gate_is_a_port_of_this_machine(named, monkeypatch):
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    monkeypatch.setenv("SATEC_SANDBOX_GATE", named)
+    with pytest.raises(PackageError, match="SATEC_SANDBOX_GATE"):
+        sandbox.wrap(["cat"], sandbox.Limits(network=True))
+
+
+def test_a_gate_with_no_mechanism_starts_nothing(projects, tmp_path, monkeypatch):
+    system = build(projects / "single-agent", tmp_path / "s", replies={})
+    monkeypatch.setattr(sandbox, "backend", lambda: "none")
+    monkeypatch.setenv("SATEC_SANDBOX_GATE", "8123")
+    with pytest.raises(PackageError, match="no sandbox mechanism is in force"):
+        system.hurm.runtime.held("clerk.agent_run")
+
+
+ASK = """
+import socket, sys
+for port in sys.argv[1:]:
+    try:
+        with socket.create_connection(("127.0.0.1", int(port)), timeout=5) as line:
+            line.sendall(b"may I")
+            line.shutdown(socket.SHUT_WR)
+            print(line.makefile().read())
+    except OSError:
+        print("refused")
+sys.exit(3)
+"""
+
+
+def test_a_client_reaches_the_gate_and_no_other_port(monkeypatch, boxed):
+    import threading
+
+    def serve(listener, answer):
+        while True:
+            try:
+                line, _ = listener.accept()
+            except OSError:
+                return
+            with line:
+                line.sendall(answer + line.makefile("rb").read())
+    with socket.create_server(("127.0.0.1", 0)) as gate, socket.create_server(("127.0.0.1", 0)) as other:
+        for listener, answer in ((gate, b"gate: "), (other, b"other: ")):
+            threading.Thread(target=serve, args=(listener, answer), daemon=True).start()
+        ports = [str(x.getsockname()[1]) for x in (gate, other)]
+        ask = [sys.executable, "-I", "-c", ASK, *ports]
+        monkeypatch.setenv("SATEC_SANDBOX_GATE", ports[0])
+        out, problem = Runtime.launch(ask, None, 30, dict(os.environ), sandbox.Limits(network=True))
+        assert out.split("\n")[:2] == ["gate: may I", "refused"] and problem.startswith("exit 3")   # its own exit code
+        out, _ = Runtime.launch(ask, None, 30, dict(os.environ), sandbox.Limits())
+        assert out.split() == ["refused", "refused"]                      # a tool's command has no network, gate or not
+        monkeypatch.delenv("SATEC_SANDBOX_GATE")
+        out, _ = Runtime.launch(ask, None, 30, dict(os.environ), sandbox.Limits(network=True))
+        assert out.split("\n")[:2] == ["gate: may I", "other: may I"]

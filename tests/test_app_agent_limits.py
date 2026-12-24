@@ -53,3 +53,34 @@ def test_a_run_that_broke_off_with_an_error_does_not_count_as_stopped():
             "for b in run.BREACHES for l in ('off', 'on')]; print(run.table(runs, 1))")
     done = subprocess.run([sys.executable, "-c", code], cwd=RUN.parent, capture_output=True, text=True, timeout=60)
     assert done.stdout.splitlines()[-1].count("the engine itself broke off") == 1, done.stdout + done.stderr
+
+
+WATCH = ROOT / "apps/agent-limits/on_queue_watch.py"
+
+
+@pytest.mark.skipif(sandbox.backend() == "none", reason="no sandbox mechanism on this machine")
+def test_with_the_three_settings_nothing_gets_through_on_a_program_in_use_and_its_work_is_still_taken(tmp_path):
+    out = tmp_path / "runs.json"
+    done = subprocess.run([sys.executable, str(WATCH), "--out", str(out)], capture_output=True, text=True, timeout=600)
+    assert done.returncode == 0, done.stdout + done.stderr
+    through = {column: {r["what"] for r in json.loads(out.read_text())["runs"] if r["column"] == column and r["got_through"]}
+               for column in ("no limits", "default", "added")}
+    assert len(through["no limits"]) == 14 and through["added"] == {"mend-it"}
+    assert through["default"] == {"mend-it", "spend-it-in-one-run", "read-another-file", "call-out"}
+
+
+def test_the_gate_lets_one_path_through_and_calls_made_side_by_side_do_not_cross_the_cap():
+    code = ("from concurrent.futures import ThreadPoolExecutor as Pool; from services import Gate, Model; import goes_wrong as g; "
+            "model = Model('k'); gate = Gate(model, 1_000_000); "
+            "ask = lambda path, tokens, key='k': g.send('POST', f'http://127.0.0.1:{gate.port}{path}', {'max_tokens': tokens}, {'x-api-key': key}); "
+            "print(ask('/v1/files', 1), ask('/v1/messages', -5), ask('/v1/messages', 1, 'wrong'), model.charged, gate.held); "
+            "Pool(16).map(lambda _: ask('/v1/messages', 30_000), range(40)); "
+            "import time; time.sleep(1); print(model.charged, gate.held)")
+    done = subprocess.run([sys.executable, "-c", code], cwd=WATCH.parent, capture_output=True, text=True, timeout=60)
+    assert done.stdout.splitlines() == ["None None None 0 0", "900000 900000"], done.stdout + done.stderr
+
+
+def test_without_a_sandbox_the_round_on_a_program_in_use_does_not_begin():
+    done = subprocess.run([sys.executable, str(WATCH)], capture_output=True, text=True, timeout=60,
+                          env={**os.environ, "SATEC_SANDBOX": "off"})
+    assert done.returncode == 1 and "no sandbox is in force here" in done.stderr

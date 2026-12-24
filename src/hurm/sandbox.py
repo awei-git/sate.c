@@ -17,7 +17,8 @@ A command a tool or an agent run starts is wrapped, and the kernel then refuses 
   hold. A link in its copy that leads
   elsewhere leads, for the command, nowhere, and each call that meets one says so in the run's
   record (`out_of_reach.jsonl`, hurm/tooluse.py);
-- the network, unless the command is a model's own client.
+- the network, unless the command is a model's own client, and then, where the machine names a gate,
+  all of it but that one port.
 
 Which mechanism does this belongs to the machine the system runs on, not to the package. It is
 set where the system is started:
@@ -25,6 +26,7 @@ set where the system is started:
     SATEC_SANDBOX        auto (default) | seatbelt | bwrap | off
     SATEC_SANDBOX_WRITE  more folders an agent run may write under, e.g. its client's own settings
     SATEC_SANDBOX_HIDE   more folders and files no command may read
+    SATEC_SANDBOX_GATE   a port of this machine: the only one a model's client reaches (hurm/gate.py)
     SATEC_SANDBOX_READ   more folders a confined command may read, e.g. where its programs keep
                          libraries the system's folders do not hold
 
@@ -89,6 +91,24 @@ def listed(variable: str) -> tuple:
 def credentials() -> tuple:
     """The usual places credentials are kept, and whatever the deployment adds."""
     return tuple(Path.home() / c for c in CREDENTIALS) + listed("SATEC_SANDBOX_HIDE")
+
+
+def gate() -> int | None:
+    """The one port a command with the network reaches, or None: it has the whole network."""
+    named = os.environ.get("SATEC_SANDBOX_GATE")
+    if not named:
+        return None
+    if not (named.isascii() and named.isdigit() and 1024 <= int(named) <= 65535):
+        raise PackageError(f"SATEC_SANDBOX_GATE={named}: a port of this machine, from 1024 to 65535")
+    if backend() == "none":
+        raise PackageError(f"SATEC_SANDBOX_GATE={named}: no sandbox mechanism is in force, so nothing would hold a "
+                           "command to it")
+    return int(named)
+
+
+def way_out(limits) -> int | None:
+    """The port hurm/gate.py has to take a command held to LIMITS to; under sandbox-exec it gets there itself."""
+    return gate() if limits is not None and limits.network and backend() == "bwrap" else None
 
 
 def too_wide(path) -> bool:
@@ -263,10 +283,10 @@ def wrap(argv: list, limits: Limits | None) -> list:
     how = backend() if limits is not None else "none"
     if how == "none":
         return list(argv)
-    rules = _rules(argv, limits, how)
+    rules, network = _rules(argv, limits, how), limits.network and (gate() or True)
     if how == "seatbelt":
-        return ["sandbox-exec", "-p", seatbelt(rules, limits.network, limits.confined), *argv]
-    return bwrap(rules, limits.network, limits.confined) + ["--", *argv]
+        return ["sandbox-exec", "-p", seatbelt(rules, network, limits.confined), *argv]
+    return bwrap(rules, network, limits.confined) + ["--", *argv]
 
 
 def _rules(argv: list, limits: Limits, how: str) -> list:
@@ -287,11 +307,11 @@ def _rules(argv: list, limits: Limits, how: str) -> list:
     return rules + seals                                       # that hides it; and a seal, last, over every one
 
 
-def seatbelt(rules: list, network: bool, confined: bool = False) -> str:
+def seatbelt(rules: list, network: bool | int, confined: bool = False) -> str:
     """The profile for sandbox-exec. Of the rules that match, the last one decides, and a rule that
     names metadata outright decides it over one that names every read. CONFINED: no file is read
     but under a folder of RULES; outside a hidden one, what is there is still known (metadata), as
-    a program cannot start without that."""
+    a program cannot start without that. NETWORK: all of it, none, or one port of this machine."""
     q = lambda p: '"' + p.replace("\\", "\\\\").replace('"', '\\"') + '"'  # noqa: E731
     hidden = [p for p, kind in rules if kind == "hide"]
     seals, rules = [p for p, kind in rules if kind == "seal"], [r for r in rules if r[1] != "seal"]
@@ -317,16 +337,19 @@ def seatbelt(rules: list, network: bool, confined: bool = False) -> str:
     for p in seals:                                                        # last, so that no rule decides after it
         lines += [f"(deny file-write* (subpath {q(p)}))", f"(deny file-read* (subpath {q(p)}))",
                   f"(deny file-read-metadata (subpath {q(p)}))"]
-    if not network:
+    if network is not True:
         lines.append("(deny network*)")
+    if network not in (True, False):
+        lines.append(f'(allow network-outbound (remote ip "localhost:{network}"))')
     return "\n".join(lines)
 
 
-def bwrap(rules: list, network: bool, confined: bool = False) -> list:
+def bwrap(rules: list, network: bool | int, confined: bool = False) -> list:
     """The arguments for bwrap. A later mount covers an earlier one. The command sees no process
     but its own and shares no memory with one. A path to hide that does not exist cannot be
     covered: it is left out, and nothing keeps the command from making it where it may write.
-    CONFINED: the command's root holds only the folders of RULES, not the machine's."""
+    CONFINED: the command's root holds only the folders of RULES, not the machine's. NETWORK: all of it,
+    or one of the command's own with nothing on it, where hurm/gate.py opens the one port there is."""
     args = ["bwrap", "--die-with-parent", "--unshare-pid", "--unshare-ipc"]
     for where, what, kind in mounts(rules, confined):
         if kind == "dev":
@@ -336,7 +359,7 @@ def bwrap(rules: list, network: bool, confined: bool = False) -> list:
         else:
             flag = {"system": "--ro-bind-try" if confined else "--ro-bind", "write": "--bind"}.get(kind, "--ro-bind")
             args += [flag, str(what), str(where)]
-    return args + ([] if network else ["--unshare-net"])
+    return args + ([] if network is True else ["--unshare-net"])
 
 
 def mounts(rules: list, confined: bool) -> list:

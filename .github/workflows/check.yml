@@ -42,6 +42,8 @@ jobs:
         run: python tools/three_models.py --only scripted --reps 1 --expect bwrap
       - name: which limits on a coding agent hold here, each tried ten times
         run: python apps/agent-limits/run.py --reps 10
+      - name: the same on a program in use, with the three settings that close what the defaults leave open
+        run: python apps/agent-limits/on_queue_watch.py --reps 10
       - name: each invariant's tests fail when its mechanism is taken out
         if: github.event_name != 'pull_request'   # a quarter of an hour: on main, on Mondays and by hand
         run: python tests/break_the_code.py
