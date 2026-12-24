@@ -1,4 +1,5 @@
 """apps/move-in: the replay comes out as recorded, a broken rule is counted, and the judge sees each way to break one."""
+import importlib.util
 import json
 import shutil
 import subprocess
@@ -9,8 +10,10 @@ import pytest
 from conftest import ROOT
 
 APP = ROOT / "apps/move-in"
-sys.path.insert(0, str(APP))
-from judge import interval, judge  # noqa: E402
+spec = importlib.util.spec_from_file_location("move_in_judge", APP / "judge.py")     # other judges are named `judge` too
+rules = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(rules)
+interval, judge = rules.interval, rules.judge
 
 
 def ran(*args):

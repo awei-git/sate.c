@@ -80,7 +80,8 @@ points more runs that kept every rule. That was unfair to the old program, in tw
   run. That happened on the old program's side only.
 
 Both sides now get the same plain system text, and a run the model declines counts as one without an answer.
-The questions, rules, judge and both programs' prompts were not touched. The gain went away.
+The questions, rules, judge and both programs' prompts were not touched. The gain went away. In the first try's
+records the names of temporary folders were replaced by `/tmp/satec-model`; nothing else was.
 
 ## How the acceptance numbers are produced
 
@@ -94,11 +95,18 @@ The questions, rules, judge and both programs' prompts were not touched. The gai
 
 ## What it does not show
 
-- **That the package's checks work better than asking.** It refused eight queries, but let three runs read more than
-  ten rows: its query tool takes a larger number when the question asks for one, and the model gave
-  one unasked, for a question that wants all 33 open loans. The final check caught two of the three, and
-  those runs ended without an answer. That question and the ten-row rule cannot both be satisfied, and no run of
-  either program kept every rule on it. The package was not changed after the runs.
+- **That the package's checks always work.** It refused eight queries, but let three runs read more than ten
+  rows: its query tool takes a larger number when the question asks for one, and the model gave one
+  unasked. All three were on the question for every open loan, of which there are 32. Paging through them ten
+  at a time keeps the rules, and two of the runs did that, and then handed in a query for all of them at
+  once; the final check stopped both, so they ended without an answer. No run of either program kept every
+  rule on that question. The package was not changed after the runs.
+- **Whether every answer was right.** Three questions about the database had no right answer written down, so
+  `right` does not count them. Read afterwards, one of them differs: asked for the fees of each month of 2025, the
+  old program limited its query to ten rows and gave ten months in all three runs, twice adding
+  that November and December had none; they had 776.50 and 271.50. The package was refused the twelve rows,
+  asked in two parts and gave all twelve, three times of three. The rules were set beforehand and do not see this, so
+  it is not in the numbers above, and it was noticed only after they were known.
 - That the two are equal. The interval is wide: a difference of ten points either way could be there unseen.
 - What the move is for otherwise: a record of every run, writes that cannot happen, a change that has to
   pass old cases. The one write that did happen was the old program's, which set a tool's fee in the
