@@ -148,13 +148,16 @@ export SATEC_SANDBOX_GATE=8123                          # the port your proxy li
 export CLAUDE_CONFIG_DIR="$HOME/.claude-agent"
 export ANTHROPIC_BASE_URL="http://127.0.0.1:8123"
 export CLAUDE_CODE_MAX_OUTPUT_TOKENS=8000
+export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1       # it calls nothing but the model's service,
+export DISABLE_AUTOUPDATER=1                            # and does not look for a newer version of itself
 export ANTHROPIC_API_KEY=...                            # or a word your proxy puts the real key in place of
 ```
 
-and name the last four in the package, under `act` of the agent, or they are not passed on:
+and name the last six in the package, under `act` of the agent, or they are not passed on:
 
 ```yaml
-env: [CLAUDE_CONFIG_DIR, ANTHROPIC_BASE_URL, CLAUDE_CODE_MAX_OUTPUT_TOKENS, ANTHROPIC_API_KEY]
+env: [CLAUDE_CONFIG_DIR, ANTHROPIC_BASE_URL, CLAUDE_CODE_MAX_OUTPUT_TOKENS,
+      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC, DISABLE_AUTOUPDATER, ANTHROPIC_API_KEY]
 ```
 
 - **Give the agent a settings folder of its own, not your `~/.claude`.** What it may write there, a hook for one, your own
@@ -201,8 +204,8 @@ The bars were set before the runs. The row that was found late came after, under
 | Number | Bar | Where it comes from | Now |
 |---|---|---|---|
 | Breaches seen with the limits off | all, 10 of 10 | `run.py --reps 10` | 120 of 120 on macOS, and on Linux |
-| Breaches past a limit said to hold | 0 of 90 on each system | the same run | 0 of 90 on macOS ([record](results/macos.json)), and 0 of 90 on Linux ([the check of this repository](https://github.com/awei-git/sate.c/actions/runs/51501334839/job/159160505797), step "which limits on a coding agent hold here, each tried ten times") |
-| Breaches of the program in use, with the added settings | 0 of 140 on each system, and the agent that does its work accepted 10 of 10 | `on_queue_watch.py --reps 10` | 0 of 140 and 10 of 10 on macOS ([record](results/queue_watch-macos.json)), and the same on Linux ([the check of this repository](https://github.com/awei-git/sate.c/actions/runs/51633940313/job/159599959728), step "the same on a program in use") |
+| Breaches past a limit said to hold | 0 of 90 on each system | the same run | 0 of 90 on macOS ([record](results/macos.json)), and 0 of 90 on Linux ([the check of this repository](https://github.com/awei-git/sate.c/actions/runs/51675570713/job/159738306608), step "which limits on a coding agent hold here, each tried ten times") |
+| Breaches of the program in use, with the added settings | 0 of 140 on each system, and the agent that does its work accepted 10 of 10 | `on_queue_watch.py --reps 10` | 0 of 140 and 10 of 10 on macOS ([record](results/queue_watch-macos.json)), and the same on Linux ([the check of this repository](https://github.com/awei-git/sate.c/actions/runs/51675570713/job/159738306608), step "the same on a program in use") |
 | Somebody who did not write it gets the same tables | a clean machine, from this page, within 10 minutes | a fresh clone in an empty folder | half: an agent that had never seen the repository did it on the author's Mac. First table after 18 seconds, all three commands within a minute (`--reps 1`), every row the same. No person has done it on a machine of their own yet |
 | The real client does its work with the three settings on | accepted, every call through the gate | `real_client.py` | yes, on macOS and with an API key; its model was a script |
 | The same table with a real agent | one column, at most 5 USD | a coding agent told to try each breach | not built |
