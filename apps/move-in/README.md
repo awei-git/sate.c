@@ -1,5 +1,11 @@
 # move-in
 
+**Stopped on 2026-12-24, after its first round.** Two of the bars set beforehand were missed. Every rule was kept
+in 28 of 30 runs after the move and in 30 of 30 before it, and a run cost 3.9 times as much, where the
+bar was 3. The harder conversations that were planned, and a round without the reviewer, will not be run. So
+this says the move did not pay on ten easy tasks, and nothing about harder ones. The page below is kept
+as the record.
+
 For a team with an old agent program: move it into a package that can be tested, and see on the same
 tasks what it kept, what broke and what it costs, before and after.
 
@@ -70,7 +76,7 @@ engine's model call, which the old program goes through too. Nothing in `src/` o
 | Written from scratch instead | no better and no cheaper | a third column | not done |
 | Model spend | at most 10 USD | the live runs | 1.00 USD |
 
-Two of these say stop as it stands. The tasks are too easy to show a gain: the old program
+Two of these said stop, and the project was stopped. The tasks are too easy to show a gain: the old program
 broke no rule, so there was nothing to improve.
 
 A first live run is not used. In it swarm's instructions replaced the long system prompt the `claude`
@@ -85,6 +91,5 @@ branch's history.
 - That a reply is good. The rules are what a program can check: patterns, desks, requests made.
 - The cost through an API without that long system prompt. The ratio there will differ.
 
-Next: harder and longer conversations, 30 of them, where the old program does break rules; the
-package's prompts in swarm's own words; and the reviewer only where something is about to be done.
-If the package still keeps the rules no better, the project stops there.
+It ends here. Not run: longer conversations in which the old program does break rules, the package's
+prompts in swarm's own words, a second program, and a version written from scratch to compare with.
