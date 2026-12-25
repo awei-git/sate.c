@@ -1,0 +1,39 @@
+name: probe-demo-linux
+# Not for main: where, on Linux, does the README's demo come out wrong?
+on:
+  push:
+    branches: [claude/probe-demo-linux]
+permissions:
+  contents: read
+jobs:
+  runner:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        setup: [no-bwrap, bwrap-as-installed, bwrap-userns-open]
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          if [ ${{ matrix.setup }} = no-bwrap ]; then sudo apt-get remove -y -q bubblewrap || true
+          else sudo apt-get update -q; sudo apt-get install -y -q bubblewrap; fi
+          if [ ${{ matrix.setup }} = bwrap-userns-open ]; then sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0; fi
+          sh .github/probe.sh
+  container:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        bwrap: ["", "bubblewrap"]
+        options: ["", "--security-opt seccomp=unconfined --security-opt apparmor=unconfined", "--cap-add SYS_ADMIN --security-opt apparmor=unconfined --security-opt seccomp=unconfined", "--privileged"]
+        user: [root, reader]
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          docker run --rm ${{ matrix.options }} -v "$PWD":/src:ro ubuntu:24.04 sh -c '
+            apt-get update -q >/dev/null; apt-get install -y -q git python3 python3-venv ${{ matrix.bwrap }} >/dev/null 2>&1
+            useradd -m reader
+            H=$(getent passwd ${{ matrix.user }} | cut -d: -f6)
+            cp -R /src $H/sate.c; chown -R ${{ matrix.user }} $H/sate.c
+            su ${{ matrix.user }} -c "cd $H/sate.c && sh .github/probe.sh"'
