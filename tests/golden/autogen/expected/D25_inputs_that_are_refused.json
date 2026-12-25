@@ -1,0 +1,43 @@
+{
+  "case": "D25_inputs_that_are_refused",
+  "empty_list": {
+    "stream": [],
+    "exception": {
+      "type": "ValueError",
+      "message": "Task list cannot be empty."
+    }
+  },
+  "tuple_of_messages": {
+    "stream": [],
+    "exception": {
+      "type": "ValueError",
+      "message": "Task must be a string, a BaseChatMessage, or a list of BaseChatMessage."
+    }
+  },
+  "max_turns_zero": {
+    "stream": [],
+    "exception": {
+      "type": "ValueError",
+      "message": "The maximum number of turns must be greater than 0."
+    }
+  },
+  "no_participants": {
+    "type": "ValueError",
+    "message": "At least one participant is required."
+  },
+  "same_name_twice": {
+    "type": "ValueError",
+    "message": "The participant names must be unique."
+  },
+  "name_not_an_identifier": {
+    "type": "ValueError",
+    "message": "The agent name must be a valid Python identifier."
+  },
+  "one_participant_for_a_selector": {
+    "type": "ValueError",
+    "message": "At least two participants are required for SelectorGroupChat."
+  },
+  "requests": [],
+  "tool_log": [],
+  "unused_script_steps": []
+}

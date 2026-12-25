@@ -1,0 +1,68 @@
+{
+  "case": "D17_agent_error_ends_the_run",
+  "run": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "start"
+      },
+      {
+        "type": "TextMessage",
+        "source": "alice",
+        "content": "a1",
+        "tokens": 15
+      }
+    ],
+    "exception": {
+      "type": "RuntimeError",
+      "message": "ValueError: service down"
+    }
+  },
+  "requests": [
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are alice."
+          },
+          {
+            "type": "UserMessage",
+            "content": "start",
+            "source": "user"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ],
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are bob."
+          },
+          {
+            "type": "UserMessage",
+            "content": "start",
+            "source": "user"
+          },
+          {
+            "type": "UserMessage",
+            "content": "a1",
+            "source": "alice"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ]
+  ],
+  "tool_log": [],
+  "unused_script_steps": [
+    0,
+    0
+  ]
+}

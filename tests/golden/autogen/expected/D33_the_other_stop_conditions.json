@@ -1,0 +1,190 @@
+{
+  "case": "D33_the_other_stop_conditions",
+  "handoff_to_bob": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "start"
+      },
+      {
+        "type": "ToolCallRequestEvent",
+        "source": "alice",
+        "content": [
+          {
+            "call": "transfer_to_bob",
+            "id": "c1",
+            "arguments": "{}"
+          }
+        ],
+        "tokens": 15
+      },
+      {
+        "type": "ToolCallExecutionEvent",
+        "source": "alice",
+        "content": [
+          {
+            "result_of": "transfer_to_bob",
+            "id": "c1",
+            "content": "Transferred to bob, adopting the role of bob immediately.",
+            "is_error": false
+          }
+        ]
+      },
+      {
+        "type": "HandoffMessage",
+        "source": "alice",
+        "content": "Transferred to bob, adopting the role of bob immediately.",
+        "target": "bob",
+        "context": []
+      }
+    ],
+    "stop_reason": "Handoff to bob from alice detected.",
+    "messages_in_result": 4
+  },
+  "spoken_by_alice": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "start"
+      },
+      {
+        "type": "TextMessage",
+        "source": "alice",
+        "content": "a1",
+        "tokens": 15
+      }
+    ],
+    "stop_reason": "'alice' answered",
+    "messages_in_result": 2
+  },
+  "tool_was_run": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "start"
+      },
+      {
+        "type": "ToolCallRequestEvent",
+        "source": "alice",
+        "content": [
+          {
+            "call": "get_weather",
+            "id": "c1",
+            "arguments": "{\"city\": \"Paris\"}"
+          }
+        ],
+        "tokens": 15
+      },
+      {
+        "type": "ToolCallExecutionEvent",
+        "source": "alice",
+        "content": [
+          {
+            "result_of": "get_weather",
+            "id": "c1",
+            "content": "sunny in Paris",
+            "is_error": false
+          }
+        ]
+      },
+      {
+        "type": "ToolCallSummaryMessage",
+        "source": "alice",
+        "content": "sunny in Paris"
+      }
+    ],
+    "stop_reason": "Function 'get_weather' was executed.",
+    "messages_in_result": 4
+  },
+  "text_message_from_alice": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "start"
+      },
+      {
+        "type": "TextMessage",
+        "source": "alice",
+        "content": "a1",
+        "tokens": 15
+      }
+    ],
+    "stop_reason": "Text message received from 'alice'",
+    "messages_in_result": 2
+  },
+  "text_message_from_alice_is_not_a_tool_reply": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "start"
+      },
+      {
+        "type": "ToolCallRequestEvent",
+        "source": "alice",
+        "content": [
+          {
+            "call": "get_weather",
+            "id": "c1",
+            "arguments": "{\"city\": \"Paris\"}"
+          }
+        ],
+        "tokens": 15
+      },
+      {
+        "type": "ToolCallExecutionEvent",
+        "source": "alice",
+        "content": [
+          {
+            "result_of": "get_weather",
+            "id": "c1",
+            "content": "sunny in Paris",
+            "is_error": false
+          }
+        ]
+      },
+      {
+        "type": "ToolCallSummaryMessage",
+        "source": "alice",
+        "content": "sunny in Paris"
+      },
+      {
+        "type": "TextMessage",
+        "source": "bob",
+        "content": "b1",
+        "tokens": 15
+      }
+    ],
+    "stop_reason": "Maximum number of turns 2 reached.",
+    "messages_in_result": 5
+  },
+  "set_from_outside": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "start"
+      }
+    ],
+    "stop_reason": "External termination requested",
+    "messages_in_result": 1
+  },
+  "requests": [],
+  "tool_log": [
+    [
+      "get_weather",
+      "Paris",
+      "c"
+    ],
+    [
+      "get_weather",
+      "Paris",
+      "c"
+    ]
+  ],
+  "unused_script_steps": []
+}

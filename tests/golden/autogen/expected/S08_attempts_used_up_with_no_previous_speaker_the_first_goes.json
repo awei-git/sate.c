@@ -1,0 +1,45 @@
+{
+  "case": "S08_attempts_used_up_with_no_previous_speaker_the_first_goes",
+  "speakers": [
+    "planner"
+  ],
+  "stop_reason": "Maximum number of turns 1 reached.",
+  "requests": [
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are in a role play game. The following roles are available:\nplanner: The planner.\nwriter: The writer.\ncode_checker: The code_checker..\nRead the following conversation. Then select the next role from ['planner', 'writer', 'code_checker'] to play. Only return the role.\n\nuser: start\n\n\n\nRead the above conversation. Then select the next role from ['planner', 'writer', 'code_checker'] to play. Only return the role.\n"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      },
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are in a role play game. The following roles are available:\nplanner: The planner.\nwriter: The writer.\ncode_checker: The code_checker..\nRead the following conversation. Then select the next role from ['planner', 'writer', 'code_checker'] to play. Only return the role.\n\nuser: start\n\n\n\nRead the above conversation. Then select the next role from ['planner', 'writer', 'code_checker'] to play. Only return the role.\n"
+          },
+          {
+            "type": "AssistantMessage",
+            "content": "?",
+            "source": "selector"
+          },
+          {
+            "type": "UserMessage",
+            "content": "No valid name was mentioned. Please select from: ['planner', 'writer', 'code_checker'].",
+            "source": "user"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ]
+  ],
+  "tool_log": [],
+  "unused_script_steps": [
+    0
+  ]
+}

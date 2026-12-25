@@ -1,0 +1,115 @@
+{
+  "case": "D30_cancelled_run_then_a_new_run",
+  "run1": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "start"
+      },
+      {
+        "type": "TextMessage",
+        "source": "alice",
+        "content": "a1",
+        "tokens": 15
+      }
+    ],
+    "exception": {
+      "type": "CancelledError",
+      "message": ""
+    }
+  },
+  "run2": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "go on"
+      },
+      {
+        "type": "TextMessage",
+        "source": "alice",
+        "content": "a2",
+        "tokens": 15
+      }
+    ],
+    "stop_reason": "Maximum number of turns 3 reached.",
+    "messages_in_result": 2
+  },
+  "requests": [
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are alice."
+          },
+          {
+            "type": "UserMessage",
+            "content": "start",
+            "source": "user"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      },
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are alice."
+          },
+          {
+            "type": "UserMessage",
+            "content": "start",
+            "source": "user"
+          },
+          {
+            "type": "AssistantMessage",
+            "content": "a1",
+            "source": "alice"
+          },
+          {
+            "type": "UserMessage",
+            "content": "b1",
+            "source": "bob"
+          },
+          {
+            "type": "UserMessage",
+            "content": "go on",
+            "source": "user"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ],
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are bob."
+          },
+          {
+            "type": "UserMessage",
+            "content": "start",
+            "source": "user"
+          },
+          {
+            "type": "UserMessage",
+            "content": "a1",
+            "source": "alice"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ]
+  ],
+  "tool_log": [],
+  "unused_script_steps": [
+    0,
+    2
+  ]
+}

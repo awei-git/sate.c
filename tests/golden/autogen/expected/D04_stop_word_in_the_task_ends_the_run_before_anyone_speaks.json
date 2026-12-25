@@ -1,0 +1,23 @@
+{
+  "case": "D04_stop_word_in_the_task_ends_the_run_before_anyone_speaks",
+  "run": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "Say TERMINATE when done."
+      }
+    ],
+    "stop_reason": "Text 'TERMINATE' mentioned",
+    "messages_in_result": 1
+  },
+  "requests": [
+    [],
+    []
+  ],
+  "tool_log": [],
+  "unused_script_steps": [
+    1,
+    1
+  ]
+}

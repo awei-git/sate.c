@@ -1,0 +1,43 @@
+{
+  "case": "S17_team_events_show_the_choice",
+  "run": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "start"
+      },
+      {
+        "type": "SelectSpeakerEvent",
+        "source": "SelectorGroupChatManager",
+        "content": [
+          "planner"
+        ]
+      },
+      {
+        "type": "TextMessage",
+        "source": "planner",
+        "content": "p1",
+        "tokens": 15
+      },
+      {
+        "type": "SelectSpeakerEvent",
+        "source": "SelectorGroupChatManager",
+        "content": [
+          "writer"
+        ]
+      },
+      {
+        "type": "TextMessage",
+        "source": "writer",
+        "content": "w1",
+        "tokens": 15
+      }
+    ],
+    "stop_reason": "Maximum number of turns 2 reached.",
+    "messages_in_result": 5
+  },
+  "requests": [],
+  "tool_log": [],
+  "unused_script_steps": []
+}

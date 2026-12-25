@@ -8,6 +8,9 @@ version may change the project-package format or the command line, and says so h
 
 ### Added
 
+- [`docs/stage2/autogen-archaeology.md`](docs/stage2/autogen-archaeology.md): Phase A for a third framework, microsoft/autogen, cut to
+  two agents taking turns and a group in which a model picks the speaker. Its 41-line behaviour contract, the layers it lacks, 15 defects and
+  silent failures reproduced at the pinned commit, and 63 recorded cases under `tests/golden/autogen`, sealed. No conversion code.
 - `SATEC_SANDBOX_GATE`: a port of this machine that an agent run and a model's client reach, and nothing else. What listens
   there is the deployment's own proxy, which decides what may be called and spent.
 - With the user's home named in `SATEC_SANDBOX_HIDE`, a client installed in it starts: the folder it is installed in is read.
