@@ -9,7 +9,7 @@
 
 [![tests](https://img.shields.io/github/actions/workflow/status/awei-git/sate.c/check.yml?branch=main&label=tests)](https://github.com/awei-git/sate.c/actions/workflows/check.yml?query=branch%3Amain)
 [![release](https://img.shields.io/github/v/release/awei-git/sate.c?label=release&color=0f5c63)](https://github.com/awei-git/sate.c/releases)
-[![python](https://img.shields.io/badge/python-3.15-0f5c63)](.github/workflows/check.yml)
+[![CI on Python 3.15](https://img.shields.io/badge/CI%20on%20python-3.15-0f5c63)](.github/workflows/check.yml)
 [![license](https://img.shields.io/badge/code-MIT-0f5c63)](LICENSE)
 
 **SATE.C is an architecture for agentic systems, and the code that builds a system from it.**
@@ -23,7 +23,7 @@ system made of systems are built and used the same way.
 ## See it work in a minute
 
 One task goes through the whole lifecycle, with no model, no account and no cost. It needs git and
-Python 3.12 or later, on macOS or Linux.
+Python 3.12 or later, on macOS or Linux; the tests in CI run on 3.15.
 
 ```bash
 git clone https://github.com/awei-git/sate.c && cd sate.c
@@ -299,7 +299,7 @@ first reading, the essays themselves suggest 3, 2, then 1; Part 4 is the last.
 
 ## Use it
 
-Python 3.15, which the tests run on, and PyYAML. The demo above also runs on 3.12 and later.
+Python 3.15, which the tests in CI run on, and PyYAML. The demo above runs on 3.12 and later.
 
 ```bash
 git clone https://github.com/awei-git/sate.c && cd sate.c

@@ -35,7 +35,9 @@ set where the system is started:
 
 `auto` takes what the machine has and can use: sandbox-exec on macOS, bwrap on Linux; with
 neither, commands run as before and `backend()` says "none", so that whoever reports a run can say
-which was in force. `seatbelt` and `bwrap` insist: without the named mechanism nothing is started.
+which was in force. A bwrap that starts and cannot give a command all of its limits, as in some
+containers, is not one the machine can use. `seatbelt` and `bwrap` insist: without the named
+mechanism nothing is started.
 
 What it does not do: a command that is not confined (an agent run, the model's own client) may
 read the rest of the file system, and on Linux reach a program that listens on a socket file
@@ -267,10 +269,12 @@ def _backend(asked: str) -> str:
         return "none"
     if asked not in ("auto", "seatbelt", "bwrap"):
         raise PackageError(f"SATEC_SANDBOX={asked}: one of auto, seatbelt, bwrap, off")
+    # asked for all that a command is started with: in some containers bwrap starts, and is refused /proc or a network of its own
+    held = [*bwrap([], False), "--", "true"]
     usable = {"seatbelt": _works(["sandbox-exec", "-p", "(version 1)(allow default)", "/usr/bin/true"]),
-              "bwrap": _works(["bwrap", "--ro-bind", "/", "/", "true"])} if asked == "auto" else \
+              "bwrap": _works(held)} if asked == "auto" else \
              {asked: _works({"seatbelt": ["sandbox-exec", "-p", "(version 1)(allow default)", "/usr/bin/true"],
-                             "bwrap": ["bwrap", "--ro-bind", "/", "/", "true"]}[asked])}
+                             "bwrap": held}[asked])}
     if asked == "auto":
         return "seatbelt" if sys.platform == "darwin" and usable["seatbelt"] else "bwrap" if usable["bwrap"] else "none"
     if not usable[asked]:
