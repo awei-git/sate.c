@@ -71,6 +71,10 @@ version may change the project-package format or the command line, and says so h
 
 ### Fixed
 
+- In some Linux containers bwrap starts but is refused `/proc` or a network of its own. It was taken for usable, every command
+  the system started under it failed, and `tools/demo.py` ended with `no recorded reply left for this call`. bwrap is now tried
+  with all that a command is started with. Where that fails, `SATEC_SANDBOX=auto` says that no mechanism is in force and goes
+  on, as on a machine without bwrap, and `SATEC_SANDBOX=bwrap` starts nothing.
 - **A held command could have it done by a program that is not held.** On macOS one `open` of an application the agent had written
   was enough to write outside its folders, read what was hidden and use the network, also for a tool's command that
   has no network; on both systems a client could ask a program that listens on a socket file, Docker among them. It is refused on

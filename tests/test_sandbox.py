@@ -301,6 +301,28 @@ def test_a_command_reads_the_world_and_not_the_state_or_the_package(projects, tm
         assert got["exit"] == 1 and got["stdout"] == "", got
 
 
+@pytest.mark.parametrize("refused", ["--proc", "--unshare-net", None])
+def test_a_bwrap_that_cannot_give_every_limit_is_not_in_force(tmp_path, monkeypatch, refused):
+    """As in some containers: it starts, and is refused the process space or the network each command gets."""
+    stub = tmp_path / "bwrap"
+    stub.write_text(f'#!/bin/sh\nfor a in "$@"; do [ "$a" = "{refused}" ] && exit 1; done\nexit 0\n')
+    stub.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path))                    # no other mechanism is found
+    monkeypatch.setattr(sys, "platform", "linux")
+    sandbox._backend.cache_clear()
+    try:
+        monkeypatch.setenv("SATEC_SANDBOX", "auto")
+        assert sandbox.backend() == ("none" if refused else "bwrap")
+        monkeypatch.setenv("SATEC_SANDBOX", "bwrap")
+        if refused:
+            with pytest.raises(PackageError, match="cannot be used here"):
+                sandbox.backend()
+        else:
+            assert sandbox.backend() == "bwrap"
+    finally:
+        sandbox._backend.cache_clear()
+
+
 def test_a_command_writes_its_workspace_and_nothing_else(projects, tmp_path, boxed):
     script = 'echo mine > "$HOME/mine.txt"; echo made > made.txt; echo made > "$1"; cat "$HOME/mine.txt"'
     system, world, call = clerk_with(projects, tmp_path, ["sh", "-c", script, "sh", "{x}"])
@@ -1084,7 +1106,7 @@ def test_what_is_handed_to_the_gate_and_is_no_connection_does_not_stop_it(tmp_pa
 
 
 def test_a_connection_that_opens_when_the_command_is_over_is_closed(monkeypatch):
-    lines, real = gate._Lines(), socket.socket
+    lines, real, copy, carried = gate._Lines(), socket.socket, gate._copy, []
 
     class Late(real):
         def connect(self, address):                      # the command ends while this is being opened, and then it opens
@@ -1093,12 +1115,14 @@ def test_a_connection_that_opens_when_the_command_is_over_is_closed(monkeypatch)
     with socket.create_server(("127.0.0.1", 0)) as listener:
         ours, theirs = socket.socketpair()
         monkeypatch.setattr(gate.socket, "socket", Late)
+        monkeypatch.setattr(gate, "_copy", lambda one, other: (carried.append(one), copy(one, other)))
         worker = threading.Thread(target=gate._join, args=(theirs, listener.getsockname()[1], lines), daemon=True)
         worker.start()
         line, _ = listener.accept()                      # and nothing on this side closes it
         worker.join(5)
         monkeypatch.undo()
         assert not worker.is_alive() and not lines.open
+        assert not carried                              # on Linux it ends by itself: a socket shut before it connects stays shut
         line.close()
         ours.close()
 
