@@ -19,7 +19,7 @@ README = (ROOT / "README.md").read_text()
 def demo(tmp_path, *args, script=ROOT / "tools/demo.py"):
     """The demo as a reader starts it, with a `claude` first on the PATH that leaves a mark if anything calls it."""
     stub = tmp_path / "bin"
-    stub.mkdir()
+    stub.mkdir(exist_ok=True)
     (stub / "claude").write_text(f"#!/bin/sh\ntouch '{tmp_path}/called'\nexit 1\n")
     (stub / "claude").chmod(0o755)
     done = subprocess.run([sys.executable, str(script), *args], capture_output=True, text=True, timeout=120, cwd=tmp_path,
@@ -33,6 +33,16 @@ def test_the_readme_prints_what_the_demo_prints(tmp_path):
     assert done.returncode == 0, done.stderr
     printed = re.search(r"<!-- demo: [^\n]*-->\n```text\n(.*?)```", README, re.S)[1]
     assert done.stdout == printed
+
+
+def test_the_demo_comes_out_the_same_where_bwrap_cannot_hold_a_command(tmp_path):
+    """In some containers bwrap starts and cannot mount /proc. (On macOS it is not asked.)"""
+    (tmp_path / "bin").mkdir()
+    (tmp_path / "bin/bwrap").write_text('#!/bin/sh\nfor a in "$@"; do [ "$a" = --proc ] && exit 1; done\nexit 0\n')
+    (tmp_path / "bin/bwrap").chmod(0o755)
+    done = demo(tmp_path)
+    assert done.returncode == 0, done.stderr
+    assert f"```text\n{done.stdout}```" in README
 
 
 @pytest.mark.parametrize("answer", ["approve", "reject"])
