@@ -703,7 +703,21 @@ A call's price is known only when the call is over, so the call that crosses a l
   `auto` (the default: `sandbox-exec` on macOS, `bwrap` on Linux, none where neither can be used),
   `seatbelt`, `bwrap` (nothing starts without the one named) or `off`. `SATEC_SANDBOX_WRITE`
   lists more folders an agent run may write under, and `SATEC_SANDBOX_HIDE` more that no command
-  may read.
+  may read: the user's home, for one. A client that is installed in it is still read, with what lies in the same folder
+  and, for a `bin` folder, the `lib` beside it. (On Linux name that folder on the `PATH` as it is, not by a link to it.)
+  `SATEC_SANDBOX_GATE` names a port of this machine: a command that has the network (an
+  agent run, the model's client) then reaches that port and nothing else, and what listens there,
+  a proxy of yours, decides what may be called and spent. With a gate named and no mechanism in
+  force, nothing starts. On macOS a test that starts a server on a port of its own is refused then, too; on Linux the
+  command has a network of its own, and it is not.
+- **A held command may not have it done by a program that is not held.** On macOS it opens no
+  application, sends none an event, and connects to no socket file outside the folders it may write but the
+  one names are looked up through (an agent's `git push` over an SSH agent is refused with them; to allow one, name its socket's
+  folder in `SATEC_SANDBOX_WRITE`). On Linux the usual places such programs listen are hidden: the user's
+  session, `tmux`, Docker, Podman and others (`SERVICES` in `src/hurm/sandbox.py`). One that listens on a
+  socket file elsewhere stays within reach of a command that may read the file: hide it with `SATEC_SANDBOX_HIDE`. So does, on
+  Linux and with no gate, one that listens by a name that is no file (an abstract socket). On macOS the services of the
+  system itself, which a program asks by other means (Mach, XPC), are not closed: the client's sign-in is kept by one.
 - **Live.** `--run JSON` gives one task, and `--regress --live` runs the cases on the models in
   `runtime.yaml`. Both need the `claude` command line, signed in. What they spend is charged to
   the package's budget. A model is to be shown the tools of its package and no others. The
@@ -770,7 +784,8 @@ file to use is the smallest one that takes the package: `build_agent.py` for one
 - **Go on from a run that broke off.** A task whose run was stopped or ended in an error starts
   over from the world; the copy it left is kept for a human to read.
 - **Keep an agent run off the network.** A coding agent's command needs its model's API, so its
-  network is open; what it can send from there is not held here.
+  network is open; what it can send from there is not held here. `SATEC_SANDBOX_GATE` narrows it
+  to one port of this machine; the proxy behind that port is yours to bring.
 - **Run assignments side by side.** They are sent one after another. Work a sender stopped
   waiting for at its timeout may still be running beside what comes next.
 - **Hold a command by itself.** For the file tools the whitelist and the paths are enforced by the

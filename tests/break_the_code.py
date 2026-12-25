@@ -242,8 +242,27 @@ BREAKS = [
     ('I-10', 'a listing may start through a folder link out of the world', 'src/hurm/tooluse.py', '            raise BadCall(f"{under} leads outside the world")', '            pass', 'test_a_listing_that_starts_through'),
     ('I-10', 'a command tool is started with no limits', 'src/hurm/tooluse.py', 'tool.timeout_s, env, limits)', 'tool.timeout_s, env)', 'test_a_command_tool_is_started_with_its_limits'),
     ('I-10', 'an agent run is started with no limits', 'src/sate/act.py', '                if runtime.held(f"{agent.name}.agent_run") != "none":    # held', '                if False:    # held', 'test_an_agent_run_is_started_with_its_limits'),
+    ('I-10', 'a program in a folder the system hides is given back', 'src/hurm/sandbox.py', 'if _in(p, theirs) and not _in(p, kept)) + tuple(', ') + tuple(', 'test_a_client_installed_in_the_users_hidden_home or test_the_rule_for_the_deeper'),
+    ('I-10', 'what the system hides is given back where the deployment names it too', 'src/hurm/sandbox.py', '            kept.remove(place)', '            kept = [k for k in kept if k != place]', 'test_a_client_installed_in_the_users_hidden_home'),
+    ('I-10', 'the way to the gate is hidden with the home it lies in', 'src/hurm/sandbox.py', '(*programs(through, None), Path(__file__).with_name("gate.py")) if through else ()', '()', 'test_the_way_to_the_gate_starts_though_the_engine'),
     ('I-10', 'an agent run is shown the world it has a copy of', 'src/sate/act.py', 'hide=(*runtime.sealed(copy), iface.hurm.world, world), network=True)', 'hide=(*runtime.sealed(copy),), network=True)', 'test_an_agent_run_is_started_with_its_limits'),
-    ('I-10', 'limits are handed over and the command starts without them', 'src/hurm/runtime.py', 'subprocess.Popen(sandbox.wrap(argv, limits), cwd=cwd,', 'subprocess.Popen(argv, cwd=cwd,', 'test_a_command_with_limits_is_started_inside'),
+    ('I-10', 'limits are handed over and the command starts without them', 'src/hurm/runtime.py', 'subprocess.Popen(sandbox.wrap(argv, limits, through), cwd=cwd,', 'subprocess.Popen(argv, cwd=cwd,', 'test_a_command_with_limits_is_started_inside'),
+    ('I-10', 'a gate is named and the client has the whole network', 'src/hurm/sandbox.py', 'limits.network and (gate() or True)', 'limits.network', 'test_with_a_gate or test_a_client_reaches_the_gate'),
+    ('I-10', 'a gate is named and nothing holds a command to it', 'src/hurm/runtime.py', '        sandbox.gate()       ', '        None                 ', 'test_a_gate_with_no_mechanism'),
+    ('I-10', 'a gate is named, nothing holds a command to it, and whoever starts it did not ask', 'src/hurm/sandbox.py', '            gate()       ', '            None         ', 'test_a_gate_with_no_mechanism'),
+    ('I-10', 'a command has an application opened that nothing holds', 'src/hurm/sandbox.py', '"(deny lsopen)", ', '', 'test_a_command_may_not_have_another'),
+    ('I-10', 'a command tells an application what to do', 'src/hurm/sandbox.py', ', "(deny appleevent-send)"]', ']', 'test_a_command_may_not_have_another'),
+    ('I-10', 'a client asks any program that listens on a socket file', 'src/hurm/sandbox.py', '"(deny network-outbound (remote unix-socket))",', '', 'test_a_command_may_not_have_another'),
+    ('I-10', 'a client can look no name up', 'src/hurm/sandbox.py', 'f"(allow network-outbound (remote unix-socket (path-literal {q(NAMES)})))"]', '""]', 'test_a_command_may_not_have_another'),
+    ('I-10', 'a client asks a program that listens in what is hidden from it', 'src/hurm/sandbox.py', 'for p, kind in rules if kind != "system"]', 'for p, kind in rules if kind == "write"]', 'test_a_command_may_not_have_another'),
+    ('I-10', 'the places programs listen are not hidden on Linux', 'src/hurm/sandbox.py', 'real(p for p in services() if not _in(p, limits.write)) if how == "bwrap" else []', '[]', 'test_a_command_may_not_have_another'),
+    ('I-10', 'the places the session names are not hidden on Linux', 'src/hurm/sandbox.py', '    return SERVICES + tuple(p for p in named', '    return SERVICES + tuple(p for p in []', 'test_where_programs_listen'),
+    ('I-10', 'a place programs listen covers the folder the command works in', 'src/hurm/sandbox.py', 'for p in services() if not _in(p, limits.write))', 'for p in services())', 'test_a_command_may_not_have_another'),
+    ('I-10', 'the gate is over before its connections are', 'src/hurm/gate.py', '        one.join(CONNECT_S + 1)', '        pass', 'test_the_gate_waits'),
+    ('I-10', 'a file handed to the gate ends it', 'src/hurm/gate.py', '                    os.close(fd)\n                    continue', '                    raise', 'test_what_is_handed_to_the_gate'),
+    ('I-10', 'a connection opened after the end is kept', 'src/hurm/gate.py', '        if lines.over:  ', '        if False:  ', 'test_a_connection_that_opens_when_the_command_is_over'),
+    ('I-10', 'the whole temp folder is hidden where the session names it', 'src/hurm/sandbox.py', ' and not any(_in(s, [p]) for s in shared))', ')', 'test_where_programs_listen'),
+    ('I-10', 'a connection to the gate outlives the command it was opened for', 'src/hurm/gate.py', '            lines.end()\n', '', 'test_the_way_to_the_gate'),
     ('I-10', 'a command may read the state of the system that started it', 'src/hurm/runtime.py', '        hidden = [sandbox.state_root(self.dir.parent), *self.states,', '        hidden = [self.dir / "nothing", *self.states,', 'test_a_command_tool_is_started_with_its_limits or test_the_outermost_state'),
     ('I-10', 'a command of a child system may read its caller\'s state', 'src/hurm/sandbox.py', '    while root.parent.name == "systems" and', '    while False and', 'test_the_outermost_state'),
     ('I-10', 'the rule for the shallower folder decides', 'src/hurm/sandbox.py', 'rules.sort(key=lambda rule: len(Path(rule[0]).parts))', 'rules.sort(key=lambda rule: -len(Path(rule[0]).parts))', 'test_the_rule_for_the_deeper_folder_decides'),
@@ -277,7 +296,7 @@ BREAKS = [
     ('I-10', 'a linked folder lists the files the tool leaves out', 'src/hurm/tooluse.py', ' and home in real.parents \\\n                    and self.allows(real.relative_to(home).as_posix()):', ' and home in real.parents:', 'test_a_link_inside_the_world'),
     ('I-10', 'what is hidden inside a folder that is written can be written', 'src/hurm/sandbox.py', '''        lines += [f"({'allow' if kind == 'write' else 'deny'} file-write* (subpath {q(p)}))",''', '''        lines += [f"(allow file-write* (subpath {q(p)}))" if kind == "write" else "",''', 'test_a_folder_hidden_or_shown_inside_one or test_a_command_cannot_write_what_is_hidden'),
     ('I-10', 'a folder named to be hidden and to be written is written', 'src/hurm/sandbox.py', '''            [(p, "write") for p in real(limits.write)] + [(p, "show") for p in real(limits.show)] + \\
-            [(p, "hide") for p in real(limits.hide) + (links if how == "seatbelt" else [])]''', '''            [(p, "hide") for p in real(limits.hide) + (links if how == "seatbelt" else [])] + [(p, "show") for p in real(limits.show)] + \\
+            [(p, "hide") for p in real(limits.hide) + asked + (links if how == "seatbelt" else [])]''', '''            [(p, "hide") for p in real(limits.hide) + asked + (links if how == "seatbelt" else [])] + [(p, "show") for p in real(limits.show)] + \\
             [(p, "write") for p in real(limits.write)]''', 'test_a_folder_named_to_be_hidden_and_to_be_written'),
     ('I-10', 'a command on Linux sees every process of the machine', 'src/hurm/sandbox.py', '"--unshare-pid", "--unshare-ipc"', '', 'test_a_command_on_linux_sees_no_process or test_the_rule_for_the_deeper'),
     ('I-10', 'a package inside the world is shown in a task\'s copy of it', 'src/hurm/runtime.py', '            hidden += [Path(shown) / place for place in self.package_places()]', '            pass', 'test_a_package_inside_the_world_is_hidden'),
@@ -870,16 +889,22 @@ BREAKS = [
 ]
 
 
+KEPT = "bench/case4/results"      # eleven thousand records, more than all the rest: no test writes there, so they are not copied
+
+
 def copy_suite(folder):
-    for part in ("src", "projects", "tests", "bench", "tools"):       # what the tests read or run
-        shutil.copytree(ROOT / part, folder / part, ignore=shutil.ignore_patterns("__pycache__"))
+    def left_out(at, names):
+        return {n for n in names if n == "__pycache__" or Path(at) / n == ROOT / KEPT}
+    for part in ("src", "projects", "tests", "bench", "tools", "apps", ".github"):       # what the tests read or run
+        shutil.copytree(ROOT / part, folder / part, ignore=left_out)
+    (folder / KEPT).symlink_to(ROOT / KEPT)
     shutil.copy(ROOT / "README.md", folder)       # test_demo.py holds its numbers and the demo's output to it
 
 
 def pytest_run(folder, *args):
     return subprocess.run(
         [sys.executable, "-m", "pytest", "-q", "--color=no", "-p", "no:cacheprovider", *args],
-        cwd=folder, capture_output=True, text=True, timeout=900,   # the whole suite once takes about five minutes
+        cwd=folder, capture_output=True, text=True, timeout=1800,  # the whole suite once takes up to eleven minutes
     )
 
 
@@ -938,7 +963,7 @@ def run(only=None):
             print(f"  MISS {invariant}  {what}: {last}")
             missed.append(what)
     seen = {b[0] for b in chosen}
-    print(f"{len(chosen) - len(missed)} of {len(chosen)} breaks are caught, across {len(seen)} invariants")
+    print(f"{len(chosen) - len(missed)} of {len(chosen)} breaks are caught, across {len(seen)} invariants", flush=True)
     return 1 if missed or not chosen else 0
 
 

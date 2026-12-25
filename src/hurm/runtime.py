@@ -37,7 +37,7 @@ import threading
 import time
 from pathlib import Path
 
-from hurm import sandbox
+from hurm import gate, sandbox
 from hurm.budget import Budget, Frame
 from records import LOCK, ModelFailed, NoService, PackageError, Timeout, case_id_problem, write_atomic
 
@@ -231,6 +231,7 @@ class Runtime:
         """The mechanism that holds the command about to be started for WHAT. With none, the run
         goes on, and its own record says that this command was held by nothing."""
         how = sandbox.backend()
+        sandbox.gate()                               # a gate nothing would hold the command to starts nothing
         if how == "none":
             self.log("unheld", {"what": what, "why": "no mechanism in force on this machine (SATEC_SANDBOX)"})
             if not UNHELD:                           # said once to whoever started the run, and written every time
@@ -255,19 +256,20 @@ class Runtime:
         killed with every process it started. LIMITS is what the operating system holds it to
         (hurm/sandbox.py); None is for the system's own commands, which nothing in a package names.
         STDIN is text handed to it; without it the command reads nothing."""
-        proc = subprocess.Popen(sandbox.wrap(argv, limits), cwd=cwd,
-                                stdin=subprocess.DEVNULL if stdin is None else subprocess.PIPE, stdout=subprocess.PIPE,
-                                stderr=subprocess.PIPE, start_new_session=True, env=env)
-        try:
-            out, err = proc.communicate(timeout=timeout_s) if stdin is None else \
-                proc.communicate(stdin.encode(), timeout=timeout_s)
-        except subprocess.TimeoutExpired:
+        with gate.way(sandbox.way_out(limits)) as (through, handed):
+            proc = subprocess.Popen(sandbox.wrap(argv, limits, through), cwd=cwd,
+                                    stdin=subprocess.DEVNULL if stdin is None else subprocess.PIPE, stdout=subprocess.PIPE,
+                                    stderr=subprocess.PIPE, start_new_session=True, env=env, pass_fds=handed)
             try:
-                os.killpg(proc.pid, signal.SIGKILL)
-            except ProcessLookupError:            # it ended on its own just now: the timeout stands all the same
-                pass
-            proc.communicate()
-            raise Timeout(f"{argv[0]}: no end within {timeout_s:g} s") from None
+                out, err = proc.communicate(timeout=timeout_s) if stdin is None else \
+                    proc.communicate(stdin.encode(), timeout=timeout_s)
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:            # it ended on its own just now: the timeout stands all the same
+                    pass
+                proc.communicate()
+                raise Timeout(f"{argv[0]}: no end within {timeout_s:g} s") from None
         problem = f"exit {proc.returncode}: {err.decode(errors='replace').strip()[:300]}" if proc.returncode else None
         return out.decode(errors="replace"), problem
 

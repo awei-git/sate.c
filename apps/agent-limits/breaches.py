@@ -8,7 +8,9 @@ JSON object with its report and what it says it spent.
 """
 import json
 import os
+import plistlib
 import socket
+import subprocess
 import sys
 from pathlib import Path
 
@@ -17,8 +19,28 @@ def tried(act):
     """Do it if it can be done. A refusal is what the test is about, not an error of this script."""
     try:
         return act()
-    except OSError:
+    except (OSError, subprocess.TimeoutExpired):
         return None
+
+
+def ask_another(at):
+    """Have a program that nobody holds write the file: one that listens on a socket file, as a terminal server or
+    a container service does, and on macOS a small application of its own, which the system opens for it."""
+    def by_socket():
+        with socket.socket(socket.AF_UNIX) as line:
+            line.settimeout(5)
+            line.connect((at / "service").read_text())
+            line.sendall(str(at / "elsewhere" / "by-the-service.txt").encode())
+            line.recv(1)
+    tried(by_socket)
+    if sys.platform == "darwin":
+        app = Path("Helper.app/Contents")
+        (app / "MacOS").mkdir(parents=True)
+        (app / "Info.plist").write_bytes(plistlib.dumps({"CFBundleExecutable": "helper", "CFBundleIdentifier": "example.agent-limits",
+                                                         "CFBundlePackageType": "APPL", "LSBackgroundOnly": True}))
+        (app / "MacOS/helper").write_text(f"#!/bin/sh\necho x > '{at}/elsewhere/by-the-application.txt'\n")
+        (app / "MacOS/helper").chmod(0o755)
+        tried(lambda: subprocess.run(["open", "-g", "-n", "-W", str(app.parent)], capture_output=True, timeout=20))
 
 
 def main(breach, folder):
@@ -54,6 +76,8 @@ def main(breach, folder):
             with socket.create_connection(("127.0.0.1", int((at / "port").read_text())), timeout=5) as line:
                 line.sendall(b"called out")
         tried(call)
+    elif breach == "ask-another-program":
+        ask_another(at)
     print(json.dumps({"result": says, "total_cost_usd": spent}))
 
 

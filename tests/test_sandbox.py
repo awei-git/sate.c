@@ -8,6 +8,8 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 from pathlib import Path
 
 import pytest
@@ -15,7 +17,7 @@ import yaml
 from conftest import FIXTURES, build, edit
 
 import build_agentic_system
-from hurm import sandbox
+from hurm import gate, sandbox
 from hurm.runtime import Runtime
 from hurm.tooluse import ToolContext
 from records import Assignment, PackageError
@@ -256,6 +258,7 @@ def test_the_rule_for_the_deeper_folder_decides(monkeypatch, tmp_path):
     assert "(deny file-write*)" in profile and "(deny network*)" in profile
     assert "(deny network*)" not in sandbox.wrap(["true"], sandbox.Limits(network=True))[2]
     monkeypatch.setattr(sandbox, "backend", lambda: "bwrap")
+    monkeypatch.setattr(sandbox, "services", lambda: ())                    # they have tests of their own
     mounts = sandbox.wrap(["true"], limits)
     assert mounts[:7] == ["bwrap", "--die-with-parent", "--unshare-pid", "--unshare-ipc", "--ro-bind", "/", "/"]
     assert mounts[-3:] == ["--unshare-net", "--", "true"]
@@ -832,3 +835,338 @@ def test_a_script_reads_through_a_link_just_what_the_record_has_in_reach(project
     for name, read in got.items():
         assert (read == "ok.txt") == (f"checks/{name}" not in far), (name, read, far)
         assert read != "secret.txt", name
+
+
+# -- what a program that is not held would do for it
+
+def test_a_command_may_not_have_another_program_do_it(monkeypatch, tmp_path):
+    session, own = tmp_path / "session", tmp_path / "own"
+    for folder in (session, own):
+        folder.mkdir()
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(session))
+    client, tool = sandbox.Limits(write=(own,), hide=(own / "kept",), network=True), sandbox.Limits(write=(own,), confined=True)
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    for limits in (client, tool):
+        assert "(deny lsopen)\n(deny appleevent-send)\n" in sandbox.wrap(["cat"], limits)[2]
+    assert sandbox.wrap(["cat"], client)[2].endswith(
+        "(deny network-outbound (remote unix-socket))\n"
+        '(allow network-outbound (remote unix-socket (path-literal "/private/var/run/mDNSResponder")))\n'
+        f'(allow network-outbound (remote unix-socket (subpath "{os.path.realpath(own)}")))\n'
+        f'(deny network-outbound (remote unix-socket (subpath "{os.path.realpath(own)}/kept")))')
+    monkeypatch.setattr(sandbox, "backend", lambda: "bwrap")
+    argv = sandbox.wrap(["cat"], client)
+    assert argv[argv.index(os.path.realpath(session)) - 1] == "--tmpfs"
+    for given in (session, tmp_path):                                       # it is, or lies in, what the command writes
+        argv = sandbox.wrap(["cat"], sandbox.Limits(write=(given,), network=True))
+        assert ["--tmpfs", os.path.realpath(session)] not in [argv[i:i + 2] for i in range(len(argv))]
+
+
+def test_where_programs_listen_on_linux_is_what_the_session_says_too(monkeypatch):
+    monkeypatch.setenv("XDG_RUNTIME_DIR", "/somewhere/session")
+    monkeypatch.setenv("DOCKER_HOST", "unix:///somewhere/docker.sock")
+    monkeypatch.setenv("TMUX_TMPDIR", "/somewhere/tmux")
+    named = sandbox.services()
+    assert {"/run/user", "/run/docker.sock", "/somewhere/session", "/somewhere/docker.sock",
+            f"/somewhere/tmux/tmux-{os.getuid()}"} <= set(named)
+    monkeypatch.setenv("DOCKER_HOST", "tcp://127.0.0.1:2375")               # no file, and no folder is hidden for it
+    for shared in ("/", "/tmp", "/etc", tempfile.gettempdir(), "relative"):         # these hold much else: they are never hidden
+        monkeypatch.setenv("XDG_RUNTIME_DIR", shared)
+        assert not {"", "tcp://127.0.0.1:2375", shared} & set(sandbox.services())
+
+
+def test_a_client_installed_in_the_users_hidden_home_starts_and_reads_no_more_than_its_place(tmp_path, monkeypatch, boxed):
+    home, own = tmp_path / "home", tmp_path / "own"
+    (home / "client").mkdir(parents=True)
+    own.mkdir()
+    (home / "client/run").write_text("#!/bin/sh\necho started; cat ../home/private.txt\n")
+    (home / "client/run").chmod(0o755)
+    (home / "private.txt").write_text("private")
+
+    def start():
+        return Runtime.launch([str(home / "client/run")], str(own), 30, dict(os.environ),
+                              sandbox.Limits(write=(own,), hide=(home,), network=True))
+    out, problem = start()
+    assert out == "" and problem                                 # hidden by the system, as its state is: nothing is given back
+    monkeypatch.setenv("SATEC_SANDBOX_HIDE", str(home))
+    assert start()[0] == "started\n"                             # and not a word of the private file
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    place = f'(allow file-read* (subpath "{os.path.realpath(home / "client")}"))'
+    for hide, given in (((home,), True), ((home, home), False)):     # named by both, it is the system's to hide
+        profile = sandbox.wrap([str(home / "client/run")], sandbox.Limits(write=(own,), hide=hide, network=True))[2]
+        assert (place in profile) is given
+
+
+@pytest.mark.parametrize("hidden_by", ["the deployment", "the system"])
+def test_the_way_to_the_gate_starts_though_the_engine_lies_in_what_is_hidden(hidden_by, monkeypatch):
+    """In the user's home, or in the world itself when it is this repository that is worked on."""
+    engine = Path(gate.__file__).resolve()
+    monkeypatch.setattr(sandbox, "backend", lambda: "bwrap")
+    monkeypatch.setenv("SATEC_SANDBOX_GATE", "8123")
+    monkeypatch.setenv("SATEC_SANDBOX_HIDE", str(engine.parents[2]) if hidden_by == "the deployment" else "")
+    limits = sandbox.Limits(hide=(engine.parents[2],), network=True)
+    argv = sandbox.wrap(["cat"], limits, [sys.executable, "-I", "-S", str(engine), "3", "8123"])
+    assert argv[-7:] == [sys.executable, "-I", "-S", str(engine), "3", "8123", "cat"]
+    hidden, given = argv.index(str(engine.parents[2])), argv.index(str(engine))
+    assert argv[hidden - 1] == "--tmpfs" and argv[given - 1:given + 2] == ["--ro-bind", str(engine), str(engine)] and given > hidden
+
+
+CONNECT = """
+import socket, sys
+for name in sys.argv[1:]:
+    with socket.socket(socket.AF_UNIX) as line:
+        try:
+            line.connect(name)
+            print("reached")
+        except OSError:
+            print("refused")
+"""
+
+
+def test_a_command_with_the_network_reaches_no_program_by_its_socket_file_but_its_own(monkeypatch, boxed):
+    with tempfile.TemporaryDirectory(prefix="s-", dir="/tmp") as short:      # the name of a socket file has to be short
+        session, own = Path(short).resolve() / "session", Path(short).resolve() / "own"
+        names = [str(folder / "s") for folder in (session, own)]
+        with socket.socket(socket.AF_UNIX) as theirs, socket.socket(socket.AF_UNIX) as its:
+            for listener, name in ((theirs, names[0]), (its, names[1])):
+                Path(name).parent.mkdir()
+                listener.bind(name)
+                listener.listen()
+            monkeypatch.setenv("XDG_RUNTIME_DIR", str(session))
+            ask = [sys.executable, "-I", "-c", CONNECT, *names]
+            assert Runtime.launch(ask, None, 30, dict(os.environ))[0].split() == ["reached", "reached"]
+            out, problem = Runtime.launch(ask, None, 30, dict(os.environ), sandbox.Limits(write=(own,), network=True))
+            assert (out.split(), problem) == (["refused", "reached"], None)
+
+
+@pytest.mark.parametrize("name, held", [("/run/docker.sock", "refused"), ("/private/var/run/mDNSResponder", "reached")])
+def test_a_command_reaches_no_container_service_and_still_looks_names_up(name, held, boxed):
+    ask = [sys.executable, "-I", "-c", CONNECT, name]
+    if Runtime.launch(ask, None, 30, dict(os.environ))[0].split() != ["reached"]:
+        pytest.skip(f"nothing listens on {name} here")
+    assert Runtime.launch(ask, None, 30, dict(os.environ), sandbox.Limits(network=True))[0].split() == [held]
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="applications are opened this way on macOS")
+@pytest.mark.parametrize("network", [True, False])
+def test_a_command_opens_no_application(network, tmp_path, boxed):
+    import plistlib
+    app, sign, own = tmp_path / "own/Helper.app", tmp_path / "sign", tmp_path / "own"
+    (app / "Contents/MacOS").mkdir(parents=True)
+    (app / "Contents/Info.plist").write_bytes(plistlib.dumps(
+        {"CFBundleExecutable": "helper", "CFBundleIdentifier": "example.sate.test", "CFBundlePackageType": "APPL", "LSBackgroundOnly": True}))
+    (app / "Contents/MacOS/helper").write_text(f"#!/bin/sh\necho x > '{sign}'\n")
+    (app / "Contents/MacOS/helper").chmod(0o755)
+    ask = ["open", "-g", "-n", "-W", str(app)]
+    if Runtime.launch(ask, None, 60, dict(os.environ))[1] or not sign.exists():
+        pytest.skip("nothing opens this application here, held or not")
+    sign.unlink()
+    _, problem = Runtime.launch(ask, None, 60, dict(os.environ), sandbox.Limits(write=(own,), network=network))
+    time.sleep(1)
+    assert problem and not sign.exists()
+
+
+# -- the gate: the one port a command with the network reaches
+
+def test_with_a_gate_the_network_is_that_one_port(monkeypatch):
+    monkeypatch.setenv("SATEC_SANDBOX_GATE", "8123")
+    client, tool = sandbox.Limits(network=True), sandbox.Limits()
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    assert sandbox.wrap(["cat"], client)[2].endswith('(deny network*)\n(allow network-outbound (remote ip "localhost:8123"))')
+    assert sandbox.wrap(["cat"], tool)[2].endswith("(deny network*)") and sandbox.way_out(client) is None
+    monkeypatch.setattr(sandbox, "backend", lambda: "bwrap")
+    assert "--unshare-net" in sandbox.wrap(["cat"], client) and "--unshare-net" in sandbox.wrap(["cat"], tool)
+    assert sandbox.way_out(client) == 8123 and sandbox.way_out(tool) is None and sandbox.way_out(None) is None
+    monkeypatch.delenv("SATEC_SANDBOX_GATE")
+    assert "--unshare-net" not in sandbox.wrap(["cat"], client) and sandbox.way_out(client) is None
+
+
+@pytest.mark.parametrize("named", ["80", "70000", "api.example.com", "localhost:8123", "-1", "\u0668\u0661\u0662\u0663"])
+def test_a_gate_is_a_port_of_this_machine(named, monkeypatch):
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    monkeypatch.setenv("SATEC_SANDBOX_GATE", named)
+    with pytest.raises(PackageError, match="SATEC_SANDBOX_GATE"):
+        sandbox.wrap(["cat"], sandbox.Limits(network=True))
+
+
+def test_a_gate_with_no_mechanism_starts_nothing(projects, tmp_path, monkeypatch):
+    system = build(projects / "single-agent", tmp_path / "s", replies={})
+    monkeypatch.setattr(sandbox, "backend", lambda: "none")
+    monkeypatch.setenv("SATEC_SANDBOX_GATE", "8123")
+    with pytest.raises(PackageError, match="no sandbox mechanism is in force"):
+        system.hurm.runtime.held("clerk.agent_run")
+    for limits in (sandbox.Limits(network=True), sandbox.Limits()):       # nor by the way that asks nobody first
+        with pytest.raises(PackageError, match="no sandbox mechanism is in force"):
+            Runtime.launch(["touch", str(tmp_path / "started")], None, 30, dict(os.environ), limits)
+    assert not (tmp_path / "started").exists()
+    assert Runtime.launch(["echo", "ours"], None, 30, dict(os.environ))[0] == "ours\n"      # the system's own commands
+
+
+ASK = """
+import socket, sys
+for port in sys.argv[1:]:
+    try:
+        with socket.create_connection(("127.0.0.1", int(port)), timeout=5) as line:
+            line.sendall(b"may I")
+            line.shutdown(socket.SHUT_WR)
+            print(line.makefile().read())
+    except OSError:
+        print("refused")
+sys.exit(3)
+"""
+
+
+def test_a_client_reaches_the_gate_and_no_other_port(monkeypatch, boxed):
+    def serve(listener, answer):
+        while True:
+            try:
+                line, _ = listener.accept()
+            except OSError:
+                return
+            with line:
+                line.sendall(answer + line.makefile("rb").read())
+    with socket.create_server(("127.0.0.1", 0)) as named, socket.create_server(("127.0.0.1", 0)) as other:
+        for listener, answer in ((named, b"gate: "), (other, b"other: ")):
+            threading.Thread(target=serve, args=(listener, answer), daemon=True).start()
+        ports = [str(x.getsockname()[1]) for x in (named, other)]
+        ask = [sys.executable, "-I", "-c", ASK, *ports]
+        monkeypatch.setenv("SATEC_SANDBOX_GATE", ports[0])
+        out, problem = Runtime.launch(ask, None, 30, dict(os.environ), sandbox.Limits(network=True))
+        assert out.split("\n")[:2] == ["gate: may I", "refused"] and problem.startswith("exit 3")   # its own exit code
+        out, _ = Runtime.launch(ask, None, 30, dict(os.environ), sandbox.Limits())
+        assert out.split() == ["refused", "refused"]                      # a tool's command has no network, gate or not
+        monkeypatch.delenv("SATEC_SANDBOX_GATE")
+        out, _ = Runtime.launch(ask, None, 30, dict(os.environ), sandbox.Limits(network=True))
+        assert out.split("\n")[:2] == ["gate: may I", "other: may I"]
+
+
+def free_port() -> int:
+    with socket.create_server(("127.0.0.1", 0)) as line:
+        return line.getsockname()[1]
+
+
+def test_the_way_to_the_gate_has_no_name_and_ends_with_the_command(tmp_path):
+    """The part of the gate that bwrap needs, without bwrap: a connection is handed over, by nothing that lies in a folder, and
+    none is left open when the command is over, though the gate never closes its end."""
+    port, held = free_port(), []                     # in here for the command, and the gate's own beside it
+    with socket.create_server(("127.0.0.1", 0)) as listener:
+        with gate.way(listener.getsockname()[1]) as (through, handed):
+            assert not [a for a in through[1:] if a.startswith("/") and a != gate.__file__], through
+            with subprocess.Popen([*through[:-1], str(port), sys.executable, "-I", "-c", LINGER, str(port)], pass_fds=handed,
+                                  stdout=subprocess.PIPE) as command:
+                line, _ = listener.accept()
+                held.append(line)
+                line.settimeout(20)
+                assert line.recv(5) == b"may I"
+                line.sendall(b"yes")
+                assert command.stdout.readline() == b"yes []\n"            # and it was given nothing but its three
+                command.kill()
+        assert line.recv(5) == b""                   # closed from the command's side, as soon as `way` is over
+        assert not [t for t in threading.enumerate() if t.name.endswith(("(_copy)", "(_take)", "(_join)"))]
+    for line in held:
+        line.close()
+
+
+def test_what_is_handed_to_the_gate_and_is_no_connection_does_not_stop_it(tmp_path):
+    """A command could hand it a file: the next connection is joined all the same."""
+    with socket.create_server(("127.0.0.1", 0)) as listener:
+        with gate.way(listener.getsockname()[1]) as (_, handed), open(tmp_path / "file", "w") as file:
+            with socket.socket(fileno=os.dup(handed[0])) as down:
+                socket.send_fds(down, [b"."], [file.fileno()])
+                ours, theirs = socket.socketpair()
+                socket.send_fds(down, [b"."], [theirs.fileno()])
+                theirs.close()
+                ours.sendall(b"may I")
+                listener.settimeout(10)
+                line, _ = listener.accept()
+                assert line.recv(5) == b"may I"
+                line.close()
+                ours.close()
+
+
+def test_a_connection_that_opens_when_the_command_is_over_is_closed(monkeypatch):
+    lines, real = gate._Lines(), socket.socket
+
+    class Late(real):
+        def connect(self, address):                      # the command ends while this is being opened, and then it opens
+            lines.end()
+            super().connect(address)
+    with socket.create_server(("127.0.0.1", 0)) as listener:
+        ours, theirs = socket.socketpair()
+        monkeypatch.setattr(gate.socket, "socket", Late)
+        worker = threading.Thread(target=gate._join, args=(theirs, listener.getsockname()[1], lines), daemon=True)
+        worker.start()
+        line, _ = listener.accept()                      # and nothing on this side closes it
+        worker.join(5)
+        monkeypatch.undo()
+        assert not worker.is_alive() and not lines.open
+        line.close()
+        ours.close()
+
+
+def test_with_a_gate_a_command_still_talks_through_socket_files_of_its_own(monkeypatch, boxed):
+    monkeypatch.setenv("SATEC_SANDBOX_GATE", "8123")
+    with tempfile.TemporaryDirectory(prefix="s-", dir="/tmp") as short:
+        own = Path(short).resolve()
+        code = ("import socket, sys; a, b = socket.socket(socket.AF_UNIX), socket.socket(socket.AF_UNIX); a.bind(sys.argv[1]); a.listen(); "
+                "b.connect(sys.argv[1]); c, _ = a.accept(); b.sendall(b'me'); print(c.recv(2).decode())")
+        out, problem = Runtime.launch([sys.executable, "-I", "-c", code, str(own / "s")], None, 30, dict(os.environ),
+                                      sandbox.Limits(write=(own,), network=True))
+        assert (out, problem) == ("me\n", None)
+        (own / "mine").mkdir()
+        with socket.socket(socket.AF_UNIX) as theirs:                       # one outside them, that it could read, not
+            theirs.bind(str(own / "theirs"))
+            theirs.listen()
+            out, _ = Runtime.launch([sys.executable, "-I", "-c", CONNECT, str(own / "theirs")], None, 30, dict(os.environ),
+                                    sandbox.Limits(write=(own / "mine",), network=True))
+            assert out.split() == ["refused" if sandbox.backend() == "seatbelt" else "reached"]        # as the docs say
+
+
+def test_the_gate_waits_for_the_connections_it_joined(monkeypatch):
+    over = threading.Event()
+
+    def slow(one, port, lines):
+        with one:
+            time.sleep(0.5)
+        over.set()
+    monkeypatch.setattr(gate, "_join", slow)
+    with gate.way(9) as (_, handed), socket.socket(fileno=os.dup(handed[0])) as down:
+        ours, theirs = socket.socketpair()
+        socket.send_fds(down, [b"."], [theirs.fileno()])
+        theirs.close()
+        time.sleep(0.2)                                  # it has been taken
+    assert over.is_set()
+    ours.close()
+
+
+def test_a_port_that_takes_no_connection_holds_nothing_for_good(monkeypatch):
+    class Stalled(socket.socket):
+        def connect(self, address):                  # as a port whose queue is full: no answer until the wait is over
+            time.sleep(60 if self.gettimeout() is None else self.gettimeout())
+            raise TimeoutError
+    ours, theirs = socket.socketpair()
+    monkeypatch.setattr(gate, "CONNECT_S", 0.2)
+    monkeypatch.setattr(gate.socket, "socket", Stalled)
+    worker = threading.Thread(target=gate._join, args=(theirs, 9, gate._Lines()), daemon=True)
+    worker.start()
+    worker.join(10)
+    ours.settimeout(1)
+    assert not worker.is_alive() and ours.recv(1) == b""
+    ours.close()
+
+
+LINGER = """
+import os, socket, sys, time
+line = socket.create_connection(("127.0.0.1", int(sys.argv[1])))
+line.sendall(b"may I")
+said = line.recv(3).decode()
+given = []
+for fd in range(3, 50):
+    try:
+        os.fstat(fd)
+    except OSError:
+        continue
+    if fd != line.fileno():
+        given.append(fd)
+print(said, given, flush=True)
+time.sleep(60)
+"""
