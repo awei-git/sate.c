@@ -1106,7 +1106,7 @@ def test_what_is_handed_to_the_gate_and_is_no_connection_does_not_stop_it(tmp_pa
 
 
 def test_a_connection_that_opens_when_the_command_is_over_is_closed(monkeypatch):
-    lines, real = gate._Lines(), socket.socket
+    lines, real, copy, carried = gate._Lines(), socket.socket, gate._copy, []
 
     class Late(real):
         def connect(self, address):                      # the command ends while this is being opened, and then it opens
@@ -1115,12 +1115,14 @@ def test_a_connection_that_opens_when_the_command_is_over_is_closed(monkeypatch)
     with socket.create_server(("127.0.0.1", 0)) as listener:
         ours, theirs = socket.socketpair()
         monkeypatch.setattr(gate.socket, "socket", Late)
+        monkeypatch.setattr(gate, "_copy", lambda one, other: (carried.append(one), copy(one, other)))
         worker = threading.Thread(target=gate._join, args=(theirs, listener.getsockname()[1], lines), daemon=True)
         worker.start()
         line, _ = listener.accept()                      # and nothing on this side closes it
         worker.join(5)
         monkeypatch.undo()
         assert not worker.is_alive() and not lines.open
+        assert not carried                              # on Linux it ends by itself: a socket shut before it connects stays shut
         line.close()
         ours.close()
 
