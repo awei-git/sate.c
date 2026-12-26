@@ -18,6 +18,7 @@ import re
 import shutil
 import sys
 import tempfile
+from collections import defaultdict
 from contextvars import ContextVar
 from dataclasses import dataclass
 from pathlib import Path
@@ -27,6 +28,7 @@ if SRC not in sys.path:                              # the engine is a folder of
     sys.path.insert(0, SRC)
 
 from agent import Agent as Lifecycle                 # noqa: E402
+from hurm.budget import FRAME                       # noqa: E402,F401  (lockstep.py reads it from here)
 from hurm import human, memory, tooluse              # noqa: E402
 from hurm.runtime import Runtime                     # noqa: E402
 from interface import Hurm, Interface                # noqa: E402
@@ -38,8 +40,8 @@ from system import System                            # noqa: E402
 
 from .conversation import PARTS, Conversation        # noqa: E402
 from .tools import Calls, invoke                     # noqa: E402
-from .types import Agent, Response                   # noqa: E402
-from .util import debug_print                        # noqa: E402
+from .types import Agent, ChatCompletionMessageToolCall, Function, Response       # noqa: E402
+from .util import debug_print, merge_chunk           # noqa: E402
 
 CALLS = ContextVar("swarm-calls", default=None)      # how the run that is on carries out the calls of a message
 OWNER = "owner"                                      # the human of a swarm: whoever runs it
@@ -57,10 +59,15 @@ class InPlace(Runtime):
 
 
 class Here:
-    """The caller's thread is the one the run is on: what the caller's code has to do is done."""
+    """A run that streams nothing: it is on the caller's own thread, and the caller's code just runs."""
+    emit = None
 
     def do(self, fn):
-        return fn()
+        token = CALLS.set(None)                      # calls the caller's code makes are its own, not this run's
+        try:
+            return fn()
+        finally:
+            CALLS.reset(token)
 
 
 @dataclass
@@ -70,6 +77,12 @@ class Asked:
     debug: bool = False
     max_turns: float = float("inf")
     execute_tools: bool = True
+
+
+def called(message: dict) -> list:
+    """The calls MESSAGE, as the conversation keeps it, asks for, as the objects a client gives."""
+    return [ChatCompletionMessageToolCall(id=c["id"], type=c["type"], function=Function(**c["function"]))
+            for c in message["tool_calls"] or []]
 
 
 class ChatAct:
@@ -108,12 +121,38 @@ class ChatAct:
         x, talk, asked = self.x, self.x.talk, self.x.asked
         completion = x.link.do(lambda: x.swarm.get_chat_completion(
             agent=self.worker.agent, history=talk.messages, context_variables=talk.context,
-            model_override=asked.model_override, stream=False, debug=asked.debug))
+            model_override=asked.model_override, stream=x.link.emit is not None, debug=asked.debug))
+        if x.link.emit is not None:
+            message = self._streamed(completion)
+            debug_print(asked.debug, "Received completion:", message)
+            talk.say(message)
+            return called(message)
         message = completion.choices[0].message
         debug_print(asked.debug, "Received completion:", message)
         message.sender = self.worker.agent.name
         talk.say(json.loads(message.model_dump_json()))      # to avoid OpenAI types (?), says upstream
         return message.tool_calls
+
+    def _streamed(self, completion) -> dict:
+        """The message the chunks of COMPLETION add up to, each chunk handed to the caller on the way.
+        Its sender is the Agent the run started at, whoever speaks: so upstream has it, and the
+        chunks have it right."""
+        x, over = self.x, object()
+        message = {"content": "", "sender": x.first.name, "role": "assistant", "function_call": None,
+                   "tool_calls": defaultdict(lambda: {"function": {"arguments": "", "name": ""}, "id": "", "type": ""})}
+        x.link.emit({"delim": "start"})
+        chunks = x.link.do(lambda: iter(completion))
+        while (chunk := x.link.do(lambda: next(chunks, over))) is not over:
+            delta = json.loads(chunk.choices[0].delta.json())
+            if delta["role"] == "assistant":
+                delta["sender"] = self.worker.agent.name
+            x.link.emit(delta)
+            delta.pop("role", None)
+            delta.pop("sender", None)
+            merge_chunk(message, delta)
+        x.link.emit({"delim": "end"})
+        message["tool_calls"] = list(message["tool_calls"].values()) or None
+        return message
 
     def _carry_out(self, iface, run, tool_calls):
         """The calls of one message, through the interface. The handoff, if one of them returned an Agent."""

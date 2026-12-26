@@ -10,8 +10,9 @@ from openai import OpenAI
 # Local imports
 from .conversation import Conversation
 from .engine import CALLS, Asked, Exchange, Here
+from .lockstep import Lockstep
 from .tools import Calls, declared, dispatch
-from .util import debug_print, merge_chunk
+from .util import debug_print
 from .types import (
     Agent,
     AgentFunction,
@@ -21,6 +22,11 @@ from .types import (
     Response,
     Result,
 )
+
+
+def nobody(messages, context_variables) -> Response:
+    """A run with no Agent, as upstream answers it: nobody is asked."""
+    return Response(messages=[], agent=None, context_variables=Conversation(messages, context_variables).context)
 
 
 class Swarm:
@@ -99,84 +105,16 @@ class Swarm:
         max_turns: int = float("inf"),
         execute_tools: bool = True,
     ):
-        active_agent = agent
-        talk = Conversation(messages, context_variables)
-
-        while len(talk.added()) < max_turns:
-
-            message = {
-                "content": "",
-                "sender": agent.name,
-                "role": "assistant",
-                "function_call": None,
-                "tool_calls": defaultdict(
-                    lambda: {
-                        "function": {"arguments": "", "name": ""},
-                        "id": "",
-                        "type": "",
-                    }
-                ),
-            }
-
-            # get completion with current history, agent
-            completion = self.get_chat_completion(
-                agent=active_agent,
-                history=talk.messages,
-                context_variables=talk.context,
-                model_override=model_override,
-                stream=True,
-                debug=debug,
-            )
-
-            yield {"delim": "start"}
-            for chunk in completion:
-                delta = json.loads(chunk.choices[0].delta.json())
-                if delta["role"] == "assistant":
-                    delta["sender"] = active_agent.name
-                yield delta
-                delta.pop("role", None)
-                delta.pop("sender", None)
-                merge_chunk(message, delta)
-            yield {"delim": "end"}
-
-            message["tool_calls"] = list(
-                message.get("tool_calls", {}).values())
-            if not message["tool_calls"]:
-                message["tool_calls"] = None
-            debug_print(debug, "Received completion:", message)
-            talk.say(message)
-
-            if not message["tool_calls"] or not execute_tools:
-                debug_print(debug, "Ending turn.")
-                break
-
-            # convert tool_calls to objects
-            tool_calls = []
-            for tool_call in message["tool_calls"]:
-                function = Function(
-                    arguments=tool_call["function"]["arguments"],
-                    name=tool_call["function"]["name"],
-                )
-                tool_call_object = ChatCompletionMessageToolCall(
-                    id=tool_call["id"], function=function, type=tool_call["type"]
-                )
-                tool_calls.append(tool_call_object)
-
-            # handle function calls, updating context_variables, and switching agents
-            partial_response = self.handle_tool_calls(
-                tool_calls, active_agent.functions, talk.context, debug
-            )
-            talk.settle(partial_response)
-            if partial_response.agent:
-                active_agent = partial_response.agent
-
-        yield {
-            "response": Response(
-                messages=talk.added(),
-                agent=active_agent,
-                context_variables=talk.context,
-            )
-        }
+        asked = Asked(model_override, debug, max_turns, execute_tools)
+        if agent is None:                            # upstream looks for a sender's name before it asks anybody, where `run`
+            if max_turns > 0:                        # does not
+                raise AttributeError("'NoneType' object has no attribute 'name'")
+            yield {"response": nobody(messages, context_variables)}
+            return
+        link = Lockstep()
+        exchange = Exchange(self, link, agent, messages, context_variables, asked)
+        response = yield from link.events(exchange.go)
+        yield {"response": response}
 
     def run(
         self,
@@ -199,8 +137,7 @@ class Swarm:
                 max_turns=max_turns,
                 execute_tools=execute_tools,
             )
-        if agent is None:                            # upstream: nobody to ask, and nothing is
-            talk = Conversation(messages, context_variables)
-            return Response(messages=[], agent=None, context_variables=talk.context)
+        if agent is None:
+            return nobody(messages, context_variables)
         asked = Asked(model_override, debug, max_turns, execute_tools)
         return Exchange(self, Here(), agent, messages, context_variables, asked).go()
