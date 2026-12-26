@@ -8,6 +8,17 @@ version may change the project-package format or the command line, and says so h
 
 ### Added
 
+- `apps/swarm`: openai/swarm moved onto the engine, the first conversion of [stage 2](docs/stage2/README.md). Upstream's
+  tests and the 27 golden replays pass unchanged. Approval, limits, a check of the answer and kept runs can be
+  switched on; what each stopped, and what the move showed about the framework, is in the
+  [check record](docs/stage2/architecture-check.md).
+
+- A tool kind `handoff`: an agent gives its task to another agent of the package for good, where `delegate` waits for the answer.
+  Who may hand to whom is each agent's whitelist, the budget line `handoffs` caps the hops of one task, and `system.yaml` says
+  whether a task may go back to an agent that had it (`handoffs: {loops: counted}` or `refused`). The agent that hands over ends
+  `handed_off` and is not evaluated; the one that finishes is. A package with no `handoff` tool is read and run as before.
+- `System.run(..., conversation=...)` and `--conversation`: the next task of a conversation starts at the agent that finished
+  the last one, also in a new process.
 - `SATEC_SANDBOX_GATE`: a port of this machine that an agent run and a model's client reach, and nothing else. What listens
   there is the deployment's own proxy, which decides what may be called and spent.
 - With the user's home named in `SATEC_SANDBOX_HIDE`, a client installed in it starts: the folder it is installed in is read.
@@ -26,6 +37,9 @@ version may change the project-package format or the command line, and says so h
 - Case 7 ([`bench/case7`](bench/case7/)): seven changes to the SQL agent, one of them written by GEPA, go through that gate, and then to
   questions nobody has used. By what was laid down before any run the gate was right on five of the six it tried, one stays
   open, and the seventh was refused with no question asked.
+- [`docs/stage2`](docs/stage2/) and [`tests/golden`](tests/golden/): two older frameworks, openai/swarm and gpt-engineer, read and
+  measured before any conversion, the ten places where they strain this architecture, and 47 recorded cases a conversion has to
+  answer equally. The tests hold the recorded files to their manifests.
 - A model call whose service gave no reply is told apart from one whose reply cannot be read (`NoService`), and a call that never told its
   price is counted (`Runtime.unpriced`).
 - README: two projects built on this repository and stopped after their first round, with what it showed. A
@@ -58,6 +72,7 @@ version may change the project-package format or the command line, and says so h
 
 ### Changed
 
+- Every Output has a field `handoff`, empty unless its status is `handed_off`.
 - `llms.txt` lists the four essays by number, as the README and `docs/index.html` do.
 - The command of a `run` or `script` tool reads files only in the world or its copy, its own
   folders, the system's folders, and of the place its program was installed under the program's

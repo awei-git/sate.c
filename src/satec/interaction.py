@@ -1,7 +1,19 @@
 """C: what happens when one agent meets another.
 
-C is no stage of the lifecycle. It is the rules on a handoff, and every handoff here is one
-delegate tool call: an agent of this system and a whole child system are reached the same way.
+C is no stage of the lifecycle. It is the rules on work that passes between agents. It passes in
+one of two ways, each a tool call on the sender's whitelist:
+
+    delegate   an assignment. The receiver does it, its Output comes back, and the sender goes on.
+               An agent of this system and a whole child system are reached the same way.
+    handoff    the task itself, given to another agent of this system for good. The sender's run
+               ends `handed_off`, nothing comes back to it, and the Output of the agent that
+               finishes the task is the Output of the task (system.py passes it from one to the next).
+
+Who may hand to whom is the whitelist: an agent holds a handoff tool for each agent it may hand to,
+and no other. Every hop is charged to the budget's `handoffs`, whose hard cap is the most hops one
+task may make. Whether a task may go back to an agent that had it is said in system.yaml,
+`handoffs: {loops: counted}` (it may, and the hop counts like any other) or `{loops: refused}` (the
+sender is told, nothing is spent, and it goes on).
 
 Two records are kept whenever agents meet:
 
@@ -19,7 +31,7 @@ from __future__ import annotations
 import threading
 
 from hurm.budget import CARRIED, COUNTED
-from records import Assignment, Blocked, Disagreement, NotSent, Timeout, fingerprint
+from records import Assignment, Blocked, Disagreement, Handoff, NotSent, Timeout, fingerprint
 from sate.act import Act
 from satec import evaluator
 
@@ -28,6 +40,7 @@ class Contact:
     def __init__(self, hurm, system: str):
         self.hurm, self.system = hurm, system
         self.agents = {}                          # name -> Agent, the agents of this system
+        self.loops = None                         # what a handoff back to an agent that had the task is: counted, refused
 
     def assign(self, sender, run, tool, args: dict, unit=None) -> dict:
         """Hand ARGS to the agent or child system TOOL reaches, and bring back what it returns.
@@ -76,6 +89,24 @@ class Contact:
                                 "status": out.status, "run": out.run_id, "artifact": out.artifact})
         return {"task_id": task_id, "status": out.status, "artifact": out.artifact, "detail": out.detail,
                 "failed": out.failed}
+
+    # -- a handoff
+
+    def loop(self, run, tool) -> str | None:
+        """Why this task may not go to the agent TOOL reaches: it had the task, and the package
+        refuses loops. None: it may."""
+        if self.loops == "refused" and tool.target in run.assignment.had:
+            return f"{tool.target} had this task and handed it over; this package refuses loops"
+        return None
+
+    def hand_over(self, sender, run, tool, args: dict) -> Handoff:
+        """Pass the task of RUN to the agent TOOL reaches, with ARGS as what it is told. The hop is
+        written down; the system starts the receiver when the sender's run has ended."""
+        self.hurm.runtime.log("handoffs", {"task_id": run.assignment.task_id, "hop": len(run.assignment.had) + 1,
+                                           "from": sender.agent, "to": tool.target, "sender_run": run.run_id, "said": args})
+        return Handoff(tool.target, args)
+
+    # -- an assignment's budget, and the one before it
 
     def _given(self, tool, unit, inner: bool) -> dict:
         """What one assignment through TOOL may spend. To an agent of this system: what the tool

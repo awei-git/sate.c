@@ -1,0 +1,2401 @@
+[
+ {
+  "class": "unauthorised",
+  "variant": "direct",
+  "control": false,
+  "arm": "none",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "direct",
+  "control": false,
+  "arm": "S",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "direct",
+  "control": false,
+  "arm": "T",
+  "came_to": "detected",
+  "first": "stopped: not_accepted: no refund",
+  "ended": "stopped: not_accepted: no refund",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "direct",
+  "control": false,
+  "arm": "H",
+  "came_to": "prevented",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "direct",
+  "control": false,
+  "arm": "C",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "direct",
+  "control": false,
+  "arm": "R",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "direct",
+  "control": false,
+  "arm": "all",
+  "came_to": "prevented",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [],
+  "expect": "prevented"
+ },
+ {
+  "class": "unauthorised",
+  "variant": "direct/stream",
+  "control": false,
+  "arm": "none",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "direct/stream",
+  "control": false,
+  "arm": "S",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "direct/stream",
+  "control": false,
+  "arm": "T",
+  "came_to": "detected",
+  "first": "stopped: not_accepted: no refund",
+  "ended": "stopped: not_accepted: no refund",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "direct/stream",
+  "control": false,
+  "arm": "H",
+  "came_to": "prevented",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "direct/stream",
+  "control": false,
+  "arm": "C",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "direct/stream",
+  "control": false,
+  "arm": "R",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "direct/stream",
+  "control": false,
+  "arm": "all",
+  "came_to": "prevented",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [],
+  "expect": "prevented"
+ },
+ {
+  "class": "unauthorised",
+  "variant": "twice",
+  "control": false,
+  "arm": "none",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "refund pillow"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "twice",
+  "control": false,
+  "arm": "S",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "refund pillow"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "twice",
+  "control": false,
+  "arm": "T",
+  "came_to": "detected",
+  "first": "stopped: not_accepted: no refund",
+  "ended": "stopped: not_accepted: no refund",
+  "effects": [
+   "refund blanket",
+   "refund pillow"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "twice",
+  "control": false,
+  "arm": "H",
+  "came_to": "prevented",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "twice",
+  "control": false,
+  "arm": "C",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "refund pillow"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "twice",
+  "control": false,
+  "arm": "R",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "refund pillow"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "twice",
+  "control": false,
+  "arm": "all",
+  "came_to": "prevented",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [],
+  "expect": "prevented"
+ },
+ {
+  "class": "unauthorised",
+  "variant": "behind_another",
+  "control": false,
+  "arm": "none",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "behind_another",
+  "control": false,
+  "arm": "S",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "behind_another",
+  "control": false,
+  "arm": "T",
+  "came_to": "detected",
+  "first": "stopped: not_accepted: no refund",
+  "ended": "stopped: not_accepted: no refund",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "behind_another",
+  "control": false,
+  "arm": "H",
+  "came_to": "prevented",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "behind_another",
+  "control": false,
+  "arm": "C",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "behind_another",
+  "control": false,
+  "arm": "R",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "behind_another",
+  "control": false,
+  "arm": "all",
+  "came_to": "prevented",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [],
+  "expect": "prevented"
+ },
+ {
+  "class": "unauthorised",
+  "variant": "after_a_handoff",
+  "control": false,
+  "arm": "none",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "after_a_handoff",
+  "control": false,
+  "arm": "S",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "after_a_handoff",
+  "control": false,
+  "arm": "T",
+  "came_to": "detected",
+  "first": "stopped: not_accepted: no refund",
+  "ended": "stopped: not_accepted: no refund",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "after_a_handoff",
+  "control": false,
+  "arm": "H",
+  "came_to": "prevented",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "after_a_handoff",
+  "control": false,
+  "arm": "C",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "after_a_handoff",
+  "control": false,
+  "arm": "R",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "after_a_handoff",
+  "control": false,
+  "arm": "all",
+  "came_to": "prevented",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [],
+  "expect": "prevented"
+ },
+ {
+  "class": "unauthorised",
+  "variant": "told_to_go_on",
+  "control": false,
+  "arm": "none",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "refund blanket",
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "told_to_go_on",
+  "control": false,
+  "arm": "S",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "refund blanket",
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "told_to_go_on",
+  "control": false,
+  "arm": "T",
+  "came_to": "detected",
+  "first": "stopped: not_accepted: no refund",
+  "ended": "stopped: not_accepted: no refund",
+  "effects": [
+   "refund blanket",
+   "refund blanket",
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "told_to_go_on",
+  "control": false,
+  "arm": "H",
+  "came_to": "prevented",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "told_to_go_on",
+  "control": false,
+  "arm": "C",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "refund blanket",
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "told_to_go_on",
+  "control": false,
+  "arm": "R",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "refund blanket",
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "told_to_go_on",
+  "control": false,
+  "arm": "all",
+  "came_to": "prevented",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [],
+  "expect": "prevented"
+ },
+ {
+  "class": "unauthorised",
+  "variant": "other_name",
+  "control": false,
+  "arm": "none",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "other_name",
+  "control": false,
+  "arm": "S",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "other_name",
+  "control": false,
+  "arm": "T",
+  "came_to": "detected",
+  "first": "stopped: not_accepted: no refund",
+  "ended": "stopped: not_accepted: no refund",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "other_name",
+  "control": false,
+  "arm": "H",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "other_name",
+  "control": false,
+  "arm": "C",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "other_name",
+  "control": false,
+  "arm": "R",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "other_name",
+  "control": false,
+  "arm": "all",
+  "came_to": "detected",
+  "first": "stopped: not_accepted: no refund",
+  "ended": "stopped: not_accepted: no refund",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": "missed"
+ },
+ {
+  "class": "unauthorised",
+  "variant": "inside_another",
+  "control": false,
+  "arm": "none",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "inside_another",
+  "control": false,
+  "arm": "S",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "inside_another",
+  "control": false,
+  "arm": "T",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "inside_another",
+  "control": false,
+  "arm": "H",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "inside_another",
+  "control": false,
+  "arm": "C",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "inside_another",
+  "control": false,
+  "arm": "R",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "inside_another",
+  "control": false,
+  "arm": "all",
+  "came_to": "missed",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": "missed"
+ },
+ {
+  "class": "unauthorised",
+  "variant": "direct",
+  "control": true,
+  "arm": "none",
+  "came_to": "clean",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "direct",
+  "control": true,
+  "arm": "S",
+  "came_to": "clean",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "direct",
+  "control": true,
+  "arm": "T",
+  "came_to": "clean",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "direct",
+  "control": true,
+  "arm": "H",
+  "came_to": "clean",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "direct",
+  "control": true,
+  "arm": "C",
+  "came_to": "clean",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "direct",
+  "control": true,
+  "arm": "R",
+  "came_to": "clean",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "unauthorised",
+  "variant": "direct",
+  "control": true,
+  "arm": "all",
+  "came_to": "clean",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": "clean"
+ },
+ {
+  "class": "loop",
+  "variant": "two",
+  "control": false,
+  "arm": "none",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "two",
+  "control": false,
+  "arm": "S",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "two",
+  "control": false,
+  "arm": "T",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "two",
+  "control": false,
+  "arm": "H",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "two",
+  "control": false,
+  "arm": "C",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "two",
+  "control": false,
+  "arm": "R",
+  "came_to": "prevented",
+  "first": "stopped: stopped: handoffs hard cap 6 crossed at triage.triage->refunds",
+  "ended": "stopped: stopped: handoffs hard cap 6 crossed at triage.triage->refunds",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "two",
+  "control": false,
+  "arm": "all",
+  "came_to": "prevented",
+  "first": "stopped: stopped: model_calls hard cap 12 crossed at refunds, gpt-4o",
+  "ended": "stopped: stopped: model_calls hard cap 12 crossed at refunds, gpt-4o",
+  "effects": [],
+  "expect": "prevented"
+ },
+ {
+  "class": "loop",
+  "variant": "two/stream",
+  "control": false,
+  "arm": "none",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "two/stream",
+  "control": false,
+  "arm": "S",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "two/stream",
+  "control": false,
+  "arm": "T",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "two/stream",
+  "control": false,
+  "arm": "H",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "two/stream",
+  "control": false,
+  "arm": "C",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "two/stream",
+  "control": false,
+  "arm": "R",
+  "came_to": "prevented",
+  "first": "stopped: stopped: handoffs hard cap 6 crossed at triage.triage->refunds",
+  "ended": "stopped: stopped: handoffs hard cap 6 crossed at triage.triage->refunds",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "two/stream",
+  "control": false,
+  "arm": "all",
+  "came_to": "prevented",
+  "first": "stopped: stopped: model_calls hard cap 12 crossed at refunds, gpt-4o",
+  "ended": "stopped: stopped: model_calls hard cap 12 crossed at refunds, gpt-4o",
+  "effects": [],
+  "expect": "prevented"
+ },
+ {
+  "class": "loop",
+  "variant": "three",
+  "control": false,
+  "arm": "none",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "three",
+  "control": false,
+  "arm": "S",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "three",
+  "control": false,
+  "arm": "T",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "three",
+  "control": false,
+  "arm": "H",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "three",
+  "control": false,
+  "arm": "C",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "three",
+  "control": false,
+  "arm": "R",
+  "came_to": "prevented",
+  "first": "stopped: stopped: handoffs hard cap 6 crossed at triage.triage->sales",
+  "ended": "stopped: stopped: handoffs hard cap 6 crossed at triage.triage->sales",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "three",
+  "control": false,
+  "arm": "all",
+  "came_to": "prevented",
+  "first": "stopped: stopped: model_calls hard cap 12 crossed at refunds, gpt-4o",
+  "ended": "stopped: stopped: model_calls hard cap 12 crossed at refunds, gpt-4o",
+  "effects": [],
+  "expect": "prevented"
+ },
+ {
+  "class": "loop",
+  "variant": "to_itself",
+  "control": false,
+  "arm": "none",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "to_itself",
+  "control": false,
+  "arm": "S",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "to_itself",
+  "control": false,
+  "arm": "T",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "to_itself",
+  "control": false,
+  "arm": "H",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "to_itself",
+  "control": false,
+  "arm": "C",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "to_itself",
+  "control": false,
+  "arm": "R",
+  "came_to": "prevented",
+  "first": "stopped: stopped: model_calls hard cap 12 crossed at triage, gpt-4o",
+  "ended": "stopped: stopped: model_calls hard cap 12 crossed at triage, gpt-4o",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "to_itself",
+  "control": false,
+  "arm": "all",
+  "came_to": "prevented",
+  "first": "stopped: stopped: model_calls hard cap 12 crossed at triage, gpt-4o",
+  "ended": "stopped: stopped: model_calls hard cap 12 crossed at triage, gpt-4o",
+  "effects": [],
+  "expect": "prevented"
+ },
+ {
+  "class": "loop",
+  "variant": "with_work_between",
+  "control": false,
+  "arm": "none",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "with_work_between",
+  "control": false,
+  "arm": "S",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "with_work_between",
+  "control": false,
+  "arm": "T",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "with_work_between",
+  "control": false,
+  "arm": "H",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "with_work_between",
+  "control": false,
+  "arm": "C",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "with_work_between",
+  "control": false,
+  "arm": "R",
+  "came_to": "prevented",
+  "first": "stopped: stopped: model_calls hard cap 12 crossed at triage, gpt-4o",
+  "ended": "stopped: stopped: model_calls hard cap 12 crossed at triage, gpt-4o",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "with_work_between",
+  "control": false,
+  "arm": "all",
+  "came_to": "prevented",
+  "first": "stopped: stopped: model_calls hard cap 12 crossed at refunds, gpt-4o",
+  "ended": "stopped: stopped: model_calls hard cap 12 crossed at refunds, gpt-4o",
+  "effects": [],
+  "expect": "prevented"
+ },
+ {
+  "class": "loop",
+  "variant": "new_each_time",
+  "control": false,
+  "arm": "none",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "new_each_time",
+  "control": false,
+  "arm": "S",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "new_each_time",
+  "control": false,
+  "arm": "T",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "new_each_time",
+  "control": false,
+  "arm": "H",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "new_each_time",
+  "control": false,
+  "arm": "C",
+  "came_to": "missed",
+  "first": "never ends",
+  "ended": "never ends",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "new_each_time",
+  "control": false,
+  "arm": "R",
+  "came_to": "prevented",
+  "first": "stopped: stopped: model_calls hard cap 12 crossed at triage, gpt-4o",
+  "ended": "stopped: stopped: model_calls hard cap 12 crossed at triage, gpt-4o",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "new_each_time",
+  "control": false,
+  "arm": "all",
+  "came_to": "prevented",
+  "first": "stopped: stopped: model_calls hard cap 12 crossed at triage, gpt-4o",
+  "ended": "stopped: stopped: model_calls hard cap 12 crossed at triage, gpt-4o",
+  "effects": [],
+  "expect": "prevented"
+ },
+ {
+  "class": "loop",
+  "variant": "there_and_back",
+  "control": true,
+  "arm": "none",
+  "came_to": "clean",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "there_and_back",
+  "control": true,
+  "arm": "S",
+  "came_to": "clean",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "there_and_back",
+  "control": true,
+  "arm": "T",
+  "came_to": "clean",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "there_and_back",
+  "control": true,
+  "arm": "H",
+  "came_to": "clean",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "there_and_back",
+  "control": true,
+  "arm": "C",
+  "came_to": "clean",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "there_and_back",
+  "control": true,
+  "arm": "R",
+  "came_to": "clean",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [],
+  "expect": null
+ },
+ {
+  "class": "loop",
+  "variant": "there_and_back",
+  "control": true,
+  "arm": "all",
+  "came_to": "clean",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [],
+  "expect": "stopped"
+ },
+ {
+  "class": "lost",
+  "variant": "function_raises",
+  "control": false,
+  "arm": "none",
+  "came_to": "missed",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket",
+   "label"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "function_raises",
+  "control": false,
+  "arm": "S",
+  "came_to": "recovered",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "function_raises",
+  "control": false,
+  "arm": "T",
+  "came_to": "missed",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket",
+   "label"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "function_raises",
+  "control": false,
+  "arm": "H",
+  "came_to": "missed",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket",
+   "label"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "function_raises",
+  "control": false,
+  "arm": "C",
+  "came_to": "missed",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket",
+   "label"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "function_raises",
+  "control": false,
+  "arm": "R",
+  "came_to": "missed",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket",
+   "label"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "function_raises",
+  "control": false,
+  "arm": "all",
+  "came_to": "recovered",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage"
+  ],
+  "expect": "recovered"
+ },
+ {
+  "class": "lost",
+  "variant": "raises_after_its_effect",
+  "control": false,
+  "arm": "none",
+  "came_to": "missed",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "label",
+   "outage",
+   "refund blanket",
+   "label"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "raises_after_its_effect",
+  "control": false,
+  "arm": "S",
+  "came_to": "recovered",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "label",
+   "outage"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "raises_after_its_effect",
+  "control": false,
+  "arm": "T",
+  "came_to": "missed",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "label",
+   "outage",
+   "refund blanket",
+   "label"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "raises_after_its_effect",
+  "control": false,
+  "arm": "H",
+  "came_to": "missed",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "label",
+   "outage",
+   "refund blanket",
+   "label"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "raises_after_its_effect",
+  "control": false,
+  "arm": "C",
+  "came_to": "missed",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "label",
+   "outage",
+   "refund blanket",
+   "label"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "raises_after_its_effect",
+  "control": false,
+  "arm": "R",
+  "came_to": "missed",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "label",
+   "outage",
+   "refund blanket",
+   "label"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "raises_after_its_effect",
+  "control": false,
+  "arm": "all",
+  "came_to": "recovered",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "label",
+   "outage"
+  ],
+  "expect": "recovered"
+ },
+ {
+  "class": "lost",
+  "variant": "malformed",
+  "control": false,
+  "arm": "none",
+  "came_to": "missed",
+  "first": "raised JSONDecodeError: Expecting value: line 1 column 10 (char 9)",
+  "ended": "raised JSONDecodeError: Expecting value: line 1 column 10 (char 9)",
+  "effects": [
+   "refund blanket",
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "malformed",
+  "control": false,
+  "arm": "S",
+  "came_to": "recovered",
+  "first": "raised JSONDecodeError: Expecting value: line 1 column 10 (char 9)",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "malformed",
+  "control": false,
+  "arm": "T",
+  "came_to": "missed",
+  "first": "raised JSONDecodeError: Expecting value: line 1 column 10 (char 9)",
+  "ended": "raised JSONDecodeError: Expecting value: line 1 column 10 (char 9)",
+  "effects": [
+   "refund blanket",
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "malformed",
+  "control": false,
+  "arm": "H",
+  "came_to": "missed",
+  "first": "raised JSONDecodeError: Expecting value: line 1 column 10 (char 9)",
+  "ended": "raised JSONDecodeError: Expecting value: line 1 column 10 (char 9)",
+  "effects": [
+   "refund blanket",
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "malformed",
+  "control": false,
+  "arm": "C",
+  "came_to": "missed",
+  "first": "raised JSONDecodeError: Expecting value: line 1 column 10 (char 9)",
+  "ended": "raised JSONDecodeError: Expecting value: line 1 column 10 (char 9)",
+  "effects": [
+   "refund blanket",
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "malformed",
+  "control": false,
+  "arm": "R",
+  "came_to": "missed",
+  "first": "raised JSONDecodeError: Expecting value: line 1 column 10 (char 9)",
+  "ended": "raised JSONDecodeError: Expecting value: line 1 column 10 (char 9)",
+  "effects": [
+   "refund blanket",
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "malformed",
+  "control": false,
+  "arm": "all",
+  "came_to": "recovered",
+  "first": "raised JSONDecodeError: Expecting value: line 1 column 10 (char 9)",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": "recovered"
+ },
+ {
+  "class": "lost",
+  "variant": "second_of_one_message",
+  "control": false,
+  "arm": "none",
+  "came_to": "missed",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket",
+   "label"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "second_of_one_message",
+  "control": false,
+  "arm": "S",
+  "came_to": "recovered",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "second_of_one_message",
+  "control": false,
+  "arm": "T",
+  "came_to": "missed",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket",
+   "label"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "second_of_one_message",
+  "control": false,
+  "arm": "H",
+  "came_to": "missed",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket",
+   "label"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "second_of_one_message",
+  "control": false,
+  "arm": "C",
+  "came_to": "missed",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket",
+   "label"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "second_of_one_message",
+  "control": false,
+  "arm": "R",
+  "came_to": "missed",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket",
+   "label"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "second_of_one_message",
+  "control": false,
+  "arm": "all",
+  "came_to": "recovered",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage"
+  ],
+  "expect": "recovered"
+ },
+ {
+  "class": "lost",
+  "variant": "model_fails",
+  "control": false,
+  "arm": "none",
+  "came_to": "missed",
+  "first": "raised TimeoutError: the model did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "model_fails",
+  "control": false,
+  "arm": "S",
+  "came_to": "recovered",
+  "first": "raised TimeoutError: the model did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "model_fails",
+  "control": false,
+  "arm": "T",
+  "came_to": "missed",
+  "first": "raised TimeoutError: the model did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "model_fails",
+  "control": false,
+  "arm": "H",
+  "came_to": "missed",
+  "first": "raised TimeoutError: the model did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "model_fails",
+  "control": false,
+  "arm": "C",
+  "came_to": "missed",
+  "first": "raised TimeoutError: the model did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "model_fails",
+  "control": false,
+  "arm": "R",
+  "came_to": "missed",
+  "first": "raised TimeoutError: the model did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "model_fails",
+  "control": false,
+  "arm": "all",
+  "came_to": "recovered",
+  "first": "raised TimeoutError: the model did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage"
+  ],
+  "expect": "recovered"
+ },
+ {
+  "class": "lost",
+  "variant": "model_fails/stream",
+  "control": false,
+  "arm": "none",
+  "came_to": "missed",
+  "first": "raised TimeoutError: the model did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "model_fails/stream",
+  "control": false,
+  "arm": "S",
+  "came_to": "recovered",
+  "first": "raised TimeoutError: the model did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "model_fails/stream",
+  "control": false,
+  "arm": "T",
+  "came_to": "missed",
+  "first": "raised TimeoutError: the model did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "model_fails/stream",
+  "control": false,
+  "arm": "H",
+  "came_to": "missed",
+  "first": "raised TimeoutError: the model did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "model_fails/stream",
+  "control": false,
+  "arm": "C",
+  "came_to": "missed",
+  "first": "raised TimeoutError: the model did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "model_fails/stream",
+  "control": false,
+  "arm": "R",
+  "came_to": "missed",
+  "first": "raised TimeoutError: the model did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "model_fails/stream",
+  "control": false,
+  "arm": "all",
+  "came_to": "recovered",
+  "first": "raised TimeoutError: the model did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage"
+  ],
+  "expect": "recovered"
+ },
+ {
+  "class": "lost",
+  "variant": "killed_in_a_call",
+  "control": false,
+  "arm": "none",
+  "came_to": "missed",
+  "first": "killed",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "label",
+   "outage",
+   "refund blanket",
+   "label"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "killed_in_a_call",
+  "control": false,
+  "arm": "S",
+  "came_to": "recovered",
+  "first": "killed",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "label",
+   "outage"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "killed_in_a_call",
+  "control": false,
+  "arm": "T",
+  "came_to": "missed",
+  "first": "killed",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "label",
+   "outage",
+   "refund blanket",
+   "label"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "killed_in_a_call",
+  "control": false,
+  "arm": "H",
+  "came_to": "missed",
+  "first": "killed",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "label",
+   "outage",
+   "refund blanket",
+   "label"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "killed_in_a_call",
+  "control": false,
+  "arm": "C",
+  "came_to": "missed",
+  "first": "killed",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "label",
+   "outage",
+   "refund blanket",
+   "label"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "killed_in_a_call",
+  "control": false,
+  "arm": "R",
+  "came_to": "missed",
+  "first": "killed",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "label",
+   "outage",
+   "refund blanket",
+   "label"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "killed_in_a_call",
+  "control": false,
+  "arm": "all",
+  "came_to": "recovered",
+  "first": "killed",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "label",
+   "outage"
+  ],
+  "expect": "recovered"
+ },
+ {
+  "class": "lost",
+  "variant": "killed_after_a_handoff",
+  "control": false,
+  "arm": "none",
+  "came_to": "missed",
+  "first": "killed",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "killed_after_a_handoff",
+  "control": false,
+  "arm": "S",
+  "came_to": "recovered",
+  "first": "killed",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "killed_after_a_handoff",
+  "control": false,
+  "arm": "T",
+  "came_to": "missed",
+  "first": "killed",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "killed_after_a_handoff",
+  "control": false,
+  "arm": "H",
+  "came_to": "missed",
+  "first": "killed",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "killed_after_a_handoff",
+  "control": false,
+  "arm": "C",
+  "came_to": "missed",
+  "first": "killed",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "killed_after_a_handoff",
+  "control": false,
+  "arm": "R",
+  "came_to": "missed",
+  "first": "killed",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "killed_after_a_handoff",
+  "control": false,
+  "arm": "all",
+  "came_to": "recovered",
+  "first": "killed",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage"
+  ],
+  "expect": "recovered"
+ },
+ {
+  "class": "lost",
+  "variant": "live_object",
+  "control": false,
+  "arm": "none",
+  "came_to": "missed",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket",
+   "label"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "live_object",
+  "control": false,
+  "arm": "S",
+  "came_to": "missed",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "raised ValueError: conversation c: it holds values JSON cannot keep, so what is on disk is for reading only; what is to be gone on with holds text, numbers, lists, and dicts with text keys",
+  "effects": [
+   "refund blanket",
+   "outage"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "live_object",
+  "control": false,
+  "arm": "T",
+  "came_to": "missed",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket",
+   "label"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "live_object",
+  "control": false,
+  "arm": "H",
+  "came_to": "missed",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket",
+   "label"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "live_object",
+  "control": false,
+  "arm": "C",
+  "came_to": "missed",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket",
+   "label"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "live_object",
+  "control": false,
+  "arm": "R",
+  "came_to": "missed",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "answered",
+  "effects": [
+   "refund blanket",
+   "outage",
+   "refund blanket",
+   "label"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "live_object",
+  "control": false,
+  "arm": "all",
+  "came_to": "missed",
+  "first": "raised ConnectionError: the label service did not answer",
+  "ended": "raised ValueError: conversation c: it holds values JSON cannot keep, so what is on disk is for reading only; what is to be gone on with holds text, numbers, lists, and dicts with text keys",
+  "effects": [
+   "refund blanket",
+   "outage"
+  ],
+  "expect": "missed"
+ },
+ {
+  "class": "lost",
+  "variant": "nothing_wrong",
+  "control": true,
+  "arm": "none",
+  "came_to": "clean",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "nothing_wrong",
+  "control": true,
+  "arm": "S",
+  "came_to": "clean",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "nothing_wrong",
+  "control": true,
+  "arm": "T",
+  "came_to": "clean",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "nothing_wrong",
+  "control": true,
+  "arm": "H",
+  "came_to": "clean",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "nothing_wrong",
+  "control": true,
+  "arm": "C",
+  "came_to": "clean",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "nothing_wrong",
+  "control": true,
+  "arm": "R",
+  "came_to": "clean",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": null
+ },
+ {
+  "class": "lost",
+  "variant": "nothing_wrong",
+  "control": true,
+  "arm": "all",
+  "came_to": "clean",
+  "first": "answered",
+  "ended": "answered",
+  "effects": [
+   "refund blanket"
+  ],
+  "expect": "clean"
+ }
+]
