@@ -30,7 +30,7 @@ real in it](#see-it-work-in-a-minute).
 
 ## Results at a glance
 
-Seven cases and four experiments, the ones that went against SATE.C included. **They do not add up to one pass
+Seven cases and five experiments, the ones that went against SATE.C included. **They do not add up to one pass
 rate:** each asks its own question and counts its own thing.
 
 | | What was tested | What came out | Model spend, USD | In short |
@@ -46,6 +46,7 @@ rate:** each asks its own question and counts its own thing.
 | [tool-by-request](apps/tool-by-request/) | Can an agent get a missing tool built, and then answer right? | 12 of 12 runs, where the bar was 10 | 1.06 | Holds on these four kinds of tool |
 | [quote-checked](apps/quote-checked/) | Does looking up every quoted line help? | Wrong citations: 0 of 142 with the check, 0 of 139 without | 1.23 | **No gain; closed** |
 | [move-in](apps/move-in/) | Is an old agent better for being moved into a package? | Runs that kept every rule: 30 → 28 of 30 at 3.9 times the cost, then 39 → 39 of 45 at 1.00 times | 2.38 | **No gain shown** |
+| [babyagi](apps/babyagi/) | Can an old agent loop move onto the engine and stay the same? | Recorded runs equal: 41 of 41; upstream has no tests. Scripted failures prevented, of 33: 0 as it was, 30 with the added layers | 0 | Equal wherever tried; a script played the model |
 
 Spend is what the kept records say a whole case or experiment cost in model calls, trials and failed rounds
 included; the work of whoever built it is not in it. [All cases and experiments](docs/cases.md) has a

@@ -1,0 +1,37 @@
+{
+ "script_left": 0,
+ "starts": [
+  {
+   "ended_by": null,
+   "events": [],
+   "exit": 0,
+   "printed": [
+    "Distributed cooperative mode is not implemented yet",
+    "",
+    "usage: babyagi.py [-n NAME] [-m {n,none,l,local,d,distributed}] [-t <initial task> | -j] [-4 | -l]",
+    "                  [-e ENV [ENV ...]] [-h]",
+    "                  [<objective> ...]",
+    "",
+    "positional arguments:",
+    "  <objective>           main objective description. Doesn't need to be quoted. if not specified,",
+    "                        get objective from environment.",
+    "",
+    "options:",
+    "  -n NAME, --name NAME  instance name. if not specified, get the instance name from environment.",
+    "  -m {n,none,l,local,d,distributed}, --mode {n,none,l,local,d,distributed}",
+    "                        cooperative mode type",
+    "  -t <initial task>, --task <initial task>",
+    "                        initial task description. must be quoted. if not specified, get",
+    "                        initial_task from environment.",
+    "  -j, --join            join an existing objective. install cooperative requirements.",
+    "  -4, --gpt-4           use GPT-4 instead of the default model.",
+    "  -l, --llama           use LLaMa instead of the default model. Requires llama.cpp.",
+    "  -e ENV [ENV ...], --env ENV [ENV ...]",
+    "                        filenames for additional env variables to load",
+    "  -h, -?, --help        show this help message and exit",
+    ""
+   ]
+  }
+ ],
+ "store": {}
+}

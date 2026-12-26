@@ -1,0 +1,171 @@
+{
+ "script_left": 0,
+ "starts": [
+  {
+   "ended_by": null,
+   "events": [
+    {
+     "answered": 500,
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 107,
+       "found": [],
+       "role": "system",
+       "sha256": "158bbb89e516f8d4c108286de732ebbbb7e4ece9035a3327082beb5959f02f52"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 10.0
+    },
+    {
+     "answered": 503,
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 107,
+       "found": [],
+       "role": "system",
+       "sha256": "158bbb89e516f8d4c108286de732ebbbb7e4ece9035a3327082beb5959f02f52"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 10.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 107,
+       "found": [],
+       "role": "system",
+       "sha256": "158bbb89e516f8d4c108286de732ebbbb7e4ece9035a3327082beb5959f02f52"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 4,
+       "found": [],
+       "sha256": "946ba1d122abafe05dc1db3ab7a2cfcc1b9c046dd7223970cb4bd1bade313e84"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 705,
+       "found": [],
+       "role": "system",
+       "sha256": "becf43ffcea5ebfd6757211dca5a3712cecfdc75014615e9ba0458310ad98f75"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 611,
+       "found": [],
+       "role": "system",
+       "sha256": "ebe683029b87f7b10642d0edaaa34a2c99a7b766cce58c631b8cde668e6ca29e"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    }
+   ],
+   "exit": 0,
+   "printed": [
+    "",
+    "*****CONFIGURATION*****",
+    "",
+    "Name  : BabyAGI",
+    "Mode  : alone",
+    "LLM   : gpt-3.5-turbo",
+    "",
+    "*****OBJECTIVE*****",
+    "",
+    "Plan a garden",
+    "",
+    "Initial task: Develop a task list",
+    "",
+    "Using results storage: Chroma (Default)",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Develop a task list",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Develop a task list",
+    "   *** OpenAI API error occurred. Waiting 10 seconds and trying again. ***",
+    "   *** OpenAI API service unavailable. Waiting 10 seconds and trying again. ***",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "ok 2",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt 4959d02fdc1fe9485d0c176e99dceba2d4043af279a6519bd09ffa17a6418544>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "There are no tasks to add at this time.",
+    "",
+    "Adding new tasks to task_storage",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt 51a1ce0ef5857999234eafcb1c82405a95e2fa718e4968082ea4ffe5426054b8>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    "Done.",
+    ""
+   ]
+  }
+ ],
+ "store": {
+  "golden-table": [
+   {
+    "document": "ok 2",
+    "id": "result_1",
+    "metadata": {
+     "result": "ok 2",
+     "task": "Develop a task list"
+    }
+   }
+  ]
+ }
+}

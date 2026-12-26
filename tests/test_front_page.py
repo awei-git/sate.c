@@ -6,7 +6,7 @@ import pytest
 from conftest import ROOT
 
 FRONT, INDEX = (ROOT / "README.md").read_text(), (ROOT / "docs/cases.md").read_text()
-NAMES = [f"Case {n}" for n in range(1, 8)] + ["agent-limits", "tool-by-request", "quote-checked", "move-in"]
+NAMES = [f"Case {n}" for n in range(1, 8)] + ["agent-limits", "tool-by-request", "quote-checked", "move-in", "babyagi"]
 
 
 def row(page: str, name: str) -> list:
