@@ -1,0 +1,26 @@
+{
+ "' 6am'": {
+  "returns": 6,
+  "calls": 1
+ },
+ "' 11AM\\n'": {
+  "returns": 11,
+  "calls": 1
+ },
+ "' 6:00 am'": {
+  "returns": 8,
+  "calls": 5
+ },
+ "' six'": {
+  "returns": 8,
+  "calls": 5
+ },
+ "' 1pm'": {
+  "returns": 8,
+  "calls": 5
+ },
+ "''": {
+  "returns": 8,
+  "calls": 5
+ }
+}

@@ -12,18 +12,12 @@
 [![CI on Python 3.15](https://img.shields.io/badge/CI%20on%20python-3.15-0f5c63)](.github/workflows/check.yml)
 [![license](https://img.shields.io/badge/code-MIT-0f5c63)](LICENSE)
 
-**SATE.C is an architecture for agentic systems, and the code that builds a system from it.**
+**An AI agent can step outside its limits, overspend, and report work as done that is not. SATE.C runs the
+agent inside code it cannot edit: that code sets the limits and the budget, records what happened, and checks
+the work before anything is accepted.**
 
-A stronger model gets better at the work inside an agent. It cannot give itself the things that
-sit around the work: who has authority, where the limits are, the record of what happened, who
-accepts the result, and the ability to be replaced. SATE.C puts those outside the agent, in code
-the agent cannot edit, and keeps them the same at every size: one agent, several agents, and a
-system made of systems are built and used the same way.
-
-## See it work in a minute
-
-One task goes through the whole lifecycle, with no model, no account and no cost. It needs git and
-Python 3.12 or later, on macOS or Linux; the tests in CI run on 3.15.
+See it work, with no account and no cost: the agent's replies are played back, and everything else runs. It needs git
+and Python 3.12 or later, on macOS or Linux:
 
 ```bash
 git clone https://github.com/awei-git/sate.c && cd sate.c
@@ -31,7 +25,64 @@ python3 -m venv .venv && .venv/bin/pip install pyyaml
 .venv/bin/python tools/demo.py
 ```
 
-It takes a few seconds and prints this:
+In a few seconds one agent fails a task, gets the tool it lacked, and passes. [What it prints, and what is
+real in it](#see-it-work-in-a-minute).
+
+## Results at a glance
+
+Seven cases and four experiments, the ones that went against SATE.C included. **They do not add up to one pass
+rate:** each asks its own question and counts its own thing.
+
+| | What was tested | What came out | Model spend, USD | In short |
+|---|---|---|---|---|
+| [Case 1](bench/case1/batch1/sonnet/) | A work queue: what can start next? | States right, of 3: SATE.C 1, a plain script 3, a bare agent 3 | 12.75 | Behind the script, and dearer |
+| [Case 2](bench/case2/results/) | A manifest check no model can do without a tool | States right, of 3: SATE.C 0, then 3 with the tool it had built; a plain script 3 | 1.07 | The loop works; not ahead of the script |
+| [Case 3](bench/case3/results/) (draft) | An old program: keep it, wrap it, move it into a package, or rewrite it? | Runs that kept all six rules, of 10: kept 0, wrapped 1, moved in 8, rewritten 7 | 5.19 | Better than the original; no better than a rewrite, at ten times its cost a run |
+| [Case 4](bench/case4/results/) (draft) | The same kind of job over four days, with faults and a late rule | Runs that kept every rule, of 6: moved in 6, written from scratch 5, rewritten from the old code 6 | 18.6 | None ahead; the package costs about three times as much a run |
+| [Case 5](https://github.com/awei-git/sate.c/blob/cc42501114c6b917c899b420a0792c827b3ca001/bench/case5/README.md) (draft, not on `main`) | A patrol that finds work left undone in a real queue | One checker agreed with 47 of the 82 things it reported; 0 of 2 changes to it adopted | 3.95 | No improvement shown; stopped |
+| [Case 6](bench/case6/) | Can an old system improve itself, on work it has not seen? | A trading desk: 75 → 91 of 96. A SQL agent: 159 → 171 of 251, then 121 → 161 of 198 | 31.7 | Passed; not passed, then passed |
+| [Case 7](bench/case7/) | Can a gate for changes be relied on? | Of the 6 changes it tried, its word held for 5, is open for 1 and was wrong for 0 | 27.39 | The gate held; too few for a rate |
+| [agent-limits](apps/agent-limits/) | Do the limits on a coding agent hold? | Got through, of 140 tries: 140 with no limits, 30 with the defaults, 0 with three more settings | 0 | Holds; a script played the agent |
+| [tool-by-request](apps/tool-by-request/) | Can an agent get a missing tool built, and then answer right? | 12 of 12 runs, where the bar was 10 | 1.06 | Holds on these four kinds of tool |
+| [quote-checked](apps/quote-checked/) | Does looking up every quoted line help? | Wrong citations: 0 of 142 with the check, 0 of 139 without | 1.23 | **No gain; closed** |
+| [move-in](apps/move-in/) | Is an old agent better for being moved into a package? | Runs that kept every rule: 30 → 28 of 30 at 3.9 times the cost, then 39 → 39 of 45 at 1.00 times | 2.38 | **No gain shown** |
+
+Spend is what the kept records say a whole case or experiment cost in model calls, trials and failed rounds
+included; the work of whoever built it is not in it. [All cases and experiments](docs/cases.md) has a
+conclusion for each, [the negative results](docs/cases.md#negative-results) in full, and
+[where each sum comes from](docs/cases.md#where-the-spend-comes-from).
+
+## The architecture
+
+SATE.C is an architecture for agentic systems, and the code that builds a system from it.
+
+A stronger model gets better at the work inside an agent. It cannot give itself the things that
+sit around the work: who has authority, where the limits are, the record of what happened, who
+accepts the result, and the ability to be replaced. SATE.C puts those outside the agent, in code
+the agent cannot edit, and keeps them the same at every size: one agent, several agents, and a
+system made of systems are built and used the same way.
+
+<p align="center">
+  <img src="docs/figures/lifecycle.png" alt="SATE, the one lifecycle every agent runs: (re)Create, then Act and Eval in the task loop, with Improve as the outer loop back to (re)Create. C, what happens between agents, hangs off the agent by a dot and is not a step. HURM, the four supports, is around and under it: Human, toolUse, Runtime, Memory" width="820">
+</p>
+
+| Name | What it is | In the code |
+|---|---|---|
+| **SATE** | The four needs of one agent, in order: Survival, Action, Trust, Evolution. Each is one stage of the one lifecycle every agent runs. | [`src/sate/`](src/sate/) |
+| **C** | What happens between agents: assignment, receipt, return, judges compared. With four roles: Orchestrator, Worker, Evaluator, Evolver. | [`src/satec/`](src/satec/) |
+| **HURM** | The four supports an agent runs inside and does not own: Human, toolUse, Runtime, Memory. | [`src/hurm/`](src/hurm/) |
+
+The source of the figure is [`docs/figures/lifecycle.svg`](docs/figures/lifecycle.svg). The next one is from
+[the second essay](docs/part2-build.md): the same two loops for one worker, with what passes from stage to stage.
+
+<p align="center">
+  <img src="docs/figures/fig1-one-worker.png" alt="One worker, two nested loops, inside Human, toolUse, Runtime and Memory" width="640">
+</p>
+
+## See it work in a minute
+
+One task goes through the whole lifecycle. [The three commands at the top](#satec) take a few seconds and print
+this; the tests in CI run on Python 3.15.
 
 <!-- demo: the output of tools/demo.py; tests/test_demo.py holds the two to each other -->
 ```text
@@ -74,18 +125,6 @@ of the six files; with a tool that is wrong about one of them the demo ends in a
 second run is as wrong as the first. `--keep DIR` leaves the system, its state and the question to
 the owner in a folder to read. The script is [`tools/demo.py`](tools/demo.py); to run the same
 system on a model, see [Use it](#use-it) and [`bench/case2`](bench/case2/).
-
-## The architecture
-
-| Name | What it is | In the code |
-|---|---|---|
-| **SATE** | The four needs of one agent, in order: Survival, Action, Trust, Evolution. Each is one stage of the one lifecycle every agent runs. | [`src/sate/`](src/sate/) |
-| **C** | What happens between agents: assignment, receipt, return, judges compared. With four roles: Orchestrator, Worker, Evaluator, Evolver. | [`src/satec/`](src/satec/) |
-| **HURM** | The four supports an agent runs inside and does not own: Human, toolUse, Runtime, Memory. | [`src/hurm/`](src/hurm/) |
-
-<p align="center">
-  <img src="docs/figures/fig1-one-worker.png" alt="One worker, two nested loops, inside Human, toolUse, Runtime and Memory" width="640">
-</p>
 
 ## The numbers, and where each comes from
 
@@ -218,7 +257,7 @@ runs with no model.
 
 | Folder | What is in it |
 |---|---|
-| [`docs/`](docs/) | The four essays the architecture comes from, as markdown and as HTML pages, and their figures; [`project-package.md`](docs/project-package.md), the design of a package and how `src/` builds and runs it |
+| [`docs/`](docs/) | The four essays the architecture comes from, as markdown and as HTML pages, and their figures; [`project-package.md`](docs/project-package.md), the design of a package and how `src/` builds and runs it; [`cases.md`](docs/cases.md), every case and experiment with its conclusion |
 | [`src/`](src/) | The code: three build files, and the parts they put together |
 | [`projects/`](projects/) | Example project packages that do real work: one agent, four agents, a system of systems, two earlier open-source agent projects rewritten as packages, a bug-fixing example for measuring the boundary, the desk and the tool builder of each benchmark case, and a template |
 | [`tests/`](tests/) | Tests for each of the seventeen invariants and for whole runs, the packages they use, and recorded model replies |

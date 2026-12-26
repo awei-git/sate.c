@@ -1,0 +1,72 @@
+{
+  "case": "D02_max_messages_counts_the_task",
+  "run": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "start"
+      },
+      {
+        "type": "TextMessage",
+        "source": "alice",
+        "content": "a1",
+        "tokens": 15
+      },
+      {
+        "type": "TextMessage",
+        "source": "bob",
+        "content": "b1",
+        "tokens": 15
+      }
+    ],
+    "stop_reason": "Maximum number of messages 3 reached, current message count: 3",
+    "messages_in_result": 3
+  },
+  "requests": [
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are alice."
+          },
+          {
+            "type": "UserMessage",
+            "content": "start",
+            "source": "user"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ],
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are bob."
+          },
+          {
+            "type": "UserMessage",
+            "content": "start",
+            "source": "user"
+          },
+          {
+            "type": "UserMessage",
+            "content": "a1",
+            "source": "alice"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ]
+  ],
+  "tool_log": [],
+  "unused_script_steps": [
+    1,
+    0
+  ]
+}

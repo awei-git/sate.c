@@ -1,0 +1,60 @@
+{
+  "case": "G03_init_no_files_in_reply",
+  "files": {
+    "run.sh": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "lines": 1
+    }
+  },
+  "model_calls": [
+    [
+      {
+        "type": "system",
+        "content": {
+          "sha256": "767a1b31c05f59424e08a79c0122fbf9335ccda553d21eeb7fbe2f5ed96b7a63",
+          "chars": 2213,
+          "head": "You will get instructions for code to write.\nYou will write a very long answer. Make sure that every detail of the architecture is, in the end, implemented as code.\nThink step by step and reason yours",
+          "tail": "ery complex bits of logic.\nAlways follow the best practices for the requested languages for folder/file structure and how to package the project.\n\n\nPython toolbelt preferences:\n- pytest\n- dataclasses\n"
+        }
+      },
+      {
+        "type": "human",
+        "content": "Request: nothing"
+      }
+    ],
+    [
+      {
+        "type": "system",
+        "content": "You will get information about a codebase that is currently on disk in the current folder.\nThe user will ask you to write a script that runs the code in a specific way.\nYou will answer with code blocks that include all the necessary terminal commands.\nDo not install globally. Do not use sudo.\nDo not explain the code, just give the commands.\nDo not use placeholders, use example values (like . for a folder argument) if necessary.\n"
+      },
+      {
+        "type": "human",
+        "content": "\n        Make a unix script that\n        a) installs dependencies\n        b) runs all necessary parts of the codebase (in parallel if necessary)\n        \nInformation about the codebase:\n\n```\n```"
+      }
+    ]
+  ],
+  "n_model_calls": 2,
+  "unused_script_steps": 0,
+  "tokens": [
+    {
+      "step": "gen_code",
+      "in": 450,
+      "out": 5
+    },
+    {
+      "step": "gen_entrypoint",
+      "in": 143,
+      "out": 2
+    }
+  ],
+  "memory_logs": {
+    "all_output.txt": {
+      "sha256": "8d8d10a7e9651ce92450c6b7626e0f6f411de85348b294210f3b5a1f79f922bc",
+      "chars": 2503,
+      "head": "\n<ts>\n================================ System Message ================================\n\nYou will get instructions for code to write.\nYou will write a very long answer. Make sure that every detail of t",
+      "tail": "================================ Human Message =================================\n\nRequest: nothing\n\n================================== Ai Message ==================================\n\nI cannot do that.\n"
+    },
+    "gen_entrypoint_chat.txt": "\n<ts>\n================================ System Message ================================\n\nYou will get information about a codebase that is currently on disk in the current folder.\nThe user will ask you to write a script that runs the code in a specific way.\nYou will answer with code blocks that include all the necessary terminal commands.\nDo not install globally. Do not use sudo.\nDo not explain the code, just give the commands.\nDo not use placeholders, use example values (like . for a folder argument) if necessary.\n\n\n================================ Human Message =================================\n\n\n        Make a unix script that\n        a) installs dependencies\n        b) runs all necessary parts of the codebase (in parallel if necessary)\n        \nInformation about the codebase:\n\n```\n```\n\n================================== Ai Message ==================================\n\nno script\n"
+  },
+  "stdout_has_confirm_prompt": false
+}

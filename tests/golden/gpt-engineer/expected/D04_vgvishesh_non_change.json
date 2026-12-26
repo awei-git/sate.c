@@ -1,0 +1,46 @@
+{
+  "case": "D04_vgvishesh_non_change",
+  "files": {
+    "src/App.tsx": {
+      "sha256": "ced8c6a19122ff799db60ce484b045195fcce79ee62b89a7612395bea04c8a2d",
+      "lines": 36
+    }
+  },
+  "model_calls": [
+    [
+      {
+        "type": "system",
+        "content": {
+          "sha256": "5bcf392bf3df0877864e29a97cd4181578300d133b2052c202bba72db936d0fb",
+          "chars": 3470,
+          "head": "You will get instructions for code to write.\nYou will write a very long answer. Make sure that every detail of the architecture is, in the end, implemented as code.\nThink step by step and reason yours",
+          "tail": "ery complex bits of logic.\nAlways follow the best practices for the requested languages for folder/file structure and how to package the project.\n\n\nPython toolbelt preferences:\n- pytest\n- dataclasses\n"
+        }
+      },
+      {
+        "type": "human",
+        "content": "```\nFile: src/App.tsx\n1 import React from 'react';\n2 import QRCode from 'qrcode.react';\n3 import { profiles } from './components/SocialLinks';\n4 import { SocialLinks } from './components/SocialLinks';\n5 \n6 const App: React.FC = () => {\n7   return (\n8     <div className=\"profile-card-container\">\n9       <div className=\"profile-card\">\n10         <h1 className=\"profile-title\">My Social Profiles QR Code</h1>\n11         <QRCode value={profiles.join(\"\\n\")} size={256} />\n12         <SocialLinks />\n13       </div>\n14     </div>\n15   );\n16 };\n17 \n18 export default App;\n19 \n\n```\n\nRequest: apply"
+      }
+    ]
+  ],
+  "n_model_calls": 1,
+  "unused_script_steps": 5,
+  "tokens": [
+    {
+      "step": "_improve_loop",
+      "in": 932,
+      "out": 476
+    }
+  ],
+  "memory_logs": {
+    "debug_log_file.txt": "\n<ts>\nUPLOADED FILES:\nFile: src/App.tsx\nimport React from 'react';\nimport QRCode from 'qrcode.react';\nimport { profiles } from './components/SocialLinks';\nimport { SocialLinks } from './components/SocialLinks';\n\nconst App: React.FC = () => {\n  return (\n    <div className=\"profile-card-container\">\n      <div className=\"profile-card\">\n        <h1 className=\"profile-title\">My Social Profiles QR Code</h1>\n        <QRCode value={profiles.join(\"\\n\")} size={256} />\n        <SocialLinks />\n      </div>\n    </div>\n  );\n};\n\nexport default App;\n\n\nPROMPT:\napply\n",
+    "diff_errors.txt": "\n<ts>\n\n",
+    "improve.txt": {
+      "sha256": "cb38c88b114dbf7333e8997a64062bd37c5e43ee319240da213b526e6bf277af",
+      "chars": 6118,
+      "head": "\n<ts>\n================================ System Message ================================\n\nYou will get instructions for code to write.\nYou will write a very long answer. Make sure that every detail of t",
+      "tail": "  <div className=\"profile-card-container\">\n       <div className=\"profile-card\">\n         <h1 className=\"profile-title\">My Social Profiles QR Code</h1>\n@@ -18,4 +38,4 @@\n };\n\n export default App;\n```\n"
+    }
+  },
+  "stdout_has_confirm_prompt": false
+}

@@ -1,0 +1,22 @@
+{
+ "option 1": {
+  "returns": "wait: February 13, 2023, 12:59:00",
+  "then": [
+   "<waiting> 77 19",
+   "waiting to start eating",
+   50
+  ]
+ },
+ "option 2": {
+  "returns": false
+ },
+ "option 3": {
+  "returns": false
+ },
+ "option 7": {
+  "returns": false
+ },
+ "already arrived": {
+  "returns": false
+ }
+}

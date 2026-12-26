@@ -1,0 +1,40 @@
+{
+ "the Ville:Hobbs Cafe:cafe:piano": {
+  "next": [
+   76,
+   19
+  ],
+  "steps after": 15,
+  "ends at": "the Ville:Hobbs Cafe:cafe:piano"
+ },
+ "<persona> Maria Lopez": {
+  "next": [
+   77,
+   19
+  ],
+  "steps after": 0,
+  "ends at": "the Ville:Hobbs Cafe:cafe:kitchen sink"
+ },
+ "<waiting> 77 21": {
+  "next": [
+   76,
+   19
+  ],
+  "steps after": 5,
+  "ends at": "the Ville:Hobbs Cafe:cafe:"
+ },
+ "the Ville:Hobbs Cafe:cafe:<random>": {
+  "next": [
+   78,
+   19
+  ],
+  "steps after": 2,
+  "ends at": "the Ville:Hobbs Cafe:cafe:behind the cafe counter"
+ },
+ "the Ville:Hobbs Cafe:cafe:throne": {
+  "raises": "KeyError"
+ },
+ "the Ville:Atlantis": {
+  "raises": "KeyError"
+ }
+}

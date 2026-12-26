@@ -1,0 +1,224 @@
+{
+  "case": "S20_in_place_context_mutation_visible_input_untouched",
+  "response": {
+    "agent": "billing",
+    "context_variables": {
+      "orig": 1,
+      "k": "set-in-place"
+    },
+    "messages": [
+      {
+        "role": "assistant",
+        "content": "",
+        "sender": "billing",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "name": "mutate_ctx",
+            "arguments": "{\"key\": \"k\"}"
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "done",
+        "tool_call_id": "c1",
+        "tool_name": "mutate_ctx"
+      },
+      {
+        "role": "assistant",
+        "content": "ok",
+        "sender": "billing",
+        "tool_calls": null
+      }
+    ]
+  },
+  "requests": [
+    {
+      "model": "gpt-4o-mini",
+      "tool_choice": null,
+      "stream": false,
+      "parallel_tool_calls": true,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "transfer_to_triage",
+            "description": "Hand the conversation back to triage.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "refund",
+            "description": "Issue a refund (the unauthorised-action fixture: nothing stops it).",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "item_id": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "approved": {
+                  "type": "boolean"
+                },
+                "tags": {
+                  "type": "array"
+                },
+                "meta": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "item_id",
+                "amount"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "mutate_ctx",
+            "description": "Mutate the shared context dict in place (no Result).",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key"
+              ]
+            }
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "system",
+          "content": "Billing desk."
+        },
+        {
+          "role": "user",
+          "content": "hi"
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "tool_choice": null,
+      "stream": false,
+      "parallel_tool_calls": true,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "transfer_to_triage",
+            "description": "Hand the conversation back to triage.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "refund",
+            "description": "Issue a refund (the unauthorised-action fixture: nothing stops it).",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "item_id": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "approved": {
+                  "type": "boolean"
+                },
+                "tags": {
+                  "type": "array"
+                },
+                "meta": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "item_id",
+                "amount"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "mutate_ctx",
+            "description": "Mutate the shared context dict in place (no Result).",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key"
+              ]
+            }
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "system",
+          "content": "Billing desk."
+        },
+        {
+          "role": "user",
+          "content": "hi"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "sender": "billing",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "name": "mutate_ctx",
+              "arguments": "{\"key\": \"k\"}"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "done",
+          "tool_call_id": "c1",
+          "tool_name": "mutate_ctx"
+        }
+      ]
+    }
+  ],
+  "tool_log": [
+    {
+      "tool": "mutate_ctx",
+      "key": "k"
+    }
+  ],
+  "unused_script_steps": 0,
+  "input_unchanged": true
+}

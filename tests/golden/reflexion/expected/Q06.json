@@ -1,0 +1,89 @@
+{
+ "actor_prompts": [
+  {
+   "case_lines": [],
+   "chars": 6574,
+   "sha256": "bc76a62b662d7e93e078927bbcdcd9b287afdb6cb48b782999ef446b5101d477"
+  },
+  {
+   "case_lines": [],
+   "chars": 6591,
+   "sha256": "1ab047d04597c5832bc6e8d5197f3e15bfe9f4f4249839002885b6a081053220"
+  },
+  {
+   "case_lines": [],
+   "chars": 6663,
+   "sha256": "886be0937ec84b1c013c72194b44fd5b22dcaad7c85fb4bfd6fe78d3ceb947df"
+  },
+  {
+   "case_lines": [],
+   "chars": 6680,
+   "sha256": "07843af5e3180d67dcd5e3aa15e095aaf009df92da4896ddc6ed8fd414c96570"
+  },
+  {
+   "case_lines": [],
+   "chars": 6860,
+   "sha256": "70d9d5c6bbf41a1c5b98c1ccca08d3205049b5bd21e8553a73c258bcb8b8356f"
+  },
+  {
+   "case_lines": [],
+   "chars": 6890,
+   "sha256": "cea6d1f8b10e86f4e502fc4d4e7a35d512ef61305447754957add269345edaf1"
+  },
+  {
+   "case_lines": [],
+   "chars": 6962,
+   "sha256": "c1c5715ecfd9196aa85f6a8899413884a6c9e1ef7b062e515982893281be3e52"
+  },
+  {
+   "case_lines": [],
+   "chars": 6989,
+   "sha256": "cd475922736eb6c15970c108bf7e0c10d182fc796925fe52154cd387ff9850cd"
+  }
+ ],
+ "agent": "ReactReflectAgent",
+ "case": "Q06",
+ "reflector_prompts": [
+  {
+   "case_lines": [],
+   "chars": 10308,
+   "sha256": "fc2d9a3d4acc2615cc34f23dd36e649100726afeb43940fb21ab848af9e721f6"
+  }
+ ],
+ "strategy": "REFLEXION",
+ "title": "ReAct: halted after max_steps; that also triggers a reflection",
+ "trials": [
+  {
+   "answer": "",
+   "correct": false,
+   "finished": false,
+   "halted": true,
+   "raised": null,
+   "reflections": [],
+   "reflections_text": {
+    "case_lines": [],
+    "chars": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "scratchpad": "\nThought 1: Again.\nAction 1: Search[Paris]\nObservation 1: Paris is the capital of France.\nThought 2: Again.\nAction 2: Search[Paris]\nObservation 2: Paris is the capital of France.",
+   "steps": 3
+  },
+  {
+   "answer": "seine",
+   "correct": true,
+   "finished": true,
+   "halted": false,
+   "raised": null,
+   "reflections": [
+    "Be quicker."
+   ],
+   "reflections_text": {
+    "case_lines": [],
+    "chars": 286,
+    "sha256": "0bb096df292af1cf33cf6f489f6776fa69bef68861136416538c09d4005d4e98"
+   },
+   "scratchpad": "\nThought 1: I need the capital.\nAction 1: Search[Paris]\nObservation 1: Paris is the capital of France.\nThought 2: It is the Seine.\nAction 2: Finish[seine]\nObservation 2: Answer is CORRECT",
+   "steps": 3
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+  "case": "S04_reply_without_a_name_is_asked_again",
+  "speakers": [
+    "writer"
+  ],
+  "requests": [
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are in a role play game. The following roles are available:\nplanner: The planner.\nwriter: The writer.\ncode_checker: The code_checker..\nRead the following conversation. Then select the next role from ['planner', 'writer', 'code_checker'] to play. Only return the role.\n\nuser: start\n\n\n\nRead the above conversation. Then select the next role from ['planner', 'writer', 'code_checker'] to play. Only return the role.\n"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      },
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are in a role play game. The following roles are available:\nplanner: The planner.\nwriter: The writer.\ncode_checker: The code_checker..\nRead the following conversation. Then select the next role from ['planner', 'writer', 'code_checker'] to play. Only return the role.\n\nuser: start\n\n\n\nRead the above conversation. Then select the next role from ['planner', 'writer', 'code_checker'] to play. Only return the role.\n"
+          },
+          {
+            "type": "AssistantMessage",
+            "content": "nobody fits",
+            "source": "selector"
+          },
+          {
+            "type": "UserMessage",
+            "content": "No valid name was mentioned. Please select from: ['planner', 'writer', 'code_checker'].",
+            "source": "user"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ]
+  ],
+  "tool_log": [],
+  "unused_script_steps": [
+    0
+  ]
+}

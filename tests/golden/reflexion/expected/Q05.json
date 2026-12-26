@@ -1,0 +1,111 @@
+{
+ "actor_prompts": [
+  {
+   "case_lines": [],
+   "chars": 6574,
+   "sha256": "bc76a62b662d7e93e078927bbcdcd9b287afdb6cb48b782999ef446b5101d477"
+  },
+  {
+   "case_lines": [],
+   "chars": 6598,
+   "sha256": "c276345cd5dd07b7976522d1eec2c3039c9320fd171c46294851a7ea908591b1"
+  },
+  {
+   "case_lines": [],
+   "chars": 7087,
+   "sha256": "1b26958f92435b804b267a060a266af7377cbb1b108e4c48078a613e89f1f8c1"
+  },
+  {
+   "case_lines": [],
+   "chars": 7111,
+   "sha256": "bb236b7998f08f4400d95ee7936a49c9e0ee177414c836964afc56d1cad04ad7"
+  },
+  {
+   "case_lines": [],
+   "chars": 7087,
+   "sha256": "17c28caf621ac6c741412dd1dfc8e203e9721d264a6762a0b447b6ef54942034"
+  },
+  {
+   "case_lines": [],
+   "chars": 7117,
+   "sha256": "2ed97937e31479d0987060f8f3d78e7b84318fc695e89e0fbc79fb3ea99ed524"
+  },
+  {
+   "case_lines": [],
+   "chars": 7189,
+   "sha256": "d72e0fd4c9bbc23e1ea70e05ff9a695ef8b3094046ce66a8e23cde2dbdcfeacf"
+  },
+  {
+   "case_lines": [],
+   "chars": 7216,
+   "sha256": "4758bdf6dffa705f6969e8b9402e313053e57293004c83116db8e79a1f8d0575"
+  }
+ ],
+ "agent": "ReactReflectAgent",
+ "case": "Q05",
+ "reflector_prompts": [
+  {
+   "case_lines": [],
+   "chars": 10214,
+   "sha256": "a162cad58fd3b454fca72b86b32e6fadc319562ed4c2d7df935774b10f881f06"
+  },
+  {
+   "case_lines": [],
+   "chars": 10214,
+   "sha256": "a162cad58fd3b454fca72b86b32e6fadc319562ed4c2d7df935774b10f881f06"
+  }
+ ],
+ "strategy": "LAST_ATTEMPT_AND_REFLEXION",
+ "title": "ReAct: the last attempt and a reflection; only the newest is kept",
+ "trials": [
+  {
+   "answer": "Loire",
+   "correct": false,
+   "finished": true,
+   "halted": false,
+   "raised": null,
+   "reflections": [],
+   "reflections_text": {
+    "case_lines": [],
+    "chars": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "scratchpad": "\nThought 1: I will guess.\nAction 1: Finish[Loire]\nObservation 1: Answer is INCORRECT",
+   "steps": 2
+  },
+  {
+   "answer": "Loire",
+   "correct": false,
+   "finished": true,
+   "halted": false,
+   "raised": null,
+   "reflections": [
+    "Lesson 1."
+   ],
+   "reflections_text": {
+    "case_lines": [],
+    "chars": 513,
+    "sha256": "1a62c0f1b45532999e9442ac74b64f3126f3c6a5f602873cebab34d946df6894"
+   },
+   "scratchpad": "\nThought 1: I will guess.\nAction 1: Finish[Loire]\nObservation 1: Answer is INCORRECT",
+   "steps": 2
+  },
+  {
+   "answer": "seine",
+   "correct": true,
+   "finished": true,
+   "halted": false,
+   "raised": null,
+   "reflections": [
+    "Lesson 2."
+   ],
+   "reflections_text": {
+    "case_lines": [],
+    "chars": 513,
+    "sha256": "9cc70d69da5b936962dafbf22df537ef7d2dcabe35138b52ca9d1ec8de3acaa9"
+   },
+   "scratchpad": "\nThought 1: I need the capital.\nAction 1: Search[Paris]\nObservation 1: Paris is the capital of France.\nThought 2: It is the Seine.\nAction 2: Finish[seine]\nObservation 2: Answer is CORRECT",
+   "steps": 3
+  }
+ ]
+}

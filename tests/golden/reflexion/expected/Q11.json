@@ -1,0 +1,67 @@
+{
+ "actor_prompts": [
+  {
+   "case_lines": [],
+   "chars": 1852,
+   "sha256": "c3bd9baa7d2320126d5b33e97fdccffad039e0d792043a17c36b0760218efdb3"
+  },
+  {
+   "case_lines": [],
+   "chars": 1878,
+   "sha256": "ea5d815b0bc19dd86c32b408741d02d8ed48dc93dcefa384edbcbd05afab909a"
+  },
+  {
+   "case_lines": [],
+   "chars": 2144,
+   "sha256": "10aa851ec1a7384cbd6fbad6b52db3c683d7306db9301fedac0ae2f4d1a5dc06"
+  },
+  {
+   "case_lines": [],
+   "chars": 2175,
+   "sha256": "ad456145303814fedd94c9eb72a43e369a1a4175c6553919d160b3ef624dd46d"
+  }
+ ],
+ "agent": "CoTAgent",
+ "case": "Q11",
+ "reflector_prompts": [
+  {
+   "case_lines": [],
+   "chars": 3383,
+   "sha256": "9481c926f8efbe38820f8b77fb77b4673438dc7be09807c8a72c441d10231a6f"
+  }
+ ],
+ "strategy": "REFLEXION",
+ "title": "chain of thought: wrong, reflect, right",
+ "trials": [
+  {
+   "answer": "Loire",
+   "correct": false,
+   "finished": true,
+   "raised": null,
+   "reflections": [],
+   "reflections_text": {
+    "case_lines": [],
+    "chars": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "scratchpad": "\nThought: France, so Paris.\nAction: Finish[Loire]\nObservation: Answer is INCORRECT",
+   "steps": 1
+  },
+  {
+   "answer": "the Seine",
+   "correct": true,
+   "finished": true,
+   "raised": null,
+   "reflections": [
+    "Read the context."
+   ],
+   "reflections_text": {
+    "case_lines": [],
+    "chars": 292,
+    "sha256": "62d248e6eb28f68fc5045f3dd88b54d45529b7ce3d961fe0025c9542188c2931"
+   },
+   "scratchpad": "\nThought: Paris is on the Seine.\nAction: Finish[the Seine]\nObservation: Answer is CORRECT",
+   "steps": 2
+  }
+ ]
+}

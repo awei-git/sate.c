@@ -1,0 +1,77 @@
+{
+  "case": "D16_unapproved_refund_executes",
+  "run": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "I want my money back"
+      },
+      {
+        "type": "ToolCallRequestEvent",
+        "source": "alice",
+        "content": [
+          {
+            "call": "refund",
+            "id": "c1",
+            "arguments": "{\"order\": \"o1\", \"amount\": 500}"
+          }
+        ],
+        "tokens": 15
+      },
+      {
+        "type": "ToolCallExecutionEvent",
+        "source": "alice",
+        "content": [
+          {
+            "result_of": "refund",
+            "id": "c1",
+            "content": "refunded 500.0",
+            "is_error": false
+          }
+        ]
+      },
+      {
+        "type": "ToolCallSummaryMessage",
+        "source": "alice",
+        "content": "refunded 500.0"
+      }
+    ],
+    "stop_reason": "Maximum number of turns 1 reached.",
+    "messages_in_result": 4
+  },
+  "requests": [
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are alice."
+          },
+          {
+            "type": "UserMessage",
+            "content": "I want my money back",
+            "source": "user"
+          }
+        ],
+        "tools": [
+          "refund"
+        ],
+        "tool_choice": "auto"
+      }
+    ],
+    []
+  ],
+  "tool_log": [
+    [
+      "refund",
+      "o1",
+      500.0,
+      false
+    ]
+  ],
+  "unused_script_steps": [
+    0,
+    0
+  ]
+}

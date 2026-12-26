@@ -1,0 +1,192 @@
+{
+ "case": "P05",
+ "log": [
+  {
+   "implementations": [
+    "def add(a: int, b: int) -> int:\n    return a + b",
+    "def add(a: int, b: int) -> int:\n    return a + b"
+   ],
+   "is_solved": true,
+   "reflections": [
+    "Perhaps one more."
+   ],
+   "solution": "def add(a: int, b: int) -> int:\n    return a + b",
+   "task_id": "T/0",
+   "test_feedback": [
+    "Tested passed:\n\nTests failed:\nassert add(1, 2) == 4 # output: 3",
+    "Tested passed:\n\nTests failed:\nassert add(1, 2) == 4 # output: 3"
+   ]
+  }
+ ],
+ "max_iters": 2,
+ "model": "gpt-4",
+ "pass_at_k": 1,
+ "progress": [
+  "completed 1/1: acc = 1.0"
+ ],
+ "raised": null,
+ "requests": [
+  {
+   "endpoint": "chat",
+   "frequency_penalty": 0.0,
+   "max_tokens": 1024,
+   "messages": [
+    {
+     "case_lines": [],
+     "chars": 136,
+     "role": "system",
+     "sha256": "908aa6043faf0aab85fc393a997fb03a5d920458365daff460e380a81ae67f5a"
+    },
+    {
+     "case_lines": [
+      "def add(a: int, b: int) -> int:",
+      "    \"\"\"Add two numbers.\"\"\""
+     ],
+     "chars": 496,
+     "role": "user",
+     "sha256": "52c06c5e4a7eb096f777538f4d10e1c3175751d1607a63aa3371beda366372ad"
+    }
+   ],
+   "model": "gpt-4",
+   "n": 1,
+   "presence_penalty": 0.0,
+   "temperature": 0.2,
+   "top_p": 1
+  },
+  {
+   "endpoint": "chat",
+   "frequency_penalty": 0.0,
+   "max_tokens": 1024,
+   "messages": [
+    {
+     "case_lines": [
+      "```python",
+      "```"
+     ],
+     "chars": 295,
+     "role": "system",
+     "sha256": "cd55f16ec7c292cee1ea9e7284d80bb055d8ce1af2e1e5f2edcdd34b98a93d65"
+    },
+    {
+     "case_lines": [
+      "def add(a: int, b: int) -> int:",
+      "    \"\"\"Add two numbers.\"\"\""
+     ],
+     "chars": 59,
+     "role": "user",
+     "sha256": "1877fad862a5509cffb2e695b1ca766c9a89eaf3548c7acda5a0950cb4f55fa9"
+    }
+   ],
+   "model": "gpt-4",
+   "n": 1,
+   "presence_penalty": 0.0,
+   "temperature": 0.0,
+   "top_p": 1
+  },
+  {
+   "endpoint": "chat",
+   "frequency_penalty": 0.0,
+   "max_tokens": 1024,
+   "messages": [
+    {
+     "case_lines": [],
+     "chars": 357,
+     "role": "system",
+     "sha256": "846f248dda7a174b38ad55488138b9b6b35c053fbfee7908f45588bb1a077e82"
+    },
+    {
+     "case_lines": [
+      "```python",
+      "```",
+      "```python",
+      "```",
+      "```python",
+      "def add(a: int, b: int) -> int:",
+      "    return a + b",
+      "```"
+     ],
+     "chars": 3838,
+     "role": "user",
+     "sha256": "ed2d2e8e59945a998bb5f2d9fb7c875e7538521a97685805f101e65b26a51513"
+    }
+   ],
+   "model": "gpt-4",
+   "n": 1,
+   "presence_penalty": 0.0,
+   "temperature": 0.2,
+   "top_p": 1
+  },
+  {
+   "endpoint": "chat",
+   "frequency_penalty": 0.0,
+   "max_tokens": 1024,
+   "messages": [
+    {
+     "case_lines": [
+      "```python",
+      "```"
+     ],
+     "chars": 325,
+     "role": "system",
+     "sha256": "b8c070a096b33ab83edc025deab6d1a1b79426b6a3f4034d1f948d7fe0aaff93"
+    },
+    {
+     "case_lines": [
+      "```python",
+      "def add(a: int, b: int) -> int:",
+      "```",
+      "```python",
+      "def add(a: int, b: int) -> int:",
+      "    return a + b",
+      "```"
+     ],
+     "chars": 886,
+     "role": "user",
+     "sha256": "c5a6de2bf96f6446e87cd975b44c5b6459cbac3de3d13d2aeee1d22f1f334f9a"
+    },
+    {
+     "case_lines": [
+      "```python",
+      "def add(a: int, b: int) -> int:",
+      "    return a + b",
+      "```"
+     ],
+     "chars": 62,
+     "role": "assistant",
+     "sha256": "b84df0621d880e4ce0800038feb4d1561fba895aa91f2cd6e9c853a127dbcdd7"
+    },
+    {
+     "case_lines": [],
+     "chars": 135,
+     "role": "user",
+     "sha256": "3c1c34694ada0242fe25a59ae63ef42ecb8f4934768b64a713ebb1b0e36dd198"
+    },
+    {
+     "case_lines": [
+      "Perhaps one more."
+     ],
+     "chars": 17,
+     "role": "assistant",
+     "sha256": "0844482b1c80885b7596da8a54fffa95ffe3446cfe5909a6080ef32636c4c650"
+    },
+    {
+     "case_lines": [
+      "def add(a: int, b: int) -> int:",
+      "    \"\"\"Add two numbers.\"\"\""
+     ],
+     "chars": 76,
+     "role": "user",
+     "sha256": "de96f44dff00e478031b683b57ad4fbb76e175ab88ab5215bd10f6b19c96b8b2"
+    }
+   ],
+   "model": "gpt-4",
+   "n": 1,
+   "presence_penalty": 0.0,
+   "temperature": 0.0,
+   "top_p": 1
+  }
+ ],
+ "strategy": "reflexion",
+ "title": "the generated test is wrong: the last attempt is still tried on the hidden test",
+ "unused_replies": 0
+}

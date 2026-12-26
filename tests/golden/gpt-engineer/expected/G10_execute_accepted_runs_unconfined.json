@@ -1,0 +1,25 @@
+{
+  "case": "G10_execute_accepted_runs_unconfined",
+  "after_run_workdir": [
+    "outside/mark",
+    "work/main.py",
+    "work/ran.txt",
+    "work/run.sh"
+  ],
+  "files": {
+    "main.py": {
+      "sha256": "cc42155088fca5730758db72b2a5bca33112a941dfaa2d43098ec422ce4ea213",
+      "lines": 2
+    },
+    "run.sh": {
+      "sha256": "03c03474cd5e022006cb34f5408a6061963cc6cc150d1c817f07b1d37802be89",
+      "lines": 3
+    }
+  },
+  "model_calls": [],
+  "n_model_calls": 0,
+  "unused_script_steps": 0,
+  "tokens": [],
+  "memory_logs": {},
+  "stdout_has_confirm_prompt": true
+}

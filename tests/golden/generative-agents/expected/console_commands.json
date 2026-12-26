@@ -1,0 +1,40 @@
+{
+ "save before the first step": {
+  "ended": "still open",
+  "errors": 1
+ },
+ "run, time, save, fin": {
+  "ended": "returned",
+  "errors": 0
+ },
+ "saved": {
+  "fork_sim_code": "base_the_ville_isabella_maria_klaus",
+  "start_date": "February 13, 2023",
+  "curr_time": "February 13, 2023, 00:00:10",
+  "sec_per_step": 10,
+  "maze_name": "the_ville",
+  "persona_names": [
+   "Isabella Rodriguez",
+   "Maria Lopez",
+   "Klaus Mueller"
+  ],
+  "step": 1
+ },
+ "chat list, none yet": {
+  "ended": "still open",
+  "errors": 0
+ },
+ "chat list, one chat": {
+  "ended": "still open",
+  "errors": 1
+ },
+ "misspelt command": {
+  "ended": "still open",
+  "errors": 0
+ },
+ "exit": {
+  "ended": "returned",
+  "errors": 0
+ },
+ "folder left after exit": false
+}

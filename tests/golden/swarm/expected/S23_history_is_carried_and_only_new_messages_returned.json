@@ -1,0 +1,46 @@
+{
+  "case": "S23_history_is_carried_and_only_new_messages_returned",
+  "response": {
+    "agent": "plain",
+    "context_variables": {},
+    "messages": [
+      {
+        "role": "assistant",
+        "content": "d",
+        "sender": "plain",
+        "tool_calls": null
+      }
+    ]
+  },
+  "requests": [
+    {
+      "model": "gpt-4o",
+      "tool_choice": null,
+      "stream": false,
+      "parallel_tool_calls": "<absent>",
+      "tools": null,
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a helpful agent."
+        },
+        {
+          "role": "user",
+          "content": "a"
+        },
+        {
+          "role": "assistant",
+          "content": "b",
+          "sender": "plain"
+        },
+        {
+          "role": "user",
+          "content": "c"
+        }
+      ]
+    }
+  ],
+  "tool_log": [],
+  "unused_script_steps": 0,
+  "input_unchanged": true
+}
