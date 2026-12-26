@@ -893,15 +893,20 @@ BREAKS = [
 
 
 KEPT = "bench/case4/results"      # eleven thousand records, more than all the rest: no test writes there, so they are not copied
+NOT_COPIED = {".git", ".venv", ".pytest_cache", "__pycache__"}       # of this machine, not of the repository
 
 
 def copy_suite(folder):
     def left_out(at, names):
         return {n for n in names if n == "__pycache__" or Path(at) / n == ROOT / KEPT}
-    for part in ("src", "projects", "tests", "bench", "tools", "apps", ".github"):       # what the tests read or run
-        shutil.copytree(ROOT / part, folder / part, ignore=left_out)
+    for part in ROOT.iterdir():       # all of it: a list of what the tests read goes stale with the next test
+        if part.name in NOT_COPIED or part.name.startswith(".env"):
+            continue
+        if part.is_dir():
+            shutil.copytree(part, folder / part.name, ignore=left_out)
+        else:
+            shutil.copy(part, folder)
     (folder / KEPT).symlink_to(ROOT / KEPT)
-    shutil.copy(ROOT / "README.md", folder)       # test_demo.py holds its numbers and the demo's output to it
 
 
 def pytest_run(folder, *args):
