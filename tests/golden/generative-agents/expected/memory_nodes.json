@@ -1,0 +1,19 @@
+{
+ "numbering": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "description": "Isabella Rodriguez is stirring the soup",
+ "embedding key": "Isabella Rodriguez is cooking (stirring the soup)",
+ "depth": [
+  0,
+  1,
+  2,
+  1
+ ],
+ "strength ignores idle": null,
+ "newest first": true
+}

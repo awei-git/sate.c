@@ -1,0 +1,388 @@
+{
+ "script_left": 0,
+ "starts": [
+  {
+   "ended_by": null,
+   "events": [
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 107,
+       "found": [
+        "Plan a garden",
+        "Develop a task list"
+       ],
+       "role": "system",
+       "sha256": "158bbb89e516f8d4c108286de732ebbbb7e4ece9035a3327082beb5959f02f52"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 11,
+       "found": [],
+       "sha256": "87a9fd0f21fe54439a543418d3675a8a4795839fc7d3a653f79e1aa065782bfe"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 712,
+       "found": [
+        "Plan a garden",
+        "Develop a task list"
+       ],
+       "role": "system",
+       "sha256": "269c25aa8bc69f104d383061c36bfac2d9ebba0b45a8767ee6f8c058335d1751"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 620,
+       "found": [
+        "Plan a garden",
+        "Buy seeds"
+       ],
+       "role": "system",
+       "sha256": "e02b949b39638b73899a909c55083e2fd7c12b16e5b48399c7fa6b31d084e7dc"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 13,
+       "found": [
+        "Plan a garden"
+       ],
+       "sha256": "fae610e40862d1539a7f8c06254d3a751447ee6fbf3fedeee5aabf03f1ddf0e0"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 167,
+       "found": [
+        "Plan a garden",
+        "Develop a task list",
+        "Buy seeds"
+       ],
+       "role": "system",
+       "sha256": "be02eb237303f5888069e4472d20ad708223634c851a8125be854d011cd13cd2"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 7,
+       "found": [],
+       "sha256": "8b5cf86eedd0ca4dd8997d5ca74e8bfd23b04090d1c7f61dad57cb3b2053f128"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 698,
+       "found": [
+        "Plan a garden",
+        "Buy seeds"
+       ],
+       "role": "system",
+       "sha256": "4ff8c04fe920f65a3dea1c5f031f953b60f0a881c52d1f41263aab915c748514"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 611,
+       "found": [
+        "Plan a garden"
+       ],
+       "role": "system",
+       "sha256": "ebe683029b87f7b10642d0edaaa34a2c99a7b766cce58c631b8cde668e6ca29e"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    }
+   ],
+   "exit": 0,
+   "printed": [
+    "",
+    "*****CONFIGURATION*****",
+    "",
+    "Name  : BabyAGI",
+    "Mode  : alone",
+    "LLM   : gpt-3.5-turbo",
+    "",
+    "*****OBJECTIVE*****",
+    "",
+    "Plan a garden",
+    "",
+    "Initial task: Develop a task list",
+    "",
+    "Using results storage: Chroma (Default)",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Develop a task list",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Develop a task list",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Beds first.",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt 2db45f76336d14196390fe5c03b28f7765096c862ce6ac70fe7d94a3525d7545>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "1. Buy seeds",
+    "",
+    "Adding new tasks to task_storage",
+    "{'task_name': 'Buy seeds', 'task_id': 2}",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt 8b1673f8471a7e1abc26e5e659f2c9e34234070bb91baea0918eb5fa2146131c>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Buy seeds",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Buy seeds",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Bought.",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt c3bb13b906216fbfe4e510c47d66b414195de4997a17e67e1a30902af5c83c67>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "There are no tasks to add at this time.",
+    "",
+    "Adding new tasks to task_storage",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt 51a1ce0ef5857999234eafcb1c82405a95e2fa718e4968082ea4ffe5426054b8>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    "Done.",
+    ""
+   ]
+  },
+  {
+   "ended_by": null,
+   "events": [
+    {
+     "embed": [
+      {
+       "chars": 14,
+       "found": [
+        "File the taxes"
+       ],
+       "sha256": "2bbfbb30d66dc8a72a7c7681f71559478e1ed771627c425ac11b14b880d5a807"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 184,
+       "found": [
+        "File the taxes",
+        "Develop a task list",
+        "Buy seeds",
+        "Add up receipts"
+       ],
+       "role": "system",
+       "sha256": "cc136406f4bb1e6275c28dc7c2cb6d05eec5d6238825b521bbb682bdefb21419"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 9,
+       "found": [],
+       "sha256": "514328abc14cd72e6e0b65022e66f370578cb8335540bb83a72d29cdc1e1e5f2"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 707,
+       "found": [
+        "File the taxes",
+        "Add up receipts"
+       ],
+       "role": "system",
+       "sha256": "7b0c0a61f758da1cd99084529afc0825c7aa0772fdf34c3a27335d7e76453c7e"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 612,
+       "found": [
+        "File the taxes"
+       ],
+       "role": "system",
+       "sha256": "83276e9e96f8c3dd489e3189fccf0a34d64afa64580f6237cfd3f7005f84b73f"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    }
+   ],
+   "exit": 0,
+   "printed": [
+    "",
+    "*****CONFIGURATION*****",
+    "",
+    "Name  : BabyAGI",
+    "Mode  : alone",
+    "LLM   : gpt-3.5-turbo",
+    "",
+    "*****OBJECTIVE*****",
+    "",
+    "File the taxes",
+    "",
+    "Initial task: Add up receipts",
+    "",
+    "Using results storage: Chroma (Default)",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Add up receipts",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Add up receipts",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Sum done.",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt c55f0eb22dbfaadc770e8fc24a30841e56133fe31a41684c4e36b95fb13e54be>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "There are no tasks to add at this time.",
+    "",
+    "Adding new tasks to task_storage",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt 7dd50ed2ac50127a11b35a5a0a1a1a97e72942c32d084ea153d597c68b1017d4>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    "Done.",
+    ""
+   ]
+  }
+ ],
+ "store": {
+  "golden-table": [
+   {
+    "document": "Sum done.",
+    "id": "result_1",
+    "metadata": {
+     "result": "Sum done.",
+     "task": "Add up receipts"
+    }
+   },
+   {
+    "document": "Bought.",
+    "id": "result_2",
+    "metadata": {
+     "result": "Bought.",
+     "task": "Buy seeds"
+    }
+   }
+  ]
+ }
+}

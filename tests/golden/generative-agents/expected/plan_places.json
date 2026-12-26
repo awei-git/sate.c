@@ -1,0 +1,41 @@
+{
+ "as scripted": {
+  "plan": {
+   "returns": null
+  },
+  "address": "the Ville:Hobbs Cafe:cafe:cafe customer seating",
+  "execute": {
+   "returns": "a tile"
+  }
+ },
+ "unknown sector": {
+  "plan": {
+   "returns": null
+  },
+  "address": "the Ville:Isabella Rodriguez's apartment:main room:bed",
+  "execute": {
+   "returns": "a tile"
+  }
+ },
+ "unknown arena": {
+  "plan": {
+   "raises": "KeyError"
+  },
+  "address": null
+ },
+ "unusable arena": {
+  "plan": {
+   "raises": "KeyError"
+  },
+  "address": null
+ },
+ "unknown object": {
+  "plan": {
+   "returns": null
+  },
+  "address": "the Ville:Hobbs Cafe:cafe:cafe customer seating",
+  "execute": {
+   "returns": "a tile"
+  }
+ }
+}

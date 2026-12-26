@@ -1,0 +1,35 @@
+{
+  "case": "D07_no_task_calls_the_model_with_the_system_message_only",
+  "run": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "alice",
+        "content": "a1",
+        "tokens": 15
+      }
+    ],
+    "stop_reason": "Maximum number of turns 1 reached.",
+    "messages_in_result": 1
+  },
+  "requests": [
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are alice."
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ],
+    []
+  ],
+  "tool_log": [],
+  "unused_script_steps": [
+    0,
+    0
+  ]
+}

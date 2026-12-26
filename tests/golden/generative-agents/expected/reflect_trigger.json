@@ -1,0 +1,110 @@
+{
+ "importance left 1": {
+  "thoughts": [],
+  "counters after": [
+   1,
+   3
+  ],
+  "model calls": {}
+ },
+ "importance left 0": {
+  "thoughts": [
+   [
+    "The cafe is where people meet",
+    1,
+    2,
+    "2023-03-15 09:00:00"
+   ],
+   [
+    "The party is the next shared event",
+    1,
+    1,
+    "2023-03-15 09:00:00"
+   ],
+   [
+    "The cafe is where people meet",
+    1,
+    2,
+    "2023-03-15 09:00:00"
+   ],
+   [
+    "The party is the next shared event",
+    1,
+    1,
+    "2023-03-15 09:00:00"
+   ],
+   [
+    "The cafe is where people meet",
+    1,
+    2,
+    "2023-03-15 09:00:00"
+   ],
+   [
+    "The party is the next shared event",
+    1,
+    1,
+    "2023-03-15 09:00:00"
+   ]
+  ],
+  "counters after": [
+   150,
+   0
+  ],
+  "model calls": {
+   "focal_points": 1,
+   "insights": 3,
+   "event_triple": 6,
+   "poignancy_event": 6
+  }
+ },
+ "importance left -5": {
+  "thoughts": [
+   [
+    "The cafe is where people meet",
+    1,
+    2,
+    "2023-03-15 09:00:00"
+   ],
+   [
+    "The party is the next shared event",
+    1,
+    1,
+    "2023-03-15 09:00:00"
+   ],
+   [
+    "The cafe is where people meet",
+    1,
+    2,
+    "2023-03-15 09:00:00"
+   ],
+   [
+    "The party is the next shared event",
+    1,
+    1,
+    "2023-03-15 09:00:00"
+   ],
+   [
+    "The cafe is where people meet",
+    1,
+    2,
+    "2023-03-15 09:00:00"
+   ],
+   [
+    "The party is the next shared event",
+    1,
+    1,
+    "2023-03-15 09:00:00"
+   ]
+  ],
+  "counters after": [
+   150,
+   0
+  ],
+  "model calls": {
+   "focal_points": 1,
+   "insights": 3,
+   "event_triple": 6,
+   "poignancy_event": 6
+  }
+ }
+}

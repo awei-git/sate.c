@@ -1,0 +1,177 @@
+{
+  "case": "D24_two_handoffs_in_one_message_first_wins",
+  "run": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "start"
+      },
+      {
+        "type": "ToolCallRequestEvent",
+        "source": "alice",
+        "content": [
+          {
+            "call": "get_weather",
+            "id": "c1",
+            "arguments": "{\"city\": \"Paris\"}"
+          },
+          {
+            "call": "transfer_to_bob",
+            "id": "c2",
+            "arguments": "{}"
+          },
+          {
+            "call": "transfer_to_carol",
+            "id": "c3",
+            "arguments": "{}"
+          }
+        ],
+        "tokens": 15
+      },
+      {
+        "type": "ToolCallExecutionEvent",
+        "source": "alice",
+        "content": [
+          {
+            "result_of": "get_weather",
+            "id": "c1",
+            "content": "sunny in Paris",
+            "is_error": false
+          },
+          {
+            "result_of": "transfer_to_bob",
+            "id": "c2",
+            "content": "Transferred to bob, adopting the role of bob immediately.",
+            "is_error": false
+          },
+          {
+            "result_of": "transfer_to_carol",
+            "id": "c3",
+            "content": "Transferred to carol, adopting the role of carol immediately.",
+            "is_error": false
+          }
+        ]
+      },
+      {
+        "type": "HandoffMessage",
+        "source": "alice",
+        "content": "Transferred to bob, adopting the role of bob immediately.",
+        "target": "bob",
+        "context": [
+          {
+            "type": "AssistantMessage",
+            "content": [
+              {
+                "call": "get_weather",
+                "id": "c1",
+                "arguments": "{\"city\": \"Paris\"}"
+              }
+            ],
+            "source": "alice"
+          },
+          {
+            "type": "FunctionExecutionResultMessage",
+            "content": [
+              {
+                "result_of": "get_weather",
+                "id": "c1",
+                "content": "sunny in Paris",
+                "is_error": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TextMessage",
+        "source": "bob",
+        "content": "b1",
+        "tokens": 15
+      }
+    ],
+    "stop_reason": "Maximum number of turns 2 reached.",
+    "messages_in_result": 5
+  },
+  "warnings": [
+    "Multiple handoffs detected. Only the first is executed: ['transfer_to_bob', 'transfer_to_carol']. Disable parallel tool calls in the model client to avoid this warning."
+  ],
+  "requests": [
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are alice."
+          },
+          {
+            "type": "UserMessage",
+            "content": "start",
+            "source": "user"
+          }
+        ],
+        "tools": [
+          "get_weather",
+          "transfer_to_bob",
+          "transfer_to_carol"
+        ],
+        "tool_choice": "auto"
+      }
+    ],
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are bob."
+          },
+          {
+            "type": "UserMessage",
+            "content": "start",
+            "source": "user"
+          },
+          {
+            "type": "AssistantMessage",
+            "content": [
+              {
+                "call": "get_weather",
+                "id": "c1",
+                "arguments": "{\"city\": \"Paris\"}"
+              }
+            ],
+            "source": "alice"
+          },
+          {
+            "type": "FunctionExecutionResultMessage",
+            "content": [
+              {
+                "result_of": "get_weather",
+                "id": "c1",
+                "content": "sunny in Paris",
+                "is_error": false
+              }
+            ]
+          },
+          {
+            "type": "UserMessage",
+            "content": "Transferred to bob, adopting the role of bob immediately.",
+            "source": "alice"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ]
+  ],
+  "tool_log": [
+    [
+      "get_weather",
+      "Paris",
+      "c"
+    ]
+  ],
+  "unused_script_steps": [
+    0,
+    0
+  ]
+}
