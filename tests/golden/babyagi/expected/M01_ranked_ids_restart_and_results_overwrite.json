@@ -1,0 +1,459 @@
+{
+ "script_left": 0,
+ "starts": [
+  {
+   "ended_by": null,
+   "events": [
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 107,
+       "found": [
+        "Develop a task list"
+       ],
+       "role": "system",
+       "sha256": "158bbb89e516f8d4c108286de732ebbbb7e4ece9035a3327082beb5959f02f52"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 8,
+       "found": [],
+       "sha256": "fff4f36900312428c3793c0141d3cf5fe09beb2fea1a35e7a05243da2bab056e"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 709,
+       "found": [
+        "Develop a task list"
+       ],
+       "role": "system",
+       "sha256": "b1732be0af675265e88809f3bc43f32ec0eda22aea5361974d4943c27b0f2925"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 625,
+       "found": [
+        "Two",
+        "Three",
+        "Four"
+       ],
+       "role": "system",
+       "sha256": "0e9acf7fec85b9fff2532fcde135ed6e817d91d8954fcfccfa020657c7fa2604"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 13,
+       "found": [],
+       "sha256": "fae610e40862d1539a7f8c06254d3a751447ee6fbf3fedeee5aabf03f1ddf0e0"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 161,
+       "found": [
+        "Develop a task list",
+        "Two"
+       ],
+       "role": "system",
+       "sha256": "e40e08a95f8f677a83f800369758a2b9678784b5b36f3c20aed3a1dcd0606ec4"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 8,
+       "found": [],
+       "sha256": "84bbebfff26101866a2e9bcac6924f52e022b9064d12180c552b5d0fbf654990"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 789,
+       "found": [
+        "Two",
+        "Three",
+        "Four"
+       ],
+       "role": "system",
+       "sha256": "66ad810eaf923f04e69f2848ffc940194b03bb55a13af688fbbc0a4f5df1f677"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 621,
+       "found": [
+        "Three",
+        "Four"
+       ],
+       "role": "system",
+       "sha256": "4ac7e9e873c8348f3dc74aa43694a0ae15b0399d3ded656159ec47d0654b7140"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 13,
+       "found": [],
+       "sha256": "fae610e40862d1539a7f8c06254d3a751447ee6fbf3fedeee5aabf03f1ddf0e0"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 147,
+       "found": [
+        "Two",
+        "Three"
+       ],
+       "role": "system",
+       "sha256": "810471cf296a68932521d501b4f0cdff701ed318179ce81580e87d32ebf0c2a4"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 8,
+       "found": [],
+       "sha256": "c00f1de1f3779848c7fcdd5d919de87f03fa8cd6488a3657deecb2264e8f67e8"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 784,
+       "found": [
+        "Three",
+        "Four"
+       ],
+       "role": "system",
+       "sha256": "f318aba4efdcf507fec7af1bf65a6a2280182d9d86b0e3c17b5b3d8afb22680d"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 615,
+       "found": [
+        "Four"
+       ],
+       "role": "system",
+       "sha256": "5253048d43a7d41f836017f75b0ce47915c2e71fa6773b66d31b2db3d2a682af"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 13,
+       "found": [],
+       "sha256": "fae610e40862d1539a7f8c06254d3a751447ee6fbf3fedeee5aabf03f1ddf0e0"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 148,
+       "found": [
+        "Three",
+        "Four"
+       ],
+       "role": "system",
+       "sha256": "2b33abc8d5dfdb812216e9100b53fbb9cc9e352e35adfcdfa91a7568d8bb554d"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 8,
+       "found": [],
+       "sha256": "135c8f287b818b4eeafb2d8491b47019a58dec85c15a4099a258662cfe5b7989"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 694,
+       "found": [
+        "Four"
+       ],
+       "role": "system",
+       "sha256": "5b77d85c364685fbdf8d3a36261b3866a3c553f6c622dadff99c6ac552a71092"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 611,
+       "found": [],
+       "role": "system",
+       "sha256": "ebe683029b87f7b10642d0edaaa34a2c99a7b766cce58c631b8cde668e6ca29e"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    }
+   ],
+   "exit": 0,
+   "printed": [
+    "",
+    "*****CONFIGURATION*****",
+    "",
+    "Name  : BabyAGI",
+    "Mode  : alone",
+    "LLM   : gpt-3.5-turbo",
+    "",
+    "*****OBJECTIVE*****",
+    "",
+    "Plan a garden",
+    "",
+    "Initial task: Develop a task list",
+    "",
+    "Using results storage: Chroma (Default)",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Develop a task list",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Develop a task list",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Result A",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt ecf6c4a0716aa483c657168e306fa98c6ee8eeddba4d9624ef074b41725f5b0f>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "1. Two",
+    "2. Three",
+    "3. Four",
+    "",
+    "Adding new tasks to task_storage",
+    "{'task_name': 'Two', 'task_id': 2}",
+    "{'task_name': 'Three', 'task_id': 3}",
+    "{'task_name': 'Four', 'task_id': 4}",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt 4bb98011ec58703ec2c1fd3c8b44ef1c131212ef953b84dcf903c7022b1a710c>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "1. Two",
+    "2. Three",
+    "3. Four",
+    "",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Two",
+    " • Three",
+    " • Four",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Two",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Result B",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt 08135572005ec3099ee4cd6da26681817f3741b169cb041ee7c39ef5a304e932>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "There are no tasks to add at this time.",
+    "",
+    "Adding new tasks to task_storage",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt d623e95ea8a2ef957052288e182cfeed89055361e82b1daf3e3553cc8c15785e>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "1. Three",
+    "2. Four",
+    "",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Three",
+    " • Four",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Three",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Result C",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt f93fc22ef1332dc9227af8a80058ec201d28633a30e38bc3ba6cc0ab57577e69>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "There are no tasks to add at this time.",
+    "",
+    "Adding new tasks to task_storage",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt 7b6c80b0c55f99a9f356cc605283dac16942601aa118d02763ceb94ca57313bf>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "1. Four",
+    "",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Four",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Four",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Result D",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt b834adad89ab3727e10f80ea4377322da9f907353741bd85a045e8961f592c3a>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "There are no tasks to add at this time.",
+    "",
+    "Adding new tasks to task_storage",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt 51a1ce0ef5857999234eafcb1c82405a95e2fa718e4968082ea4ffe5426054b8>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    "Done.",
+    ""
+   ]
+  }
+ ],
+ "store": {
+  "golden-table": [
+   {
+    "document": "Result D",
+    "id": "result_1",
+    "metadata": {
+     "result": "Result D",
+     "task": "Four"
+    }
+   }
+  ]
+ }
+}
