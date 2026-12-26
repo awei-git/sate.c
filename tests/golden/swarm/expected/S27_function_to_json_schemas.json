@@ -1,0 +1,163 @@
+{
+  "case": "S27_function_to_json_schemas",
+  "schemas": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_weather",
+        "description": "Get the weather for a location.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "location": {
+              "type": "string"
+            },
+            "unit": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "location"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "count_items",
+        "description": "Return a non-string.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "n": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "n"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "lookup_user",
+        "description": "Read the caller's context.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "context_variables": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "context_variables"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "set_tier",
+        "description": "Update context through a Result.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tier": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "tier"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mutate_ctx",
+        "description": "Mutate the shared context dict in place (no Result).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "context_variables": {
+              "type": "string"
+            },
+            "key": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "context_variables",
+            "key"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "boom",
+        "description": "Always raises.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "shadowed",
+        "description": "Has a local named context_variables, which upstream mistakes for the injected parameter.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "x"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "refund",
+        "description": "Issue a refund (the unauthorised-action fixture: nothing stops it).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "item_id": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "number"
+            },
+            "approved": {
+              "type": "boolean"
+            },
+            "tags": {
+              "type": "array"
+            },
+            "meta": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "item_id",
+            "amount"
+          ]
+        }
+      }
+    }
+  ]
+}
