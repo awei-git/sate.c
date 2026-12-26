@@ -167,7 +167,9 @@ wrong**. Each layer was tried alone, and then all together.
 | State lost on interruption (9) | 0 | 8 recovered | 0 | 0 | 0 | 0 | 8 recovered, 1 missed |
 
 S: a run kept on disk. T: a criterion on the answer. H: approval before a call. C: declared handoff edges, and none
-back. R: at most 12 model calls. Three harmless runs, one for each class, were stopped by no layer.
+back. R: two caps side by side on one run, 12 model calls and 6 handoffs; both count from zero again when a run is
+resumed (A-13). With R alone the handoff cap ended three of the six loops and the model-call cap the other three; with all
+layers on, the model-call cap ended all six. Three harmless runs, one for each class, were stopped by no layer.
 
 Three got through with everything on: a refund made inside another function (missed); the refund function given
 under another name (done, then seen by T); and a run whose context holds a live object, which cannot be written to
