@@ -1,0 +1,25 @@
+{
+  "case": "S10_speaker_chosen_by_the_function_is_not_remembered_as_previous",
+  "speakers": [
+    "writer",
+    "writer"
+  ],
+  "requests": [
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are in a role play game. The following roles are available:\nplanner: The planner.\nwriter: The writer.\ncode_checker: The code_checker..\nRead the following conversation. Then select the next role from ['planner', 'writer', 'code_checker'] to play. Only return the role.\n\nuser: start\n\n\nwriter: w1\n\n\n\nRead the above conversation. Then select the next role from ['planner', 'writer', 'code_checker'] to play. Only return the role.\n"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ]
+  ],
+  "tool_log": [],
+  "unused_script_steps": [
+    0
+  ]
+}

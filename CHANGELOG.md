@@ -8,6 +8,14 @@ version may change the project-package format or the command line, and says so h
 
 ### Added
 
+- `docs/stage2/reflexion-archaeology.md` and `tests/golden/reflexion`: noahshinn/reflexion before any conversion. Its pinned
+  commit, 54 recorded behaviours under a seal, its defects, and what its published numbers rest on. Its only test script cannot start.
+- `tests/golden/reflexion/baseline.py`: a live baseline of the same upstream, before any conversion. HumanEval and HotPotQA in five
+  arms on an open-weights model, 10,934 requests recorded once and replayed in under a minute without a model. The first
+  request that is not the recorded one ends the run.
+- [`docs/stage2/autogen-archaeology.md`](docs/stage2/autogen-archaeology.md): Phase A for a third framework, microsoft/autogen, cut to
+  two agents taking turns and a group in which a model picks the speaker. Its 41-line behaviour contract, the layers it lacks, 15 defects and
+  silent failures reproduced at the pinned commit, and 63 recorded cases under `tests/golden/autogen`, sealed. No conversion code.
 - [`docs/stage2/generative-agents-archaeology.md`](docs/stage2/generative-agents-archaeology.md): Phase A for the Generative Agents
   simulation, cut to its official three agents. A 33-line behaviour contract, ten checkpoints in place of the paper's human ratings and what they
   cannot show, the layers it lacks, 31 defects and silent failures, and 45 recorded cases under `tests/golden/generative-agents`, sealed.
@@ -29,6 +37,9 @@ version may change the project-package format or the command line, and says so h
 - Case 7 ([`bench/case7`](bench/case7/)): seven changes to the SQL agent, one of them written by GEPA, go through that gate, and then to
   questions nobody has used. By what was laid down before any run the gate was right on five of the six it tried, one stays
   open, and the seventh was refused with no question asked.
+- [`docs/stage2`](docs/stage2/) and [`tests/golden`](tests/golden/): two older frameworks, openai/swarm and gpt-engineer, read and
+  measured before any conversion, the ten places where they strain this architecture, and 47 recorded cases a conversion has to
+  answer equally. The tests hold the recorded files to their manifests. Nothing is converted yet.
 - A model call whose service gave no reply is told apart from one whose reply cannot be read (`NoService`), and a call that never told its
   price is counted (`Runtime.unpriced`).
 - README: two projects built on this repository and stopped after their first round, with what it showed. A
@@ -84,6 +95,8 @@ version may change the project-package format or the command line, and says so h
   macOS, and on Linux the usual places are hidden. Version 0.2.0 has this fault.
 - `tests/break_the_code.py` copies `apps/` and `.github/` too: without them the suite could not start in the copy, and the check of `main` was red.
   It no longer copies the eleven thousand records of case 4 for each break.
+- `tests/break_the_code.py` copies the whole repository, not a list of folders. The list lacked `docs/` when a test began to read it, so the
+  suite could not start in the copy and the check of `main` was red again. A test now holds the copy to the files git tracks, on pull requests too.
 - A model call no longer shows the model anything the signed-in account is connected to. The
   client that answers for a model was started with none of its own tools, and it still loaded the
   tools of the account's connections and of any tool server set up on the machine. They were

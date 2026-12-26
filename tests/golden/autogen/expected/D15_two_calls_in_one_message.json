@@ -1,0 +1,91 @@
+{
+  "case": "D15_two_calls_in_one_message",
+  "run": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "go"
+      },
+      {
+        "type": "ToolCallRequestEvent",
+        "source": "alice",
+        "content": [
+          {
+            "call": "get_weather",
+            "id": "c1",
+            "arguments": "{\"city\": \"Paris\"}"
+          },
+          {
+            "call": "boom",
+            "id": "c2",
+            "arguments": "{}"
+          }
+        ],
+        "tokens": 15
+      },
+      {
+        "type": "ToolCallExecutionEvent",
+        "source": "alice",
+        "content": [
+          {
+            "result_of": "get_weather",
+            "id": "c1",
+            "content": "sunny in Paris",
+            "is_error": false
+          },
+          {
+            "result_of": "boom",
+            "id": "c2",
+            "content": "tool failed",
+            "is_error": true
+          }
+        ]
+      },
+      {
+        "type": "ToolCallSummaryMessage",
+        "source": "alice",
+        "content": "sunny in Paris\ntool failed"
+      }
+    ],
+    "stop_reason": "Maximum number of turns 1 reached.",
+    "messages_in_result": 4
+  },
+  "requests": [
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are alice."
+          },
+          {
+            "type": "UserMessage",
+            "content": "go",
+            "source": "user"
+          }
+        ],
+        "tools": [
+          "get_weather",
+          "boom"
+        ],
+        "tool_choice": "auto"
+      }
+    ],
+    []
+  ],
+  "tool_log": [
+    [
+      "boom"
+    ],
+    [
+      "get_weather",
+      "Paris",
+      "c"
+    ]
+  ],
+  "unused_script_steps": [
+    0,
+    0
+  ]
+}

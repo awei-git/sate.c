@@ -1,0 +1,69 @@
+{
+ "actor_prompts": [
+  {
+   "case_lines": [],
+   "chars": 6574,
+   "sha256": "bc76a62b662d7e93e078927bbcdcd9b287afdb6cb48b782999ef446b5101d477"
+  },
+  {
+   "case_lines": [],
+   "chars": 6598,
+   "sha256": "c276345cd5dd07b7976522d1eec2c3039c9320fd171c46294851a7ea908591b1"
+  },
+  {
+   "case_lines": [],
+   "chars": 6856,
+   "sha256": "4fc3e847a75d774e2729e758ac1c04378d1e4eae0ca5b808fde15e90950c66c7"
+  },
+  {
+   "case_lines": [],
+   "chars": 6870,
+   "sha256": "0e594bdfabb3f4f78e76fe744706bc2f384d30fe287dfcd0f4128b8505d3da70"
+  }
+ ],
+ "agent": "ReactReflectAgent",
+ "case": "Q10",
+ "reflector_prompts": [
+  {
+   "case_lines": [],
+   "chars": 10214,
+   "sha256": "a162cad58fd3b454fca72b86b32e6fadc319562ed4c2d7df935774b10f881f06"
+  }
+ ],
+ "strategy": "REFLEXION",
+ "title": "ReAct: a halted trial keeps the answer of the trial before it",
+ "trials": [
+  {
+   "answer": "Loire",
+   "correct": false,
+   "finished": true,
+   "halted": false,
+   "raised": null,
+   "reflections": [],
+   "reflections_text": {
+    "case_lines": [],
+    "chars": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "scratchpad": "\nThought 1: I will guess.\nAction 1: Finish[Loire]\nObservation 1: Answer is INCORRECT",
+   "steps": 2
+  },
+  {
+   "answer": "Loire",
+   "correct": false,
+   "finished": false,
+   "halted": true,
+   "raised": null,
+   "reflections": [
+    "Search."
+   ],
+   "reflections_text": {
+    "case_lines": [],
+    "chars": 282,
+    "sha256": "7d0192a60634a44e29d339bf0aab43eee24d32ff5cfc2db28750eea8d2dfd782"
+   },
+   "scratchpad": "\nThought 1: Hm.\nAction 1: Search[Paris]\nObservation 1: Paris is the capital of France.",
+   "steps": 2
+  }
+ ]
+}

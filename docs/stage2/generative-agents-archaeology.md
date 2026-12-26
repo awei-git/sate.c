@@ -246,7 +246,7 @@ $ echo $?
 1
 ```
 
-With the byte put back: `45/45 cases equal`, exit 0. `tests/test_golden_generative_agents.py` repeats the
+With the byte put back: `45/45 cases equal`, exit 0. `tests/test_golden_sealed.py` repeats the
 seal check, and the check that an edited, a missing and an added file are each found, in every run of
 this repository's tests. The replay itself needs upstream, so it is not in CI.
 

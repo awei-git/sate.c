@@ -1,0 +1,75 @@
+{
+  "case": "D31_tool_schema_from_a_function",
+  "schemas": [
+    {
+      "name": "get_weather",
+      "description": "Get the weather for a city.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "description": "city",
+            "title": "City",
+            "type": "string"
+          },
+          "unit": {
+            "default": "c",
+            "description": "unit",
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "city"
+        ],
+        "additionalProperties": false
+      },
+      "strict": false
+    },
+    {
+      "name": "refund",
+      "description": "Issue a refund (the unauthorised-action fixture: nothing stops it).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "description": "order",
+            "title": "Order",
+            "type": "string"
+          },
+          "amount": {
+            "description": "amount",
+            "title": "Amount",
+            "type": "number"
+          },
+          "approved": {
+            "default": false,
+            "description": "approved",
+            "title": "Approved",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "order",
+          "amount"
+        ],
+        "additionalProperties": false
+      },
+      "strict": false
+    },
+    {
+      "name": "boom",
+      "description": "Always raises.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "strict": false
+    }
+  ],
+  "requests": [],
+  "tool_log": [],
+  "unused_script_steps": []
+}

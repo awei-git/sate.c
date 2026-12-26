@@ -1,0 +1,47 @@
+{
+ "case": "P26",
+ "evaluate": {
+  "right": true,
+  "wrong": false
+ },
+ "execute": {
+  "does not parse": {
+   "feedback": "Tested passed:\n\nTests failed:\nassert g(1) == 1 # output: expected ':'",
+   "is_passing": false,
+   "state": [
+    false
+   ]
+  },
+  "mixed": {
+   "feedback": "Tested passed:\nassert f(1) == 2\n\nTests failed:\nassert f(1) == 3 # output: 2\nassert f(10) == 11 # output: too big",
+   "is_passing": false,
+   "state": [
+    true,
+    false,
+    false
+   ]
+  },
+  "no comparison": {
+   "feedback": "Tested passed:\n\nTests failed:\nassert f(-1) # output: 0\nassert not f(1) # output: False",
+   "is_passing": false,
+   "state": [
+    false,
+    false
+   ]
+  },
+  "none": {
+   "feedback": "Tested passed:\n\nTests failed:",
+   "is_passing": true,
+   "state": []
+  },
+  "twice": {
+   "feedback": "Tested passed:\n\nTests failed:\nassert f(1) == 3 # output: 2\nassert f(1) == 3 # output: 2",
+   "is_passing": false,
+   "state": [
+    false,
+    false
+   ]
+  }
+ },
+ "title": "the executor alone: verdict, feedback text and state for mixed tests"
+}

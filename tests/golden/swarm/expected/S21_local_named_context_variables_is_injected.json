@@ -1,0 +1,99 @@
+{
+  "case": "S21_local_named_context_variables_is_injected",
+  "exception": {
+    "type": "TypeError",
+    "message": "shadowed() got an unexpected keyword argument 'context_variables'"
+  },
+  "requests": [
+    {
+      "model": "gpt-4o",
+      "tool_choice": null,
+      "stream": false,
+      "parallel_tool_calls": true,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_weather",
+            "description": "Get the weather for a location.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "location": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "location"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "count_items",
+            "description": "Return a non-string.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "n": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "n"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "boom",
+            "description": "Always raises.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "shadowed",
+            "description": "Has a local named context_variables, which upstream mistakes for the injected parameter.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "x"
+              ]
+            }
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a helpful agent."
+        },
+        {
+          "role": "user",
+          "content": "hi"
+        }
+      ]
+    }
+  ],
+  "tool_log": [],
+  "unused_script_steps": 1,
+  "input_unchanged": true
+}
