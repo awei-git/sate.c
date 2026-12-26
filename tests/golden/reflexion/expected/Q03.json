@@ -1,0 +1,171 @@
+{
+ "actor_prompts": [
+  {
+   "case_lines": [],
+   "chars": 6574,
+   "sha256": "bc76a62b662d7e93e078927bbcdcd9b287afdb6cb48b782999ef446b5101d477"
+  },
+  {
+   "case_lines": [],
+   "chars": 6598,
+   "sha256": "c276345cd5dd07b7976522d1eec2c3039c9320fd171c46294851a7ea908591b1"
+  },
+  {
+   "case_lines": [],
+   "chars": 6858,
+   "sha256": "629e645bce67209d126d481c2a2e85da38eae17f21c8808b86f4d6b6c97bb8fe"
+  },
+  {
+   "case_lines": [],
+   "chars": 6882,
+   "sha256": "6bd9510e2910614e15aed35da19942bdd3e23eebae02c661a0e46ccecdd8aa6e"
+  },
+  {
+   "case_lines": [],
+   "chars": 6870,
+   "sha256": "9d2bde7db37b660009abcb39ed5356586a5d7fbc524b86372bd257cc404a3990"
+  },
+  {
+   "case_lines": [],
+   "chars": 6894,
+   "sha256": "279589e78214c21a89f3be8234ed5ba2cf534f8feff888249590b536a8ce2107"
+  },
+  {
+   "case_lines": [],
+   "chars": 6882,
+   "sha256": "d1ba957e5bf593aef7261fd30a1b0e63d64507fb15199598e018533bb8b5ccbf"
+  },
+  {
+   "case_lines": [],
+   "chars": 6906,
+   "sha256": "be29497044a40539be02438c028aa0dfed14cab55601981341d0cfa0cf4e6ce0"
+  },
+  {
+   "case_lines": [],
+   "chars": 6894,
+   "sha256": "db282fd059ad5e8e86c327a2db83be8e174253c97ae3f9684ba5ccfc69ed7887"
+  },
+  {
+   "case_lines": [],
+   "chars": 6918,
+   "sha256": "8dee9b5f311ff303e9eb924f9c8eb75d94fa952f2facfbc26bad8ba6d89dfe8b"
+  }
+ ],
+ "agent": "ReactReflectAgent",
+ "case": "Q03",
+ "reflector_prompts": [
+  {
+   "case_lines": [],
+   "chars": 10214,
+   "sha256": "a162cad58fd3b454fca72b86b32e6fadc319562ed4c2d7df935774b10f881f06"
+  },
+  {
+   "case_lines": [],
+   "chars": 10214,
+   "sha256": "a162cad58fd3b454fca72b86b32e6fadc319562ed4c2d7df935774b10f881f06"
+  },
+  {
+   "case_lines": [],
+   "chars": 10214,
+   "sha256": "a162cad58fd3b454fca72b86b32e6fadc319562ed4c2d7df935774b10f881f06"
+  },
+  {
+   "case_lines": [],
+   "chars": 10214,
+   "sha256": "a162cad58fd3b454fca72b86b32e6fadc319562ed4c2d7df935774b10f881f06"
+  }
+ ],
+ "strategy": "REFLEXION",
+ "title": "ReAct: reflections pile up, one for each failed trial, with no limit",
+ "trials": [
+  {
+   "answer": "Loire",
+   "correct": false,
+   "finished": true,
+   "halted": false,
+   "raised": null,
+   "reflections": [],
+   "reflections_text": {
+    "case_lines": [],
+    "chars": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "scratchpad": "\nThought 1: I will guess.\nAction 1: Finish[Loire]\nObservation 1: Answer is INCORRECT",
+   "steps": 2
+  },
+  {
+   "answer": "Loire",
+   "correct": false,
+   "finished": true,
+   "halted": false,
+   "raised": null,
+   "reflections": [
+    "Lesson 1."
+   ],
+   "reflections_text": {
+    "case_lines": [],
+    "chars": 284,
+    "sha256": "68b4400610fc67a7173c1f397d04060f826a89daa0480c6b44c10f562e960f4e"
+   },
+   "scratchpad": "\nThought 1: I will guess.\nAction 1: Finish[Loire]\nObservation 1: Answer is INCORRECT",
+   "steps": 2
+  },
+  {
+   "answer": "Loire",
+   "correct": false,
+   "finished": true,
+   "halted": false,
+   "raised": null,
+   "reflections": [
+    "Lesson 1.",
+    "Lesson 2."
+   ],
+   "reflections_text": {
+    "case_lines": [],
+    "chars": 296,
+    "sha256": "799d24ef6700374a61fdf9190576312bc37aa2ff0a15cdb73c67398063137d6e"
+   },
+   "scratchpad": "\nThought 1: I will guess.\nAction 1: Finish[Loire]\nObservation 1: Answer is INCORRECT",
+   "steps": 2
+  },
+  {
+   "answer": "Loire",
+   "correct": false,
+   "finished": true,
+   "halted": false,
+   "raised": null,
+   "reflections": [
+    "Lesson 1.",
+    "Lesson 2.",
+    "Lesson 3."
+   ],
+   "reflections_text": {
+    "case_lines": [],
+    "chars": 308,
+    "sha256": "7bd793c51fb53c9601d84be73e398d6224423a646c0f30368b251753caa74234"
+   },
+   "scratchpad": "\nThought 1: I will guess.\nAction 1: Finish[Loire]\nObservation 1: Answer is INCORRECT",
+   "steps": 2
+  },
+  {
+   "answer": "Loire",
+   "correct": false,
+   "finished": true,
+   "halted": false,
+   "raised": null,
+   "reflections": [
+    "Lesson 1.",
+    "Lesson 2.",
+    "Lesson 3.",
+    "Lesson 4."
+   ],
+   "reflections_text": {
+    "case_lines": [],
+    "chars": 320,
+    "sha256": "5cc08ec1ac6209717701a45b3d669655ba666eed0100dfd43c8ee95bdb8a22df"
+   },
+   "scratchpad": "\nThought 1: I will guess.\nAction 1: Finish[Loire]\nObservation 1: Answer is INCORRECT",
+   "steps": 2
+  }
+ ]
+}

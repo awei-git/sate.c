@@ -1,0 +1,105 @@
+{
+  "case": "S19_handoff_to_agent_without_tools",
+  "response": {
+    "agent": "bare",
+    "context_variables": {},
+    "messages": [
+      {
+        "role": "assistant",
+        "content": "",
+        "sender": "to_bare",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "name": "go_bare",
+            "arguments": "{}"
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "{\"assistant\": \"bare\"}",
+        "tool_call_id": "c1",
+        "tool_name": "go_bare"
+      },
+      {
+        "role": "assistant",
+        "content": "bare reply",
+        "sender": "bare",
+        "tool_calls": null
+      }
+    ]
+  },
+  "requests": [
+    {
+      "model": "gpt-4o",
+      "tool_choice": null,
+      "stream": false,
+      "parallel_tool_calls": true,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "go_bare",
+            "description": "",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a helpful agent."
+        },
+        {
+          "role": "user",
+          "content": "hi"
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o",
+      "tool_choice": null,
+      "stream": false,
+      "parallel_tool_calls": "<absent>",
+      "tools": null,
+      "messages": [
+        {
+          "role": "system",
+          "content": "No tools here."
+        },
+        {
+          "role": "user",
+          "content": "hi"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "sender": "to_bare",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "name": "go_bare",
+              "arguments": "{}"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"assistant\": \"bare\"}",
+          "tool_call_id": "c1",
+          "tool_name": "go_bare"
+        }
+      ]
+    }
+  ],
+  "tool_log": [],
+  "unused_script_steps": 0,
+  "input_unchanged": true
+}

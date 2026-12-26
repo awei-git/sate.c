@@ -1,0 +1,50 @@
+{
+  "case": "D09_zbf_yml_missing",
+  "files": {
+    "src/main/resources/application-local.yml": {
+      "sha256": "feabc280c03ea4d3791713e9fcc818593755382229a3fd454315aea861644f41",
+      "lines": 13
+    },
+    "src/main/resources/application.yml": {
+      "sha256": "67eaa9f225f8d99934ed933868f8bd9b3d5d50384fa2c274dcb167d02729df05",
+      "lines": 14
+    }
+  },
+  "model_calls": [
+    [
+      {
+        "type": "system",
+        "content": {
+          "sha256": "5bcf392bf3df0877864e29a97cd4181578300d133b2052c202bba72db936d0fb",
+          "chars": 3470,
+          "head": "You will get instructions for code to write.\nYou will write a very long answer. Make sure that every detail of the architecture is, in the end, implemented as code.\nThink step by step and reason yours",
+          "tail": "ery complex bits of logic.\nAlways follow the best practices for the requested languages for folder/file structure and how to package the project.\n\n\nPython toolbelt preferences:\n- pytest\n- dataclasses\n"
+        }
+      },
+      {
+        "type": "human",
+        "content": "```\nFile: src/main/resources/application.yml\n1 spring:\n2   datasource:\n3     url: jdbc:postgresql://<RDS_ENDPOINT>:5432/<DB_NAME>\n4     username: <DB_USERNAME>\n5     password: <DB_PASSWORD>\n6     driver-class-name: org.postgresql.Driver\n7   jpa:\n8     hibernate:\n9       ddl-auto: update\n10     show-sql: true\n11     properties:\n12       hibernate:\n13         format_sql: true\n14 \n\n```\n\nRequest: apply"
+      }
+    ]
+  ],
+  "n_model_calls": 1,
+  "unused_script_steps": 5,
+  "tokens": [
+    {
+      "step": "_improve_loop",
+      "in": 885,
+      "out": 728
+    }
+  ],
+  "memory_logs": {
+    "debug_log_file.txt": "\n<ts>\nUPLOADED FILES:\nFile: src/main/resources/application.yml\nspring:\n  datasource:\n    url: jdbc:postgresql://<RDS_ENDPOINT>:5432/<DB_NAME>\n    username: <DB_USERNAME>\n    password: <DB_PASSWORD>\n    driver-class-name: org.postgresql.Driver\n  jpa:\n    hibernate:\n      ddl-auto: update\n    show-sql: true\n    properties:\n      hibernate:\n        format_sql: true\n\n\nPROMPT:\napply\n",
+    "diff_errors.txt": "\n<ts>\n\n",
+    "improve.txt": {
+      "sha256": "dfaa1fdd959639bcb8bd10e8f881307db2b0b252a933fa1ce1e7fafe54445936",
+      "chars": 6810,
+      "head": "\n<ts>\n================================ System Message ================================\n\nYou will get instructions for code to write.\nYou will write a very long answer. Make sure that every detail of t",
+      "tail": "estdb\n+    driver-class-name: org.h2.Driver\n+    username: sa\n+    password: password\n   h2:\n     console:\n       enabled: true\n   jpa:\n     hibernate:\n       ddl-auto: update\n     show-sql: true\n```\n"
+    }
+  },
+  "stdout_has_confirm_prompt": false
+}

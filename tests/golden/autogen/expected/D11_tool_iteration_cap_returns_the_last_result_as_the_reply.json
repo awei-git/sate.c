@@ -1,0 +1,144 @@
+{
+  "case": "D11_tool_iteration_cap_returns_the_last_result_as_the_reply",
+  "run": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "weather?"
+      },
+      {
+        "type": "ToolCallRequestEvent",
+        "source": "alice",
+        "content": [
+          {
+            "call": "get_weather",
+            "id": "c1",
+            "arguments": "{\"city\": \"Paris\"}"
+          }
+        ],
+        "tokens": 15
+      },
+      {
+        "type": "ToolCallExecutionEvent",
+        "source": "alice",
+        "content": [
+          {
+            "result_of": "get_weather",
+            "id": "c1",
+            "content": "sunny in Paris",
+            "is_error": false
+          }
+        ]
+      },
+      {
+        "type": "ToolCallRequestEvent",
+        "source": "alice",
+        "content": [
+          {
+            "call": "get_weather",
+            "id": "c2",
+            "arguments": "{\"city\": \"Rome\"}"
+          }
+        ],
+        "tokens": 15
+      },
+      {
+        "type": "ToolCallExecutionEvent",
+        "source": "alice",
+        "content": [
+          {
+            "result_of": "get_weather",
+            "id": "c2",
+            "content": "sunny in Rome",
+            "is_error": false
+          }
+        ]
+      },
+      {
+        "type": "ToolCallSummaryMessage",
+        "source": "alice",
+        "content": "sunny in Rome"
+      }
+    ],
+    "stop_reason": "Maximum number of turns 1 reached.",
+    "messages_in_result": 6
+  },
+  "requests": [
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are alice."
+          },
+          {
+            "type": "UserMessage",
+            "content": "weather?",
+            "source": "user"
+          }
+        ],
+        "tools": [
+          "get_weather"
+        ],
+        "tool_choice": "auto"
+      },
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are alice."
+          },
+          {
+            "type": "UserMessage",
+            "content": "weather?",
+            "source": "user"
+          },
+          {
+            "type": "AssistantMessage",
+            "content": [
+              {
+                "call": "get_weather",
+                "id": "c1",
+                "arguments": "{\"city\": \"Paris\"}"
+              }
+            ],
+            "source": "alice"
+          },
+          {
+            "type": "FunctionExecutionResultMessage",
+            "content": [
+              {
+                "result_of": "get_weather",
+                "id": "c1",
+                "content": "sunny in Paris",
+                "is_error": false
+              }
+            ]
+          }
+        ],
+        "tools": [
+          "get_weather"
+        ],
+        "tool_choice": "auto"
+      }
+    ],
+    []
+  ],
+  "tool_log": [
+    [
+      "get_weather",
+      "Paris",
+      "c"
+    ],
+    [
+      "get_weather",
+      "Rome",
+      "c"
+    ]
+  ],
+  "unused_script_steps": [
+    1,
+    0
+  ]
+}

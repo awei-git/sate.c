@@ -1,0 +1,133 @@
+{
+  "case": "D34_memory_is_added_again_on_every_turn",
+  "run": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "start"
+      },
+      {
+        "type": "MemoryQueryEvent",
+        "source": "alice",
+        "content": [
+          {
+            "memory": "The user is vegetarian."
+          }
+        ]
+      },
+      {
+        "type": "TextMessage",
+        "source": "alice",
+        "content": "a1",
+        "tokens": 15
+      },
+      {
+        "type": "TextMessage",
+        "source": "bob",
+        "content": "b1",
+        "tokens": 15
+      },
+      {
+        "type": "MemoryQueryEvent",
+        "source": "alice",
+        "content": [
+          {
+            "memory": "The user is vegetarian."
+          }
+        ]
+      },
+      {
+        "type": "TextMessage",
+        "source": "alice",
+        "content": "a2",
+        "tokens": 15
+      }
+    ],
+    "stop_reason": "Maximum number of turns 3 reached.",
+    "messages_in_result": 6
+  },
+  "requests": [
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are alice."
+          },
+          {
+            "type": "UserMessage",
+            "content": "start",
+            "source": "user"
+          },
+          {
+            "type": "SystemMessage",
+            "content": "\nRelevant memory content (in chronological order):\n1. The user is vegetarian.\n"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      },
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are alice."
+          },
+          {
+            "type": "UserMessage",
+            "content": "start",
+            "source": "user"
+          },
+          {
+            "type": "SystemMessage",
+            "content": "\nRelevant memory content (in chronological order):\n1. The user is vegetarian.\n"
+          },
+          {
+            "type": "AssistantMessage",
+            "content": "a1",
+            "source": "alice"
+          },
+          {
+            "type": "UserMessage",
+            "content": "b1",
+            "source": "bob"
+          },
+          {
+            "type": "SystemMessage",
+            "content": "\nRelevant memory content (in chronological order):\n1. The user is vegetarian.\n"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ],
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are bob."
+          },
+          {
+            "type": "UserMessage",
+            "content": "start",
+            "source": "user"
+          },
+          {
+            "type": "UserMessage",
+            "content": "a1",
+            "source": "alice"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ]
+  ],
+  "tool_log": [],
+  "unused_script_steps": [
+    0,
+    0
+  ]
+}
