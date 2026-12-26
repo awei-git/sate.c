@@ -1,0 +1,13 @@
+{
+ "answers_named": 3,
+ "case": "Q17",
+ "counts": [
+  1,
+  1,
+  1
+ ],
+ "summary": [
+  "Trial summary: Correct: 1, Incorrect: 1, Halted: 1"
+ ],
+ "title": "the report of a trial: right, wrong and halted agents"
+}

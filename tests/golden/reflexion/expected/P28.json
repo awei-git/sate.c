@@ -1,0 +1,10 @@
+{
+ "case": "P28",
+ "different_tests_drawn_in_40_replies": 3,
+ "tests_drawn_each_time": [
+  1
+ ],
+ "tests_in_reply": 3,
+ "tests_run_by_the_loop": 1,
+ "title": "of all generated tests one is used, drawn at random without a seed"
+}
