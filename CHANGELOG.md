@@ -93,6 +93,8 @@ version may change the project-package format or the command line, and says so h
   macOS, and on Linux the usual places are hidden. Version 0.2.0 has this fault.
 - `tests/break_the_code.py` copies `apps/` and `.github/` too: without them the suite could not start in the copy, and the check of `main` was red.
   It no longer copies the eleven thousand records of case 4 for each break.
+- `tests/break_the_code.py` copies the whole repository, not a list of folders. The list lacked `docs/` when a test began to read it, so the
+  suite could not start in the copy and the check of `main` was red again. A test now holds the copy to the files git tracks, on pull requests too.
 - A model call no longer shows the model anything the signed-in account is connected to. The
   client that answers for a model was started with none of its own tools, and it still loaded the
   tools of the account's connections and of any tool server set up on the machine. They were
