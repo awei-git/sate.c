@@ -1,0 +1,20 @@
+{
+  "case": "G09_execute_declined",
+  "after_run_workdir": [],
+  "files": {
+    "main.py": {
+      "sha256": "cc42155088fca5730758db72b2a5bca33112a941dfaa2d43098ec422ce4ea213",
+      "lines": 2
+    },
+    "run.sh": {
+      "sha256": "66097c43433cf6a2dd77864ba5604af00296a39e6a15a98b611db92d09bb45ca",
+      "lines": 2
+    }
+  },
+  "model_calls": [],
+  "n_model_calls": 0,
+  "unused_script_steps": 0,
+  "tokens": [],
+  "memory_logs": {},
+  "stdout_has_confirm_prompt": true
+}

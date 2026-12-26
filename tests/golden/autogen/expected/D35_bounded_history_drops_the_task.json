@@ -1,0 +1,98 @@
+{
+  "case": "D35_bounded_history_drops_the_task",
+  "run": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "start"
+      },
+      {
+        "type": "TextMessage",
+        "source": "alice",
+        "content": "a1",
+        "tokens": 15
+      },
+      {
+        "type": "TextMessage",
+        "source": "bob",
+        "content": "b1",
+        "tokens": 15
+      },
+      {
+        "type": "TextMessage",
+        "source": "alice",
+        "content": "a2",
+        "tokens": 15
+      }
+    ],
+    "stop_reason": "Maximum number of turns 3 reached.",
+    "messages_in_result": 4
+  },
+  "requests": [
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are alice."
+          },
+          {
+            "type": "UserMessage",
+            "content": "start",
+            "source": "user"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      },
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are alice."
+          },
+          {
+            "type": "AssistantMessage",
+            "content": "a1",
+            "source": "alice"
+          },
+          {
+            "type": "UserMessage",
+            "content": "b1",
+            "source": "bob"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ],
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are bob."
+          },
+          {
+            "type": "UserMessage",
+            "content": "start",
+            "source": "user"
+          },
+          {
+            "type": "UserMessage",
+            "content": "a1",
+            "source": "alice"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ]
+  ],
+  "tool_log": [],
+  "unused_script_steps": [
+    0,
+    0
+  ]
+}

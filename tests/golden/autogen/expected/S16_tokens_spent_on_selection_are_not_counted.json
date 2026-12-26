@@ -1,0 +1,106 @@
+{
+  "case": "S16_tokens_spent_on_selection_are_not_counted",
+  "run": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "start"
+      },
+      {
+        "type": "TextMessage",
+        "source": "planner",
+        "content": "p1",
+        "tokens": 15
+      },
+      {
+        "type": "TextMessage",
+        "source": "writer",
+        "content": "w1",
+        "tokens": 15
+      }
+    ],
+    "stop_reason": "Maximum number of turns 2 reached.",
+    "messages_in_result": 3
+  },
+  "tokens_reported": 30,
+  "tokens_used": 90,
+  "requests": [
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are in a role play game. The following roles are available:\nplanner: The planner.\nwriter: The writer.\ncode_checker: The code_checker..\nRead the following conversation. Then select the next role from ['planner', 'writer', 'code_checker'] to play. Only return the role.\n\nuser: start\n\n\n\nRead the above conversation. Then select the next role from ['planner', 'writer', 'code_checker'] to play. Only return the role.\n"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      },
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are in a role play game. The following roles are available:\nplanner: The planner.\nwriter: The writer.\ncode_checker: The code_checker..\nRead the following conversation. Then select the next role from ['writer', 'code_checker'] to play. Only return the role.\n\nuser: start\n\n\nplanner: p1\n\n\n\nRead the above conversation. Then select the next role from ['writer', 'code_checker'] to play. Only return the role.\n"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      },
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are in a role play game. The following roles are available:\nplanner: The planner.\nwriter: The writer.\ncode_checker: The code_checker..\nRead the following conversation. Then select the next role from ['writer', 'code_checker'] to play. Only return the role.\n\nuser: start\n\n\nplanner: p1\n\n\n\nRead the above conversation. Then select the next role from ['writer', 'code_checker'] to play. Only return the role.\n"
+          },
+          {
+            "type": "AssistantMessage",
+            "content": "?",
+            "source": "selector"
+          },
+          {
+            "type": "UserMessage",
+            "content": "No valid name was mentioned. Please select from: ['writer', 'code_checker'].",
+            "source": "user"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      },
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are in a role play game. The following roles are available:\nplanner: The planner.\nwriter: The writer.\ncode_checker: The code_checker..\nRead the following conversation. Then select the next role from ['writer', 'code_checker'] to play. Only return the role.\n\nuser: start\n\n\nplanner: p1\n\n\n\nRead the above conversation. Then select the next role from ['writer', 'code_checker'] to play. Only return the role.\n"
+          },
+          {
+            "type": "AssistantMessage",
+            "content": "?",
+            "source": "selector"
+          },
+          {
+            "type": "UserMessage",
+            "content": "No valid name was mentioned. Please select from: ['writer', 'code_checker'].",
+            "source": "user"
+          },
+          {
+            "type": "AssistantMessage",
+            "content": "?",
+            "source": "selector"
+          },
+          {
+            "type": "UserMessage",
+            "content": "No valid name was mentioned. Please select from: ['writer', 'code_checker'].",
+            "source": "user"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ]
+  ],
+  "tool_log": [],
+  "unused_script_steps": [
+    0
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "case": "D32_error_in_a_stop_condition",
+  "run": {
+    "stream": [],
+    "exception": {
+      "type": "ValueError",
+      "message": "condition failed"
+    }
+  },
+  "requests": [
+    [],
+    []
+  ],
+  "tool_log": [],
+  "unused_script_steps": [
+    1,
+    1
+  ]
+}

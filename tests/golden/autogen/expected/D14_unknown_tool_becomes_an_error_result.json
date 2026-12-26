@@ -1,0 +1,97 @@
+{
+  "case": "D14_unknown_tool_becomes_an_error_result",
+  "run": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "go"
+      },
+      {
+        "type": "ToolCallRequestEvent",
+        "source": "alice",
+        "content": [
+          {
+            "call": "no_such_tool",
+            "id": "c1",
+            "arguments": "{}"
+          }
+        ],
+        "tokens": 15
+      },
+      {
+        "type": "ToolCallExecutionEvent",
+        "source": "alice",
+        "content": [
+          {
+            "result_of": "no_such_tool",
+            "id": "c1",
+            "content": "Error: tool 'no_such_tool' not found in any workbench",
+            "is_error": true
+          }
+        ]
+      },
+      {
+        "type": "ToolCallSummaryMessage",
+        "source": "alice",
+        "content": "Error: tool 'no_such_tool' not found in any workbench"
+      },
+      {
+        "type": "TextMessage",
+        "source": "bob",
+        "content": "b1",
+        "tokens": 15
+      }
+    ],
+    "stop_reason": "Maximum number of turns 2 reached.",
+    "messages_in_result": 5
+  },
+  "requests": [
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are alice."
+          },
+          {
+            "type": "UserMessage",
+            "content": "go",
+            "source": "user"
+          }
+        ],
+        "tools": [
+          "get_weather"
+        ],
+        "tool_choice": "auto"
+      }
+    ],
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are bob."
+          },
+          {
+            "type": "UserMessage",
+            "content": "go",
+            "source": "user"
+          },
+          {
+            "type": "UserMessage",
+            "content": "Error: tool 'no_such_tool' not found in any workbench",
+            "source": "alice"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ]
+  ],
+  "tool_log": [],
+  "unused_script_steps": [
+    0,
+    0
+  ]
+}
