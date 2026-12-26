@@ -1,0 +1,36 @@
+{
+ "actor_prompts": [
+  {
+   "case_lines": [],
+   "chars": 6574,
+   "sha256": "bc76a62b662d7e93e078927bbcdcd9b287afdb6cb48b782999ef446b5101d477"
+  },
+  {
+   "case_lines": [],
+   "chars": 6595,
+   "sha256": "8a606a22cc6310c03aa417e66b39c635ae9a398fbae2bcc2356466a08939793b"
+  }
+ ],
+ "agent": "ReactReflectAgent",
+ "case": "Q08",
+ "reflector_prompts": [],
+ "strategy": "REFLEXION",
+ "title": "ReAct: an action that is not Name[argument] ends the run with an exception",
+ "trials": [
+  {
+   "answer": "",
+   "correct": false,
+   "finished": false,
+   "halted": false,
+   "raised": "TypeError: cannot unpack non-iterable NoneType object",
+   "reflections": [],
+   "reflections_text": {
+    "case_lines": [],
+    "chars": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "scratchpad": "\nThought 1: I know it.\nAction 1: The answer is the Seine.",
+   "steps": 1
+  }
+ ]
+}

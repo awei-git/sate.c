@@ -1,0 +1,40 @@
+{
+ "actor_prompts": [
+  {
+   "case_lines": [],
+   "chars": 6571,
+   "sha256": "f28cb7f2d399d8197d8e69035ccfa5ede77cef05d2fafcc5159142b387b9177a"
+  },
+  {
+   "case_lines": [],
+   "chars": 6601,
+   "sha256": "b1d76c50b26dd33f0f2cc3a3bce8393c0ca61e3cabc5a16f741f338c4543a7f7"
+  },
+  {
+   "case_lines": [],
+   "chars": 6673,
+   "sha256": "a0f629adf7124529540af8e3e98f1dceccc9e7ef86ff1457c413bbb0a162c189"
+  },
+  {
+   "case_lines": [],
+   "chars": 6700,
+   "sha256": "5f627197497ca98795dff70fedbf73e11c3139f248d4793d2a97d0fabeeb9aa8"
+  }
+ ],
+ "agent": "ReactAgent",
+ "case": "Q01",
+ "reflector_prompts": [],
+ "strategy": null,
+ "title": "ReAct: search, answer, right on the first trial",
+ "trials": [
+  {
+   "answer": "seine",
+   "correct": true,
+   "finished": true,
+   "halted": false,
+   "raised": null,
+   "scratchpad": "\nThought 1: I need the capital.\nAction 1: Search[Paris]\nObservation 1: Paris is the capital of France.\nThought 2: It is the Seine.\nAction 2: Finish[seine]\nObservation 2: Answer is CORRECT",
+   "steps": 3
+  }
+ ]
+}

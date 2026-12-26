@@ -1,0 +1,6 @@
+{
+ "case": "P27",
+ "last_line": "returned",
+ "process_ended_within_5s": false,
+ "title": "a run with one endless loop in it writes its log and then does not exit"
+}

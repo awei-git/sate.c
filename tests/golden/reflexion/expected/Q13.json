@@ -1,0 +1,18 @@
+{
+ "answer": "",
+ "case": "Q13",
+ "correct": false,
+ "counted_correct": 0,
+ "counted_incorrect": 0,
+ "finished": false,
+ "raised": null,
+ "reflections": [],
+ "reflections_text": {
+  "case_lines": [],
+  "chars": 0,
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "scratchpad": "\nThought: Let me look.\nAction: Search[Paris]\nObservation: ",
+ "steps": 1,
+ "title": "chain of thought: an unknown action is neither right nor wrong, and is in no count"
+}
