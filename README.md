@@ -30,7 +30,7 @@ real in it](#see-it-work-in-a-minute).
 
 ## Results at a glance
 
-Seven cases and five experiments, the ones that went against SATE.C included. **They do not add up to one pass
+Seven cases and six experiments, the ones that went against SATE.C included. **They do not add up to one pass
 rate:** each asks its own question and counts its own thing.
 
 | | What was tested | What came out | Model spend, USD | In short |
@@ -46,6 +46,7 @@ rate:** each asks its own question and counts its own thing.
 | [tool-by-request](apps/tool-by-request/) | Can an agent get a missing tool built, and then answer right? | 12 of 12 runs, where the bar was 10 | 1.06 | Holds on these four kinds of tool |
 | [quote-checked](apps/quote-checked/) | Does looking up every quoted line help? | Wrong citations: 0 of 142 with the check, 0 of 139 without | 1.23 | **No gain; closed** |
 | [move-in](apps/move-in/) | Is an old agent better for being moved into a package? | Runs that kept every rule: 30 → 28 of 30 at 3.9 times the cost, then 39 → 39 of 45 at 1.00 times | 2.38 | **No gain shown** |
+| [swarm](apps/swarm/) | Can an old framework move onto the engine and stay the same? | Upstream's 6 tests pass and 27 of 27 recorded runs are equal. Scripted failures stopped or recovered, of 23: 0 as it was, 20 with the added layers | 0 | Equal wherever tried; a script played the model |
 | [babyagi](apps/babyagi/) | Can an old agent loop move onto the engine and stay the same? | Recorded runs equal: 41 of 41; upstream has no tests. Scripted failures prevented, of 33: 0 as it was, 30 with the added layers | 0 | Equal wherever tried; a script played the model |
 
 Spend is what the kept records say a whole case or experiment cost in model calls, trials and failed rounds
@@ -247,6 +248,11 @@ runs with no model.
 | quote-checked | The question above, on questions picked to tempt an agent into inventing a quote | 96 runs. Wrong citations: 0 of 142 with the check, 0 of 139 without. Right: 29 of 36 and 28 of 36. Refused what the files do not answer: 9 of 12 and 6 of 12; 3 and 4 ran out of steps, and 2 without the check were answered all the same | **No gain; closed for good.** [Page](https://github.com/awei-git/sate.c/blob/c5daa253f583f05735d0dc88b3306d81e1894729/apps/quote-checked/README.md), [#478](https://github.com/awei-git/sate.c/pull/478) |
 | move-in | The question above, on LangChain's SQL agent, a more regular job | 15 questions, three runs each. Runs that kept every rule: 39 of 45 before and after. A run cost 1.00 times what it did, and the package has no reviewer. A first try that favoured the package is void, and kept | **No gain shown.** The 3.9 times above did not come back in this second program; two programs do not say what a third would cost. [Page](https://github.com/awei-git/sate.c/blob/c2b9f7f16cdd4f49834647a895723ecaa04f3d50/apps/move-in/README.md), [#482](https://github.com/awei-git/sate.c/pull/482) |
 
+**An old framework moved onto the engine.** [`apps/swarm`](apps/swarm/README.md) is openai/swarm with its loop replaced by
+this one. Upstream's own tests and 27 recorded runs come out the same. With approval, limits and kept runs switched on
+it stops 20 of 23 failures written down beforehand, and none with them off; a script played the model. What the move
+showed to be wrong or missing here is in the [check record](docs/stage2/architecture-check.md).
+
 **Unverified.** These were measured, and the records to check them are not in the repository:
 
 - The three model columns of the [bug-fixing table](#what-holds-whatever-model-is-inside). Its
@@ -284,7 +290,7 @@ describes; a build file puts the parts together.
 A package holds no code but the scripts in `oracles/` and `tools/`. A tool is one of the kinds `src/` provides: `read_file`,
 `list_files`, `search`, `write_file` (it reads every write back), `run` (one fixed command whose
 arguments must match a pattern), `script` (the same, for a script the package carries in `oracles/` or `tools/`, run only as its
-digest says), `memory_read` and `delegate` (to another agent or a child system). A criterion is
+digest says), `memory_read`, `delegate` (to another agent or a child system) and `handoff` (another agent takes the task over). A criterion is
 either a check of a fixed kind (`fields`, `max_words`, `matches`, `cites`, `listed_by`, `file_has`,
 `runs`, and `oracle`, which hands the candidate to a script of the package and is where any check
 beyond these goes) or the verdict of a judge, an Evaluator whose rubric is in memory. Every key, and what `src/`

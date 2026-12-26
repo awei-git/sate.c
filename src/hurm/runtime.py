@@ -41,7 +41,7 @@ from hurm import gate, sandbox
 from hurm.budget import Budget, Frame
 from records import LOCK, ModelFailed, NoService, PackageError, Timeout, case_id_problem, write_atomic
 
-DIMENSIONS = ("money_usd", "model_calls", "attempts", "tool_calls", "delegations")
+DIMENSIONS = ("money_usd", "model_calls", "attempts", "tool_calls", "delegations", "handoffs")
 REQUIRED = ("money_usd", "model_calls", "attempts")
 PROVIDERS = ("claude-cli",)
 MAX_INPUT_BYTES = 1024 * 1024

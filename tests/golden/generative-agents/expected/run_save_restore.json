@@ -1,0 +1,262 @@
+{
+ "step and time kept": [
+  3485,
+  "2023-02-13 09:40:50"
+ ],
+ "persona state kept": true,
+ "state": [
+  {
+   "curr_time": "2023-02-13 08:00:40",
+   "act_address": "the Ville:Hobbs Cafe:cafe:cafe customer seating",
+   "act_description": "opening the cafe (setting up)",
+   "planned_path": [
+    [
+     78,
+     15
+    ],
+    [
+     78,
+     16
+    ],
+    [
+     78,
+     17
+    ],
+    [
+     78,
+     18
+    ],
+    [
+     78,
+     19
+    ],
+    [
+     77,
+     19
+    ],
+    [
+     76,
+     19
+    ],
+    [
+     75,
+     19
+    ],
+    [
+     75,
+     20
+    ],
+    [
+     75,
+     21
+    ],
+    [
+     76,
+     21
+    ],
+    [
+     77,
+     21
+    ],
+    [
+     78,
+     21
+    ]
+   ],
+   "importance_trigger_curr": 116
+  },
+  {
+   "curr_time": "2023-02-13 08:00:40",
+   "act_address": "the Ville:Dorm for Oak Hill College:garden:dorm garden",
+   "act_description": "getting ready for the day (taking a short break)",
+   "planned_path": [
+    [
+     124,
+     39
+    ],
+    [
+     125,
+     39
+    ]
+   ],
+   "importance_trigger_curr": 94
+  },
+  {
+   "curr_time": "2023-02-13 08:00:40",
+   "act_address": "the Ville:Oak Hill College:library:library table",
+   "act_description": "writing a paper at the library (setting up) (setting up)",
+   "planned_path": [
+    [
+     123,
+     37
+    ],
+    [
+     122,
+     37
+    ],
+    [
+     121,
+     37
+    ],
+    [
+     120,
+     37
+    ],
+    [
+     119,
+     37
+    ],
+    [
+     118,
+     37
+    ],
+    [
+     117,
+     37
+    ],
+    [
+     116,
+     37
+    ],
+    [
+     115,
+     37
+    ],
+    [
+     114,
+     37
+    ],
+    [
+     113,
+     37
+    ],
+    [
+     112,
+     37
+    ],
+    [
+     111,
+     37
+    ],
+    [
+     110,
+     37
+    ],
+    [
+     109,
+     37
+    ],
+    [
+     108,
+     37
+    ],
+    [
+     108,
+     36
+    ],
+    [
+     108,
+     35
+    ],
+    [
+     108,
+     34
+    ],
+    [
+     108,
+     33
+    ],
+    [
+     108,
+     32
+    ],
+    [
+     109,
+     32
+    ],
+    [
+     109,
+     31
+    ],
+    [
+     109,
+     30
+    ],
+    [
+     110,
+     30
+    ],
+    [
+     111,
+     30
+    ],
+    [
+     112,
+     30
+    ],
+    [
+     113,
+     30
+    ],
+    [
+     114,
+     30
+    ],
+    [
+     115,
+     30
+    ],
+    [
+     116,
+     30
+    ],
+    [
+     117,
+     30
+    ],
+    [
+     118,
+     30
+    ],
+    [
+     119,
+     30
+    ],
+    [
+     119,
+     29
+    ],
+    [
+     119,
+     28
+    ],
+    [
+     119,
+     27
+    ],
+    [
+     119,
+     26
+    ],
+    [
+     119,
+     25
+    ],
+    [
+     119,
+     24
+    ]
+   ],
+   "importance_trigger_curr": 92
+  }
+ ],
+ "last_accessed kept": false,
+ "nodes whose last_accessed changed": [
+  0,
+  4,
+  4
+ ],
+ "map tiles whose events differ": 17,
+ "next 600 steps the same": false,
+ "first step that differs": 355
+}

@@ -17,10 +17,13 @@ what an earlier run left owed, refuses an input that does not fit, and fixes eve
 works under: the model and its version, the configuration version, the seed, the temperature,
 the versions of the definitions it reads, the budget lines, the scope and the whitelist. Nothing
 fixed here changes before the next Create.
+
+A conversation is several tasks one after another, and the agent that finished the last one has the
+next. Memory keeps who that is, and `owner` restores it before the agent's Create.
 """
 from __future__ import annotations
 
-from records import Binding, Blocked, fingerprint
+from records import Binding, Blocked, PackageError, case_id_problem, fingerprint
 
 
 class Recreate:
@@ -51,6 +54,22 @@ class Recreate:
         hurm.memory.set_restore_point(agent.name, a.task_id, {**(owed or {}), "run_id": run.run_id, "stage": "created"})
         hurm.runtime.beat(agent.name, run.run_id, "create")
         return binding
+
+
+def owner(memory, conversation: str, task_id: str | None, agents, to: str | None = None) -> dict | None:
+    """Who has CONVERSATION, as Memory kept it; None at its start. The handoff that brought the task
+    there comes with it only when TASK_ID is the task that was cut off under way. An owner that is no
+    agent of the system any more is refused: nobody is put in its place unasked. TO, an agent the
+    caller names, has the conversation from here on, whoever had it."""
+    if case_id_problem(conversation):                # it is a file name in the state, as a case's id is
+        raise PackageError(f"the conversation {conversation!r} is not a plain word: letters, digits, `.`, `_` and `-`")
+    kept = memory.owner(conversation) if to is None else None
+    if kept is None:
+        return None
+    if kept["agent"] not in agents:
+        raise PackageError(f"conversation {conversation}: {kept['agent']!r} has it, which is no agent of this system any "
+                           "more; name the agent it goes on with (`to`)")
+    return kept if task_id is not None and kept.get("task_id") == task_id else {"agent": kept["agent"]}
 
 
 def check(spec: dict, agent: str, models=(), sources=(), tools=()) -> list:

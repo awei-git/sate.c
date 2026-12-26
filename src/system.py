@@ -6,13 +6,15 @@ also how one system uses another, which is all recursion is here.
 from __future__ import annotations
 
 import itertools
+from dataclasses import replace
 from types import SimpleNamespace
 
 from hurm import candidate
 from hurm.runtime import mismatches
 from records import Assignment, Output, PackageError, fingerprint
-from sate import improve
+from sate import improve, recreate
 
+HANDED_OVER = "handoff"                              # the key of a payload that says who had the task before, and what they said
 OUTSIDE = "outside"                                  # the criterion of an error nothing inside saw: someone outside said so
 NOTHING_EXPECTED = ("said wrong with nothing expected of the answer: there is no task a built tool could be shown to fix, "
                     "so no builder was asked")
@@ -26,27 +28,54 @@ class System:
         hurm.runtime.entry = self.entry
 
     def run(self, payload: dict, task_id: str | None = None, budget: dict | None = None,
-            sender: str = "human", to: str | None = None) -> Output:
+            sender: str = "human", to: str | None = None, conversation: str | None = None) -> Output:
         """One task from outside. BUDGET is what the caller allows it; it can lower this system's
         own caps and never raise them. If anything in the system can write, the task works on a
-        copy of the world, and the world gets what changed only when the Output is accepted."""
+        copy of the world, and the world gets what changed only when the Output is accepted.
+
+        The task starts at TO, or at the agent that has CONVERSATION (a plain word that names several
+        tasks as one exchange), or at the entry agent."""
         if (to or self.entry) not in self.agents:
             raise PackageError(f"{self.name}: no agent {to!r}")
-        runtime = self.hurm.runtime
-        assignment = Assignment(task_id or runtime.new_task_id(), to or self.entry, sender, payload, budget=budget or {})
+        runtime, kept = self.hurm.runtime, None
+        if conversation is not None:
+            kept = recreate.owner(self.hurm.memory, conversation, task_id, self.agents, to)
+        begins = to or (kept or {}).get("agent") or self.entry
+        assignment = Assignment(task_id or runtime.new_task_id(), begins, sender, payload, budget=budget or {})
         runtime.log("tasks", {"task_id": assignment.task_id, "to": assignment.to, "sender": sender, "payload": payload})
         with runtime.budget.reset(budget):            # the task's own ledger; what it spends is its caller's too
             held = candidate.for_task(self, assignment.task_id)
             if held is None:                          # nothing here writes, or the caller's copy is this one's too
-                return self.agents[to or self.entry].run(assignment)
+                return self._pass_on(assignment, conversation, kept)
             with held:
-                output = self.agents[to or self.entry].run(assignment)
+                output = self._pass_on(assignment, conversation, kept)
                 if held.settle(output):               # accepted on the way, and not delivered: the record of every
                     stuck = improve.not_delivered(held.accepted, output)      # such run of the task says so too
                     if stuck:
                         output.detail += f"; the run's record still says accepted and could not be put right in: {', '.join(stuck)}"
                         runtime.persist(output)
                 return output
+
+    def _pass_on(self, assignment: Assignment, conversation: str | None, kept: dict | None) -> Output:
+        """Run the task at the agent it is addressed to, and at each agent it is handed to after that,
+        until one ends it: that Output is the task's. All of it is one task: one budget, one copy of
+        the world. Whoever takes over gets the task as it was given, with HANDED_OVER added: who had
+        it and what they said. So no agent can rewrite the task it passes on."""
+        task, memory, handed = assignment.payload, self.hurm.memory, (kept or {}).get("handoff")
+        if handed:                                    # cut off under way: it goes on from the last handoff
+            assignment = replace(assignment, payload={**task, HANDED_OVER: handed}, had=kept["had"])
+        while True:
+            if conversation is not None:
+                memory.set_owner(conversation, {"agent": assignment.to, "task_id": assignment.task_id, "handoff": handed,
+                                                "had": assignment.had})
+            output = self.agents[assignment.to].run(assignment)
+            if output.handoff is None:
+                if conversation is not None:          # the task is over; who has the conversation stays
+                    memory.set_owner(conversation, {"agent": output.agent})
+                return output
+            handed = {"from": output.agent, "said": output.handoff.said}
+            assignment = replace(assignment, to=output.handoff.to, sender=output.agent, had=[*assignment.had, output.agent],
+                                 payload={**task, HANDED_OVER: handed})
 
     def received(self, task_id: str) -> bool:
         return any(r["task_id"] == task_id for r in self.hurm.runtime.logged("receipts"))
@@ -88,6 +117,7 @@ class System:
         task = next((t for t in runtime.logged("tasks") if t["task_id"] == run["task_id"]), None)
         if task is None:                             # an agent asked by another, or a state from before tasks were kept
             raise PackageError(f"{self.name}: the task of {run_id} is not on record here, so it cannot be asked again")
+        first = next((h["sender_run"] for h in runtime.logged("handoffs") if h["task_id"] == run["task_id"]), run_id)
         observation = {"by": by, "why": why}
         entry = {"agent": run["agent"], "run": run_id, "task": run["task_id"], "status": run["status"], "detail": why,
                  "artifact": run.get("artifact"), "payload": task["payload"],
@@ -100,8 +130,8 @@ class System:
             observation["does_not_hold"] = sorted({p.split(": expected", 1)[0] for p in problems})   # where, and not what
             case_id = next(i for i in (f"wrong-{run_id}" + (f"-{n}" if n > 1 else "") for n in itertools.count(1))
                            if runtime.known_case(i) is None)      # run ids start again in every new state
-            entry["case"] = {"id": case_id, "payload": task["payload"], "to": run["agent"], "expect": expect}
-            original = runtime.run_input(run_id)
+            entry["case"] = {"id": case_id, "payload": task["payload"], "to": task["to"], "expect": expect}
+            original = runtime.run_input(first)      # the world as the task found it, before any agent that handed it over
             if original is not None:
                 entry["case"].update(world=original, input="saved")
         return runtime.record_error({**entry, "failed": [{"criterion": OUTSIDE, "observation": observation}]})

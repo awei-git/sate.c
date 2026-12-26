@@ -107,6 +107,9 @@ def describe(system: System, depth: int = 0) -> list:
              f"{pad}  commands: held by {sandbox.backend()}" + (" (nothing holds them on this machine)"
                                                               if sandbox.backend() == "none" else ""),
              f"{pad}  tools: " + ", ".join(f"{t.name} ({t.kind})" for t in hurm.tooluse.tools.values())]
+    if system.package.get("handoffs"):
+        lines.append(f"{pad}  handoffs: at most {hurm.runtime.budget.lines['handoffs']['hard_cap']:g} a task, "
+                     f"loops {system.package['handoffs']['loops']}")
     for name, a in system.agents.items():
         mark = " <- entry" if name == system.entry else ""
         lines.append(f"{pad}  {a.role.name} {name}{mark}: tools [{', '.join(a.interface.tools)}], "
@@ -199,6 +202,8 @@ def main(build_fn, argv=None) -> int:
     parser.add_argument("package", help="the project package: a folder with a system.yaml")
     parser.add_argument("--world", help="the folder the system's tools read and write (default: an empty one)")
     parser.add_argument("--run", metavar="JSON", help="run one task on the world, with the models the package names")
+    parser.add_argument("--conversation", metavar="ID", help="with --run and --state: the exchange this task is part of; "
+                                                             "it starts at the agent that finished the last task of it")
     parser.add_argument("--regress", action="store_true", help="run the regression cases, each on a copy of the world")
     parser.add_argument("--live", action="store_true", help="with --regress: the models the package names answer")
     parser.add_argument("--replies", metavar="FILE", help="recorded replies by case id (YAML), for --regress and for a judge's calibration")
@@ -264,7 +269,7 @@ def main(build_fn, argv=None) -> int:
                       + (f", waiting: {waits}" if waits else "") + f": {str(e['detail'])[:200]}")
             return 0
         if args.run:
-            out = system.run(json.loads(args.run))
+            out = system.run(json.loads(args.run), conversation=args.conversation)
             print(json.dumps(out.as_dict(), ensure_ascii=False, indent=1, default=str))
             return 0 if out.status == "accepted" else 2
         print("\n".join(describe(system)))

@@ -1,0 +1,38 @@
+{
+ "Isabella Rodriguez": {
+  "B1 sleeps until the planned hour, then acts": true,
+  "B2 the plan covers 24 hours": true,
+  "B3 visits a place outside the home": true,
+  "B4 perceives another agent and remembers it": true,
+  "B5 holds a conversation; both sides keep it": true,
+  "B6 takes a thought away from the conversation": true,
+  "B7 goes back to a plan afterwards": true,
+  "B8 reflects, citing memories": true,
+  "B9 knows about the party (only Isabella starts with it)": true,
+  "B10 wakes on day two with a plan": true
+ },
+ "Maria Lopez": {
+  "B1 sleeps until the planned hour, then acts": true,
+  "B2 the plan covers 24 hours": true,
+  "B3 visits a place outside the home": true,
+  "B4 perceives another agent and remembers it": true,
+  "B5 holds a conversation; both sides keep it": true,
+  "B6 takes a thought away from the conversation": true,
+  "B7 goes back to a plan afterwards": true,
+  "B8 reflects, citing memories": true,
+  "B9 knows about the party (only Isabella starts with it)": true,
+  "B10 wakes on day two with a plan": true
+ },
+ "Klaus Mueller": {
+  "B1 sleeps until the planned hour, then acts": true,
+  "B2 the plan covers 24 hours": true,
+  "B3 visits a place outside the home": true,
+  "B4 perceives another agent and remembers it": true,
+  "B5 holds a conversation; both sides keep it": true,
+  "B6 takes a thought away from the conversation": true,
+  "B7 goes back to a plan afterwards": true,
+  "B8 reflects, citing memories": true,
+  "B9 knows about the party (only Isabella starts with it)": true,
+  "B10 wakes on day two with a plan": true
+ }
+}

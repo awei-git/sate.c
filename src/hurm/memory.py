@@ -173,7 +173,7 @@ class Memory:
             raise ReadbackMismatch(f"memory: {sid}/{name} was rolled back to {to_version} and does not read back")
         return {"source": sid, "name": name, "version": version, "restores": to_version, "readback": True}
 
-    # -- not governed: the run's workspace, and the restore point Create reads
+    # -- not governed: the run's workspace, and what Create restores: the restore point, and a conversation's owner
 
     def workspace(self, run_id: str) -> Path:
         path = self.dir.parent / "workspace" / run_id
@@ -191,6 +191,19 @@ class Memory:
             path.unlink(missing_ok=True)
         else:
             write_atomic(path, json.dumps(value, ensure_ascii=False, sort_keys=True))
+
+    def owner(self, conversation: str) -> dict | None:
+        """Who has CONVERSATION: {"agent", "task_id"}, and of a task that is under way, the handoff
+        that brought it there ("handoff", "had"). None: nobody had it yet."""
+        path = self.dir / "owners" / f"{conversation}.json"
+        return json.loads(path.read_text()) if path.exists() else None
+
+    def set_owner(self, conversation: str, value: dict):
+        path = self.dir / "owners" / f"{conversation}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        write_atomic(path, json.dumps(value, ensure_ascii=False, sort_keys=True))
+        if (self.owner(conversation) or {}).get("agent") != value["agent"]:
+            raise ReadbackMismatch(f"memory: {conversation} was given to {value['agent']} and does not read back")
 
 
 def as_text(value) -> str:

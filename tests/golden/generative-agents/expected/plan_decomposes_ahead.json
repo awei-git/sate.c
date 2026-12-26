@@ -1,0 +1,78 @@
+{
+ "at 07:00": {
+  "opened": [
+   "opening the cafe"
+  ],
+  "last rows": [
+   [
+    "sleeping",
+    120
+   ],
+   [
+    "sleeping",
+    0
+   ]
+  ],
+  "action": [
+   "getting ready for the day",
+   120,
+   "the Ville:Isabella Rodriguez's apartment:main room:bed"
+  ]
+ },
+ "at 12:00": {
+  "opened": [
+   "inviting guests to the party"
+  ],
+  "last rows": [
+   [
+    "sleeping",
+    120
+   ],
+   [
+    "sleeping",
+    0
+   ]
+  ],
+  "action": [
+   "serving customers at the cafe",
+   240,
+   "the Ville:Hobbs Cafe:cafe:cafe customer seating"
+  ]
+ },
+ "at 21:00": {
+  "opened": [],
+  "last rows": [
+   [
+    "sleeping",
+    120
+   ],
+   [
+    "sleeping",
+    0
+   ]
+  ],
+  "action": [
+   "reading at home",
+   120,
+   "the Ville:Isabella Rodriguez's apartment:main room:bed"
+  ]
+ },
+ "at 23:00": {
+  "opened": [],
+  "last rows": [
+   [
+    "sleeping",
+    120
+   ],
+   [
+    "sleeping",
+    0
+   ]
+  ],
+  "action": [
+   "sleeping",
+   120,
+   "the Ville:Isabella Rodriguez's apartment:main room:bed"
+  ]
+ }
+}

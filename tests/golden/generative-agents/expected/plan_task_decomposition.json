@@ -1,0 +1,61 @@
+{
+ "sums to the block": {
+  "returns": [
+   [
+    "cooking (one)",
+    30
+   ],
+   [
+    "cooking (two)",
+    30
+   ]
+  ],
+  "calls": 1
+ },
+ "too short": {
+  "returns": [
+   [
+    "cooking (one)",
+    30
+   ],
+   [
+    "cooking (two)",
+    30
+   ]
+  ],
+  "calls": 1
+ },
+ "too long": {
+  "returns": [
+   [
+    "cooking (one)",
+    60
+   ]
+  ],
+  "calls": 1
+ },
+ "not a multiple of five": {
+  "returns": [
+   [
+    "cooking (one)",
+    30
+   ],
+   [
+    "cooking (two)",
+    30
+   ]
+  ],
+  "calls": 1
+ },
+ "no durations": {
+  "raises": "IndexError",
+  "calls": 1
+ },
+ "empty": {
+  "raises": "ValueError",
+  "calls": 5
+ },
+ "30-minute block, reply says 40": {
+  "raises": "IndexError"
+ }
+}

@@ -642,7 +642,7 @@ BREAKS = [
     ('I-7', 'another thing expected of a run already said wrong is taken and dropped', 'src/system.py', '            if expect is not None and {"status": "accepted", **expect} != (said.get("case") or {}).get("expect"):', '            if False:', 'test_what_was_said_wrong_is_said_once'),
     ('I-7', 'a status the outside expects is overwritten with accepted', 'src/system.py', '            expect = {"status": "accepted", **expect}', '            expect = {**expect, "status": "accepted"}', 'test_what_is_expected_may_be_another_status'),
     ('I-7', 'what is expected that is not an object is taken', 'src/system.py', '        if expect is not None and not isinstance(expect, dict):', '        if False:', 'test_what_cannot_be_said_wrong'),
-    ('I-7', 'the case of an answer said wrong asks only that it be accepted', 'src/system.py', '"to": run["agent"], "expect": expect}', '"to": run["agent"], "expect": {"status": expect["status"]}}', 'test_an_answer_said_wrong_from_outside_gets_the_tool_built or test_it_is_handed_over_and_the_change_is_held'),
+    ('I-7', 'the case of an answer said wrong asks only that it be accepted', 'src/system.py', '"to": task["to"], "expect": expect}', '"to": task["to"], "expect": {"status": expect["status"]}}', 'test_an_answer_said_wrong_from_outside_gets_the_tool_built or test_it_is_handed_over_and_the_change_is_held'),
     ('I-7', 'a builder is asked for a tool that nothing could show to be needed', 'src/system.py', '                if not shown:                         # said wrong, with nothing expected', '                if False:                         # said wrong, with nothing expected', 'test_said_wrong_with_nothing_expected_no_builder_is_asked'),
     ('I-1', 'an answer said wrong with nothing expected stops at the builder that was not asked', 'src/system.py', '                if owner.improve.then and (not shown or improve.goes_on(back, owner.improve.then)):', '                if owner.improve.then and improve.goes_on(back, owner.improve.then):', 'test_an_answer_said_wrong_with_nothing_expected_goes_past_the_builder'),
     ('I-7', 'a case the regression set holds is taken for one the outside gave', 'src/satec/evolver.py', '    return case if isinstance(case, dict) and hurm.runtime.known_case(case.get("id")) is None else None', '    return case if isinstance(case, dict) else None', 'test_a_failed_regression_case_is_written_down_and_fixed_from_the_record'),
@@ -889,6 +889,16 @@ BREAKS = [
     ("I-10", "under bwrap the scan judges a link by where it really lies", "src/hurm/sandbox.py",
      '    table = mounts(rules, True) if how == "bwrap" else None', '    table = None',
      "test_what_is_hidden_is_hidden_under_a_folder_granted_by_a_link"),
+    ('I-6', 'an agent that handed its task over is evaluated', 'src/agent.py', '                if candidate.handoff is not None:     # nothing', '                if False:     # nothing', 'test_the_agent_that_hands_over_is_not_evaluated'),
+    ('I-3', 'a hop is charged to nothing', 'src/interface.py', '"handoff": "handoffs"}.get(', '"handoff": "tool_calls"}.get(', 'test_every_hop_is_counted'),
+    ('I-10', 'a loop the package refuses goes through', 'src/satec/interaction.py', '        if self.loops == "refused" and tool.target in run.assignment.had:', '        if False:', 'test_a_refused_loop'),
+    ('I-10', 'an agent rewrites the task it hands over', 'src/system.py', '                                 payload={**task, HANDED_OVER: handed})', '                                 payload={**task, **handed["said"], HANDED_OVER: handed})', 'test_the_receiver_gets_the_task'),
+    ('I-11', 'an assignment may go to an agent that never comes back', 'src/package.py', '        if t["kind"] == "delegate" and t.get("agent") in holds:', '        if False:', 'test_a_package_that_hands_over_wrongly'),
+    ('I-3', 'agents hand tasks over with no cap on the hops', 'src/package.py', '    if not any(b["dimension"] == "handoffs" for b in', '    if False and not any(b["dimension"] == "handoffs" for b in', 'test_a_package_that_hands_over_wrongly'),
+    ('I-4', 'who has a conversation is not restored', 'src/sate/recreate.py', '    kept = memory.owner(conversation) if to is None else None', '    kept = None', 'test_the_next_task_of_a_conversation'),
+    ('I-4', 'an owner that is no agent any more is replaced unasked', 'src/sate/recreate.py', '    if kept["agent"] not in agents:\n', '    if kept["agent"] not in agents:\n        return None\n    if False:\n', 'test_an_owner_that_is_no_agent'),
+    ('I-4', 'a task cut off under way forgets the handoff that brought it there', 'src/system.py', '        if handed:                                    # cut off', '        if False:                                    # cut off', 'test_a_task_cut_off_after_a_handoff'),
+    ('I-13', 'who has a conversation is not read back', 'src/hurm/memory.py', '        if (self.owner(conversation) or {}).get("agent") != value["agent"]:', '        if False:', 'test_an_owner_that_does_not_read_back'),
 ]
 
 

@@ -1,0 +1,20 @@
+{
+ "folders in the seed": [
+  "environment",
+  "personas",
+  "reverie"
+ ],
+ "first step": {
+  "raises": "FileNotFoundError"
+ },
+ "model calls made before that": 85,
+ "server step and clock": [
+  0,
+  "2023-02-13 00:00:00"
+ ],
+ "persona clocks": {
+  "Isabella Rodriguez": "2023-02-13 00:00:00",
+  "Maria Lopez": "2023-02-13 00:00:00",
+  "Klaus Mueller": "2023-02-13 00:00:00"
+ }
+}
