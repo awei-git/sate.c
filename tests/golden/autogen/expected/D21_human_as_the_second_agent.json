@@ -1,0 +1,87 @@
+{
+  "case": "D21_human_as_the_second_agent",
+  "run": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "start"
+      },
+      {
+        "type": "TextMessage",
+        "source": "alice",
+        "content": "a1",
+        "tokens": 15
+      },
+      {
+        "type": "UserInputRequestedEvent",
+        "source": "human",
+        "content": ""
+      },
+      {
+        "type": "TextMessage",
+        "source": "human",
+        "content": "yes, go"
+      },
+      {
+        "type": "TextMessage",
+        "source": "alice",
+        "content": "a2",
+        "tokens": 15
+      }
+    ],
+    "stop_reason": "Maximum number of turns 3 reached.",
+    "messages_in_result": 5
+  },
+  "prompts": [
+    "Enter your response: "
+  ],
+  "requests": [
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are alice."
+          },
+          {
+            "type": "UserMessage",
+            "content": "start",
+            "source": "user"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      },
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are alice."
+          },
+          {
+            "type": "UserMessage",
+            "content": "start",
+            "source": "user"
+          },
+          {
+            "type": "AssistantMessage",
+            "content": "a1",
+            "source": "alice"
+          },
+          {
+            "type": "UserMessage",
+            "content": "yes, go",
+            "source": "human"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ]
+  ],
+  "tool_log": [],
+  "unused_script_steps": [
+    0
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "case": "S01_model_picks_each_speaker",
+  "run": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "write a memo"
+      },
+      {
+        "type": "TextMessage",
+        "source": "planner",
+        "content": "plan",
+        "tokens": 15
+      },
+      {
+        "type": "TextMessage",
+        "source": "writer",
+        "content": "draft",
+        "tokens": 15
+      }
+    ],
+    "stop_reason": "Maximum number of turns 2 reached.",
+    "messages_in_result": 3
+  },
+  "requests": [
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are in a role play game. The following roles are available:\nplanner: The planner.\nwriter: The writer.\ncode_checker: The code_checker..\nRead the following conversation. Then select the next role from ['planner', 'writer', 'code_checker'] to play. Only return the role.\n\nuser: write a memo\n\n\n\nRead the above conversation. Then select the next role from ['planner', 'writer', 'code_checker'] to play. Only return the role.\n"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      },
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are in a role play game. The following roles are available:\nplanner: The planner.\nwriter: The writer.\ncode_checker: The code_checker..\nRead the following conversation. Then select the next role from ['writer', 'code_checker'] to play. Only return the role.\n\nuser: write a memo\n\n\nplanner: plan\n\n\n\nRead the above conversation. Then select the next role from ['writer', 'code_checker'] to play. Only return the role.\n"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ],
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are planner."
+          },
+          {
+            "type": "UserMessage",
+            "content": "write a memo",
+            "source": "user"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ],
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are writer."
+          },
+          {
+            "type": "UserMessage",
+            "content": "write a memo",
+            "source": "user"
+          },
+          {
+            "type": "UserMessage",
+            "content": "plan",
+            "source": "planner"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ],
+    []
+  ],
+  "tool_log": [],
+  "unused_script_steps": [
+    0,
+    0,
+    0,
+    0
+  ]
+}

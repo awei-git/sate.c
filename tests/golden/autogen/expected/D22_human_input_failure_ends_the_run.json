@@ -1,0 +1,50 @@
+{
+  "case": "D22_human_input_failure_ends_the_run",
+  "run": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "start"
+      },
+      {
+        "type": "TextMessage",
+        "source": "alice",
+        "content": "a1",
+        "tokens": 15
+      },
+      {
+        "type": "UserInputRequestedEvent",
+        "source": "human",
+        "content": ""
+      }
+    ],
+    "exception": {
+      "type": "RuntimeError",
+      "message": "RuntimeError: Failed to get user input: Failed to get user input: closed"
+    }
+  },
+  "requests": [
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are alice."
+          },
+          {
+            "type": "UserMessage",
+            "content": "start",
+            "source": "user"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ]
+  ],
+  "tool_log": [],
+  "unused_script_steps": [
+    0
+  ]
+}
