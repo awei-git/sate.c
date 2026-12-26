@@ -1,0 +1,355 @@
+{
+ "script_left": 0,
+ "starts": [
+  {
+   "ended_by": null,
+   "events": [
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 107,
+       "found": [
+        "Develop a task list"
+       ],
+       "role": "system",
+       "sha256": "158bbb89e516f8d4c108286de732ebbbb7e4ece9035a3327082beb5959f02f52"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 7,
+       "found": [
+        "Listed."
+       ],
+       "sha256": "a79eb8117b95ee1dfeb4f69ba6dbbdd1deeebacc6f327e71534768e65af48479"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 708,
+       "found": [
+        "Develop a task list",
+        "Listed."
+       ],
+       "role": "system",
+       "sha256": "e5747ad1c8c09e167b272fbbe58ffde31eff1252f27f60ed72c20ac30de60e78"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 629,
+       "found": [
+        "Buy seeds",
+        "Dig beds"
+       ],
+       "role": "system",
+       "sha256": "769ead6bc2fb209bdccbf32e98606938f971074e907c8712552bd0958bf4d6b5"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 13,
+       "found": [],
+       "sha256": "fae610e40862d1539a7f8c06254d3a751447ee6fbf3fedeee5aabf03f1ddf0e0"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 166,
+       "found": [
+        "Develop a task list",
+        "Dig beds"
+       ],
+       "role": "system",
+       "sha256": "1cd010f7d4fd6e8fc793b1d56caf43080891ffdf3224dc396fe459892a35e26b"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 4,
+       "found": [
+        "Dug."
+       ],
+       "sha256": "dcdd312719b9e1d7968997813bf649c07f56e3175c4e32a184dce67e991bf36a"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 788,
+       "found": [
+        "Buy seeds",
+        "Dig beds",
+        "Dug."
+       ],
+       "role": "system",
+       "sha256": "bbc84a7f2d5266af360e40d1447c38b0b0ac8bddb9db39e7604a6b2b21588e38"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 620,
+       "found": [
+        "Buy seeds"
+       ],
+       "role": "system",
+       "sha256": "e02b949b39638b73899a909c55083e2fd7c12b16e5b48399c7fa6b31d084e7dc"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 13,
+       "found": [],
+       "sha256": "fae610e40862d1539a7f8c06254d3a751447ee6fbf3fedeee5aabf03f1ddf0e0"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 156,
+       "found": [
+        "Buy seeds",
+        "Dig beds"
+       ],
+       "role": "system",
+       "sha256": "3ef4c1919aa3eccd9e8e304996e0df12cb4b25a2a5d6c6e553dc9ddb5fe4e8d9"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 7,
+       "found": [
+        "Bought."
+       ],
+       "sha256": "8b5cf86eedd0ca4dd8997d5ca74e8bfd23b04090d1c7f61dad57cb3b2053f128"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 698,
+       "found": [
+        "Buy seeds",
+        "Bought."
+       ],
+       "role": "system",
+       "sha256": "4ff8c04fe920f65a3dea1c5f031f953b60f0a881c52d1f41263aab915c748514"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 611,
+       "found": [],
+       "role": "system",
+       "sha256": "ebe683029b87f7b10642d0edaaa34a2c99a7b766cce58c631b8cde668e6ca29e"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    }
+   ],
+   "exit": 0,
+   "printed": [
+    "",
+    "*****CONFIGURATION*****",
+    "",
+    "Name  : BabyAGI",
+    "Mode  : alone",
+    "LLM   : gpt-3.5-turbo",
+    "",
+    "*****OBJECTIVE*****",
+    "",
+    "Plan a garden",
+    "",
+    "Initial task: Develop a task list",
+    "",
+    "Using results storage: Chroma (Default)",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Develop a task list",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Develop a task list",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Listed.",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt 3758115e382d5a9fb7d0c818420d5d3955194fe4e41c0266643f8dedb21b9f12>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "1. Buy seeds",
+    "2. Dig beds",
+    "",
+    "Adding new tasks to task_storage",
+    "{'task_name': 'Buy seeds', 'task_id': 2}",
+    "{'task_name': 'Dig beds', 'task_id': 3}",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt 900dff8a92dda265bd2dc75b159167f5b9fe6f24684bcc3455e7df20ab575c34>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "1. Dig beds",
+    "2. Buy seeds",
+    "",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Dig beds",
+    " • Buy seeds",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Dig beds",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Dug.",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt 6ecd99f0e9dbc6c7eac7fd4fdb7d63e20846f4047b1d7ee24cd120b948a4e167>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "There are no tasks to add at this time.",
+    "",
+    "Adding new tasks to task_storage",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt 8b1673f8471a7e1abc26e5e659f2c9e34234070bb91baea0918eb5fa2146131c>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "1. Buy seeds",
+    "",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Buy seeds",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Buy seeds",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Bought.",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt c3bb13b906216fbfe4e510c47d66b414195de4997a17e67e1a30902af5c83c67>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "There are no tasks to add at this time.",
+    "",
+    "Adding new tasks to task_storage",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt 51a1ce0ef5857999234eafcb1c82405a95e2fa718e4968082ea4ffe5426054b8>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    "Done.",
+    ""
+   ]
+  }
+ ],
+ "store": {
+  "golden-table": [
+   {
+    "document": "Bought.",
+    "id": "result_1",
+    "metadata": {
+     "result": "Bought.",
+     "task": "Buy seeds"
+    }
+   }
+  ]
+ }
+}
