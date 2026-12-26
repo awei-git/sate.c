@@ -1,0 +1,52 @@
+{
+  "case": "D28_conditions_combined",
+  "or": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "start"
+      },
+      {
+        "type": "TextMessage",
+        "source": "alice",
+        "content": "STOP",
+        "tokens": 15
+      }
+    ],
+    "stop_reason": "Text 'STOP' mentioned",
+    "messages_in_result": 2
+  },
+  "and": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "start"
+      },
+      {
+        "type": "TextMessage",
+        "source": "alice",
+        "content": "STOP",
+        "tokens": 15
+      },
+      {
+        "type": "TextMessage",
+        "source": "bob",
+        "content": "b1",
+        "tokens": 15
+      },
+      {
+        "type": "TextMessage",
+        "source": "alice",
+        "content": "a2",
+        "tokens": 15
+      }
+    ],
+    "stop_reason": "Text 'STOP' mentioned, Maximum number of messages 4 reached, current message count: 4",
+    "messages_in_result": 4
+  },
+  "requests": [],
+  "tool_log": [],
+  "unused_script_steps": []
+}

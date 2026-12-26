@@ -137,7 +137,7 @@ expected/ does not match MANIFEST.sha256 (fixtures were edited)
 ```
 
   With the byte put back: `34/34 cases equal`, exit 0.
-  [`test_golden_chatdev_sealed.py`](../../tests/test_golden_chatdev_sealed.py) checks the seal in CI, without upstream.
+  [`test_golden_sealed.py`](../../tests/test_golden_sealed.py) checks the seal in CI, without upstream.
 
 ```bash
 git clone -b chatdev1.0 https://github.com/OpenBMB/ChatDev && cd ChatDev && git checkout 31fd994

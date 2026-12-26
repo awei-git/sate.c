@@ -1,0 +1,95 @@
+{
+ "case": "W03",
+ "environments": [
+  {
+   "is_success": false,
+   "memory": [
+    "Lesson 1.",
+    "Lesson 2.",
+    "Lesson 3.",
+    "Lesson 4.",
+    "Lesson 5."
+   ],
+   "name": "env_0",
+   "skip": false
+  }
+ ],
+ "raised": null,
+ "requests": [
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "Lesson 2.",
+      "Lesson 3.",
+      "Lesson 4.",
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 3430,
+     "role": "user",
+     "sha256": "92a0e90bb243f128f8484e88185ce5978172e818eb3e32afb1dd1b4f01f8b453"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "Lesson 2.",
+      "Lesson 3.",
+      "Lesson 4.",
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 3461,
+     "role": "user",
+     "sha256": "22c3dc53ecf8502e513255b58b45c86b06672ec59e0cf89722f3b6ed708c0352"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "completion",
+   "frequency_penalty": 0.0,
+   "max_tokens": 256,
+   "model": "text-davinci-003",
+   "presence_penalty": 0.0,
+   "prompt": {
+    "case_lines": [
+     "You are in a room.",
+     "Your task is to: put a mug in desk."
+    ],
+    "chars": 5057,
+    "sha256": "6b9c0480c310000e1f83311ce4b7101d626ce513cb38f4917f6377fd0984c4e9"
+   },
+   "temperature": 0.0,
+   "top_p": 1
+  }
+ ],
+ "title": "only the last three reflections reach the prompt, all are kept",
+ "world_log": [
+  "Environment #0 Trial #0: FAIL",
+  "",
+  "-----",
+  "SUCCESS: 0",
+  "ADDITIONAL SUCCESS: 0",
+  "FAIL: 1",
+  "TOTAL: 1",
+  "ACCURACY: 0.0",
+  "-----"
+ ]
+}

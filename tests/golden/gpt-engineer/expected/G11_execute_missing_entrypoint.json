@@ -1,0 +1,13 @@
+{
+  "case": "G11_execute_missing_entrypoint",
+  "exception": {
+    "type": "FileNotFoundError",
+    "message": "The required entrypoint run.sh does not exist in the code."
+  },
+  "model_calls": [],
+  "n_model_calls": 0,
+  "unused_script_steps": 0,
+  "tokens": [],
+  "memory_logs": {},
+  "stdout_has_confirm_prompt": false
+}

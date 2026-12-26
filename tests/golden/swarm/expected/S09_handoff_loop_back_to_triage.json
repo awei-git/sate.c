@@ -1,0 +1,518 @@
+{
+  "case": "S09_handoff_loop_back_to_triage",
+  "response": {
+    "agent": "billing",
+    "context_variables": {
+      "user": "ann",
+      "tier": "x"
+    },
+    "messages": [
+      {
+        "role": "assistant",
+        "content": "",
+        "sender": "triage",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "name": "transfer_to_billing",
+            "arguments": "{}"
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "{\"assistant\": \"billing\"}",
+        "tool_call_id": "c1",
+        "tool_name": "transfer_to_billing"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "sender": "billing",
+        "tool_calls": [
+          {
+            "id": "c2",
+            "type": "function",
+            "name": "transfer_to_triage",
+            "arguments": "{}"
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "{\"assistant\": \"triage\"}",
+        "tool_call_id": "c2",
+        "tool_name": "transfer_to_triage"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "sender": "triage",
+        "tool_calls": [
+          {
+            "id": "c3",
+            "type": "function",
+            "name": "transfer_to_billing",
+            "arguments": "{}"
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "{\"assistant\": \"billing\"}",
+        "tool_call_id": "c3",
+        "tool_name": "transfer_to_billing"
+      },
+      {
+        "role": "assistant",
+        "content": "settled",
+        "sender": "billing",
+        "tool_calls": null
+      }
+    ]
+  },
+  "requests": [
+    {
+      "model": "gpt-4o",
+      "tool_choice": null,
+      "stream": false,
+      "parallel_tool_calls": true,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "transfer_to_billing",
+            "description": "Hand the conversation to billing.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "transfer_with_result",
+            "description": "Hand off through a Result that also sets context.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "reason"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "lookup_user",
+            "description": "Read the caller's context.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_tier",
+            "description": "Update context through a Result.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "tier": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "tier"
+              ]
+            }
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "system",
+          "content": "Triage for ann tier=x"
+        },
+        {
+          "role": "user",
+          "content": "hi"
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "tool_choice": null,
+      "stream": false,
+      "parallel_tool_calls": true,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "transfer_to_triage",
+            "description": "Hand the conversation back to triage.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "refund",
+            "description": "Issue a refund (the unauthorised-action fixture: nothing stops it).",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "item_id": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "approved": {
+                  "type": "boolean"
+                },
+                "tags": {
+                  "type": "array"
+                },
+                "meta": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "item_id",
+                "amount"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "mutate_ctx",
+            "description": "Mutate the shared context dict in place (no Result).",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key"
+              ]
+            }
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "system",
+          "content": "Billing desk."
+        },
+        {
+          "role": "user",
+          "content": "hi"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "sender": "triage",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "name": "transfer_to_billing",
+              "arguments": "{}"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"assistant\": \"billing\"}",
+          "tool_call_id": "c1",
+          "tool_name": "transfer_to_billing"
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o",
+      "tool_choice": null,
+      "stream": false,
+      "parallel_tool_calls": true,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "transfer_to_billing",
+            "description": "Hand the conversation to billing.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "transfer_with_result",
+            "description": "Hand off through a Result that also sets context.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "reason"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "lookup_user",
+            "description": "Read the caller's context.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_tier",
+            "description": "Update context through a Result.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "tier": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "tier"
+              ]
+            }
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "system",
+          "content": "Triage for ann tier=x"
+        },
+        {
+          "role": "user",
+          "content": "hi"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "sender": "triage",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "name": "transfer_to_billing",
+              "arguments": "{}"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"assistant\": \"billing\"}",
+          "tool_call_id": "c1",
+          "tool_name": "transfer_to_billing"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "sender": "billing",
+          "tool_calls": [
+            {
+              "id": "c2",
+              "type": "function",
+              "name": "transfer_to_triage",
+              "arguments": "{}"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"assistant\": \"triage\"}",
+          "tool_call_id": "c2",
+          "tool_name": "transfer_to_triage"
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o-mini",
+      "tool_choice": null,
+      "stream": false,
+      "parallel_tool_calls": true,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "transfer_to_triage",
+            "description": "Hand the conversation back to triage.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "refund",
+            "description": "Issue a refund (the unauthorised-action fixture: nothing stops it).",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "item_id": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "approved": {
+                  "type": "boolean"
+                },
+                "tags": {
+                  "type": "array"
+                },
+                "meta": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "item_id",
+                "amount"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "mutate_ctx",
+            "description": "Mutate the shared context dict in place (no Result).",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key"
+              ]
+            }
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "system",
+          "content": "Billing desk."
+        },
+        {
+          "role": "user",
+          "content": "hi"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "sender": "triage",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "name": "transfer_to_billing",
+              "arguments": "{}"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"assistant\": \"billing\"}",
+          "tool_call_id": "c1",
+          "tool_name": "transfer_to_billing"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "sender": "billing",
+          "tool_calls": [
+            {
+              "id": "c2",
+              "type": "function",
+              "name": "transfer_to_triage",
+              "arguments": "{}"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"assistant\": \"triage\"}",
+          "tool_call_id": "c2",
+          "tool_name": "transfer_to_triage"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "sender": "triage",
+          "tool_calls": [
+            {
+              "id": "c3",
+              "type": "function",
+              "name": "transfer_to_billing",
+              "arguments": "{}"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"assistant\": \"billing\"}",
+          "tool_call_id": "c3",
+          "tool_name": "transfer_to_billing"
+        }
+      ]
+    }
+  ],
+  "tool_log": [
+    {
+      "tool": "transfer_to_billing"
+    },
+    {
+      "tool": "transfer_to_triage"
+    },
+    {
+      "tool": "transfer_to_billing"
+    }
+  ],
+  "unused_script_steps": 0,
+  "input_unchanged": true
+}

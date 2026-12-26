@@ -1,0 +1,72 @@
+{
+  "case": "D03_stop_word_in_a_reply",
+  "run": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "start"
+      },
+      {
+        "type": "TextMessage",
+        "source": "alice",
+        "content": "a1",
+        "tokens": 15
+      },
+      {
+        "type": "TextMessage",
+        "source": "bob",
+        "content": "all done, TERMINATE",
+        "tokens": 15
+      }
+    ],
+    "stop_reason": "Text 'TERMINATE' mentioned",
+    "messages_in_result": 3
+  },
+  "requests": [
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are alice."
+          },
+          {
+            "type": "UserMessage",
+            "content": "start",
+            "source": "user"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ],
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are bob."
+          },
+          {
+            "type": "UserMessage",
+            "content": "start",
+            "source": "user"
+          },
+          {
+            "type": "UserMessage",
+            "content": "a1",
+            "source": "alice"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ]
+  ],
+  "tool_log": [],
+  "unused_script_steps": [
+    1,
+    0
+  ]
+}

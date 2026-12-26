@@ -1,0 +1,42 @@
+{
+  "case": "S26_a_tool_reply_shows_in_the_selection_history_as_plain_text",
+  "speakers": [
+    "user:TextMessage",
+    "alice:ToolCallRequestEvent",
+    "alice:ToolCallExecutionEvent",
+    "alice:ToolCallSummaryMessage",
+    "bob:TextMessage"
+  ],
+  "requests": [
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are in a role play game. The following roles are available:\nalice: An agent that provides assistance with ability to use tools.\nbob: An agent that provides assistance with ability to use tools.\ncarol: An agent that provides assistance with ability to use tools..\nRead the following conversation. Then select the next role from ['alice', 'bob', 'carol'] to play. Only return the role.\n\nuser: start\n\n\n\nRead the above conversation. Then select the next role from ['alice', 'bob', 'carol'] to play. Only return the role.\n"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      },
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are in a role play game. The following roles are available:\nalice: An agent that provides assistance with ability to use tools.\nbob: An agent that provides assistance with ability to use tools.\ncarol: An agent that provides assistance with ability to use tools..\nRead the following conversation. Then select the next role from ['bob', 'carol'] to play. Only return the role.\n\nuser: start\n\n\nalice: tool failed\n\n\n\nRead the above conversation. Then select the next role from ['bob', 'carol'] to play. Only return the role.\n"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ]
+  ],
+  "tool_log": [
+    [
+      "boom"
+    ]
+  ],
+  "unused_script_steps": [
+    0
+  ]
+}

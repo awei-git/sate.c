@@ -1,0 +1,20 @@
+{
+  "case": "S15_candidate_function_returns_nothing_or_a_stranger",
+  "empty": {
+    "stream": [],
+    "exception": {
+      "type": "ValueError",
+      "message": "Candidate function must return a non-empty list of participant names."
+    }
+  },
+  "stranger": {
+    "stream": [],
+    "exception": {
+      "type": "ValueError",
+      "message": "Candidate function returned invalid participant names: ['nobody']. Expected one of: ['planner', 'writer', 'code_checker']."
+    }
+  },
+  "requests": [],
+  "tool_log": [],
+  "unused_script_steps": []
+}

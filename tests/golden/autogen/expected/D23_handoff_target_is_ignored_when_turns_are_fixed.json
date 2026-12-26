@@ -1,0 +1,93 @@
+{
+  "case": "D23_handoff_target_is_ignored_when_turns_are_fixed",
+  "run": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "start"
+      },
+      {
+        "type": "ToolCallRequestEvent",
+        "source": "alice",
+        "content": [
+          {
+            "call": "transfer_to_carol",
+            "id": "c1",
+            "arguments": "{}"
+          }
+        ],
+        "tokens": 15
+      },
+      {
+        "type": "ToolCallExecutionEvent",
+        "source": "alice",
+        "content": [
+          {
+            "result_of": "transfer_to_carol",
+            "id": "c1",
+            "content": "Transferred to carol, adopting the role of carol immediately.",
+            "is_error": false
+          }
+        ]
+      },
+      {
+        "type": "HandoffMessage",
+        "source": "alice",
+        "content": "Transferred to carol, adopting the role of carol immediately.",
+        "target": "carol",
+        "context": []
+      },
+      {
+        "type": "TextMessage",
+        "source": "bob",
+        "content": "b1",
+        "tokens": 15
+      }
+    ],
+    "stop_reason": "Maximum number of turns 2 reached.",
+    "messages_in_result": 5
+  },
+  "requests": [
+    [
+      {
+        "messages": [
+          {
+            "type": "UserMessage",
+            "content": "start",
+            "source": "user"
+          }
+        ],
+        "tools": [
+          "transfer_to_carol"
+        ],
+        "tool_choice": "auto"
+      }
+    ],
+    [
+      {
+        "messages": [
+          {
+            "type": "UserMessage",
+            "content": "start",
+            "source": "user"
+          },
+          {
+            "type": "UserMessage",
+            "content": "Transferred to carol, adopting the role of carol immediately.",
+            "source": "alice"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ],
+    []
+  ],
+  "tool_log": [],
+  "unused_script_steps": [
+    0,
+    0,
+    1
+  ]
+}

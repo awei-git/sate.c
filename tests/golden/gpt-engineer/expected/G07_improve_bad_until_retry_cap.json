@@ -1,0 +1,110 @@
+{
+  "case": "G07_improve_bad_until_retry_cap",
+  "files": {
+    "main.py": {
+      "sha256": "5afd03f3c0da85680382984c426932e2f1a708e44806eee49cd53a100cdafe44",
+      "lines": 5
+    }
+  },
+  "model_calls": [
+    [
+      {
+        "type": "system",
+        "content": {
+          "sha256": "5bcf392bf3df0877864e29a97cd4181578300d133b2052c202bba72db936d0fb",
+          "chars": 3470,
+          "head": "You will get instructions for code to write.\nYou will write a very long answer. Make sure that every detail of the architecture is, in the end, implemented as code.\nThink step by step and reason yours",
+          "tail": "ery complex bits of logic.\nAlways follow the best practices for the requested languages for folder/file structure and how to package the project.\n\n\nPython toolbelt preferences:\n- pytest\n- dataclasses\n"
+        }
+      },
+      {
+        "type": "human",
+        "content": "```\nFile: main.py\n1 def f():\n2     return 1\n3 \n4 print(f())\n5 \n\n```\n\nRequest: return 2"
+      }
+    ],
+    [
+      {
+        "type": "system",
+        "content": {
+          "sha256": "5bcf392bf3df0877864e29a97cd4181578300d133b2052c202bba72db936d0fb",
+          "chars": 3470,
+          "head": "You will get instructions for code to write.\nYou will write a very long answer. Make sure that every detail of the architecture is, in the end, implemented as code.\nThink step by step and reason yours",
+          "tail": "ery complex bits of logic.\nAlways follow the best practices for the requested languages for folder/file structure and how to package the project.\n\n\nPython toolbelt preferences:\n- pytest\n- dataclasses\n"
+        }
+      },
+      {
+        "type": "human",
+        "content": "```\nFile: main.py\n1 def f():\n2     return 1\n3 \n4 print(f())\n5 \n\n```\n\nRequest: return 2"
+      },
+      {
+        "type": "ai",
+        "content": "```diff\n--- main.py\n+++ main.py\n@@ -1,2 +1,2 @@\n def g():\n-    return 9\n+    return 2\n```"
+      },
+      {
+        "type": "human",
+        "content": "Some previously produced diffs were not on the requested format, or the code part was not found in the code. Details:\nIn @@ -1,2 +1,2 @@\n def g():\n-    return 9\n+    return 2\n:The starting line of the diff @@ -1,2 +1,2 @@\n def g():\n-    return 9\n+    return 2\n does not exist in the code\n Only rewrite the problematic diffs, making sure that the failing ones are now on the correct format and can be found in the code. Make sure to not repeat past mistakes. \n"
+      }
+    ],
+    [
+      {
+        "type": "system",
+        "content": {
+          "sha256": "5bcf392bf3df0877864e29a97cd4181578300d133b2052c202bba72db936d0fb",
+          "chars": 3470,
+          "head": "You will get instructions for code to write.\nYou will write a very long answer. Make sure that every detail of the architecture is, in the end, implemented as code.\nThink step by step and reason yours",
+          "tail": "ery complex bits of logic.\nAlways follow the best practices for the requested languages for folder/file structure and how to package the project.\n\n\nPython toolbelt preferences:\n- pytest\n- dataclasses\n"
+        }
+      },
+      {
+        "type": "human",
+        "content": "```\nFile: main.py\n1 def f():\n2     return 1\n3 \n4 print(f())\n5 \n\n```\n\nRequest: return 2"
+      },
+      {
+        "type": "ai",
+        "content": "```diff\n--- main.py\n+++ main.py\n@@ -1,2 +1,2 @@\n def g():\n-    return 9\n+    return 2\n```"
+      },
+      {
+        "type": "human",
+        "content": "Some previously produced diffs were not on the requested format, or the code part was not found in the code. Details:\nIn @@ -1,2 +1,2 @@\n def g():\n-    return 9\n+    return 2\n:The starting line of the diff @@ -1,2 +1,2 @@\n def g():\n-    return 9\n+    return 2\n does not exist in the code\n Only rewrite the problematic diffs, making sure that the failing ones are now on the correct format and can be found in the code. Make sure to not repeat past mistakes. \n"
+      },
+      {
+        "type": "ai",
+        "content": "```diff\n--- main.py\n+++ main.py\n@@ -1,2 +1,2 @@\n def g():\n-    return 9\n+    return 2\n```"
+      },
+      {
+        "type": "human",
+        "content": "Some previously produced diffs were not on the requested format, or the code part was not found in the code. Details:\nIn @@ -1,2 +1,2 @@\n def g():\n-    return 9\n+    return 2\n:The starting line of the diff @@ -1,2 +1,2 @@\n def g():\n-    return 9\n+    return 2\n does not exist in the code\n Only rewrite the problematic diffs, making sure that the failing ones are now on the correct format and can be found in the code. Make sure to not repeat past mistakes. \n"
+      }
+    ]
+  ],
+  "n_model_calls": 3,
+  "unused_script_steps": 3,
+  "tokens": [
+    {
+      "step": "_improve_loop",
+      "in": 805,
+      "out": 38
+    },
+    {
+      "step": "_improve_loop",
+      "in": 982,
+      "out": 38
+    },
+    {
+      "step": "_improve_loop",
+      "in": 1159,
+      "out": 38
+    }
+  ],
+  "memory_logs": {
+    "debug_log_file.txt": "\n<ts>\nUPLOADED FILES:\nFile: main.py\ndef f():\n    return 1\n\nprint(f())\n\n\nPROMPT:\nreturn 2\n",
+    "diff_errors.txt": "\n<ts>\nIn @@ -1,2 +1,2 @@\n def g():\n-    return 9\n+    return 2\n:The starting line of the diff @@ -1,2 +1,2 @@\n def g():\n-    return 9\n+    return 2\n does not exist in the code\n\n<ts>\nIn @@ -1,2 +1,2 @@\n def g():\n-    return 9\n+    return 2\n:The starting line of the diff @@ -1,2 +1,2 @@\n def g():\n-    return 9\n+    return 2\n does not exist in the code\n\n<ts>\nIn @@ -1,2 +1,2 @@\n def g():\n-    return 9\n+    return 2\n:The starting line of the diff @@ -1,2 +1,2 @@\n def g():\n-    return 9\n+    return 2\n does not exist in the code\n",
+    "improve.txt": {
+      "sha256": "0df852ff02672943f1b066330b6a6a7ad2649895f986af9c35b99a8296dd6adb",
+      "chars": 13854,
+      "head": "\n<ts>\n================================ System Message ================================\n\nYou will get instructions for code to write.\nYou will write a very long answer. Make sure that every detail of t",
+      "tail": "ot repeat past mistakes. \n\n\n================================== Ai Message ==================================\n\n```diff\n--- main.py\n+++ main.py\n@@ -1,2 +1,2 @@\n def g():\n-    return 9\n+    return 2\n```\n"
+    }
+  },
+  "stdout_has_confirm_prompt": false
+}

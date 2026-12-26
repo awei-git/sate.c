@@ -1,0 +1,32 @@
+{
+  "case": "S11_selector_function_names_a_stranger",
+  "at_the_start": {
+    "stream": [],
+    "exception": {
+      "type": "ValueError",
+      "message": "Selector function returned an invalid speaker name: nobody. Expected one of: ['planner', 'writer', 'code_checker']."
+    }
+  },
+  "after_one_turn": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "start"
+      },
+      {
+        "type": "TextMessage",
+        "source": "planner",
+        "content": "p1",
+        "tokens": 15
+      }
+    ],
+    "exception": {
+      "type": "RuntimeError",
+      "message": "ValueError: Selector function returned an invalid speaker name: nobody. Expected one of: ['planner', 'writer', 'code_checker']."
+    }
+  },
+  "requests": [],
+  "tool_log": [],
+  "unused_script_steps": []
+}

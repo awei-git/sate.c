@@ -1,0 +1,12 @@
+{
+ "case": "P19",
+ "log": [],
+ "max_iters": 2,
+ "model": "text-davinci-003",
+ "pass_at_k": 1,
+ "raised": "AttributeError: 'GPTDavinci' object has no attribute 'is_chat'",
+ "requests": [],
+ "strategy": "reflexion",
+ "title": "a completion model cannot start: its class never says whether it is a chat model",
+ "unused_replies": 4
+}

@@ -1,0 +1,237 @@
+{
+  "case": "S04_tool_default_arg_and_nonstring_result",
+  "response": {
+    "agent": "tools",
+    "context_variables": {},
+    "messages": [
+      {
+        "role": "assistant",
+        "content": "",
+        "sender": "tools",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "name": "count_items",
+            "arguments": "{\"n\": 21}"
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "42",
+        "tool_call_id": "c1",
+        "tool_name": "count_items"
+      },
+      {
+        "role": "assistant",
+        "content": "42",
+        "sender": "tools",
+        "tool_calls": null
+      }
+    ]
+  },
+  "requests": [
+    {
+      "model": "gpt-4o",
+      "tool_choice": null,
+      "stream": false,
+      "parallel_tool_calls": true,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_weather",
+            "description": "Get the weather for a location.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "location": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "location"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "count_items",
+            "description": "Return a non-string.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "n": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "n"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "boom",
+            "description": "Always raises.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "shadowed",
+            "description": "Has a local named context_variables, which upstream mistakes for the injected parameter.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "x"
+              ]
+            }
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a helpful agent."
+        },
+        {
+          "role": "user",
+          "content": "hi"
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o",
+      "tool_choice": null,
+      "stream": false,
+      "parallel_tool_calls": true,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_weather",
+            "description": "Get the weather for a location.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "location": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "location"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "count_items",
+            "description": "Return a non-string.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "n": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "n"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "boom",
+            "description": "Always raises.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "shadowed",
+            "description": "Has a local named context_variables, which upstream mistakes for the injected parameter.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "x"
+              ]
+            }
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a helpful agent."
+        },
+        {
+          "role": "user",
+          "content": "hi"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "sender": "tools",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "name": "count_items",
+              "arguments": "{\"n\": 21}"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "42",
+          "tool_call_id": "c1",
+          "tool_name": "count_items"
+        }
+      ]
+    }
+  ],
+  "tool_log": [
+    {
+      "tool": "count_items",
+      "n": 21
+    }
+  ],
+  "unused_script_steps": 0,
+  "input_unchanged": true
+}

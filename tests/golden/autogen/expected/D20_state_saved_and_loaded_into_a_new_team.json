@@ -1,0 +1,135 @@
+{
+  "case": "D20_state_saved_and_loaded_into_a_new_team",
+  "run1": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "start"
+      },
+      {
+        "type": "TextMessage",
+        "source": "alice",
+        "content": "a1",
+        "tokens": 15
+      }
+    ],
+    "stop_reason": "Maximum number of turns 1 reached.",
+    "messages_in_result": 2
+  },
+  "state_keys": {
+    "alice": [
+      "agent_state",
+      "message_buffer",
+      "type",
+      "version"
+    ],
+    "bob": [
+      "agent_state",
+      "message_buffer",
+      "type",
+      "version"
+    ],
+    "RoundRobinGroupChatManager": [
+      "current_turn",
+      "message_thread",
+      "next_speaker_index",
+      "type",
+      "version"
+    ]
+  },
+  "run2_in_the_new_team": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "bob",
+        "content": "d1",
+        "tokens": 15
+      },
+      {
+        "type": "TextMessage",
+        "source": "alice",
+        "content": "c1",
+        "tokens": 15
+      }
+    ],
+    "stop_reason": "Maximum number of turns 2 reached.",
+    "messages_in_result": 2
+  },
+  "requests": [
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are alice."
+          },
+          {
+            "type": "UserMessage",
+            "content": "start",
+            "source": "user"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ],
+    [],
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are alice."
+          },
+          {
+            "type": "UserMessage",
+            "content": "start",
+            "source": "user"
+          },
+          {
+            "type": "AssistantMessage",
+            "content": "a1",
+            "source": "alice"
+          },
+          {
+            "type": "UserMessage",
+            "content": "d1",
+            "source": "bob"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ],
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are bob."
+          },
+          {
+            "type": "UserMessage",
+            "content": "start",
+            "source": "user"
+          },
+          {
+            "type": "UserMessage",
+            "content": "a1",
+            "source": "alice"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ]
+  ],
+  "tool_log": [],
+  "unused_script_steps": [
+    0,
+    1,
+    0,
+    0
+  ]
+}
