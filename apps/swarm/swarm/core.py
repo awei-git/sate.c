@@ -9,6 +9,7 @@ from openai import OpenAI
 
 # Local imports
 from .conversation import Conversation
+from .engine import CALLS, Asked, Exchange, Here
 from .tools import Calls, declared, dispatch
 from .util import debug_print, merge_chunk
 from .types import (
@@ -86,7 +87,7 @@ class Swarm:
         debug: bool,
     ) -> Response:
         return dispatch(tool_calls, functions, context_variables, debug,
-                        lambda raw: self.handle_function_result(raw, debug), Calls())
+                        lambda raw: self.handle_function_result(raw, debug), CALLS.get() or Calls())
 
     def run_and_stream(
         self,
@@ -198,41 +199,8 @@ class Swarm:
                 max_turns=max_turns,
                 execute_tools=execute_tools,
             )
-        active_agent = agent
-        talk = Conversation(messages, context_variables)
-
-        while len(talk.added()) < max_turns and active_agent:
-
-            # get completion with current history, agent
-            completion = self.get_chat_completion(
-                agent=active_agent,
-                history=talk.messages,
-                context_variables=talk.context,
-                model_override=model_override,
-                stream=stream,
-                debug=debug,
-            )
-            message = completion.choices[0].message
-            debug_print(debug, "Received completion:", message)
-            message.sender = active_agent.name
-            talk.say(
-                json.loads(message.model_dump_json())
-            )  # to avoid OpenAI types (?)
-
-            if not message.tool_calls or not execute_tools:
-                debug_print(debug, "Ending turn.")
-                break
-
-            # handle function calls, updating context_variables, and switching agents
-            partial_response = self.handle_tool_calls(
-                message.tool_calls, active_agent.functions, talk.context, debug
-            )
-            talk.settle(partial_response)
-            if partial_response.agent:
-                active_agent = partial_response.agent
-
-        return Response(
-            messages=talk.added(),
-            agent=active_agent,
-            context_variables=talk.context,
-        )
+        if agent is None:                            # upstream: nobody to ask, and nothing is
+            talk = Conversation(messages, context_variables)
+            return Response(messages=[], agent=None, context_variables=talk.context)
+        asked = Asked(model_override, debug, max_turns, execute_tools)
+        return Exchange(self, Here(), agent, messages, context_variables, asked).go()
