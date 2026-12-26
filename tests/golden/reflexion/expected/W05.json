@@ -1,0 +1,72 @@
+{
+ "case": "W05",
+ "environments": [
+  {
+   "is_success": false,
+   "memory": [],
+   "name": "env_0",
+   "skip": false
+  },
+  {
+   "is_success": false,
+   "memory": [],
+   "name": "env_1",
+   "skip": false
+  }
+ ],
+ "raised": "AssertionError: None",
+ "requests": [
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 3340,
+     "role": "user",
+     "sha256": "ec5383c4bfc7676d976ab1553bf1dbe7a2f24906654455592163b304fbf55389"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 3371,
+     "role": "user",
+     "sha256": "d9b7e68e1bfa577db5dc9efa948b3b062e206642c01fc5d3d84b94e171aba1cb"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  }
+ ],
+ "title": "a game of an unknown kind is skipped without a word and counted as failed; the reflection step then stops",
+ "world_log": [
+  "Environment #1 Trial #0: FAIL",
+  "",
+  "-----",
+  "SUCCESS: 0",
+  "ADDITIONAL SUCCESS: 0",
+  "FAIL: 2",
+  "TOTAL: 2",
+  "ACCURACY: 0.0",
+  "-----"
+ ]
+}

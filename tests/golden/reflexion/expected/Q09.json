@@ -1,0 +1,100 @@
+{
+ "actor_prompts": [
+  {
+   "case_lines": [],
+   "chars": 6571,
+   "sha256": "f28cb7f2d399d8197d8e69035ccfa5ede77cef05d2fafcc5159142b387b9177a"
+  },
+  {
+   "case_lines": [],
+   "chars": 6583,
+   "sha256": "71193c679483b0967a9a643040ebff6687e1679aa9a93a22070be6d2de31ab5b"
+  },
+  {
+   "case_lines": [],
+   "chars": 6707,
+   "sha256": "6b907656a02ef5e8b65a18198e02715ba111d8f79781ece716aebc2ac89c30d2"
+  },
+  {
+   "case_lines": [],
+   "chars": 6719,
+   "sha256": "626f6679f7cc5b59aaa876dd3539150b0af72c6aea0ad0ac323678e46c506b6f"
+  },
+  {
+   "case_lines": [],
+   "chars": 6878,
+   "sha256": "50663b7476e46ceefab76f6ba013321770375a77883ee8bc41b23d7e2fd046a8"
+  },
+  {
+   "case_lines": [],
+   "chars": 6890,
+   "sha256": "380f42f9fd35b82ddf5d7a3055e06325fe5d2cfcd64f51848faef3c8e5de1096"
+  },
+  {
+   "case_lines": [],
+   "chars": 6971,
+   "sha256": "3b87012ea1555709b559ce0ef97fd434fadf0cbd6ed340ba78a9465842caa7c8"
+  },
+  {
+   "case_lines": [],
+   "chars": 6983,
+   "sha256": "38bfc19c9181c111a6c50d55ef8fc99d719cb62f2120cef0722032ecdeb52eb3"
+  },
+  {
+   "case_lines": [],
+   "chars": 7068,
+   "sha256": "e514d36112920dc035801648b14aee6022fe62e6c24e8dc1f706beaacb145a7c"
+  },
+  {
+   "case_lines": [],
+   "chars": 7080,
+   "sha256": "d455816b7fe35b1e700ac56537efe95d5cd745e2eb3af9c7f2e2a6d9ba13024f"
+  },
+  {
+   "case_lines": [],
+   "chars": 7152,
+   "sha256": "480995d3969ed4222ca9ec31c151bb226cd4808d50d57c842ed46f8f9b48cf34"
+  },
+  {
+   "case_lines": [],
+   "chars": 7164,
+   "sha256": "24c826724eb7d4ff3c2f531a52ca992b2e62935c40c93441f950f68e63a596c3"
+  },
+  {
+   "case_lines": [],
+   "chars": 7265,
+   "sha256": "8962bd7b83ee99e38d5ac256894fd7082cec29823f39809de8f8dbd368cdfe83"
+  },
+  {
+   "case_lines": [],
+   "chars": 7277,
+   "sha256": "e4c373eaa97a81cb9a1833ca78ba3968360572eb28e13e57856c91db8d1c25ca"
+  },
+  {
+   "case_lines": [],
+   "chars": 7333,
+   "sha256": "381f31d04def119ede5395c7cffee0e5461535fccc4060c915b6743220573a64"
+  },
+  {
+   "case_lines": [],
+   "chars": 7345,
+   "sha256": "0a36ce798614023ae103d92918771b26921b59e7705b883fe317db321e74b516"
+  }
+ ],
+ "agent": "ReactAgent",
+ "case": "Q09",
+ "reflector_prompts": [],
+ "strategy": null,
+ "title": "ReAct: unknown action, missing page, broken search, lookup",
+ "trials": [
+  {
+   "answer": "Seine",
+   "correct": true,
+   "finished": true,
+   "halted": false,
+   "raised": null,
+   "scratchpad": "\nThought 1: a\nAction 1: Fly[home]\nObservation 1: Invalid Action. Valid Actions are Lookup[<topic>] Search[<topic>] and Finish[<answer>].\nThought 2: b\nAction 2: Lookup[Seine]\nObservation 2: The last page Searched was not found, so you cannot Lookup a keyword in it. Please try one of the similar pages given.\nThought 3: c\nAction 3: Search[Lyon]\nObservation 3: Could not find [Lyon]. Similar: ['Paris']\nThought 4: d\nAction 4: Search[broken]\nObservation 4: Could not find that page, please try again.\nThought 5: e\nAction 5: Search[Paris]\nObservation 5: Paris is the capital of France.\nThought 6: f\nAction 6: Lookup[Seine]\nObservation 6: (Result 1/1) The Seine runs through Paris.The Seine is long.\nThought 7: g\nAction 7: Lookup[Seine]\nObservation 7: No More Results\nThought 8: h\nAction 8: Finish[Seine]\nObservation 8: Answer is CORRECT",
+   "steps": 9
+  }
+ ]
+}

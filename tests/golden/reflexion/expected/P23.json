@@ -1,0 +1,12 @@
+{
+ "case": "P23",
+ "log": [],
+ "max_iters": null,
+ "model": "gpt-4",
+ "pass_at_k": 1,
+ "raised": "AttributeError: 'str' object has no attribute 'is_chat'",
+ "requests": [],
+ "strategy": "test-acc",
+ "title": "test-acc cannot start: it passes the model's name where the model is expected",
+ "unused_replies": 1
+}

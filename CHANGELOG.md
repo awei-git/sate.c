@@ -8,6 +8,8 @@ version may change the project-package format or the command line, and says so h
 
 ### Added
 
+- `docs/stage2/reflexion-archaeology.md` and `tests/golden/reflexion`: noahshinn/reflexion before any conversion. Its pinned
+  commit, 54 recorded behaviours under a seal, its defects, and what its published numbers rest on. Its only test script cannot start.
 - `SATEC_SANDBOX_GATE`: a port of this machine that an agent run and a model's client reach, and nothing else. What listens
   there is the deployment's own proxy, which decides what may be called and spent.
 - With the user's home named in `SATEC_SANDBOX_HIDE`, a client installed in it starts: the folder it is installed in is read.

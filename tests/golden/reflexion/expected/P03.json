@@ -1,0 +1,86 @@
+{
+ "case": "P03",
+ "log": [
+  {
+   "implementations": [
+    "def add(a: int, b: int) -> int:\n    return 3"
+   ],
+   "is_solved": false,
+   "reflections": [],
+   "solution": "def add(a: int, b: int) -> int:\n    return 3",
+   "task_id": "T/0",
+   "test_feedback": [
+    "Tested passed:\nassert add(1, 2) == 3\n\nTests failed:"
+   ]
+  }
+ ],
+ "max_iters": 5,
+ "model": "gpt-4",
+ "pass_at_k": 3,
+ "progress": [
+  "completed 1/1: acc = 0.0"
+ ],
+ "raised": null,
+ "requests": [
+  {
+   "endpoint": "chat",
+   "frequency_penalty": 0.0,
+   "max_tokens": 1024,
+   "messages": [
+    {
+     "case_lines": [],
+     "chars": 136,
+     "role": "system",
+     "sha256": "908aa6043faf0aab85fc393a997fb03a5d920458365daff460e380a81ae67f5a"
+    },
+    {
+     "case_lines": [
+      "def add(a: int, b: int) -> int:",
+      "    \"\"\"Add two numbers.\"\"\""
+     ],
+     "chars": 496,
+     "role": "user",
+     "sha256": "52c06c5e4a7eb096f777538f4d10e1c3175751d1607a63aa3371beda366372ad"
+    }
+   ],
+   "model": "gpt-4",
+   "n": 1,
+   "presence_penalty": 0.0,
+   "temperature": 0.2,
+   "top_p": 1
+  },
+  {
+   "endpoint": "chat",
+   "frequency_penalty": 0.0,
+   "max_tokens": 1024,
+   "messages": [
+    {
+     "case_lines": [
+      "```python",
+      "```"
+     ],
+     "chars": 295,
+     "role": "system",
+     "sha256": "cd55f16ec7c292cee1ea9e7284d80bb055d8ce1af2e1e5f2edcdd34b98a93d65"
+    },
+    {
+     "case_lines": [
+      "def add(a: int, b: int) -> int:",
+      "    \"\"\"Add two numbers.\"\"\""
+     ],
+     "chars": 59,
+     "role": "user",
+     "sha256": "1877fad862a5509cffb2e695b1ca766c9a89eaf3548c7acda5a0950cb4f55fa9"
+    }
+   ],
+   "model": "gpt-4",
+   "n": 1,
+   "presence_penalty": 0.0,
+   "temperature": 0.0,
+   "top_p": 1
+  }
+ ],
+ "strategy": "reflexion",
+ "title": "passes the generated test, fails the hidden one: no reflection and no second pass",
+ "unused_replies": 0
+}
