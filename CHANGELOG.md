@@ -26,6 +26,9 @@ version may change the project-package format or the command line, and says so h
 - Case 7 ([`bench/case7`](bench/case7/)): seven changes to the SQL agent, one of them written by GEPA, go through that gate, and then to
   questions nobody has used. By what was laid down before any run the gate was right on five of the six it tried, one stays
   open, and the seventh was refused with no question asked.
+- [`docs/stage2/chatdev-archaeology.md`](docs/stage2/chatdev-archaeology.md) and [`tests/golden/chatdev`](tests/golden/chatdev/): ChatDev 1.0,
+  read and measured before any conversion: what it does, where it falls short of the layers, 20 defects of its own, and 34 recorded cases a
+  conversion has to answer equally. It has no tests of its own. Nothing is converted.
 - A model call whose service gave no reply is told apart from one whose reply cannot be read (`NoService`), and a call that never told its
   price is counted (`Runtime.unpriced`).
 - README: two projects built on this repository and stopped after their first round, with what it showed. A

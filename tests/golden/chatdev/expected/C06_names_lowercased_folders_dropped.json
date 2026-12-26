@@ -1,0 +1,352 @@
+{
+  "case": "C06_names_lowercased_folders_dropped",
+  "exit": 0,
+  "error": null,
+  "settings_of_the_requests": [
+    {
+      "model": "gpt-3.5-turbo-16k",
+      "frequency_penalty": 0.0,
+      "logit_bias": {},
+      "n": 1,
+      "presence_penalty": 0.0,
+      "stop": null,
+      "stream": false,
+      "temperature": 0.2,
+      "top_p": 1.0,
+      "user": ""
+    }
+  ],
+  "requests": [
+    {
+      "path": "/base/v1/chat/completions",
+      "max_tokens": 15939,
+      "messages": [
+        {
+          "system": {
+            "sha256": "e433cec9861c51bc10599e16faa6f69bdee598f657de2490a3776dc725d57c24",
+            "chars": 846,
+            "head": "ChatDev is a software company powered by multiple intelligen",
+            "tail": " must write a response that appropriately solves the requested instruction based on your expertise and customer's needs."
+          }
+        },
+        {
+          "user": {
+            "sha256": "8157e7cde900d6bf16a77c5a51cb074da1aeaa57fa07f169433d53fd45cf240e",
+            "chars": 1273,
+            "head": "ChatDev has made products in the following form before:\n\nIma",
+            "tail": "ts with a single word <INFO>, followed by our final product modality without any other words, e.g., \"<INFO> PowerPoint\"."
+          }
+        }
+      ],
+      "reply": "<INFO> Application"
+    },
+    {
+      "path": "/base/v1/chat/completions",
+      "max_tokens": 15999,
+      "messages": [
+        {
+          "system": {
+            "sha256": "0602b7a0fde69a2c4ad612d6bab1826f18a1138597b13cfcb180bdcc1619d954",
+            "chars": 956,
+            "head": "ChatDev is a software company powered by multiple intelligen",
+            "tail": " must write a response that appropriately solves the requested instruction based on your expertise and customer's needs."
+          }
+        },
+        {
+          "user": {
+            "sha256": "69da08c35c46f495cd59d265295192b88c282e415ce407011c671f46731f872b",
+            "chars": 978,
+            "head": "According to the new user's task and some creative brainstor",
+            "tail": "y other words or reasons, return only one line using the format: \"<INFO> *\" where \"*\" represents a programming language."
+          }
+        }
+      ],
+      "reply": "<INFO> Python"
+    },
+    {
+      "path": "/base/v1/chat/completions",
+      "max_tokens": 15820,
+      "messages": [
+        {
+          "system": {
+            "sha256": "a745f3ab02a99333d0345da7aaa2f9d5d000ae2c753ca3839da046c14c42b3bf",
+            "chars": 942,
+            "head": "ChatDev is a software company powered by multiple intelligen",
+            "tail": " must write a response that appropriately solves the requested instruction based on your expertise and customer's needs."
+          }
+        },
+        {
+          "user": {
+            "sha256": "fec1c288c320a7bf6c99e80b9f42b489d99ee4bc575a2a4fa9acb7c8095909b3",
+            "chars": 1676,
+            "head": "According to the new user's task and our software designs li",
+            "tail": "that the code should be fully functional. Ensure to implement all functions. No placeholders (such as 'pass' in Python)."
+          }
+        }
+      ],
+      "reply": "src/Board.py\n```python\nX = 1\n```\nmy-tool.py\n```python\nY = 2\n```\nmain.py\n```python\nopen('../../runs.txt', 'a').write('x')\nprint('hi')\n```\n"
+    },
+    {
+      "path": "/base/v1/chat/completions",
+      "max_tokens": 15927,
+      "messages": [
+        {
+          "system": {
+            "sha256": "47789a554fb596ad23c96d7fdaae4417dc1ffd564d23d0b2d4d4b9f4dc5fca36",
+            "chars": 822,
+            "head": "ChatDev is a software company powered by multiple intelligen",
+            "tail": " must write a response that appropriately solves the requested instruction based on your expertise and customer's needs."
+          }
+        },
+        {
+          "user": {
+            "sha256": "8c7a2c54dd325fff2a34f25c9e7e00c370f5dd1edb558bac83279c4b98ce9c3f",
+            "chars": 1224,
+            "head": "According to the new user's task and our software designs: \n",
+            "tail": "ions on revision. If the codes are perfect and you have no comment on them, return only one line like \"<INFO> Finished\"."
+          }
+        }
+      ],
+      "reply": "Add a docstring."
+    },
+    {
+      "path": "/base/v1/chat/completions",
+      "max_tokens": 15910,
+      "messages": [
+        {
+          "system": {
+            "sha256": "a745f3ab02a99333d0345da7aaa2f9d5d000ae2c753ca3839da046c14c42b3bf",
+            "chars": 942,
+            "head": "ChatDev is a software company powered by multiple intelligen",
+            "tail": " must write a response that appropriately solves the requested instruction based on your expertise and customer's needs."
+          }
+        },
+        {
+          "user": {
+            "sha256": "b712bd96f8207883bbfda6fd1fbbaf96190d0ea5a9671e57a683fa35e6e31e33",
+            "chars": 1162,
+            "head": "According to the new user's task, our designed product modal",
+            "tail": "l and complete codes with all bugs fixed based on the comments. Return all codes strictly following the required format."
+          }
+        }
+      ],
+      "reply": "Nothing to change."
+    },
+    {
+      "path": "/base/v1/chat/completions",
+      "max_tokens": 15927,
+      "messages": [
+        {
+          "system": {
+            "sha256": "47789a554fb596ad23c96d7fdaae4417dc1ffd564d23d0b2d4d4b9f4dc5fca36",
+            "chars": 822,
+            "head": "ChatDev is a software company powered by multiple intelligen",
+            "tail": " must write a response that appropriately solves the requested instruction based on your expertise and customer's needs."
+          }
+        },
+        {
+          "user": {
+            "sha256": "8c7a2c54dd325fff2a34f25c9e7e00c370f5dd1edb558bac83279c4b98ce9c3f",
+            "chars": 1224,
+            "head": "According to the new user's task and our software designs: \n",
+            "tail": "ions on revision. If the codes are perfect and you have no comment on them, return only one line like \"<INFO> Finished\"."
+          }
+        }
+      ],
+      "reply": "Add a docstring."
+    },
+    {
+      "path": "/base/v1/chat/completions",
+      "max_tokens": 15910,
+      "messages": [
+        {
+          "system": {
+            "sha256": "a745f3ab02a99333d0345da7aaa2f9d5d000ae2c753ca3839da046c14c42b3bf",
+            "chars": 942,
+            "head": "ChatDev is a software company powered by multiple intelligen",
+            "tail": " must write a response that appropriately solves the requested instruction based on your expertise and customer's needs."
+          }
+        },
+        {
+          "user": {
+            "sha256": "b712bd96f8207883bbfda6fd1fbbaf96190d0ea5a9671e57a683fa35e6e31e33",
+            "chars": 1162,
+            "head": "According to the new user's task, our designed product modal",
+            "tail": "l and complete codes with all bugs fixed based on the comments. Return all codes strictly following the required format."
+          }
+        }
+      ],
+      "reply": "Nothing to change."
+    },
+    {
+      "path": "/base/v1/chat/completions",
+      "max_tokens": 15927,
+      "messages": [
+        {
+          "system": {
+            "sha256": "47789a554fb596ad23c96d7fdaae4417dc1ffd564d23d0b2d4d4b9f4dc5fca36",
+            "chars": 822,
+            "head": "ChatDev is a software company powered by multiple intelligen",
+            "tail": " must write a response that appropriately solves the requested instruction based on your expertise and customer's needs."
+          }
+        },
+        {
+          "user": {
+            "sha256": "8c7a2c54dd325fff2a34f25c9e7e00c370f5dd1edb558bac83279c4b98ce9c3f",
+            "chars": 1224,
+            "head": "According to the new user's task and our software designs: \n",
+            "tail": "ions on revision. If the codes are perfect and you have no comment on them, return only one line like \"<INFO> Finished\"."
+          }
+        }
+      ],
+      "reply": "Add a docstring."
+    },
+    {
+      "path": "/base/v1/chat/completions",
+      "max_tokens": 15910,
+      "messages": [
+        {
+          "system": {
+            "sha256": "a745f3ab02a99333d0345da7aaa2f9d5d000ae2c753ca3839da046c14c42b3bf",
+            "chars": 942,
+            "head": "ChatDev is a software company powered by multiple intelligen",
+            "tail": " must write a response that appropriately solves the requested instruction based on your expertise and customer's needs."
+          }
+        },
+        {
+          "user": {
+            "sha256": "b712bd96f8207883bbfda6fd1fbbaf96190d0ea5a9671e57a683fa35e6e31e33",
+            "chars": 1162,
+            "head": "According to the new user's task, our designed product modal",
+            "tail": "l and complete codes with all bugs fixed based on the comments. Return all codes strictly following the required format."
+          }
+        }
+      ],
+      "reply": "Nothing to change."
+    },
+    {
+      "path": "/base/v1/chat/completions",
+      "max_tokens": 15980,
+      "messages": [
+        {
+          "system": {
+            "sha256": "a745f3ab02a99333d0345da7aaa2f9d5d000ae2c753ca3839da046c14c42b3bf",
+            "chars": 942,
+            "head": "ChatDev is a software company powered by multiple intelligen",
+            "tail": " must write a response that appropriately solves the requested instruction based on your expertise and customer's needs."
+          }
+        },
+        {
+          "user": {
+            "sha256": "bcbf30085fb35fbe4c594c6cce60e10f8cd7a01ae3a7d913a2cfa0a67b636e19",
+            "chars": 808,
+            "head": "The new user's task and our developed codes are listed: \n\nTa",
+            "tail": "d above, write a requirements.txt file to specify the dependencies or packages required for the project to run properly."
+          }
+        }
+      ],
+      "reply": "requirements.txt\n```\nnone\n```\n"
+    },
+    {
+      "path": "/base/v1/chat/completions",
+      "max_tokens": 15736,
+      "messages": [
+        {
+          "system": {
+            "sha256": "74132478e6352942380169eb5f6c716aa04c33a5f1e9352fa56c46d51feb0f7e",
+            "chars": 1044,
+            "head": "ChatDev is a software company powered by multiple intelligen",
+            "tail": "e to write a specific solution that appropriately solves the requested instruction based on your expertise and my needs."
+          }
+        },
+        {
+          "user": {
+            "sha256": "d997f437df36c01b5cefe49994c7c583e6ca9badfbc98a3cdd6a00c27c1aa290",
+            "chars": 2027,
+            "head": "Here is a conversation between two roles: Programmer: ChatDe",
+            "tail": "above, write a requirements.txt file to specify the dependencies or packages required for the project to run properly.\" "
+          }
+        }
+      ],
+      "reply": "requirements.txt\n```\nnone\n```\n"
+    },
+    {
+      "path": "/base/v1/chat/completions",
+      "max_tokens": 15741,
+      "messages": [
+        {
+          "system": {
+            "sha256": "e433cec9861c51bc10599e16faa6f69bdee598f657de2490a3776dc725d57c24",
+            "chars": 846,
+            "head": "ChatDev is a software company powered by multiple intelligen",
+            "tail": " must write a response that appropriately solves the requested instruction based on your expertise and customer's needs."
+          }
+        },
+        {
+          "user": {
+            "sha256": "b1ac38acb84e0d99ab33168778507afa39599967d1e66c660fd4720d36bdc4db",
+            "chars": 2069,
+            "head": "The new user's task, our developed codes and required depend",
+            "tail": "integrations, helper functions)\n\n- Reference (full API docs)\n\n- Resources (high-level explanation of core concepts)\n\n```"
+          }
+        }
+      ],
+      "reply": "# Manual\nRun main.py."
+    }
+  ],
+  "replies_not_asked_for": 0,
+  "warehouse": {
+    "Hi_Org_<time>/ChatChainConfig.json": {
+      "sha256": "6447ae5a4c6ff24effd2bd13f17d320d74c36c70c40f50dd13fd8b03eaea8dd9",
+      "chars": 3192,
+      "head": "{\n    \"chain\": [{\n            \"phase\": \"DemandAnalysis\",\n   ",
+      "tail": "etc, with a multi-agent organizational structure and the mission of 'changing the digital world through programming'.\"\n}"
+    },
+    "Hi_Org_<time>/Hi.prompt": "Say hi.",
+    "Hi_Org_<time>/Hi_Org_<time>.log": "(the log)",
+    "Hi_Org_<time>/PhaseConfig.json": {
+      "sha256": "b5cc27bc2d996430eb59056e3bf88c158bcd66add780005b14a9cf81620cfcfb",
+      "chars": 17561,
+      "head": "{\n  \"DemandAnalysis\": {\n    \"assistant_role_name\": \"Chief Pr",
+      "tail": "   \"- Reference (full API docs)\",\n      \"- Resources (high-level explanation of core concepts)\",\n      \"```\"\n    ]\n  }\n}"
+    },
+    "Hi_Org_<time>/RoleConfig.json": {
+      "sha256": "126b873e802961903ce498b570e0dfa9face1280408735ace679f2cfac2cdbbe",
+      "chars": 6490,
+      "head": "{\n  \"Chief Executive Officer\": [\n    \"{chatdev_prompt}\",\n   ",
+      "tail": "rite a response that appropriately solves the requested instruction based on your expertise and customer's needs.\"\n  ]\n}"
+    },
+    "Hi_Org_<time>/board.py": "X = 1",
+    "Hi_Org_<time>/main.py": "open('../../runs.txt', 'a').write('x')\nprint('hi')",
+    "Hi_Org_<time>/manual.md": "# Manual\nRun main.py.",
+    "Hi_Org_<time>/meta.txt": {
+      "sha256": "977ca2a635e0968a36d7a2ef5464911d0212319cc9916aa024ada31c4666aa7e",
+      "chars": 848,
+      "head": "Task:\nSay hi.\n\nConfig:\nChatEnvConfig.with_memory: False\nChat",
+      "tail": "icer\n\nModality:\napplication\n\nIdeas:\n\n\nLanguage:\n Python\n\nCode_Version:\n1.0\n\nProposed_images:\n0\n\nIncorporated_images:\n0\n\n"
+    },
+    "Hi_Org_<time>/requirements.txt": "none\n",
+    "Hi_Org_<time>/tool.py": "Y = 2"
+  },
+  "summary": [
+    "💰**cost**=$0.007800",
+    "🔨**version_updates**=2.0",
+    "📃**num_code_files**=3",
+    "🏞**num_png_files**=0",
+    "📚**num_doc_files**=7",
+    "📃**code_lines**=4",
+    "📋**env_lines**=1",
+    "📒**manual_lines**=2",
+    "🗣**num_utterances**=24",
+    "🤔**num_self_reflections**=1",
+    "❓**num_prompt_tokens**=12000",
+    "❗**num_completion_tokens**=1200",
+    "🌟**num_total_tokens**=13200",
+    "🕑**duration**=<n>s"
+  ],
+  "cost_of_the_calls": 0.0408,
+  "said_test_pass": 1,
+  "program_starts": 1,
+  "pip": [],
+  "left_outside_the_folder": []
+}
