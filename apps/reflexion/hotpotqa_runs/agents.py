@@ -1,4 +1,5 @@
-import re, string, os
+import re, string, os, sys
+from pathlib import Path
 from typing import List, Union, Literal
 from enum import Enum
 import tiktoken
@@ -19,6 +20,12 @@ from prompts import reflect_prompt, react_agent_prompt, react_reflect_agent_prom
 from prompts import cot_agent_prompt, cot_reflect_agent_prompt, cot_reflect_prompt, COT_INSTRUCTION, COT_REFLECT_INSTRUCTION
 from fewshots import WEBTHINK_SIMPLE6, REFLECTIONS, COT, COT_REFLECT
 
+HOME = str(Path(__file__).resolve().parents[1])
+if HOME not in sys.path:
+    sys.path.append(HOME)
+
+from harness.engine import Part, Unit
+
 
 class ReflexionStrategy(Enum):
     """
@@ -33,7 +40,41 @@ class ReflexionStrategy(Enum):
     LAST_ATTEMPT_AND_REFLEXION = 'last_trial_and_reflexion'
 
 
-class CoTAgent:
+class OnTheEngine:
+    """One `run` of an agent is one unit:
+
+        trial      reflects on the trial before this one, if there is something to reflect on, then has the
+        actor      take its steps. Its answer is held against the key
+        reflector  says why the last trial failed
+
+    Between two runs the agent object holds what upstream's holds, and nothing of the engine."""
+    turn = None                                      # the actor at work; none when step() is called by itself
+
+    def on_the_engine(self, begin, act, tools={}) -> None:
+        def trial(turn):
+            begin(lambda: turn.ask('reflector').answer)
+            return turn.ask('actor').answer
+
+        def actor(turn):
+            self.turn = turn
+            try:
+                act()
+            finally:
+                del self.turn
+            return self.answer
+
+        unit = Unit('trial', [
+            Part('trial', 'one trial at one question', trial, asks=('actor', 'reflector')),
+            Part('actor', 'an answer', actor, checks={'the-key': lambda turn, answer: (self.is_correct(), '')}, tools=tools),
+            Part('reflector', 'why the last trial failed', lambda turn: self.prompt_reflection(turn))])
+        unit.go()
+
+    def ask_model(self, llm, prompt: str, turn=None) -> str:
+        turn = turn or self.turn
+        return turn.unit.request(llm, prompt) if turn else llm(prompt)
+
+
+class CoTAgent(OnTheEngine):
     def __init__(self,
                     question: str,
                     context: str,
@@ -72,11 +113,16 @@ class CoTAgent:
 
     def run(self,
             reflexion_strategy: ReflexionStrategy = ReflexionStrategy.REFLEXION) -> None:
-        if self.step_n > 0 and not self.is_correct() and reflexion_strategy != ReflexionStrategy.NONE:
-            self.reflect(reflexion_strategy)
-        self.reset()
-        self.step()
-        self.step_n += 1
+        def begin(ask):
+            if self.step_n > 0 and not self.is_correct() and reflexion_strategy != ReflexionStrategy.NONE:
+                self.reflect(reflexion_strategy, ask)
+            self.reset()
+
+        def act():
+            self.step()
+            self.step_n += 1
+
+        self.on_the_engine(begin, act)
 
     def step(self) -> None:
         # Think
@@ -104,24 +150,25 @@ class CoTAgent:
             print('Invalid action type, please try again.')
     
     def reflect(self,
-                strategy: ReflexionStrategy) -> None:
+                strategy: ReflexionStrategy, ask=None) -> None:
+        ask = ask or self.prompt_reflection
         print('Running Reflexion strategy...')
         if strategy == ReflexionStrategy.LAST_ATTEMPT:
             self.reflections = [self.scratchpad]
             self.reflections_str = format_last_attempt(self.question , self.reflections[0])
         elif strategy == ReflexionStrategy.REFLEXION:
-            self.reflections += [self.prompt_reflection()]
+            self.reflections += [ask()]
             self.reflections_str = format_reflections(self.reflections)
         elif strategy == ReflexionStrategy.LAST_ATTEMPT_AND_REFLEXION:
             self.reflections_str = format_last_attempt(self.question , self.scratchpad)
-            self.reflections = [self.prompt_reflection()]
+            self.reflections = [ask()]
             self.reflections_str += '\n'+ format_reflections(self.reflections, header = REFLECTION_AFTER_LAST_TRIAL_HEADER)
         else:
             raise NotImplementedError(f'Unknown reflection strategy: {strategy}')
         print(self.reflections_str)
     
-    def prompt_reflection(self) -> str:
-        return format_step(self.self_reflect_llm(self._build_reflection_prompt()))
+    def prompt_reflection(self, turn=None) -> str:
+        return format_step(self.ask_model(self.self_reflect_llm, self._build_reflection_prompt(), turn))
 
     def reset(self) -> None:
         
@@ -129,7 +176,7 @@ class CoTAgent:
         self.finished = False
 
     def prompt_agent(self) -> str:
-        return format_step(self.action_llm(self._build_agent_prompt()))
+        return format_step(self.ask_model(self.action_llm, self._build_agent_prompt()))
     
     def _build_agent_prompt(self) -> str:
         return self.agent_prompt.format(
@@ -152,7 +199,7 @@ class CoTAgent:
     def is_correct(self) -> bool:
         return EM(self.answer, self.key)   
 
-class ReactAgent:
+class ReactAgent(OnTheEngine):
     def __init__(self,
                  question: str,
                  key: str,
@@ -182,11 +229,39 @@ class ReactAgent:
         self.__reset_agent()
 
     def run(self, reset = True) -> None:
-        if reset:
-            self.__reset_agent()
-        
-        while not self.is_halted() and not self.is_finished():
-            self.step()
+        self.run_trial(reset)
+
+    def run_trial(self, reset, before = lambda ask: None) -> None:
+        def begin(ask):
+            before(ask)
+            if reset:
+                self.__reset_agent()
+
+        def act():
+            while not self.is_halted() and not self.is_finished():
+                self.step()
+
+        self.on_the_engine(begin, act, {'Search': (('text',), self.outcome(self.docstore.search)),
+                                        'Lookup': (('text',), self.outcome(self.docstore.lookup))})
+
+    @staticmethod
+    def outcome(tool):
+        """TOOL with what it raises handed back: the engine ends the part a tool raises in, and here a page
+        that is not there is something the model is told."""
+        def call(text):
+            try:
+                return tool(text), None
+            except Exception as e:
+                return None, e
+        return call
+
+    def use(self, name: str, tool, text: str) -> str:
+        if self.turn is None:
+            return tool(text)
+        found, raised = self.turn.use(name, text=text)
+        if raised is not None:
+            raise raised
+        return found
     
     def step(self) -> None:
         # Think
@@ -216,14 +291,14 @@ class ReactAgent:
 
         if action_type == 'Search':
             try:
-                self.scratchpad += format_step(self.docstore.search(argument))
+                self.scratchpad += format_step(self.use('Search', self.docstore.search, argument))
             except Exception as e:
                 print(e)
                 self.scratchpad += f'Could not find that page, please try again.'
             
         elif action_type == 'Lookup':
             try:
-                self.scratchpad += format_step(self.docstore.lookup(argument))
+                self.scratchpad += format_step(self.use('Lookup', self.docstore.lookup, argument))
             except ValueError:
                 self.scratchpad += f'The last page Searched was not found, so you cannot Lookup a keyword in it. Please try one of the similar pages given.'
 
@@ -235,7 +310,7 @@ class ReactAgent:
         self.step_n += 1
 
     def prompt_agent(self) -> str:
-        return format_step(self.llm(self._build_agent_prompt()))
+        return format_step(self.ask_model(self.llm, self._build_agent_prompt()))
     
     def _build_agent_prompt(self) -> str:
         return self.agent_prompt.format(
@@ -290,30 +365,32 @@ class ReactReflectAgent(ReactAgent):
         self.reflections_str: str = ''
     
     def run(self, reset = True, reflect_strategy: ReflexionStrategy = ReflexionStrategy.REFLEXION) -> None:
-        if (self.is_finished() or self.is_halted()) and not self.is_correct():
-            self.reflect(reflect_strategy)
+        def before(ask):
+            if (self.is_finished() or self.is_halted()) and not self.is_correct():
+                self.reflect(reflect_strategy, ask)
 
-        ReactAgent.run(self, reset)
+        self.run_trial(reset, before)
     
     def reflect(self,
-                strategy: ReflexionStrategy) -> None:
+                strategy: ReflexionStrategy, ask=None) -> None:
+        ask = ask or self.prompt_reflection
         print('Reflecting...')
         if strategy == ReflexionStrategy.LAST_ATTEMPT:
             self.reflections = [self.scratchpad]
             self.reflections_str = format_last_attempt(self.question, self.reflections[0])
         elif strategy == ReflexionStrategy.REFLEXION: 
-            self.reflections += [self.prompt_reflection()]
+            self.reflections += [ask()]
             self.reflections_str = format_reflections(self.reflections)
         elif strategy == ReflexionStrategy.LAST_ATTEMPT_AND_REFLEXION: 
             self.reflections_str = format_last_attempt(self.question, self.scratchpad)
-            self.reflections = [self.prompt_reflection()]
+            self.reflections = [ask()]
             self.reflections_str += format_reflections(self.reflections, header = REFLECTION_AFTER_LAST_TRIAL_HEADER)
         else:
             raise NotImplementedError(f'Unknown reflection strategy: {strategy}')
         print(self.reflections_str)
     
-    def prompt_reflection(self) -> str:
-        return format_step(self.reflect_llm(self._build_reflection_prompt()))
+    def prompt_reflection(self, turn=None) -> str:
+        return format_step(self.ask_model(self.reflect_llm, self._build_reflection_prompt(), turn))
 
 
     def _build_reflection_prompt(self) -> str:
