@@ -6,8 +6,9 @@ where SATE.C's layers are missing. It contains no conversion code.
 **The upstream test baseline does not stand.** The repository has one test script and it cannot
 start, for a reason in upstream itself (§3). Level 1 of the equivalence gate, "upstream's own tests
 pass unchanged", therefore has nothing to run. Upstream was not edited to make it pass. What can
-carry the gate instead is the golden set recorded here (level 2, §5) and the re-execution of
-upstream's published logs (§8). Whether that is enough to start Phase B is for the owner to decide.
+carry the gate instead is the golden set recorded here (level 2, §5), the re-execution of
+upstream's published logs, and a live baseline recorded on 2026-12-26 (§8). The owner decided that
+this baseline comes before Phase B.
 
 ## 1. Pinned upstream
 
@@ -255,7 +256,7 @@ The error goes both ways and is small. It does not change which method is ahead 
 
 ## 8. Baseline
 
-### What was run, and what was not
+### The published logs
 
 **Run: re-execution of the published HumanEval logs**, no model. Each logged solution against the
 hidden test, in a clean process:
@@ -267,9 +268,12 @@ hidden test, in a clean process:
 | `simple`, GPT-4, second log | 141/164 (86.0%) | 140/164 | 163/164 |
 | `simple`, GPT-3.5 | 42/164 (25.6%) | 42/164 | 164/164 |
 
-The paper's pass@1 of 91% against 80% for GPT-4 matches the first two lines. Two things to know
+The paper's pass@1 of 91% against 80% for GPT-4 matches the first two lines. Three things to know
 before it is used as a target:
 
+- The logs hold the original 164 items. The data file in the repository holds **161**: `HumanEval/32`, `38`
+  and `50` are missing. A run at the pin can therefore not be set against 164. On the common 161, the
+  Reflexion log has 149 solved and the second `simple` log 139.
 - The two GPT-4 `simple` logs differ by seven items. Against the second, the gain is 9 items, not 16.
 - In the Reflexion log, 134 items are solved with no reflection, 6 more with one, 2 with two and 8
   after nine. So this run allowed ten attempts, while the run script in the repository says
@@ -287,55 +291,116 @@ before it is used as a target:
 These gains are measured with the gold answer deciding who may try again (B-20). An agent without
 that signal cannot be expected to reach them.
 
-**Not run: anything that asks a live model for new text.** This run had no OpenAI key. A key would not
-have given the paper's numbers either: `text-davinci-003` was shut down on 2024-01-04, and `gpt-4`
-and `gpt-3.5-turbo` on 2026-10-23 ([OpenAI's deprecations](https://developers.openai.com/api/docs/deprecations),
-read 2026-12-25). **The paper's numbers can no longer be reproduced through OpenAI's API.** They are a
-reference to cite, not a target to hit.
+**The original models are gone.** `text-davinci-003` was shut down on 2024-01-04, and `gpt-4` and
+`gpt-3.5-turbo` on 2026-10-23 ([OpenAI's deprecations](https://developers.openai.com/api/docs/deprecations),
+read 2026-12-25). The paper's numbers can no longer be reproduced through OpenAI's API. They are a
+reference to cite, not a target to hit. What follows is a new baseline.
 
-### Plan for a comparison before and after conversion
+### The live baseline, recorded 2026-12-26
 
-Data and scripts, all at the pin:
+[`baseline.py`](../../tests/golden/reflexion/baseline.py) runs upstream, unedited, over its two
+benchmarks with one local server in place of the model provider and of the encyclopedia. The server
+writes every request (as a sha256) and every reply on a tape. This is the usual record-and-replay test
+for code around a service that costs money or does not repeat itself. The tapes and the verdicts
+are in [`baseline/`](../../tests/golden/reflexion/baseline/), under a seal of their own.
 
-| Benchmark | Data | Entry point |
-|---|---|---|
-| HumanEval, Python, 164 items | `programming_runs/benchmarks/humaneval-py.jsonl`, sha256 `ca2ab630…eeace4` | `run_simple.sh`, `run_reflexion.sh`, with `--max_iters 10` to match the published run and 2 as shipped |
-| HotPotQA, 100 questions, distractor setting | `hotpotqa_runs/data/hotpot-qa-distractor-sample.joblib`, sha256 `b3e49c0a…c37b9790` | `notebooks/ReactQA.ipynb` (5 trials; only agents not yet right are run again), as a script |
+| Item | Value |
+|---|---|
+| Model | `glm-4.7-flash`, open weights, Q4_K_M, digest `4475827791a2…`, on Ollama 0.40.16; hidden reasoning off, seed 0, 8,192 tokens of context |
+| Why this one | Open weights are the only choice that can be run again in later years. No key was used and nothing was billed |
+| HumanEval | `humaneval-py.jsonl`, 161 items, sha256 `ca2ab630…eeace4`; `simple`, and `reflexion` with `--max_iters` 2 (as shipped) and 10 (as in the published log) |
+| HotPotQA | the 100 questions, sha256 `b3e49c0a…c37b9790`; `ReactAgent` and `ReactReflectAgent` with `REFLEXION`, 5 trials, only questions not yet right are tried again, as in `ReactQA.ipynb` |
 
-1. **Record once, replay on both sides.** A local proxy stands between upstream and the provider, stores
-   each request with its reply, and counts the cost. Upstream runs once through it. The conversion then
-   gets its replies from the store. A request that is not in the store is a difference in behaviour, found at
-   that request. The draw of the generated test (D-12) needs the same seed on both sides, set by the script that
-   starts them. This separates "the conversion changed something" from "the model answered differently",
-   which two live runs cannot do, and the second run costs nothing. It is the usual record-and-replay
-   test for code around a paid service. Encyclopedia searches are recorded in the same way, because the live
-   pages change.
-2. **Pass condition.** The same requests in the same order, same verdict for every item, same count of solved
-   items per trial. HumanEval is judged in a clean process per item in addition to upstream's own way (D-03).
-3. **Live comparison, only for a claimed improvement** after equivalence. Same items, same model, paired
-   by item, at least three runs a side. Two GPT-4 logs without any change differ by seven items out of
-   164, so a smaller difference in single runs shows nothing.
+**HumanEval**, one run of each arm:
 
-Model: a choice for the owner, since the original is gone. Whichever is taken, the result is a new baseline, not
-a reproduction. `gpt-4o-mini` accepts the old request format but is shut down on 2027-01-14. A small current
-model such as `gpt-5.6-luna` stays longer; whether it accepts these requests (temperature, stop, the token
-limit) has not been tried. An open-weights model with pinned weights is the only one that can be run again in
-later years. The proxy maps the model name, so upstream needs no edit.
+| Arm | Solved | Same verdict in a clean process | Solved at attempt 1 / later | Model calls | Tokens in / out |
+|---|---:|---:|---|---:|---:|
+| `simple` | 132/161 (82.0%) | 161/161 | 132 / – | 161 | 33 k / 30 k |
+| `reflexion`, 2 attempts | 129/161 (80.1%) | 161/161 | 104 / 25 | 408 | 179 k / 107 k |
+| `reflexion`, 10 attempts | 133/161 (82.6%) | 161/161 | 100 / 33 | 1,012 | 876 k / 216 k |
 
-Cost of one recording, at `gpt-5.6-luna` list prices ([$0.20 in, $1.20 out per million tokens](https://developers.openai.com/api/docs/pricing), read 2026-12-25):
+**HotPotQA**, 100 questions, one run of each arm. Right answers after each trial:
 
-| Part | Calls | Tokens in / out | Cost |
-|---|---:|---:|---:|
-| HumanEval, Reflexion, as in the published log | 716 | about 0.44 M / 0.05 M | about $0.15 |
-| HumanEval, Reflexion, if all 164 items use ten attempts | 3,280 | under 9.8 M / 3.4 M | under $6.10 |
-| HumanEval, `simple` | 164 | under 0.2 M / 0.17 M | under $0.30 |
-| HotPotQA ReAct, 5 trials, if no question is ever solved, each of two arms | 6,000 + 400 | under 25.1 M / 0.7 M | under $5.90 |
+| Arm | 1 | 2 | 3 | 4 | 5 | Model calls | Searches | Tokens in / out |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| ReAct, no reflection | 39 | 40 | 42 | 43 | 44 | 3,278 | 1,302 | 7.06 M / 0.06 M |
+| ReAct with Reflexion | 37 | 42 | 46 | 47 | 48 | 3,476 | 1,297 | 8.52 M / 0.09 M |
 
-The first line is an estimate: its number of calls is the log's, its tokens come from sending the logged solution
-at each attempt. The others are upper limits from the code's own limits (3,896 tokens a prompt for ReAct, 1,024
-and 100 or 250 a reply), except the 3,000 tokens a prompt assumed for HumanEval. Together under about $18.50. **Proposed
-hard limit: $20 for one full recording, enforced by the proxy.** Tokens a model spends on hidden reasoning are billed
-as output and are not in these figures; the limit is what holds then.
+How to read them:
+
+- **On HumanEval, reflection did not help this model.** The three arms are within four items of each
+  other. With two attempts, 43 items were reflected on because the code failed the one drawn test (D-12), and
+  `simple` had solved 29 of those 43: for this model the generated test is more often wrong than the code. Another
+  14 items passed their own test, failed the hidden one, and got no second try. With ten attempts: 47, 32 and 14.
+- **On HotPotQA the arm with reflection gains 11, the arm without it gains 5.** A part of upstream's gain is thus
+  the second try itself, with the gold answer deciding who gets one (B-20). The difference left, 4 questions at
+  the last trial, is one run a side and proves nothing alone.
+- **The model does not repeat itself, even at temperature 0 with a fixed seed**, when several requests are served
+  at once: in the arm without reflection, 99 of 608 prompts that were sent more than once got more than one reply.
+  Two live runs can therefore not show that a conversion is equal. The tape can.
+- A malformed action ended 1, 2, 2, 3 and 1 questions of the five Reflexion trials (`TypeError`, D-13). They count as
+  not right, and the recording went on with the next question. No HumanEval item ended a run.
+- Upstream's encyclopedia lookup lets Wikipedia suggest another title, and in 2026 that is at times a wrong
+  page: "Paris" gives "Park". Recorded as it is.
+
+### Comparing before and after a conversion
+
+```
+$ export REFLEXION_IMPL=<checkout>     # upstream at the pin, or a conversion with its file names and signatures
+$ python tests/golden/reflexion/baseline.py replay
+seal intact
+equal simple: 161/161 requests as recorded; results equal
+equal reflexion-2: 408/408 requests as recorded; results equal
+equal reflexion-10: 1012/1012 requests as recorded; results equal
+equal react: 4580/4580 requests as recorded; results equal
+equal react-reflexion: 4773/4773 requests as recorded; results equal
+```
+
+That took 50 seconds, with the model server stopped. No model, key or network is used
+(`tiktoken` fetches its vocabulary once). The server gives the recorded reply only if the request is the recorded one, in the
+recorded place; the first other request ends the run and is named by its number. **Pass condition:** the same
+requests in the same order, the same verdict and the same log row for every item, the same outcome of every question in
+every trial. HumanEval verdicts are taken twice, upstream's way and in a clean process per item (D-03).
+
+**It finds changes.** One change at a time in a copy of upstream:
+
+| Change | Result |
+|---|---|
+| Only the last reflection is sent, not all | `react-reflexion` stops at request 2,229 |
+| Answers are compared with the article "a" left in | `react` stops at 1,294, `react-reflexion` at 1,324 |
+| One step fewer for each question | `react` stops at 15 |
+| One word of the test feedback | `reflexion-2` stops at 3; `simple`, which sends no feedback, stays equal |
+| One attempt more | `reflexion-2` stops at 5 |
+| A first attempt that passes its own drawn test counts as solved, whatever the hidden test says | all 408 requests equal, verdicts differ |
+| One word of the code prompt | `simple` stops at 1 |
+
+**What the server changes on the way**, and upstream does not see: the model's name; and a ReAct prompt that ends in
+"Thought 3:" or "Action 3:" is given to the model as text to continue, not as a chat message. The original models
+continued such text. This one, asked in a chat, wrote a transcript of its own in place of the one line. The tape's
+hash is of what upstream sent.
+
+**Other choices.** The drawn test (D-12) and Python's hashes have a fixed seed, set by the script that starts upstream.
+Memory addresses in printed objects count as equal. A search that Wikipedia refused as too busy was asked again and is
+not on the tape. Code written by the model runs under macOS `sandbox-exec`: no network but this server, writing
+only in a temporary folder. On another system, use a container and `--no-sandbox`.
+
+**Limits.**
+
+- One recording of each arm. The numbers are a fixed point to compare a conversion with, not a measure of Reflexion.
+- A conversion that sends the same requests in another order is stopped, although it may be right. Upstream works on one
+  thing at a time, so its order is part of the contract until Phase B decides otherwise.
+- Not recorded: the chain-of-thought agents, the other programming strategies, MBPP, Rust, ALFWorld, WebShop. The golden set (§5)
+  covers the first two with a scripted model.
+- The test suite of this repository checks the seal and the tape. The replay needs the upstream checkout and is run by hand.
+
+**A claimed improvement** needs live runs, after equivalence: same items, same model, paired by item, at least three
+runs a side. Two published GPT-4 logs without any change differ by seven items out of 164, so a smaller difference in
+single runs shows nothing.
+
+**With a hosted model** the same recording would cost about $4 at `gpt-5.6-luna` list prices
+([$0.20 in, $1.20 out per million tokens](https://developers.openai.com/api/docs/pricing), read 2026-12-25), counted from the
+tokens above; another model writes other amounts. The script has no hosted provider and no spending limit yet. Both
+would be needed first; the limit proposed for one recording is $20.
 
 ## 9. Module order for Phase B (plan only, if it is approved)
 
@@ -346,5 +411,6 @@ strategies. ALFWorld and WebShop last, or not at all: both need an environment t
 ## 10. Corrections to earlier expectations
 
 - "Upstream's tests must pass with zero edits": there are none that can run.
+- "HumanEval has 164 items": the data file at the pin has 161. The first version of this file said 164.
 - "HumanEval 91% against 80%" holds for the published logs, with ten attempts and the lower of two baselines.
-- "Reproduce the baseline" cannot mean the original models: they are shut down.
+- "Reproduce the baseline" cannot mean the original models: they are shut down. It means a new baseline (§8).
