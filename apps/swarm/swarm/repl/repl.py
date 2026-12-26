@@ -1,6 +1,6 @@
 import json
 
-from swarm import Swarm
+from swarm import Stopped, Swarm
 
 
 def process_and_print_streaming_response(response):
@@ -57,10 +57,36 @@ def pretty_print_messages(messages) -> None:
             print(f"\033[95m{name}\033[0m({arg_str[1:-1]})")
 
 
+def shown(run, stream):
+    """The Response of RUN(), printed as it comes, or when it is there."""
+    if stream:
+        return process_and_print_streaming_response(run())
+    response = run()
+    pretty_print_messages(response.messages)
+    return response
+
+
+def ask_human(client, stop, stream, debug):
+    """The Response of a run that waits for a human, once every question it puts is answered."""
+    while stop.question and stop.conversation:
+        asked = client.unfinished()[stop.conversation]
+        choices = asked["choices"]
+        choice = None
+        while choice not in choices:
+            choice = input(f"\033[90m{asked['agent']} wants {asked['function']}({asked['arguments']}): {' or '.join(choices)}?\033[0m ")
+        client.answer(stop.conversation, choice, input("\033[90mWhy (may be empty)\033[0m: "))
+        try:
+            return shown(lambda: client.resume(stop.conversation, stream=stream, debug=debug), stream)
+        except Stopped as again:
+            stop = again
+    raise stop
+
+
 def run_demo_loop(
-    starting_agent, context_variables=None, stream=False, debug=False
+    starting_agent, context_variables=None, stream=False, debug=False, client=None
 ) -> None:
-    client = Swarm()
+    """CLIENT: a Swarm of your own, with a guard. A call a human has to approve is asked about here."""
+    client = client or Swarm()
     print("Starting Swarm CLI 🐝")
 
     messages = []
@@ -70,18 +96,16 @@ def run_demo_loop(
         user_input = input("\033[90mUser\033[0m: ")
         messages.append({"role": "user", "content": user_input})
 
-        response = client.run(
-            agent=agent,
-            messages=messages,
-            context_variables=context_variables or {},
-            stream=stream,
-            debug=debug,
-        )
-
-        if stream:
-            response = process_and_print_streaming_response(response)
-        else:
-            pretty_print_messages(response.messages)
+        try:
+            response = shown(lambda: client.run(
+                agent=agent,
+                messages=messages,
+                context_variables=context_variables or {},
+                stream=stream,
+                debug=debug,
+            ), stream)
+        except Stopped as stop:
+            response = ask_human(client, stop, stream, debug)
 
         messages.extend(response.messages)
         agent = response.agent

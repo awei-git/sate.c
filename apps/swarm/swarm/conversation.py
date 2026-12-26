@@ -16,7 +16,7 @@ import json
 SOURCE = "conversation"
 PARTS = (f"{SOURCE}.messages", f"{SOURCE}.context")
 RIGHTS = ("read messages", "read context", "write context")
-KEPT = ("task", "over", "holder", "had", "handed", "at", "moved", "begins", "by", "batch", "messages", "context")
+KEPT = ("task", "over", "first", "holder", "had", "handed", "at", "moved", "begins", "by", "batch", "messages", "context")
 
 
 class Conversation:
@@ -29,6 +29,7 @@ class Conversation:
         self.keep = keep                             # what writes a text down; None: nothing is kept
         self.by = []                                 # the Worker behind each added message
         self.task, self.over = None, False           # the task's number, and whether it is finished
+        self.first = None                            # the Worker the run began with
         self.holder, self.had, self.handed = None, [], None     # the Worker that has it, those that had it, the last handoff
         self.at = None                               # the Worker that is to go on: not the holder, once it named another
         self.moved = None                            # the place of the message that named the other

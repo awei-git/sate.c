@@ -386,13 +386,13 @@ class Exchange:
         self.contact.loops = guard.loops
         talk = self.talk
         if talk.holder is None:                      # a new task
-            talk.holder = talk.at = self.worker(self.first).name
+            talk.first = talk.holder = talk.at = self.worker(self.first).name
             talk.task = r.new_task_id()
-        first = self.named(talk.holder)
+        self.first, holder = self.agent(talk.first), self.named(talk.holder).name
         # The engine takes a task that stopped for one that is over, and forgets who had it. It is told again.
-        m.set_owner(CONVERSATION, {"agent": first.name, "task_id": talk.task, "had": talk.had, "handoff": talk.handed})
+        m.set_owner(CONVERSATION, {"agent": holder, "task_id": talk.task, "had": talk.had, "handoff": talk.handed})
         talk.save()
-        self.system = System("swarm", {"name": "swarm", "entry": first.name}, self.hurm, self.contact.agents, self.contact, {})
+        self.system = System("swarm", {"name": "swarm", "entry": holder}, self.hurm, self.contact.agents, self.contact, {})
 
     def worker(self, agent) -> Worker:
         """The Worker that AGENT is; bound now if it was not met before. Upstream knows an Agent by the

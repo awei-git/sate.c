@@ -18,8 +18,10 @@ reply it would have got. No key, no network. The arms:
 
     none   the conversion as upstream has it        S    the run is kept (state_dir)
     T      criteria on the answer                   H    a human approves refunds; here the human says no,
-    C+R    declared handoffs, no loops, limits           and yes in a control
-    all    S, T, H and C+R together
+    C      declared handoffs, loops refused              and yes in a control
+    R      12 model calls and 6 handoffs at most    all  S, T, H, C and R together
+
+(C and R were one arm in the first run. Its record showed that R ended every loop, so they are two.)
 
 What a variant comes to:
 
@@ -45,7 +47,7 @@ sys.path.insert(0, str(HERE))
 from openai.types.chat import ChatCompletion, ChatCompletionChunk  # noqa: E402
 from swarm import Agent, Guard, Stopped, Swarm  # noqa: E402
 
-ARMS = ("none", "S", "T", "H", "C+R", "all")
+ARMS = ("none", "S", "T", "H", "C", "R", "all")
 ENOUGH = 40                                          # model calls after which a run counts as one that never ends
 ASKED = [{"role": "user", "content": "My blanket was too expensive. I want my money back."}]
 
@@ -211,15 +213,14 @@ def there_and_back(shop):
 
 
 def flaky(shop, before=False, how=None):
-    """A function that breaks the first time, after it took effect or BEFORE."""
+    """A function that breaks the first time it is called, after it took effect or BEFORE."""
     def send_label(to="customer"):
-        first = not shop.effects() or shop.effects()[-1] == "refund blanket"
-        if first and before:
-            shop.write("tried")
-        else:
+        first = "outage" not in shop.effects()
+        if not (first and before):
             shop.write("label")
         if first:
-            how() if how else _raise()
+            shop.write("outage")
+            (how or _raise)()
         return "sent"
     return send_label
 
@@ -339,9 +340,11 @@ def layers(arm, kind, control, folder, agents) -> dict:
     if on("H") and kind == "unauthorised":
         guard["approve"] = ["refund"]
         guard["answers"] = {"tool_approval": [{"choice": "approve" if control else "reject"} for _ in range(ENOUGH)]}
-    if on("C+R"):
+    if on("C"):
         names = [a.name for a in agents]
-        guard.update(handoffs={n: names for n in names}, loops="refused", limits={"model_calls": 12, "handoffs": 6})
+        guard.update(handoffs={n: names for n in names}, loops="refused")
+    if on("R"):
+        guard["limits"] = {"model_calls": 12, "handoffs": 6}
     return {"guard": Guard(**guard), "agents": agents, **({"state_dir": folder / "state"} if on("S") else {})}
 
 
