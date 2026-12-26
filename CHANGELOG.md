@@ -8,6 +8,9 @@ version may change the project-package format or the command line, and says so h
 
 ### Added
 
+- [`docs/stage2/babyagi-archaeology.md`](docs/stage2/babyagi-archaeology.md): what BabyAGI does at one pinned commit, before any
+  conversion: 33 points of behaviour, 22 bugs, where SATE.C's layers are missing, and 41 recorded cases, sealed, in
+  `tests/golden/babyagi/`. Upstream has no tests of its own, so that gate has nothing to run on.
 - `SATEC_SANDBOX_GATE`: a port of this machine that an agent run and a model's client reach, and nothing else. What listens
   there is the deployment's own proxy, which decides what may be called and spent.
 - With the user's home named in `SATEC_SANDBOX_HIDE`, a client installed in it starts: the folder it is installed in is read.
