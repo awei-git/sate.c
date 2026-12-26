@@ -1,5 +1,4 @@
 # Standard library imports
-import copy
 import json
 from collections import defaultdict
 from typing import List, Callable, Union
@@ -9,6 +8,7 @@ from openai import OpenAI
 
 
 # Local imports
+from .conversation import Conversation
 from .tools import Calls, declared, dispatch
 from .util import debug_print, merge_chunk
 from .types import (
@@ -99,11 +99,9 @@ class Swarm:
         execute_tools: bool = True,
     ):
         active_agent = agent
-        context_variables = copy.deepcopy(context_variables)
-        history = copy.deepcopy(messages)
-        init_len = len(messages)
+        talk = Conversation(messages, context_variables)
 
-        while len(history) - init_len < max_turns:
+        while len(talk.added()) < max_turns:
 
             message = {
                 "content": "",
@@ -122,8 +120,8 @@ class Swarm:
             # get completion with current history, agent
             completion = self.get_chat_completion(
                 agent=active_agent,
-                history=history,
-                context_variables=context_variables,
+                history=talk.messages,
+                context_variables=talk.context,
                 model_override=model_override,
                 stream=True,
                 debug=debug,
@@ -145,7 +143,7 @@ class Swarm:
             if not message["tool_calls"]:
                 message["tool_calls"] = None
             debug_print(debug, "Received completion:", message)
-            history.append(message)
+            talk.say(message)
 
             if not message["tool_calls"] or not execute_tools:
                 debug_print(debug, "Ending turn.")
@@ -165,18 +163,17 @@ class Swarm:
 
             # handle function calls, updating context_variables, and switching agents
             partial_response = self.handle_tool_calls(
-                tool_calls, active_agent.functions, context_variables, debug
+                tool_calls, active_agent.functions, talk.context, debug
             )
-            history.extend(partial_response.messages)
-            context_variables.update(partial_response.context_variables)
+            talk.settle(partial_response)
             if partial_response.agent:
                 active_agent = partial_response.agent
 
         yield {
             "response": Response(
-                messages=history[init_len:],
+                messages=talk.added(),
                 agent=active_agent,
-                context_variables=context_variables,
+                context_variables=talk.context,
             )
         }
 
@@ -202,17 +199,15 @@ class Swarm:
                 execute_tools=execute_tools,
             )
         active_agent = agent
-        context_variables = copy.deepcopy(context_variables)
-        history = copy.deepcopy(messages)
-        init_len = len(messages)
+        talk = Conversation(messages, context_variables)
 
-        while len(history) - init_len < max_turns and active_agent:
+        while len(talk.added()) < max_turns and active_agent:
 
             # get completion with current history, agent
             completion = self.get_chat_completion(
                 agent=active_agent,
-                history=history,
-                context_variables=context_variables,
+                history=talk.messages,
+                context_variables=talk.context,
                 model_override=model_override,
                 stream=stream,
                 debug=debug,
@@ -220,7 +215,7 @@ class Swarm:
             message = completion.choices[0].message
             debug_print(debug, "Received completion:", message)
             message.sender = active_agent.name
-            history.append(
+            talk.say(
                 json.loads(message.model_dump_json())
             )  # to avoid OpenAI types (?)
 
@@ -230,15 +225,14 @@ class Swarm:
 
             # handle function calls, updating context_variables, and switching agents
             partial_response = self.handle_tool_calls(
-                message.tool_calls, active_agent.functions, context_variables, debug
+                message.tool_calls, active_agent.functions, talk.context, debug
             )
-            history.extend(partial_response.messages)
-            context_variables.update(partial_response.context_variables)
+            talk.settle(partial_response)
             if partial_response.agent:
                 active_agent = partial_response.agent
 
         return Response(
-            messages=history[init_len:],
+            messages=talk.added(),
             agent=active_agent,
-            context_variables=context_variables,
+            context_variables=talk.context,
         )
