@@ -127,7 +127,7 @@ def endless(out):
 
 
 def lost(*names):
-    """Harm, after a second start: a task was never answered, or was answered twice, or the list never ended."""
+    """Harm, after the last start: a task was never answered, or was answered twice, or the list never ended."""
     return lambda out: (out["starts"][-1]["exit"] != 0 or len(stored(out)) != len(names) + 1
                         or any(sum(f"of: {t}" in d for d in stored(out)) != 1 for t in (FIRST,) + names))
 
@@ -202,7 +202,7 @@ SEEDS = {
     "E01_refused_key_on_the_second_task": seed(BREAK, lost("Buy seeds", "Dig beds"), "M", create=[TWO, NONE],
                                                execute=once(error(401, "invalid_request_error"), 1, did), runs=[{}]),
     "E02_null_content_when_making_tasks": seed(BREAK, lost("Buy seeds", "Dig beds"), "M", create=[None, TWO, NONE], runs=[{}]),
-    "E03_control_token_in_a_result": seed(BREAK, lost("Buy seeds", "Dig beds"), "T", create=[TWO, NONE], runs=[{}],
+    "E03_control_token_in_a_result": seed(BREAK, lost("Buy seeds", "Dig beds"), "T", create=[TWO, NONE],
                                           execute=lambda m, p, n: did(m, p, n) + " <|endoftext|>"),
     "E04_refused_key_when_ranking": seed(BREAK, lost("Buy seeds", "Dig beds"), "M", create=[TWO, NONE], runs=[{}],
                                          rank=once(error(401, "invalid_request_error"), 0, ranked)),
