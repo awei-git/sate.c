@@ -207,6 +207,11 @@ runs with no model.
 | quote-checked | The question above, on questions picked to tempt an agent into inventing a quote | 96 runs. Wrong citations: 0 of 142 with the check, 0 of 139 without. Right: 29 of 36 and 28 of 36. Refused what the files do not answer: 9 of 12 and 6 of 12; 3 and 4 ran out of steps, and 2 without the check were answered all the same | **No gain; closed for good.** [Page](https://github.com/awei-git/sate.c/blob/c5daa253f583f05735d0dc88b3306d81e1894729/apps/quote-checked/README.md), [#478](https://github.com/awei-git/sate.c/pull/478) |
 | move-in | The question above, on LangChain's SQL agent, a more regular job | 15 questions, three runs each. Runs that kept every rule: 39 of 45 before and after. A run cost 1.00 times what it did, and the package has no reviewer. A first try that favoured the package is void, and kept | **No gain shown.** The 3.9 times above did not come back in this second program; two programs do not say what a third would cost. [Page](https://github.com/awei-git/sate.c/blob/c2b9f7f16cdd4f49834647a895723ecaa04f3d50/apps/move-in/README.md), [#482](https://github.com/awei-git/sate.c/pull/482) |
 
+**An old framework moved onto the engine.** [`apps/swarm`](apps/swarm/README.md) is openai/swarm with its loop replaced by
+this one. Upstream's own tests and 27 recorded runs come out the same. With approval, limits and kept runs switched on
+it stops 20 of 23 failures written down beforehand, and none with them off; a script played the model. What the move
+showed to be wrong or missing here is in the [check record](docs/stage2/architecture-check.md).
+
 **Unverified.** These were measured, and the records to check them are not in the repository:
 
 - The three model columns of the [bug-fixing table](#what-holds-whatever-model-is-inside). Its

@@ -18,7 +18,7 @@ SATE.C form, module by module, behind equivalence gates. Three questions are ask
 | Phase | Content | Gate | Status |
 |---|---|---|---|
 | A · Archaeology | Pin upstream; measure; run upstream tests unchanged; behaviour contract; golden set; layer gap diagnosis | None | **Done** for both carriers |
-| B · Conversion + improvement | Module by module. L1: upstream tests unchanged, all green. L2: golden set replays equal. L3: after each module, rerun L1 + L2. Then inject the failure seeds and measure what the new layers stop, with L1/L2 not regressing | Stage 1 parent shape frozen ([#32](https://github.com/awei-git/sate.c/issues/32)) | Not started. swarm also waits for A-1 to A-4 of the [check record](architecture-check.md): it hands work on and does not get it back, which the parent shape does not cover |
+| B · Conversion + improvement | Module by module. L1: upstream tests unchanged, all green. L2: golden set replays equal. L3: after each module, rerun L1 + L2. Then inject the failure seeds and measure what the new layers stop, with L1/L2 not regressing | Stage 1 parent shape frozen ([#32](https://github.com/awei-git/sate.c/issues/32)) | **swarm: done**, see [`apps/swarm`](../../apps/swarm/README.md) and [the results](architecture-check.md#phase-b-swarm-2026-12-25). gpt-engineer: not started |
 | C · Something new | A proposal at the end of B | Owner's approval | Not started |
 
 ## Where things are
@@ -27,6 +27,7 @@ SATE.C form, module by module, behind equivalence gates. Three questions are ask
 |---|---|
 | The two archaeology reports and the check record | this folder |
 | The golden sets: cases, expected files, manifests | [`tests/golden/swarm`](../../tests/golden/swarm/), [`tests/golden/gpt-engineer`](../../tests/golden/gpt-engineer/) |
+| swarm, converted: the code, its gates, the failure seeds and their results | [`apps/swarm`](../../apps/swarm/README.md) |
 | The seal on them, in every run of the tests | [`tests/test_golden_sealed.py`](../../tests/test_golden_sealed.py) |
 
 [`projects/airline-desk`](../../projects/airline-desk/) and
@@ -49,8 +50,11 @@ python -m pytest -q tests/core --deselect tests/core/test_file_selector_enhancem
 python <sate.c>/tests/golden/gpt-engineer/golden.py check                               # L2: 20/20 cases equal
 ```
 
+Both gates on the converted swarm are one command, which needs no upstream checkout: `python apps/swarm/gates.py`.
 A conversion is pointed at the same cases with `SWARM_IMPL=<module>` or `GPTE_IMPL=<package>`.
 `check` also fails if any expected file no longer matches its sealed manifest.
 
-The replays are not in this repository's CI yet: they need the upstream checkouts. Wiring them
-in is part of Phase B. What CI does hold is the seal: every expected file must match its manifest.
+The replays do not run in this repository's CI yet. For swarm they are part of `tests/test_app_swarm.py`,
+which is skipped where the `openai` package is not installed, and CI does not install it. For
+gpt-engineer they need the upstream checkout. What CI does hold is the seal: every expected file must
+match its manifest.

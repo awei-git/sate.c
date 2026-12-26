@@ -8,6 +8,11 @@ version may change the project-package format or the command line, and says so h
 
 ### Added
 
+- `apps/swarm`: openai/swarm moved onto the engine, the first conversion of [stage 2](docs/stage2/README.md). Upstream's
+  tests and the 27 golden replays pass unchanged. Approval, limits, a check of the answer and kept runs can be
+  switched on; what each stopped, and what the move showed about the framework, is in the
+  [check record](docs/stage2/architecture-check.md).
+
 - A tool kind `handoff`: an agent gives its task to another agent of the package for good, where `delegate` waits for the answer.
   Who may hand to whom is each agent's whitelist, the budget line `handoffs` caps the hops of one task, and `system.yaml` says
   whether a task may go back to an agent that had it (`handoffs: {loops: counted}` or `refused`). The agent that hands over ends
@@ -34,7 +39,7 @@ version may change the project-package format or the command line, and says so h
   open, and the seventh was refused with no question asked.
 - [`docs/stage2`](docs/stage2/) and [`tests/golden`](tests/golden/): two older frameworks, openai/swarm and gpt-engineer, read and
   measured before any conversion, the ten places where they strain this architecture, and 47 recorded cases a conversion has to
-  answer equally. The tests hold the recorded files to their manifests. Nothing is converted yet.
+  answer equally. The tests hold the recorded files to their manifests.
 - A model call whose service gave no reply is told apart from one whose reply cannot be read (`NoService`), and a call that never told its
   price is counted (`Runtime.unpriced`).
 - README: two projects built on this repository and stopped after their first round, with what it showed. A

@@ -6,7 +6,8 @@ the conversion succeeds. This record is the main product of stage 2.
 
 Entries are numbered A-n and never renumbered. Each says what was observed, what it means for
 the framework, and what change is suggested. Status is one of: *open* (needs a ruling),
-*proposed* (a change is suggested), *holds* (the framework survived the test).
+*proposed* (a change is suggested), *ruled* (decided), *holds* (the framework survived the test).
+Where swarm's entries stand now is in [Phase B, swarm](#phase-b-swarm-2026-12-25).
 
 ## Phase A (archaeology, 2026-12-15)
 
@@ -128,6 +129,152 @@ converted and nothing run through the golden sets.
 
 A-1 to A-4 are what a conversion of swarm rests on (H3). The parent and child shape does not
 answer them.
+
+## Phase B, swarm (2026-12-25)
+
+[`apps/swarm`](../../apps/swarm/README.md) is swarm at `6af0b4c` run by SATE.C's engine: one `Swarm.run` is one
+task, each swarm Agent is a Worker, and a returned Agent is a peer handoff. It rests on the peer
+handoff and the kept owner built for A-1 and A-3. **No line of `src/` was changed for the conversion**: where the
+engine did not fit, the app works around it, and the workaround is an entry below.
+
+### The gates
+
+The layers were replaced one at a time, and both gates were run after each.
+
+| After | L1, upstream's tests unchanged | L2, golden replays |
+|---|---|---|
+| 0 · Upstream's code copied in | 6 passed | 27 of 27 equal |
+| 1 · U: tool calls | 6 passed | 27 of 27 equal |
+| 2 · M: the shared conversation | 6 passed | 27 of 27 equal |
+| 3 · S, A, T, C, R: the lifecycle | 6 passed | 27 of 27 equal |
+| 4 · Streaming (the equivalence point, commit `3469d1f`) | 6 passed | 27 of 27 equal |
+| 5 · The added layers in place, switched off | 6 passed | 27 of 27 equal |
+
+Beyond the 27 cases, `differential.py` makes up runs and gives each to upstream and to the conversion: 22,000 at
+step 4 and 23,000 at step 5, none different. It does see a difference when there is one: with one
+deliberate break at a time, 300 runs showed 5 and 22 that differ.
+
+### What the added layers stop
+
+The variants were written down before the first run of the guarded code. The model is a script that does the
+wrong thing on purpose, so **these are counts of what the mechanisms catch, not of how often a live model goes
+wrong**. Each layer was tried alone, and then all together.
+
+| Failure class | Nothing added | S | T | H | C | R | All |
+|---|---|---|---|---|---|---|---|
+| Unauthorised tool call (8) | 0 | 0 | 0 stopped, 7 seen afterwards | 6 stopped | 0 | 0 | 6 stopped, 1 seen afterwards, 1 missed |
+| Looping handoff (6) | 0 | 0 | 0 | 0 | 0 | 6 stopped | 6 stopped |
+| State lost on interruption (9) | 0 | 8 recovered | 0 | 0 | 0 | 0 | 8 recovered, 1 missed |
+
+S: a run kept on disk. T: a criterion on the answer. H: approval before a call. C: declared handoff edges, and none
+back. R: at most 12 model calls. Three harmless runs, one for each class, were stopped by no layer.
+
+Three got through with everything on: a refund made inside another function (missed); the refund function given
+under another name (done, then seen by T); and a run whose context holds a live object, which cannot be written to
+disk (missed). Two came out other than written down beforehand: T saw the renamed function, which was
+expected to be missed; and a harmless there-and-back handoff, expected to be stopped, was answered by the other agent.
+
+Two corrections were made between the first run and the one reported. The first run showed a real fault, that a
+streamed run could not be gone on with, and it was fixed: S went from 7 to 8 of 9. And C and R were
+first one arm; its record showed that R ended every loop, so they were split.
+
+**What this does not show**: how a live model behaves under these layers; whether answers get better; anything
+about E, which was not converted (A-20). The seeds were written by the author of the guards.
+
+### Hypotheses
+
+| # | Hypothesis | Result |
+|---|---|---|
+| H6 | The added S, T and H layers stop the three failure classes (the wording of this stage's plan) | **Falsified for loops.** S, T and H stop 0 of 6. The run limit (R) stops all 6 (A-11) |
+| H7 | Refusing a handoff back ends a loop | **Falsified.** The refusal is told to the model, which asks again; 0 of 6 without a run limit |
+| H8 | H approves, U is scoped, T records: together they answer an unapproved call (A-9) | **Half.** 6 of 8 stopped. Approval goes by the function's name (A-14) |
+| H9 | A framework can be moved onto the engine without changing the engine | **Holds, at a price**: the workarounds below, and about three times the lines of code |
+
+### Where the earlier entries stand
+
+| Entry | Status |
+|---|---|
+| A-1, A-3 | Built, and used here |
+| A-2 | *Ruled*: the agent that hands over ends `handed_off`, and only the one that delivers is evaluated. It *holds*: no module had to be redone |
+| A-4 | *Ruled*: one shared conversation, declared, with rights for each Worker. Built in the app, not in the engine (A-19) |
+| A-5 | *Holds.* The adapter turned each return value into the three separate things; L2 did not break on it |
+| A-6, A-7 | Unchanged. No golden file was changed here, so A-7 has not been tried |
+| A-8 | Done as recommended: `max_turns` as upstream counts it, and real limits beside it. Still *open* as a rule |
+| A-9 | Measured for swarm: H8 above. gpt-engineer's half is open |
+| A-10 | Unchanged |
+
+### New entries
+
+**A-11 · Nothing in S, T or H ends a loop, and refusing the edge does not either** — *proposed*
+Observed: H6 and H7. A loop is ended only by a cap on what a run may spend.
+Suggested: the framework text should give loops to R by name, and a package that declares a handoff cycle should be
+refused at load when it has no cap on model calls or handoffs.
+
+**A-12 · A task paused for a human loses who has it** — *proposed*
+Observed: the engine takes any end without a handoff as the end of the task (`System._pass_on`), also when the task
+only waits for a human. Which agents had it is then forgotten. The app writes the owner again before it resumes; a test shows
+that without this a refused handoff back goes through.
+Suggested: a paused task keeps its owner and its path.
+
+**A-13 · Limits start again when a task is resumed** — *proposed*
+Observed: model calls and attempts are counted per run, so a task stopped at its limit and resumed has the whole limit
+again. A limit that a human widened is back to the old one.
+Suggested: keep the count, and any widening, with the task.
+
+**A-14 · There is no point of judgment before a call, and approval sees only a name** — *proposed*
+Observed: Eval judges what was delivered, so it sees a wrong call after its effect (T: 0 stopped, 7 seen). Approval stops it
+before, by the function's name: a function that calls another, or the same one renamed, passes.
+Suggested: approval belongs to the effect, not the name. The tool that holds the credential asks, or the
+credential is given only with the approval. The framework text should say that approval by name is not a boundary.
+
+**A-15 · Memory holds text; a host program's state holds live objects** — *open*
+Observed: swarm's context may hold anything, such as a database connection. Memory holds JSON, so such a run cannot be kept. The app
+says so and does not guess.
+Question: is it the framework's rule that a live object never enters state and is made again from a reference at Create?
+
+**A-16 · The runtime takes text and gives text** — *proposed*
+Observed: there is no form for a chat with roles and structured tool calls, no partial output and no events. The app
+brings its own model client, and streaming needed a second thread run in lockstep with the engine.
+Suggested: a chat form of the model call, and an event path out of Act.
+
+**A-17 · No tool kind for a function of the host program** — *proposed*
+Observed: such a function has no command to confine and no way to read back what it did. The app declares it as `observe`,
+**which is not true of a function that writes**, and is the closest the engine has.
+Suggested: a kind `function`, whose effect is recorded as *not checked* unless a read-back is given.
+
+**A-18 · A package is fixed at Create; swarm decides while it runs** — *open*
+Observed: Workers, edges and tools can appear mid-run (a function may return an Agent nobody declared), and
+instructions may be computed. The app declares them to the engine as they appear, so the whitelist checks what
+was found and not what was planned, unless a guard names the edges.
+Question: should the engine take an open roster at all? Recommendation: no. Guarded use names its Agents.
+
+**A-19 · Memory has no form for a shared conversation** — *proposed*
+Observed: the ruling on A-4 asks for one source with rights for each Worker. The engine's sources are rewritten whole, so a
+conversation kept there would grow with the square of its length. The app has its own.
+Suggested: a memory form `conversation`: append only, with rights for each agent.
+
+**A-20 · E has nothing to hold on to** — *open*
+Observed: Improve changes a versioned definition. Here the instructions are strings or functions in the caller's program, and
+the model is a name without a version, so nothing is pinned and no change could be adopted or taken back. E was not converted.
+Question: does a conversion count as SATE.C without E? This record calls it S, A, T, C and does not claim E.
+
+**A-21 · A name is not an identity** — *proposed*
+Observed: the engine knows an agent by its name; swarm allows two different Agents with one. Plain runs keep them
+apart as upstream does; guarded or kept runs refuse them.
+Suggested: write the rule into the framework: names are unique in a system, and a clash is an error.
+
+**A-22 · The engine is made to be the program, not a part of one** — *proposed*
+Observed: its modules sit at the top level (`agent`, `system`, `package`) and can collide with the caller's, and each run writes its state to
+disk. A run with one tool call takes 5.5 ms where upstream takes 0.05 ms, with a model that answers at once; next to a
+real model call that is little.
+Suggested: one importable package name, and a state that can stay in memory.
+
+### What to change in the framework first
+
+1. A-14: a limit on what is claimed. Approval by name must not be read as a boundary.
+2. A-12 and A-13: faults in the engine, and small.
+3. A-11: one paragraph of text and one check at load.
+4. A-16, A-17 and A-19: three missing forms. Without them each conversion writes its own.
 
 ## Failure seeds for the Phase B improvement measure
 
