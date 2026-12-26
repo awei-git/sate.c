@@ -129,6 +129,111 @@ converted and nothing run through the golden sets.
 A-1 to A-4 are what a conversion of swarm rests on (H3). The parent and child shape does not
 answer them.
 
+## Phase B, BabyAGI (2026-12-26)
+
+[`apps/babyagi`](../../apps/babyagi/README.md) is BabyAGI at `e8726e3` run by SATE.C's engine. Its three "agents", which are three requests to
+one model, are three Workers; the loop is an Orchestrator that calls them; the list of tasks is its restore point. **No line
+of `src/` was changed for the conversion.** The numbers A-11 to A-22 and H6 to H9 belong to the conversion of swarm
+([#499](https://github.com/awei-git/sate.c/pull/499)); this section goes on from there.
+
+### The gates
+
+**There is no L1.** Upstream has no tests at any commit. The owner let the conversion go ahead on the golden set alone, with this gate written
+down as none. It is not a gate that was passed.
+
+| After | L1, upstream's tests | L2, golden replays |
+|---|---|---|
+| Upstream itself | none | 41 of 41 equal |
+| 0 · Upstream's script split into modules | none | 41 of 41 equal |
+| 1 · A, T, R: each request a Worker's lifecycle, and counted | none | 41 of 41 equal |
+| 2 · S, C, M: the loop an Orchestrator, the requests assignments, the list a restore point (the equivalence point) | none | 41 of 41 equal |
+| 3 · The added layers in place, switched off | none | 41 of 41 equal |
+
+With one gate gone, the other was itself put to the test, in two ways.
+
+- **Made-up runs** given to upstream and to the conversion: 1,500 after step 2 and 1,500 after step 3, none different.
+- **32 deliberate breaks** of the conversion, written down before the first run: the golden set saw 31. It missed a line without a number taken for
+  a new task. The made-up runs see it, in 11 of 150. The golden set is sealed, so the case was not added; that is an A-10 change.
+
+### What the added layers stop
+
+The 33 variants were written down before the guard was. The model is a script that goes wrong on purpose, so **these are counts of what the
+mechanisms catch, not of how often a live model goes wrong**.
+
+| Failure class | Nothing added | T | M | R | All |
+|---|---|---|---|---|---|
+| Plan lost or invented (10) | 0 | 10 | 0 | 0 | 10 |
+| Results lost or mixed (4) | 0 | 2 | 4 | 0 | 4 |
+| No result, counted as done (8) | 0 | 5 | 0 | 0 | 5 |
+| No end (5) | 0 | 1 | 0 | 5 | 5 |
+| Interrupted (6) | 0 | 2 | 5 | 0 | 6 |
+
+T: a check on each reply, and one more try. M: a kept list, and an id for each result. R: at most 30 requests, and 3 tries of one. Five harmless runs
+were left alone by every layer. The three that got through with everything on are a wrong answer, a promise to start soon and a refusal in unknown words, all
+expected.
+
+Three came out other than written down, all with T alone and all for the better. A checked ranking keeps the tasks' own numbers, and results are stored
+under them, so two failures of the store did not happen; and in a third, the run started over from nothing did not write over its own results.
+
+One correction was made between the first run of all arms and the one reported: the harness cut one endless run off at the same request at which the limit
+would have, so that variant is now given more time, in every arm.
+
+**What this does not show**: how a live model behaves under these layers; whether the work gets better; anything about E, which was not converted, for
+the reason swarm's was not. The variants were written by the author of the guard.
+
+### Hypotheses
+
+What each layer should prevent was written down for every variant beforehand. These four sentences were not: they were put into words after the runs.
+
+| # | Hypothesis | Result |
+|---|---|---|
+| H10 | A loop that keeps its plan as data fits the Orchestrator and Worker shape | **Holds**, with the workarounds below |
+| H11 | The faults in the plan are T's to stop | **Holds** for the form of the plan (10 of 10). T says nothing about whether the plan is good |
+| H12 | Only R ends a loop | **Holds for 4 of 5.** T ended the other, where a faulty ranking kept inventing tasks. M ended none |
+| H13 | With no upstream tests, a golden set is enough to convert by | **Not quite.** 31 of 32 breaks seen; the one missed was found by made-up runs |
+
+### New entries
+
+**A-23 · An assignment that fails and is dealt with has no form** — *proposed*
+Observed: an Orchestrator is accepted when every assignment came back accepted (`accounted`). Here a ranking that is not accepted is dealt with: the list
+stays as it was, and nothing is lost. The engine would fail the whole run. The app has a check of its own instead.
+Suggested: an Orchestrator can close an assignment as *not used*, with a reason, and Eval sees that.
+
+**A-24 · The engine's cost for each assignment grows with the run** — *proposed*
+Observed: an assignment reads the run's logs from their beginning, several times. 900 assignments read 1.2 million lines. 400 turns took 38.6 s
+where upstream took 6.4 s, with a model that answers at once.
+Suggested: keep in memory what the logs say of the run in hand, or an index by task. It matters for any Orchestrator that runs for days.
+
+**A-25 · An Orchestrator is assumed to finish** — *open*
+Observed: a package must bound its delegations. This loop has no bound by design, and equivalence needs that, so the app builds the
+system itself and leaves the bound out.
+Question: may a package say that it has no end? Recommendation: no. A standing loop is a schedule of runs that end, each with its limits.
+
+**A-26 · A list of work that the agent itself changes has no form in Memory** — *proposed*
+Observed: the list is the plan. Tasks are added, ordered and dropped by replies of a model. Memory has a restore point for it, which is one blob: nothing says
+which reply added a task or removed it. This is where upstream loses work without a word, 10 variants of it.
+Suggested: a memory form `worklist`: each item has an id that does not change, every change has a cause, and an item leaves only as done, set aside or dropped
+by name.
+
+**A-27 · Memory is read by name; this program reads by likeness** — *open*
+Observed: BabyAGI gives a task the five earlier results nearest to the objective. The engine's sources are named files that Create binds and versions. The store
+stays outside the engine, so what a Worker was shown is not on its record.
+Question: is a search a tool call (U) or a read of memory (M)? Recommendation: a tool call that observes, with what it found in the record.
+
+**A-28 · A failure becomes text on its way up** — *proposed*
+Observed: the lifecycle turns an exception into a line in a record. A caller that must see the same exception, as equivalence asks, cannot. The app keeps
+the exception aside and raises it again at the end.
+Suggested: the error on an Output keeps its kind, besides its text.
+
+What was found with swarm was met here again: the model client is the app's own, limits must be carried over a restart by the app, and
+there is no E to convert.
+
+### What to change in the framework first
+
+1. A-24: a fault in the engine, and the only one here that a user would feel.
+2. A-23: small, and without it every Orchestrator that can do without one answer writes its own check.
+3. A-26: the form that would have stopped the most, for any agent that plans.
+
 ## Failure seeds for the Phase B improvement measure
 
 Phase B's improvement is measured after the equivalence tag by injecting typical failures and

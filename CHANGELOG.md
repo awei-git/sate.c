@@ -8,6 +8,9 @@ version may change the project-package format or the command line, and says so h
 
 ### Added
 
+- `apps/babyagi`: BabyAGI's loop on SATE.C's engine, equal to upstream on the 41 recorded cases. Upstream has no tests, so that gate is
+  recorded as none. Switched on, a check of each reply, a kept list and a limit prevent 30 of 33 scripted failures. What the conversion showed
+  about the framework is A-23 to A-28 of the [check record](docs/stage2/architecture-check.md).
 - [`docs/stage2/babyagi-archaeology.md`](docs/stage2/babyagi-archaeology.md): what BabyAGI does at one pinned commit, before any
   conversion: 33 points of behaviour, 22 bugs, where SATE.C's layers are missing, and 41 recorded cases, sealed, in
   `tests/golden/babyagi/`. Upstream has no tests of its own, so that gate has nothing to run on.
