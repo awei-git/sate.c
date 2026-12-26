@@ -31,19 +31,20 @@ class ChromaResults:
             name=settings.store, metadata={"hnsw:space": "cosine"},
             embedding_function=LlamaEmbedding(embedder) if settings.llama else OpenAIEmbeddingFunction(api_key=settings.key))
 
-    def add(self, task: dict, result: str, result_id: str):
+    def add(self, task: dict, result: str, result_id: str, **more):
         if self.settings.human:
             return
         there = self.collection.get(ids=[result_id], include=[])["ids"]
         (self.collection.update if there else self.collection.add)(
             ids=result_id, embeddings=self.embedder.embed(result) if self.settings.llama else None, documents=result,
-            metadatas={"task": task["task_name"], "result": result})
+            metadatas={"task": task["task_name"], "result": result, **more})
 
-    def query(self, query: str, top_results_num: int) -> list:
-        count = self.collection.count()
+    def query(self, query: str, top_results_num: int, **where) -> list:
+        count = len(self.collection.get(where=where, include=[])["ids"]) if where else self.collection.count()
         if count == 0:
             return []
-        found = self.collection.query(query_texts=query, n_results=min(top_results_num, count), include=["metadatas"])
+        found = self.collection.query(query_texts=query, n_results=min(top_results_num, count), include=["metadatas"],
+                                      **({"where": where} if where else {}))
         return [item["task"] for item in found["metadatas"][0]]
 
 
@@ -94,6 +95,9 @@ class TaskList:
 
     def dump(self) -> dict:
         return {"waiting": list(self.tasks), "last_id": self.task_id_counter}
+
+    def load(self, kept: dict):
+        self.tasks, self.task_id_counter = deque(kept["waiting"]), kept["last_id"]
 
 
 def tasks(s: Settings):
