@@ -8,6 +8,8 @@ Reads the `act` part of one agent file (agents/<name>.yaml). Two kinds.
     {"artifact": ...}                                   the work is done; this is the candidate
     {"blocker": "..."}                                  the work cannot go on, and why
 
+A call to a `handoff` tool ends Act: the task is another agent's, and there is no candidate here.
+
     act:
       kind: model
       max_steps: 6
@@ -57,7 +59,7 @@ from hurm.candidate import world_of
 from hurm.runtime import NO_CONNECTORS
 from hurm.tooluse import SCOPED, Scope
 from interface import protected
-from records import BadCall, Blocked, Candidate, ModelFailed, Timeout
+from records import BadCall, Blocked, Candidate, Handoff, ModelFailed, Timeout
 
 KINDS = ("model", "agent_run")
 ENV = ("PATH", "HOME", "LANG", "TMPDIR", "USER")      # what every agent run's command sees
@@ -175,6 +177,8 @@ class Act:
                 continue
             except Blocked as blocked:               # a missing tool: Act stops, the request is held
                 return Candidate(blockers=[str(blocked)])
+            if isinstance(result, Handoff):          # the task is another agent's now: nothing is left to do here
+                return Candidate(handoff=result)
             observations.append({"tool": call["tool"], "args": call.get("args", {}), "result": result})
         return Candidate(partial=True, blockers=[f"no artifact within {self.spec['max_steps']} steps"])
 

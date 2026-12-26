@@ -122,6 +122,14 @@ class Assignment:
     payload: dict
     criteria: list = field(default_factory=list)
     budget: dict = field(default_factory=dict)       # dimension -> the most this task may spend
+    had: list = field(default_factory=list)          # the agents that held this task and handed it over, in order
+
+
+@dataclass
+class Handoff:
+    """A task passed on for good: TO has it now, and nothing comes back to the agent that had it."""
+    to: str
+    said: dict             # what the agent that had it tells the one that takes it
 
 
 @dataclass
@@ -167,7 +175,7 @@ class Binding:
 @dataclass
 class ToolCall:
     name: str
-    mode: str                   # observe | act | delegate
+    mode: str                   # observe | act | delegate | handoff
     args: str                   # fingerprint of the arguments
     outcome: str                # ok | blocked | timeout | readback_mismatch | error | already_done
     elapsed_s: float = 0.0
@@ -180,6 +188,7 @@ class Candidate:
     artifact: Any = None
     blockers: list = field(default_factory=list)
     partial: bool = False
+    handoff: Handoff | None = None     # the task went to another agent: there is no candidate here to evaluate
 
 
 @dataclass
@@ -228,12 +237,13 @@ class Output:
     task_id: str
     agent: str
     run_id: str
-    status: str                 # accepted | not_accepted | abstained | blocked | stopped | error
+    status: str                 # accepted | not_accepted | abstained | blocked | stopped | error | handed_off
     artifact: Any
     probe: Probe
     stages: list = field(default_factory=list)       # the lifecycle stages this run went through
     detail: str = ""
     failed: list = field(default_factory=list)       # the checks it did not pass, with what each one saw
+    handoff: Handoff | None = None                   # handed_off: who has the task now, and what it was told
 
     def as_dict(self) -> dict:
         return asdict(self)

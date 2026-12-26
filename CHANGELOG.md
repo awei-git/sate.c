@@ -8,6 +8,12 @@ version may change the project-package format or the command line, and says so h
 
 ### Added
 
+- A tool kind `handoff`: an agent gives its task to another agent of the package for good, where `delegate` waits for the answer.
+  Who may hand to whom is each agent's whitelist, the budget line `handoffs` caps the hops of one task, and `system.yaml` says
+  whether a task may go back to an agent that had it (`handoffs: {loops: counted}` or `refused`). The agent that hands over ends
+  `handed_off` and is not evaluated; the one that finishes is. A package with no `handoff` tool is read and run as before.
+- `System.run(..., conversation=...)` and `--conversation`: the next task of a conversation starts at the agent that finished
+  the last one, also in a new process.
 - `SATEC_SANDBOX_GATE`: a port of this machine that an agent run and a model's client reach, and nothing else. What listens
   there is the deployment's own proxy, which decides what may be called and spent.
 - With the user's home named in `SATEC_SANDBOX_HIDE`, a client installed in it starts: the folder it is installed in is read.
@@ -58,6 +64,7 @@ version may change the project-package format or the command line, and says so h
 
 ### Changed
 
+- Every Output has a field `handoff`, empty unless its status is `handed_off`.
 - `llms.txt` lists the four essays by number, as the README and `docs/index.html` do.
 - The command of a `run` or `script` tool reads files only in the world or its copy, its own
   folders, the system's folders, and of the place its program was installed under the program's
