@@ -1,8 +1,7 @@
 import warnings
 from lazzzy.ucs import ucs
-from utils import enumerate_resume, write_jsonl
 from executors import executor_factory
-from parts import Item, Part
+from parts import Item, Part, pending, solved_before
 from generators import generator_factory, model_factory
 
 from typing import List, Set, Tuple
@@ -153,8 +152,8 @@ def run_reflexion_ucs(
     model = model_factory(model_name)
 
     num_items = len(dataset)
-    num_success = 0
-    for i, item in enumerate_resume(dataset, log_path):
+    num_success = solved_before(dataset, log_path)
+    for i, item in pending(dataset, log_path):
         work = Item(item, gen, exe, model, one_pass, passes=pass_at_k, hidden={"timeout": 5}, more=(
             Part("brancher", "several codes at once, from one that failed", lambda turn: branch(work, turn)),))
         work.first = ""
@@ -165,7 +164,7 @@ def run_reflexion_ucs(
         item["is_solved"] = work.solved
         item["reflections"] = work.reflections
         item["solution"] = work.first
-        write_jsonl(log_path, [item], append=True)
+        work.log(log_path)
 
         if verbose:
             print(

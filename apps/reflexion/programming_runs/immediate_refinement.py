@@ -1,6 +1,6 @@
-from utils import enumerate_resume, make_printv, write_jsonl
+from utils import make_printv
 from executors import executor_factory
-from parts import Item
+from parts import Item, pending, solved_before
 from reflexion import write_and_grade
 from generators import generator_factory, model_factory
 
@@ -32,8 +32,8 @@ def run_immediate_refinement(
     print_v = make_printv(verbose)
 
     num_items = len(dataset)
-    num_success = 0
-    for i, item in enumerate_resume(dataset, log_path):
+    num_success = solved_before(dataset, log_path)
+    for i, item in pending(dataset, log_path):
         work = Item(item, gen, exe, model, one_pass, passes=pass_at_k, rounds=max_iters, reflect=False,
                     finish=grade_again).run()
         num_success += int(work.solved)
@@ -41,7 +41,7 @@ def run_immediate_refinement(
         item["is_solved"] = work.solved_at_the_end
         item["reflections"] = work.reflections
         item["solution"] = work.code
-        write_jsonl(log_path, [item], append=True)
+        work.log(log_path)
 
         print_v(
             f'completed {i+1}/{num_items}: acc = {round(num_success/(i+1), 2)}')

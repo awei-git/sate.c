@@ -8,12 +8,15 @@ small system of `Part`s, each with a lifecycle of its own, and one of them at th
     T  the part's `checks`. A check that does not hold sends the part round again, with what the check
        saw as its feedback: that is upstream's retry with its test results
     C  every request to another part is an assignment that comes back
-    R  every request to a model is charged to the budget line `model_calls`
-    H  unasked without a guard (guard.py)
-    M  what a run leaves is upstream's log. The unit's folder is gone with it unless a guard keeps it
+    R  every request to a model is charged to the budget; the guard can set a cap
+    H  unasked without a guard
+    M  what a run leaves is upstream's log. The unit's folder is gone with it unless the guard keeps it
+
+What the guard (guard.py) adds is off unless a file asks for it.
 """
 from __future__ import annotations
 
+import os
 import shutil
 import sys
 import tempfile
@@ -28,14 +31,18 @@ from agent import Agent                              # noqa: E402
 from hurm import human, memory, tooluse              # noqa: E402
 from hurm.runtime import Runtime                     # noqa: E402
 from interface import Hurm, Interface                # noqa: E402
-from records import Candidate, Check, Stop           # noqa: E402
+from records import Blocked, Candidate, Check, HardCap, Stop      # noqa: E402
 from sate import evaluate, improve, recreate         # noqa: E402
 from satec import Role                               # noqa: E402
 from satec.interaction import Contact                # noqa: E402
 from system import System                            # noqa: E402
 
-OWNER, MODEL = "owner", "asked"
+from .guard import Held, Journal, fingerprint, load, say       # noqa: E402
+
+OWNER, MODEL, REQUESTS = "owner", "asked", "requests"
+POINTS = ("budget_widen", "unlisted_tool_request")
 ANSWERED = ("accepted", "not_accepted", "abstained")
+GUARD = load(os.environ.get("REFLEXION_GUARD"))
 
 
 class InPlace(Runtime):
@@ -83,7 +90,10 @@ class Turn:
         return Back(back["status"] == "accepted", back["artifact"])
 
     def use(self, tool: str, **args):
-        return self.agent.interface.call(self.run, tool, **args)
+        try:
+            return self.agent.interface.call(self.run, tool, **args)
+        except Blocked as blocked:                   # not an answer the model could make something of
+            raise Held(f"held: {blocked}") from None
 
 
 class Act:
@@ -99,21 +109,27 @@ class Act:
 
 
 class Unit:
-    """One piece of work: NAME, its PARTS with the one at the door first."""
+    """One piece of work: NAME, its PARTS with the one at the door first. CAPPED: the guard's `requests` is for a
+    piece of this size."""
 
-    def __init__(self, name: str, parts: list):
-        self.name, self.parts = name, parts
-        self.requests = 0
+    def __init__(self, name: str, parts: list, capped: bool = True):
+        self.name, self.parts, self.cap = name, parts, GUARD.requests if capped else None
+        self.requests, self.counts, self.journal = 0, {}, None
+        self.stopped = ""                            # which cap of the guard's ended it, and where
         self.raised = None                           # what ended it, when it was not the engine that stopped it
         self.turns = {}
 
     def go(self, **given) -> Back:
         self.dir = Path(tempfile.mkdtemp(prefix="reflexion-"))
         try:
+            if GUARD.keep:
+                self.open()
             self._build()
             output = self.system.run(given, task_id=self.name)
         finally:
             shutil.rmtree(self.dir, ignore_errors=True)
+        if self.stopped:
+            return Back(False, None)
         if self.raised is not None:
             raise self.raised from None
         if output.status not in ANSWERED:
@@ -131,10 +147,58 @@ class Unit:
             raise
 
     def request(self, send, *args, **kwargs):
-        """One request to a model, charged before it is sent."""
+        """One request to a model, charged before it is sent. A reply that is kept is not asked for again."""
+        asked = fingerprint((getattr(send, "__name__", "model"), args, kwargs)) if self.journal else ""
+        if self.journal:
+            here, answer = self.journal.next(asked)
+            if here:
+                return answer
         self.hurm.runtime.budget.charge("model_calls", 1, self.name)
+        try:
+            self.hurm.runtime.budget.charge(REQUESTS, 1, self.name)
+        except HardCap:
+            self.stopped = f"requests {self.cap}: stopped at request {self.cap + 1}"
+            say(f"{self.name}: {self.stopped}")
+            raise
         self.requests += 1
-        return send(*args, **kwargs)
+        if self.journal:
+            self.journal.spend()
+        answer = send(*args, **kwargs)
+        return self.journal.add(asked, answer) if self.journal else answer
+
+    def keep(self, what: str, value):
+        """VALUE, which was drawn, or what was drawn the time before."""
+        if not self.journal:
+            return value
+        here, before = self.journal.next(what)
+        return before if here else self.journal.add(what, value)
+
+    def open(self) -> None:
+        folder = Path(GUARD.keep) / self.name
+        self.journal = self.journal or Journal(self.name, memory.build({"sources": []}, folder), folder)
+
+    def close(self, forget: bool = False) -> None:
+        """No more of this unit in this process. FORGET: what it did is written down elsewhere."""
+        if self.journal:
+            self.journal.close(forget)
+            self.journal = None
+
+    def repeated(self, what: str, times: int) -> str:
+        """Which cap WHAT has met, now that it is there for the TIMES-th time; "" for none."""
+        if GUARD.repeats is None or times <= GUARD.repeats:
+            return ""
+        met = f"repeats {GUARD.repeats}: stopped at the {times}th time of the same {what}, after {self.used} requests"
+        say(f"{self.name}: {met}")
+        return met
+
+    def again(self, what: str, which: str) -> str:
+        """As `repeated`, for a WHAT that nobody else counts."""
+        self.counts[which] = self.counts.get(which, 0) + 1
+        return self.repeated(what, self.counts[which])
+
+    @property
+    def used(self) -> int:
+        return self.journal.used if self.journal else self.requests
 
     def turn(self, agent, run) -> Turn:
         return self.turns.setdefault(run.run_id, Turn(self, agent, run))
@@ -142,12 +206,17 @@ class Unit:
     # -- the system
 
     def _build(self):
-        h = human.build({"authorities": [{"id": OWNER, "holds": ["budget_widen", "unlisted_tool_request"]}], "protected": [],
+        h = human.build({"authorities": [{"id": OWNER, "holds": list(POINTS)}], "protected": [],
                          "judgment_points": [{"point": p, "daily_cap": 1000, "on_timeout": "freeze", "timeout_s": 0}
-                                             for p in ("budget_widen", "unlisted_tool_request")]}, self.dir, answers={})
+                                             for p in POINTS]}, self.dir, answers={})
         world = self.dir / "world"                   # nothing here writes a file for the engine to watch
         world.mkdir(exist_ok=True)
-        r = InPlace({"models": [], "budget": [], "claim_window_s": 3600}, [], self.dir, h, name="reflexion", world=world)
+        # A line of its own: with nothing left of `model_calls` the engine sends no part any work, and the grader,
+        # which asks no model, would never see the code the last request paid for. The ledger starts from
+        # nothing at every start, so what the starts before spent is taken off here
+        left = None if self.cap is None else self.cap - self.used
+        lines = [] if left is None else [{"dimension": REQUESTS, "warning": left, "hard_cap": left}]
+        r = InPlace({"models": [], "budget": lines, "claim_window_s": 3600}, [], self.dir, h, name="reflexion", world=world)
         r.models[MODEL] = {"id": MODEL, "model": "as upstream names it", "version": "not pinned", "family": "unknown",
                            "provider": "upstream's own client"}
         u = tooluse.build({"tools": []})

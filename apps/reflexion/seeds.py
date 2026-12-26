@@ -256,7 +256,7 @@ Variant("S1 killed inside an item", "interrupted", "killed at the last of the se
         kills=(6, None))
 Variant("S2 half a line in the log", "interrupted", "the last row was cut off while it was written; the next start cannot read the log", "S",
         lambda seen: missing(seen, "add", "mul"), write(names=("add", "mul")), kills=(3, None),
-        between=lambda d: (d / "log.jsonl").write_text((d / "log.jsonl").read_text() + '{"name": "mul", "is_so'))
+        between=lambda d: open(d / "log.jsonl", "a").write('{"name": "mul", "is_so'))
 Variant("S3 a log in another order", "interrupted", "the log holds the second item; upstream counts rows, and so skips the first", "S",
         lambda seen: missing(seen, "add", "mul"), write(names=("add", "mul")),
         between=None, policy={"_log": {"name": "mul", "is_solved": True}})

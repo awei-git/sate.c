@@ -1,6 +1,6 @@
-from utils import enumerate_resume, make_printv, write_jsonl
+from utils import make_printv
 from executors import executor_factory
-from parts import Item
+from parts import Item, pending, solved_before
 from generators import generator_factory, model_factory
 
 from typing import List
@@ -30,14 +30,14 @@ def run_simple(
     print_v = make_printv(verbose)
     
     num_items = len(dataset)
-    num_success = 0
-    for i, item in enumerate_resume(dataset, log_path):
+    num_success = solved_before(dataset, log_path)
+    for i, item in pending(dataset, log_path):
         work = Item(item, gen, exe, model, one_pass, passes=pass_at_k,
                     hidden={"timeout": 20 if is_leetcode else 10}).run()
         num_success += int(work.solved)
         item["solution"] = work.code
         
         item["is_solved"] = work.solved
-        write_jsonl(log_path, [item], append=True)
+        work.log(log_path)
 
         print_v(f'completed {i+1}/{num_items}: acc = {round(num_success/(i+1), 2)}')

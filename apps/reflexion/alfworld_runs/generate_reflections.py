@@ -1,3 +1,4 @@
+import os
 import sys
 from pathlib import Path
 
@@ -7,7 +8,7 @@ HOME = str(Path(__file__).resolve().parents[1])
 if HOME not in sys.path:
     sys.path.append(HOME)
 
-from harness.engine import Part, Unit
+from harness.engine import GUARD, Part, Unit, fingerprint
 
 from typing import List, Dict, Any
 
@@ -37,11 +38,13 @@ def _generate_reflection_query(log_str: str, memory: List[str]) -> str:
 
 def update_memory(trial_log_path: str, env_configs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """Updates the given env_config with the appropriate reflections."""
-    Unit("memory", [
+    unit = Unit(f"memory-{fingerprint(os.path.abspath(trial_log_path))}" if GUARD.keep else "memory", [
         Part("memory", "a plan for every game that was lost", lambda turn: go_through(turn, trial_log_path, env_configs),
              asks=("reflector",)),
         Part("reflector", "why one game was lost, and a new plan",
-             lambda turn: turn.unit.request(get_completion, turn.given["query"]))]).go()
+             lambda turn: turn.unit.request(get_completion, turn.given["query"]))], capped=False)
+    unit.go()
+    unit.close()
     return env_configs
 
 

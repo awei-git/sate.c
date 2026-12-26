@@ -24,7 +24,7 @@ HOME = str(Path(__file__).resolve().parents[1])
 if HOME not in sys.path:
     sys.path.append(HOME)
 
-from harness.engine import Part, Unit
+from harness.engine import GUARD, Part, Unit, fingerprint
 
 
 class ReflexionStrategy(Enum):
@@ -47,7 +47,9 @@ class OnTheEngine:
         actor      take its steps. Its answer is held against the key
         reflector  says why the last trial failed
 
-    Between two runs the agent object holds what upstream's holds, and nothing of the engine."""
+    Between two runs the agent object holds what upstream's holds, and nothing of the engine but, with a guard,
+    how many trials it has had."""
+    trials = 0
     turn = None                                      # the actor at work; none when step() is called by itself
 
     def on_the_engine(self, begin, act, tools={}) -> None:
@@ -63,11 +65,24 @@ class OnTheEngine:
                 del self.turn
             return self.answer
 
-        unit = Unit('trial', [
+        def usable(turn, reflection):
+            return bool(reflection.strip()), 'no reflection'
+
+        name = 'trial'
+        if GUARD.keep:                               # one journal for each trial of this agent at this question
+            self.trials += 1
+            name = f'question-{fingerprint((type(self).__name__, self.question, self.key))}-{self.trials}'
+        if GUARD.tools is not None:                  # the engine blocks a part's use of a tool that is not on its list
+            tools = {name: tool for name, tool in tools.items() if name in GUARD.tools}
+        unit = Unit(name, [
             Part('trial', 'one trial at one question', trial, asks=('actor', 'reflector')),
             Part('actor', 'an answer', actor, checks={'the-key': lambda turn, answer: (self.is_correct(), '')}, tools=tools),
-            Part('reflector', 'why the last trial failed', lambda turn: self.prompt_reflection(turn))])
+            Part('reflector', 'why the last trial failed', lambda turn: self.prompt_reflection(turn),
+                 GUARD.asks, {'usable': usable} if GUARD.check else {})])
         unit.go()
+        unit.close()
+        if unit.stopped and hasattr(self, 'max_steps'):
+            self.step_n = self.max_steps + 1         # out of steps, as when upstream's own cap ends it
 
     def ask_model(self, llm, prompt: str, turn=None) -> str:
         turn = turn or self.turn
@@ -275,6 +290,10 @@ class ReactAgent(OnTheEngine):
         self.scratchpad += ' ' + action
         action_type, argument = parse_action(action)
         print(self.scratchpad.split('\n')[-1])
+
+        if self.turn and self.turn.unit.again('action', action):
+            self.step_n = self.max_steps + 1
+            return
 
         # Observe
         self.scratchpad += f'\nObservation {self.step_n}: '

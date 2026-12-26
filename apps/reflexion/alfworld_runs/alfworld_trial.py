@@ -16,7 +16,7 @@ HOME = str(Path(__file__).resolve().parents[1])
 if HOME not in sys.path:
     sys.path.append(HOME)
 
-from harness.engine import Part, Stop, Unit
+from harness.engine import GUARD, Part, Stop, Unit, fingerprint
 
 from typing import List, Dict, Any, Tuple
  
@@ -114,12 +114,22 @@ def run_trial(
         history, won = alfworld_run(env, to_print=True, model=model, turn=turn, **turn.given)
         return {"history": str(history), "won": won}
 
-    Unit("trial", [
+    # A cap on requests is for one question or item; a game has upstream's 49 steps
+    name = f"trial-{trial_idx}-{fingerprint(os.path.abspath(trial_log_path))}" if GUARD.keep else "trial"
+    unit = Unit(name, [
         Part("trial", "every game once, and the logs",
              lambda turn: go_through(turn, env, trial_log_path, world_log_path, trial_idx, env_configs, use_memory), asks=("player",)),
         Part("player", "one game", play, checks={"won": lambda turn, played: (played["won"], "")},
              # a step changes the simulated household and nothing else; its reply is the state read back
-             tools={"step": (("action",), lambda action: env.step([action]))})]).go()
+             tools={"step": (("action",), lambda action: env.step([action]))})], capped=False)
+    if GUARD.keep:                                   # a trial that was cut off is gone through again from its first
+        unit.open()                                  # game, on the replies it had, and writes its part of the logs again
+        logs = [trial_log_path, world_log_path]
+        for path, size in zip(logs, unit.keep("logs", [os.path.getsize(p) if os.path.exists(p) else 0 for p in logs])):
+            if os.path.exists(path):
+                os.truncate(path, size)
+    unit.go()
+    unit.close(forget=True)
     return env_configs
 
 
