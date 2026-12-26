@@ -1,0 +1,14 @@
+{
+ "first file unreadable": {
+  "raises": "UnboundLocalError"
+ },
+ "file never arrives": {
+  "never returns": true
+ },
+ "later call, unreadable": {
+  "raises": "UnboundLocalError"
+ },
+ "zero steps": {
+  "returns": null
+ }
+}

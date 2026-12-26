@@ -1,0 +1,29 @@
+{
+ "10 seconds": {
+  "actions started": {
+   "Isabella Rodriguez": 4,
+   "Maria Lopez": 7,
+   "Klaus Mueller": 4
+  },
+  "chats remembered": 4,
+  "thoughts kept from chats": 4
+ },
+ "20 seconds": {
+  "actions started": {
+   "Isabella Rodriguez": 4,
+   "Maria Lopez": 7,
+   "Klaus Mueller": 4
+  },
+  "chats remembered": 4,
+  "thoughts kept from chats": 0
+ },
+ "7 seconds": {
+  "actions started": {
+   "Isabella Rodriguez": 1,
+   "Maria Lopez": 2,
+   "Klaus Mueller": 2
+  },
+  "chats remembered": 2,
+  "thoughts kept from chats": 0
+ }
+}

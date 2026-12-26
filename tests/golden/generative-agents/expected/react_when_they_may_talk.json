@@ -1,0 +1,59 @@
+{
+ "both awake and free": {
+  "returns": "chat with Maria Lopez",
+  "asked": [
+   "decide_to_talk"
+  ]
+ },
+ "target asleep": {
+  "returns": false,
+  "asked": []
+ },
+ "self asleep": {
+  "returns": false,
+  "asked": []
+ },
+ "target asleep in other words": {
+  "returns": "chat with Maria Lopez",
+  "asked": [
+   "decide_to_talk"
+  ]
+ },
+ "target waiting": {
+  "returns": false,
+  "asked": []
+ },
+ "target already talking": {
+  "returns": false,
+  "asked": [
+   "decide_to_react"
+  ]
+ },
+ "self already talking": {
+  "returns": false,
+  "asked": []
+ },
+ "talked recently": {
+  "returns": false,
+  "asked": [
+   "decide_to_react"
+  ]
+ },
+ "buffer used up": {
+  "returns": "chat with Maria Lopez",
+  "asked": [
+   "decide_to_talk"
+  ]
+ },
+ "target has not acted yet": {
+  "returns": false,
+  "asked": []
+ },
+ "at 23:00": {
+  "returns": false
+ },
+ "unusable answer": {
+  "returns": "chat with Maria Lopez",
+  "asked": 5
+ }
+}

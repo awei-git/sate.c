@@ -1,0 +1,76 @@
+{
+ "raw": {
+  "completion": {
+   "returns": "TOKEN LIMIT EXCEEDED"
+  },
+  "chat": {
+   "returns": "ChatGPT ERROR"
+  },
+  "chat, no wrapper": {
+   "raises": "RuntimeError"
+  },
+  "embedding": {
+   "raises": "RuntimeError"
+  }
+ },
+ "by question": {
+  "wake-up hour": {
+   "returns": 8,
+   "calls": 5
+  },
+  "daily plan": {
+   "returns": [
+    "wake up and complete the morning routine at 6:00 am"
+   ],
+   "calls": 1
+  },
+  "task decomposition": {
+   "raises": "IndexError",
+   "calls": 1
+  },
+  "sector": {
+   "returns": "Isabella Rodriguez's apartment",
+   "calls": 5
+  },
+  "arena": {
+   "returns": "kitchen",
+   "calls": 5
+  },
+  "emoji": {
+   "returns": "🙂",
+   "calls": 3
+  },
+  "event triple": {
+   "returns": [
+    "Isabella Rodriguez",
+    "Isabella Rodriguez",
+    "is"
+   ],
+   "calls": 5
+  },
+  "object state": {
+   "raises": "TypeError",
+   "calls": 3
+  },
+  "conversation summary": {
+   "raises": "TypeError",
+   "calls": 3
+  },
+  "poignancy": {
+   "raises": "TypeError",
+   "calls": 3
+  },
+  "focal points": {
+   "returns": [
+    "TOKEN LIMIT EXCEEDED"
+   ],
+   "calls": 4
+  }
+ },
+ "schedule hour": [
+  [
+   "TOKEN LIMIT EXCEEDED",
+   1440
+  ]
+ ]
+}

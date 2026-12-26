@@ -1,0 +1,48 @@
+{
+ "five or more activities": {
+  "schedule": [
+   [
+    "sleeping",
+    360
+   ],
+   [
+    "getting ready for the day",
+    120
+   ],
+   [
+    "opening the cafe",
+    60
+   ],
+   [
+    "serving customers at the cafe",
+    240
+   ],
+   [
+    "inviting guests to the party",
+    120
+   ],
+   [
+    "serving customers at the cafe",
+    300
+   ],
+   [
+    "reading at home",
+    120
+   ],
+   [
+    "sleeping",
+    120
+   ]
+  ],
+  "calls": 18
+ },
+ "fewer than five": {
+  "schedule": [
+   [
+    "working",
+    1440
+   ]
+  ],
+  "calls": 66
+ }
+}

@@ -1,0 +1,452 @@
+{
+ "first step": {
+  "Isabella Rodriguez": {
+   "wake": [
+    "sleeping",
+    360
+   ],
+   "daily_req": [
+    "wake up and complete the morning routine at 6:00 am",
+    "opening the cafe at 8:00",
+    "serving customers at the cafe at 9:00",
+    "inviting guests to the party at 13:00",
+    "serving customers at the cafe at 15:00",
+    "reading at home at 20:00"
+   ],
+   "hourly": [
+    [
+     "sleeping",
+     360
+    ],
+    [
+     "getting ready for the day",
+     120
+    ],
+    [
+     "opening the cafe",
+     60
+    ],
+    [
+     "serving customers at the cafe",
+     240
+    ],
+    [
+     "inviting guests to the party",
+     120
+    ],
+    [
+     "serving customers at the cafe",
+     300
+    ],
+    [
+     "reading at home",
+     120
+    ],
+    [
+     "sleeping",
+     120
+    ]
+   ],
+   "currently_is_seed": true
+  },
+  "Maria Lopez": {
+   "wake": [
+    "sleeping",
+    420
+   ],
+   "daily_req": [
+    "wake up and complete the morning routine at 7:00 am",
+    "studying physics at the cafe at 9:00",
+    "having lunch at the cafe at 12:00",
+    "studying physics at the library at 13:00",
+    "having dinner at the cafe at 17:00",
+    "streaming games at home at 18:00"
+   ],
+   "hourly": [
+    [
+     "sleeping",
+     420
+    ],
+    [
+     "getting ready for the day",
+     120
+    ],
+    [
+     "studying physics at the cafe",
+     180
+    ],
+    [
+     "having lunch at the cafe",
+     60
+    ],
+    [
+     "studying physics at the library",
+     240
+    ],
+    [
+     "having dinner at the cafe",
+     60
+    ],
+    [
+     "streaming games at home",
+     240
+    ],
+    [
+     "sleeping",
+     120
+    ]
+   ],
+   "currently_is_seed": true
+  },
+  "Klaus Mueller": {
+   "wake": [
+    "sleeping",
+    420
+   ],
+   "daily_req": [
+    "wake up and complete the morning routine at 7:00 am",
+    "writing a paper at the library at 8:00",
+    "having lunch at the cafe at 12:00",
+    "writing a paper at the library at 13:00",
+    "having dinner at the cafe at 17:00",
+    "reading at home at 18:00"
+   ],
+   "hourly": [
+    [
+     "sleeping",
+     420
+    ],
+    [
+     "getting ready for the day",
+     60
+    ],
+    [
+     "writing a paper at the library",
+     240
+    ],
+    [
+     "having lunch at the cafe",
+     60
+    ],
+    [
+     "writing a paper at the library",
+     240
+    ],
+    [
+     "having dinner at the cafe",
+     60
+    ],
+    [
+     "reading at home",
+     240
+    ],
+    [
+     "sleeping",
+     120
+    ]
+   ],
+   "currently_is_seed": true
+  }
+ },
+ "first step of day two": {
+  "Isabella Rodriguez": {
+   "wake": [
+    "sleeping",
+    360
+   ],
+   "daily_req": [
+    "wake up and complete the morning routine at 6:00 am",
+    "opening the cafe at 8:00",
+    "serving customers at the cafe at 9:00",
+    "inviting guests to the party at 13:00",
+    "serving customers at the cafe at 15:00",
+    "reading at home at 20:00"
+   ],
+   "hourly": [
+    [
+     "sleeping",
+     360
+    ],
+    [
+     "getting ready for the day",
+     120
+    ],
+    [
+     "opening the cafe",
+     60
+    ],
+    [
+     "serving customers at the cafe",
+     240
+    ],
+    [
+     "inviting guests to the party",
+     120
+    ],
+    [
+     "serving customers at the cafe",
+     300
+    ],
+    [
+     "reading at home",
+     120
+    ],
+    [
+     "sleeping",
+     120
+    ]
+   ],
+   "currently_is_seed": false
+  },
+  "Maria Lopez": {
+   "wake": [
+    "sleeping",
+    420
+   ],
+   "daily_req": [
+    "wake up and complete the morning routine at 7:00 am",
+    "studying physics at the cafe at 9:00",
+    "having lunch at the cafe at 12:00",
+    "studying physics at the library at 13:00",
+    "having dinner at the cafe at 17:00",
+    "streaming games at home at 18:00"
+   ],
+   "hourly": [
+    [
+     "sleeping",
+     420
+    ],
+    [
+     "getting ready for the day",
+     120
+    ],
+    [
+     "studying physics at the cafe",
+     180
+    ],
+    [
+     "having lunch at the cafe",
+     60
+    ],
+    [
+     "studying physics at the library",
+     240
+    ],
+    [
+     "having dinner at the cafe",
+     60
+    ],
+    [
+     "streaming games at home",
+     240
+    ],
+    [
+     "sleeping",
+     120
+    ]
+   ],
+   "currently_is_seed": false
+  },
+  "Klaus Mueller": {
+   "wake": [
+    "sleeping",
+    420
+   ],
+   "daily_req": [
+    "wake up and complete the morning routine at 7:00 am",
+    "writing a paper at the library at 8:00",
+    "having lunch at the cafe at 12:00",
+    "writing a paper at the library at 13:00",
+    "having dinner at the cafe at 17:00",
+    "reading at home at 18:00"
+   ],
+   "hourly": [
+    [
+     "sleeping",
+     420
+    ],
+    [
+     "getting ready for the day",
+     60
+    ],
+    [
+     "writing a paper at the library",
+     240
+    ],
+    [
+     "having lunch at the cafe",
+     60
+    ],
+    [
+     "writing a paper at the library",
+     240
+    ],
+    [
+     "having dinner at the cafe",
+     60
+    ],
+    [
+     "reading at home",
+     240
+    ],
+    [
+     "sleeping",
+     120
+    ]
+   ],
+   "currently_is_seed": false
+  }
+ },
+ "schedule in use at the end": {
+  "Isabella Rodriguez": [
+   [
+    "sleeping",
+    360
+   ],
+   [
+    "getting ready for the day (setting up)",
+    30
+   ],
+   [
+    "getting ready for the day (working through the main part)",
+    30
+   ],
+   [
+    "getting ready for the day (taking a short break)",
+    30
+   ],
+   [
+    "getting ready for the day (finishing up)",
+    30
+   ],
+   [
+    "opening the cafe",
+    60
+   ],
+   [
+    "serving customers at the cafe",
+    240
+   ],
+   [
+    "inviting guests to the party",
+    120
+   ],
+   [
+    "serving customers at the cafe",
+    300
+   ],
+   [
+    "reading at home",
+    120
+   ],
+   [
+    "sleeping",
+    120
+   ],
+   [
+    "sleeping",
+    0
+   ]
+  ],
+  "Maria Lopez": [
+   [
+    "sleeping",
+    420
+   ],
+   [
+    "getting ready for the day (setting up)",
+    30
+   ],
+   [
+    "getting ready for the day (working through the main part)",
+    30
+   ],
+   [
+    "getting ready for the day (taking a short break)",
+    30
+   ],
+   [
+    "getting ready for the day (finishing up)",
+    30
+   ],
+   [
+    "studying physics at the cafe",
+    180
+   ],
+   [
+    "having lunch at the cafe",
+    60
+   ],
+   [
+    "studying physics at the library",
+    240
+   ],
+   [
+    "having dinner at the cafe",
+    60
+   ],
+   [
+    "streaming games at home",
+    240
+   ],
+   [
+    "sleeping",
+    120
+   ],
+   [
+    "sleeping",
+    0
+   ]
+  ],
+  "Klaus Mueller": [
+   [
+    "sleeping",
+    420
+   ],
+   [
+    "getting ready for the day (setting up)",
+    15
+   ],
+   [
+    "getting ready for the day (working through the main part)",
+    15
+   ],
+   [
+    "getting ready for the day (taking a short break)",
+    15
+   ],
+   [
+    "getting ready for the day (finishing up)",
+    15
+   ],
+   [
+    "writing a paper at the library",
+    240
+   ],
+   [
+    "having lunch at the cafe",
+    60
+   ],
+   [
+    "writing a paper at the library",
+    240
+   ],
+   [
+    "having dinner at the cafe",
+    60
+   ],
+   [
+    "reading at home",
+    240
+   ],
+   [
+    "sleeping",
+    120
+   ],
+   [
+    "sleeping",
+    0
+   ]
+  ]
+ }
+}
