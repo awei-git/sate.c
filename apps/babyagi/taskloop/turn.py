@@ -9,30 +9,45 @@ from .settings import GREEN, OFF, PINK, YELLOW
 
 
 def loop(x):
-    tasks, joins = x.tasks, x.settings.joins
-    while not tasks.is_empty():
+    while not x.tasks.is_empty():
         print(f"{PINK}\n*****TASK LIST*****\n{OFF}")
-        for name in tasks.get_task_names():
+        for name in x.tasks.get_task_names():
             print(" • " + str(name))
-        task = tasks.popleft()
+        task = x.tasks.popleft()
         print(f"{GREEN}\n*****NEXT TASK*****\n{OFF}")
         print(str(task["task_name"]))
-        result = x.send("execute", task=str(task["task_name"]))
-        print(f"{YELLOW}\n*****TASK RESULT*****\n{OFF}")
-        print(result)
-        x.results.add(task, result, f"result_{task['task_id']}")
-        new = x.send("create", task=task["task_name"], result=result, waiting=tasks.get_task_names())
-        print("Adding new tasks to task_storage")
-        for name in new:
-            added = {"task_name": name, "task_id": tasks.next_task_id()}
-            print(str(added))
-            tasks.append(added)
-        if not joins:
-            ranked = x.send("rank", waiting=tasks.get_task_names())
-            if ranked:
-                tasks.replace(ranked)
+        x.save(doing={"task": task, "step": "execute"})
+        for step in (carry_out, add_tasks, put_in_order):
+            step(x, task)
         time.sleep(5)
     print("Done.")
+
+
+# -- the steps of a turn. Each one ends by writing down which comes next
+
+def carry_out(x, task: dict):
+    result = x.send("execute", task=str(task["task_name"]))
+    print(f"{YELLOW}\n*****TASK RESULT*****\n{OFF}")
+    print(result)
+    x.results.add(task, result, f"result_{task['task_id']}")
+    x.save(doing={"task": task, "step": "create", "result": result}, done=x.state["done"] + 1)
+
+
+def add_tasks(x, task: dict):
+    names = x.send("create", task=task["task_name"], result=x.state["doing"]["result"], waiting=x.tasks.get_task_names())
+    print("Adding new tasks to task_storage")
+    for name in names:
+        added = {"task_name": name, "task_id": x.tasks.next_task_id()}
+        print(str(added))
+        x.tasks.append(added)
+    x.save(doing={"task": task, "step": "rank"})
+
+
+def put_in_order(x, task: dict):
+    ranked = None if x.settings.joins else x.send("rank", waiting=x.tasks.get_task_names())
+    if ranked:
+        x.tasks.replace(ranked)
+    x.save(doing=None)
 
 
 # -- the three requests

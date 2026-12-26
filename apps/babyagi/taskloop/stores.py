@@ -92,11 +92,15 @@ class TaskList:
     def get_task_names(self) -> list:
         return [t["task_name"] for t in self.tasks]
 
+    def dump(self) -> dict:
+        return {"waiting": list(self.tasks), "last_id": self.task_id_counter}
+
 
 def tasks(s: Settings):
     if s.mode in ("l", "local") and can_import("extensions.ray_tasks"):
         from extensions.ray_tasks import CooperativeTaskListStorage
         shared = CooperativeTaskListStorage(s.objective)
+        shared.dump = lambda: None                   # it is kept where it is shared
         print(f"\nReplacing tasks storage: {YELLOW}Ray{OFF}")
         return shared
     return TaskList()
