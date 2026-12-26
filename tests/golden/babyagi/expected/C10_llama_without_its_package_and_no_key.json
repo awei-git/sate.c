@@ -1,0 +1,58 @@
+{
+ "script_left": 0,
+ "starts": [
+  {
+   "ended_by": "openai.error.AuthenticationError: no key was sent",
+   "events": [
+    {
+     "answered": 401,
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 107,
+       "found": [],
+       "role": "system",
+       "sha256": "158bbb89e516f8d4c108286de732ebbbb7e4ece9035a3327082beb5959f02f52"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    }
+   ],
+   "exit": 1,
+   "printed": [
+    "",
+    "*****CONFIGURATION*****",
+    "",
+    "Name  : BabyAGI",
+    "Mode  : alone",
+    "LLM   : llama",
+    "",
+    "Llama LLM requires package llama-cpp. Falling back to GPT-3.5-turbo.",
+    "",
+    "*****OBJECTIVE*****",
+    "",
+    "Plan a garden",
+    "",
+    "Initial task: Develop a task list",
+    "",
+    "Using results storage: Chroma (Default)",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Develop a task list",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Develop a task list",
+    ""
+   ]
+  }
+ ],
+ "store": {
+  "golden-table": []
+ }
+}

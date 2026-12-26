@@ -1,0 +1,20 @@
+{
+ "script_left": 0,
+ "starts": [
+  {
+   "ended_by": "AssertionError: OBJECTIVE environment variable is missing from .env",
+   "events": [],
+   "exit": 1,
+   "printed": [
+    "",
+    "*****CONFIGURATION*****",
+    "",
+    "Name  : BabyAGI",
+    "Mode  : alone",
+    "LLM   : gpt-3.5-turbo",
+    ""
+   ]
+  }
+ ],
+ "store": {}
+}

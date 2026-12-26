@@ -8,6 +8,9 @@ version may change the project-package format or the command line, and says so h
 
 ### Added
 
+- [`docs/stage2/babyagi-archaeology.md`](docs/stage2/babyagi-archaeology.md): what BabyAGI does at one pinned commit, before any
+  conversion: 33 points of behaviour, 22 bugs, where SATE.C's layers are missing, and 41 recorded cases, sealed, in
+  `tests/golden/babyagi/`. Upstream has no tests of its own, so that gate has nothing to run on.
 - `docs/stage2/reflexion-archaeology.md` and `tests/golden/reflexion`: noahshinn/reflexion before any conversion. Its pinned
   commit, 54 recorded behaviours under a seal, its defects, and what its published numbers rest on. Its only test script cannot start.
 - `tests/golden/reflexion/baseline.py`: a live baseline of the same upstream, before any conversion. HumanEval and HotPotQA in five
@@ -37,6 +40,9 @@ version may change the project-package format or the command line, and says so h
 - Case 7 ([`bench/case7`](bench/case7/)): seven changes to the SQL agent, one of them written by GEPA, go through that gate, and then to
   questions nobody has used. By what was laid down before any run the gate was right on five of the six it tried, one stays
   open, and the seventh was refused with no question asked.
+- [`docs/stage2/chatdev-archaeology.md`](docs/stage2/chatdev-archaeology.md) and [`tests/golden/chatdev`](tests/golden/chatdev/): ChatDev 1.0,
+  read and measured before any conversion: what it does, where it falls short of the layers, 20 defects of its own, and 34 recorded cases a
+  conversion has to answer equally. It has no tests of its own. Nothing is converted.
 - [`docs/stage2`](docs/stage2/) and [`tests/golden`](tests/golden/): two older frameworks, openai/swarm and gpt-engineer, read and
   measured before any conversion, the ten places where they strain this architecture, and 47 recorded cases a conversion has to
   answer equally. The tests hold the recorded files to their manifests. Nothing is converted yet.
