@@ -42,9 +42,11 @@ class Model:
         print(f"{RED}\n*****USING LLAMA.CPP. POTENTIALLY SLOW.*****{OFF}")
         return True
 
-    def ask(self, prompt: str, max_tokens: int = 2000) -> str:
-        """The reply to PROMPT. An error of one of the kinds in PASSING is waited out, for as long as it lasts."""
+    def ask(self, prompt: str, before, max_tokens: int = 2000) -> str:
+        """The reply to PROMPT. An error of one of the kinds in PASSING is waited out, for as long as it
+        lasts. BEFORE() comes before each request, and may end it."""
         while True:
+            before()
             try:
                 return self.once(prompt, max_tokens)
             except tuple(kind for kind, _ in PASSING) as error:
