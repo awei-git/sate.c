@@ -1,0 +1,106 @@
+{
+ "action": [
+  [
+   "Finish[Seine]",
+   [
+    "Finish",
+    "Seine"
+   ]
+  ],
+  [
+   "Search[a [b] c]",
+   [
+    "Search",
+    "a [b] c"
+   ]
+  ],
+  [
+   "Finish[]",
+   null
+  ],
+  [
+   " Finish[x]",
+   null
+  ],
+  [
+   "Finish[x].",
+   null
+  ],
+  [
+   "finish[x]",
+   [
+    "finish",
+    "x"
+   ]
+  ],
+  [
+   "Finish[x]\n",
+   [
+    "Finish",
+    "x"
+   ]
+  ],
+  [
+   "Look up[x]",
+   null
+  ]
+ ],
+ "case": "Q14",
+ "equal": [
+  [
+   "The Seine",
+   "seine",
+   true
+  ],
+  [
+   "a Seine!",
+   "Seine",
+   true
+  ],
+  [
+   "U.S.",
+   "us",
+   true
+  ],
+  [
+   "1,800 ft",
+   "1800 ft",
+   true
+  ],
+  [
+   "Seine river",
+   "Seine",
+   false
+  ],
+  [
+   "",
+   "the",
+   true
+  ],
+  [
+   "yes",
+   "Yes.",
+   true
+  ],
+  [
+   "co-op",
+   "coop",
+   true
+  ]
+ ],
+ "step": [
+  [
+   "  one\ntwo\n",
+   "onetwo"
+  ],
+  [
+   "one \n two",
+   "one  two"
+  ],
+  [
+   "\n\n",
+   ""
+  ]
+ ],
+ "title": "how answers are compared, actions read, and steps flattened"
+}

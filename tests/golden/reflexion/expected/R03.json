@@ -1,0 +1,6 @@
+{
+ "case": "R03",
+ "exit(1)": [],
+ "link failed": [],
+ "title": "a program that was never built, or left with an error code, has no errors and so counts as passed"
+}

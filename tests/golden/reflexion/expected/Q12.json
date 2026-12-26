@@ -1,0 +1,59 @@
+{
+ "actor_prompts": [
+  {
+   "case_lines": [],
+   "chars": 1852,
+   "sha256": "c3bd9baa7d2320126d5b33e97fdccffad039e0d792043a17c36b0760218efdb3"
+  },
+  {
+   "case_lines": [],
+   "chars": 1874,
+   "sha256": "cce0eb579de708b5f7588748747d4748207c39b5a882e1dd8e2d3594878736f5"
+  },
+  {
+   "case_lines": [],
+   "chars": 1852,
+   "sha256": "c3bd9baa7d2320126d5b33e97fdccffad039e0d792043a17c36b0760218efdb3"
+  },
+  {
+   "case_lines": [],
+   "chars": 1874,
+   "sha256": "cce0eb579de708b5f7588748747d4748207c39b5a882e1dd8e2d3594878736f5"
+  }
+ ],
+ "agent": "CoTAgent",
+ "case": "Q12",
+ "reflector_prompts": [],
+ "strategy": "NONE",
+ "title": "chain of thought: strategy NONE sends the same prompts again",
+ "trials": [
+  {
+   "answer": "Loire",
+   "correct": false,
+   "finished": true,
+   "raised": null,
+   "reflections": [],
+   "reflections_text": {
+    "case_lines": [],
+    "chars": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "scratchpad": "\nThought: I will guess.\nAction: Finish[Loire]\nObservation: Answer is INCORRECT",
+   "steps": 1
+  },
+  {
+   "answer": "Loire",
+   "correct": false,
+   "finished": true,
+   "raised": null,
+   "reflections": [],
+   "reflections_text": {
+    "case_lines": [],
+    "chars": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "scratchpad": "\nThought: I will guess.\nAction: Finish[Loire]\nObservation: Answer is INCORRECT",
+   "steps": 2
+  }
+ ]
+}

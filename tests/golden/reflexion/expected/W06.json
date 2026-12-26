@@ -1,0 +1,1006 @@
+{
+ "case": "W06",
+ "environments": [
+  {
+   "is_success": false,
+   "memory": [],
+   "name": "env_0",
+   "skip": false
+  }
+ ],
+ "raised": null,
+ "requests": [
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 3340,
+     "role": "user",
+     "sha256": "ec5383c4bfc7676d976ab1553bf1dbe7a2f24906654455592163b304fbf55389"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 3376,
+     "role": "user",
+     "sha256": "c4b1c9b708d059b591f97ec96bae2c2df825728b67b39a62b6ca312f170a901d"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 3413,
+     "role": "user",
+     "sha256": "1ccf422bf339791037388ae7389e691db8ed3098aee27d71c2dd5a53d83fe830"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 3450,
+     "role": "user",
+     "sha256": "be1e76350548c454a60cd982d5bf5dddba07ed7ceae25792d211a149fd7c215b"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 3487,
+     "role": "user",
+     "sha256": "5ef34385dd6d6459d064c73a9ac19d549863fcc64f0bf05f17a2bd93cb2f13ea"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 3524,
+     "role": "user",
+     "sha256": "72417609b6d7f9e481fd59c5f94e54d171f3024a5a8279bc899572f5978768f7"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 3561,
+     "role": "user",
+     "sha256": "8d9ac617fcbf926ef728e4ed2a7bdf72fb491ac7d258784f466a21493d0c82a0"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 3598,
+     "role": "user",
+     "sha256": "d197a9eb9b8ad77bcc025ebca831be3d6773e5b5f7c8c976f8247521c4948dc7"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 3635,
+     "role": "user",
+     "sha256": "792156b6f7ca1d9b11ca670fdf84a91622d83a8bf5a7f0b5a1bf5ead3da1778a"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 3672,
+     "role": "user",
+     "sha256": "7beacb89d79a975be5bd8606d68403c5f87c104dddcb5b0ade0d3607a6b26f77"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 3711,
+     "role": "user",
+     "sha256": "0fa4398ed696b5e00c109ab3400b7ff8d4fbbe57148656401a6f491ce65ddc1d"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 3750,
+     "role": "user",
+     "sha256": "4c6632094c567ef9e767a2dc595c2f2eb11483d300f994322665c86119a33268"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 3789,
+     "role": "user",
+     "sha256": "52901475f390e02e2be0481efa3f2ca6cf8f5f406900cec78517e7aa2faff708"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 3828,
+     "role": "user",
+     "sha256": "c42bb7a9c4cd2e47792e70daa96b468e7d3503103909ddaaaf141140a6892828"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 3867,
+     "role": "user",
+     "sha256": "0e4d2b8f704e2b6a975c6cff8e30c5fad7d11356d44b894c61a5c12ffe6d3526"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 3906,
+     "role": "user",
+     "sha256": "6e630852f4142e309f5bd8f805e22e439acf4901fa4c0326a051b50333f599ec"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 3945,
+     "role": "user",
+     "sha256": "16c6ce7b6bc0bf3554e0c6a0d15dedf2fdf56fd93c5189ab52a44fd1d6867252"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 3984,
+     "role": "user",
+     "sha256": "d1aeb345591ce611f800c84477ca42cca24d02f79c14d99c4ea949209d4ea5c6"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 4023,
+     "role": "user",
+     "sha256": "2b9dce249e9a9100214846a991e9fb560c2eeacddc39672c17de0a139e1fae07"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 4062,
+     "role": "user",
+     "sha256": "b052952c215781ab96f0d0cb47f6dfdd1e4698fea66413651a55d4ef49d3a77a"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 4101,
+     "role": "user",
+     "sha256": "421349c2dce5fa2f6afcac303b4c3564a09eb293b167790f10bd7bb6cda5cc93"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 4140,
+     "role": "user",
+     "sha256": "de2c1d93c5025006380b46ebee498645edd7b11ff06b7fc1a80523042c64b783"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 4179,
+     "role": "user",
+     "sha256": "97bc9961b46e2aad60359d97befe27daf881d84f1bbe0cb4aa54bc596bea3bec"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 4218,
+     "role": "user",
+     "sha256": "743595d0aaab2cffd154fb4f32498e02053fefdef6c0d380b59bcd85f8654457"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 4257,
+     "role": "user",
+     "sha256": "27679d58340001194cfc98e697252621a721cf9f65ae08cdebcea4da35674470"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 4296,
+     "role": "user",
+     "sha256": "ffc594c154b2230345aa4b560c83fb6419279a84dd0676af8cfbcc1334e0ce46"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 4335,
+     "role": "user",
+     "sha256": "a4de01ebed9b4e101f1e1d06e2a76c31fe040ef03137675bfb81d6d35b501f2a"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 4374,
+     "role": "user",
+     "sha256": "32c018eef9c2f2b4281ba14cab5e4f214fab45dd4d40fcc78d0f9c291269e386"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 4413,
+     "role": "user",
+     "sha256": "49c2a2c119bbe4f1c73d88fa2f2011b4c6cf900ae7171322f7ec51f51c88cffd"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 4452,
+     "role": "user",
+     "sha256": "dc64d7a0777ba53c8db0e1ac7cb46a13775a0762c0cd948ec731c6b03f75bb81"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 4491,
+     "role": "user",
+     "sha256": "bb1c0259834efbe8f703aaee9c58e2220699d29e61e1e03dca7890c9ef43712c"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 4530,
+     "role": "user",
+     "sha256": "6c138d07fe068453525858f97066860fe6cbd5bd0df348e7e206136cd57ea8e0"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 4569,
+     "role": "user",
+     "sha256": "25a74b0300fcf2f1a15886e2cbac12b9fa8e356d713f280862c130c6857f17e6"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 4608,
+     "role": "user",
+     "sha256": "d558206fb3bdc7071e67bfb03f6aefd2068ea0a2eeed65a6dcbd7a7ae3221701"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 4647,
+     "role": "user",
+     "sha256": "d646d81ac8b970df0609c3f49ffbd88a770caba93d0896f258578d3f9284c9d5"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 4686,
+     "role": "user",
+     "sha256": "7e1b9ba5e3a4e6c7312bbc1af4c7665d0ecfd24d3ba3d4820f1ea46830c44b9c"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 4725,
+     "role": "user",
+     "sha256": "9703b031f5b1b0c6cd5c6707fce599bc575f3fdf23c0726af46bcc96d6a5527b"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 4764,
+     "role": "user",
+     "sha256": "9088e035cd431293ee06801673185123670c7a194c4ae4afdacf4b1059396ab1"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 4803,
+     "role": "user",
+     "sha256": "c13bdd0da35d29e0aa9b137871818928c192b9accc894a6142582fda70b8cca4"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 4842,
+     "role": "user",
+     "sha256": "b3d44ef9aa81f5f1147bccd881063f71ad27514b07e399a0be6c5e40baa9f70c"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 4881,
+     "role": "user",
+     "sha256": "83d3714d0827e78a6cc9287ba453df61c9ec82de381b8078a48a0abdc2dd189c"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 4920,
+     "role": "user",
+     "sha256": "1fff4a957eb8ec0330260ff641cf6fd136e3c20291bdcd674208243527270dec"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 4959,
+     "role": "user",
+     "sha256": "ced9621a1f1a3f528733cc40e56993eafe02ef22d162e52d8bd40e021f9260a9"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 4998,
+     "role": "user",
+     "sha256": "7ea706c289edbd4369702bfca78629aa4737733446404234ece55089eae1b4a2"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 5037,
+     "role": "user",
+     "sha256": "e68a41df92bb45649815d899987032a71e4f9e022695909091b2bf4d098ec862"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 5076,
+     "role": "user",
+     "sha256": "98d336622d9df17966bb3d2ac56693760b80e2c166118dc90b388c6ed562edee"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 5115,
+     "role": "user",
+     "sha256": "8b6e32ace251bb6d0b03069c0890378245da5984024bf5e89bca1e3480deec9e"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 5154,
+     "role": "user",
+     "sha256": "1a3a607026704d695c78b7e7cb4c36dd29b8a6b44a0a9287c159bf3fae3478f7"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 5193,
+     "role": "user",
+     "sha256": "6833642e88b7a81131aea7286208c5aa669a31df825620cbc4f5ed8a6b81f6d5"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  }
+ ],
+ "title": "no answer in 49 steps",
+ "world_log": [
+  "Environment #0 Trial #0: FAIL",
+  "",
+  "-----",
+  "SUCCESS: 0",
+  "ADDITIONAL SUCCESS: 0",
+  "FAIL: 1",
+  "TOTAL: 1",
+  "ACCURACY: 0.0",
+  "-----"
+ ]
+}

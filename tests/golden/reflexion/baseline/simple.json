@@ -1,0 +1,1292 @@
+{
+ "items": [
+  {
+   "name": "HumanEval_23_strlen",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "9f3de232114787725c2a922f805395a993d06b95e70eb10d2426bf2782d6ec1d"
+  },
+  {
+   "name": "HumanEval_89_encrypt",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "a160b87d92eef1588f8831b116de4051afed35b7798ad5dc44f40d8404f3c67e"
+  },
+  {
+   "name": "HumanEval_95_check_dict_case",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "13c06080b12e1f53a33fdf0fff7ec624cc2838f670465924c25b434f03fd1923"
+  },
+  {
+   "name": "HumanEval_85_add",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "e6b6e17b5d0a76a56a035629520ac87959f7f13ff4a8fb51760b797ae3b96b83"
+  },
+  {
+   "name": "HumanEval_140_fix_spaces",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "e0908b662718d0af73521acfc75fa33c1d98b3298dd0bb0a4162e525bdfa3238"
+  },
+  {
+   "name": "HumanEval_63_fibfib",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "7ca0176534b40bbe1fd24d5db261f8de7e20397b4c2ce7e6f0a1a54da1993a9b"
+  },
+  {
+   "name": "HumanEval_151_double_the_difference",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "6ebad3227ae17e262b18b26282986937907fd4dedf852f7182c61e42875237d5"
+  },
+  {
+   "name": "HumanEval_22_filter_integers",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "f4cf21532c514556888f4ee01e4de2bba4aa266bbe5bdcbaa1f242542537df6d"
+  },
+  {
+   "name": "HumanEval_41_car_race_collision",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "08bd7d92e0fadea85915e607a6e55f8d5422430b61d84220db30c8a8f3c89f87"
+  },
+  {
+   "name": "HumanEval_17_parse_music",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "fc5aabf78dd701f5d7d565cac1bd458d55364de0914dcb644a62652ee8f02853"
+  },
+  {
+   "name": "HumanEval_79_decimal_to_binary",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "abcab515496ea5649f78bfe1fc4b17d2120e31448fbadb31171621b86ac887d3"
+  },
+  {
+   "name": "HumanEval_14_all_prefixes",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "6fde489c9b1d3eb5ca8e149af8d8a2f60f64d23e599bfed3bcbb28e9ff685d3f"
+  },
+  {
+   "name": "HumanEval_53_add",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "ede150ad639c7493a88752944a75b3282fd790e633c0d48ed94cf0825fcf0347"
+  },
+  {
+   "name": "HumanEval_159_eat",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "f0c51d000448511761ca5d2feefbc5c723b5577504f701662b6bb00489c7f98e"
+  },
+  {
+   "name": "HumanEval_115_max_fill",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "2f42551210e075f3dac581fc485159f98fe10e6ee57140361861179953ae7337"
+  },
+  {
+   "name": "HumanEval_160_do_algebra",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "cc6813a9ac89d1b33b33e61402c45b87255ce5c8870fed64fdcd4be1948a401a"
+  },
+  {
+   "name": "HumanEval_27_flip_case",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "5f0650563ab46a19b74b2b889b2d902fa82a24930322abc053b9ffd6ec96e5cb"
+  },
+  {
+   "name": "HumanEval_105_by_length",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "d0f0ed8eba90be4aa76ccdea1de26103931780b40da8abddc4c8f573e8618855"
+  },
+  {
+   "name": "HumanEval_25_factorize",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "8dbfd47ebbd6fc909233a31f0277c76f8f6524fa723caf43e2bbb1f07e69d4ad"
+  },
+  {
+   "name": "HumanEval_96_count_up_to",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "f614be2242a4ad1463d81a38d72a0e1a76175b58161a8ed514b95ab167c7880a"
+  },
+  {
+   "name": "HumanEval_34_unique",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "292c6da14f329644c2844e882fcb909dd39c4bed732c6c0dd0cc160901aac970"
+  },
+  {
+   "name": "HumanEval_74_total_match",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "a95d772ec316b146e24693ae5ad0d8ddd2ca04ada6ba5aed5a34883c30a9e459"
+  },
+  {
+   "name": "HumanEval_35_max_element",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "84de57017eb144cd0146ca412bbfa6d8bc988a7c51c49f8e0bfee605ca8745af"
+  },
+  {
+   "name": "HumanEval_132_is_nested",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "74ece47d6ebcb0c35a62dae8172fc70cd68319a8bfe5a479ef79d8facca4ddb7"
+  },
+  {
+   "name": "HumanEval_103_rounded_avg",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "ad7cf2658d0076372d9ffcd4efa991900d53483b0689745535b81ab30451f25d"
+  },
+  {
+   "name": "HumanEval_113_odd_count",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "fd0b5a4e549a42f42769529d053eb5b5fc44ca78588d132adabfd8d523259b73"
+  },
+  {
+   "name": "HumanEval_109_move_one_ball",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "f7b52f2ffd46ace0a8ddb75d7219674e486efc5b7ca79c6b1213fee87195d8be"
+  },
+  {
+   "name": "HumanEval_107_even_odd_palindrome",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "30fc0b9a9f3afecf8463acaab0d39d8f986fbc682c85620d2de448394fbb5768"
+  },
+  {
+   "name": "HumanEval_138_is_equal_to_sum_even",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "150d209b2e89a493de0b7bd04dae9ae2044dff7d1b1172b5361bc56067623e9c"
+  },
+  {
+   "name": "HumanEval_62_derivative",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "f0a4aec42552d031edd22360876c5488278905767f6290ad31a5545d1daabecd"
+  },
+  {
+   "name": "HumanEval_126_is_sorted",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "63cc102bde26851214c2e739bef84dea2f266207c6fbb89ff2ff03f48d6e6fa0"
+  },
+  {
+   "name": "HumanEval_161_solve",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "dc39755bb5ff346f4ed77404202f5c600463ce707c06f0ffadf7357c035996e3"
+  },
+  {
+   "name": "HumanEval_130_tri",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "6afd9846ec3b539a3196bb9e7e884c2eae182c1a376c9ab46b54bf43f322f2a0"
+  },
+  {
+   "name": "HumanEval_36_fizz_buzz",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "f036682352002db558c1f97e7b43d4d8c6384f1fb2bd4fe37fb15d9ec4500f06"
+  },
+  {
+   "name": "HumanEval_29_filter_by_prefix",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "a6808db1b8baeddecc3da7a7afebc82d36fac62b6b21532c977d05267305709b"
+  },
+  {
+   "name": "HumanEval_84_solve",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "5498a392bbffbe92e0ca296ddb6c4c724ae85faa2bcefa8bf8106c4ebcdcf323"
+  },
+  {
+   "name": "HumanEval_129_minPath",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "cde79fae21f6b49659c18fee0d57bd6c5a80bf3be8b03d0c8c6f8c982ff9c320"
+  },
+  {
+   "name": "HumanEval_98_count_upper",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "23ace846e2ae1f7cacf457eb151cc10b31a5f7c2118bcccaaa1849620b5d0e39"
+  },
+  {
+   "name": "HumanEval_120_maximum",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "3fe293da3ac3d3f7018338ded45fb224c8276f757bcc7e91a2ed02e900334500"
+  },
+  {
+   "name": "HumanEval_24_largest_divisor",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "212ce2b3cb0dd01fb13bb1659e921cd0dacb3ceac8ebe7c75b5a112fecb38310"
+  },
+  {
+   "name": "HumanEval_88_sort_array",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "8705802aacf7be8895892eeff6f269a6807e16ed8662d870e9195862423170a7"
+  },
+  {
+   "name": "HumanEval_106_f",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "0f62ff9c63c24da8191ce05c20080e58bb2c88762cd307f8bca8f5762161e05a"
+  },
+  {
+   "name": "HumanEval_77_iscube",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "9c501bc39517ec014cda980a7f8cfdf03a6f9fae1cc97054441aa41f0e12b25a"
+  },
+  {
+   "name": "HumanEval_93_encode",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "0efed5b4e318011497263dc41a49dd02158f448bd17c6645f91baec2c7432112"
+  },
+  {
+   "name": "HumanEval_91_is_bored",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "83bcffd500f748e953c82ee02637f91289d7223d8d6bd071e37110152ef82d8d"
+  },
+  {
+   "name": "HumanEval_43_pairs_sum_to_zero",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "2727ba14b16059b992f31dffafc93066b3105e25dae247664d3777f23be58855"
+  },
+  {
+   "name": "HumanEval_71_triangle_area",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "2ea4f1f6c65720230fb0e26190741b1ec1c32e7d8d2bb0f6f8af15ee3d58b40e"
+  },
+  {
+   "name": "HumanEval_148_bf",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "1da3844a7f7b95c4a53384b1ab9b489becaab4f0d00b2623135ca80665b6e6a0"
+  },
+  {
+   "name": "HumanEval_131_digits",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "785c0fa7a276b3b537ebef0167892bd4617bd7b74aba8200b956a5fe16871bb2"
+  },
+  {
+   "name": "HumanEval_101_words_string",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "c0ce9e273f02700efbed7d113065c8362524f85b5b828ad7f160e8f3a033ed60"
+  },
+  {
+   "name": "HumanEval_18_how_many_times",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "c59411a608ff43108a3237d170fc7dddfd777ee60f60a2c8fefb8097f60f5432"
+  },
+  {
+   "name": "HumanEval_137_compare_one",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "cd32c6f8b98c5dcde7ce9db38fdfeb0086de85207185fa9cad3262525b6903f0"
+  },
+  {
+   "name": "HumanEval_51_remove_vowels",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "9953d627a653e335217023c1e73f1064ad76fc0de8a1a5962326c7fb1d99cc0f"
+  },
+  {
+   "name": "HumanEval_70_strange_sort_list",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "5e8cb5730eb101d1e27c66dafd45a0cbd24c3e9dbebbe8873a2fe562c6928520"
+  },
+  {
+   "name": "HumanEval_20_find_closest_elements",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "6b82c5fb750c394adc86848bf1185d461736bebe7e96fbb954936e0597cedecc"
+  },
+  {
+   "name": "HumanEval_76_is_simple_power",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "dd948138dc563cee0f3978f92ce41236f573a64b8eefee8cd0f55d161056154e"
+  },
+  {
+   "name": "HumanEval_39_prime_fib",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "40c9bc35568b4d18b8fdf8d99f3fc65622c52a2492b06ad71b83b6ea0a36c766"
+  },
+  {
+   "name": "HumanEval_145_order_by_points",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "d2efa69dca145dfedd9300c71287013227f1ac7f68999b01e623a97e75927c92"
+  },
+  {
+   "name": "HumanEval_0_has_close_elements",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "a7db150877de88961ee95d4accc3e6863951dcf49a7cb15c5537f0ca5d2cd50c"
+  },
+  {
+   "name": "HumanEval_10_make_palindrome",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "42758fcba050b7f79b42266725ff02ce7c4d68d680c193e987755e6a49d27a3f"
+  },
+  {
+   "name": "HumanEval_11_string_xor",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "9097bcd499c3da1c9eb110218267fc4a08d2a86c92723f5f4ea1ffbb1b413029"
+  },
+  {
+   "name": "HumanEval_139_special_factorial",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "f26989e22d28686c0299a069f5c5293ec2e99004c4db28d1a038ffd0e51e1082"
+  },
+  {
+   "name": "HumanEval_122_add_elements",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "7f52d90a6c9c574fe19429782d80f64b5d9c3470c4cee18b0a0f0928124ead73"
+  },
+  {
+   "name": "HumanEval_46_fib4",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "774fe37038b909b2c3a4843a5018b5e4ba2de65c75820f4c75f3a0a054dc302b"
+  },
+  {
+   "name": "HumanEval_104_unique_digits",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "58e81a699db7b6bdbafeb0fe9f4b56d43b46fce1e0fd1cad8534510d4e984668"
+  },
+  {
+   "name": "HumanEval_117_select_words",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "eff70019e1161b21565f7ac27c8f98032c72bbf81ff22362078a47585727bfbe"
+  },
+  {
+   "name": "HumanEval_72_will_it_fly",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "f171a1b615599e2a0868fc770c1fe8db5a92ca9d0cf448f3ff2826da953b957c"
+  },
+  {
+   "name": "HumanEval_55_fib",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "048dfa277f938cbb2373c0d8241e599e8d1fd38f2f7957336dfaf6af00634bf5"
+  },
+  {
+   "name": "HumanEval_153_Strongest_Extension",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "88a7b129f140291a5bef4399f2710a53f3c7f780bc2d261a95aaf5a8ff2ce705"
+  },
+  {
+   "name": "HumanEval_119_match_parens",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "631e61396ce36d72891f01541ce1c0fb70c8e93f66e726d90c009739916fe4ac"
+  },
+  {
+   "name": "HumanEval_90_next_smallest",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "529354549550abc6fcd8d2055e55732764767d88b8ea159c430dab1d3775ae6d"
+  },
+  {
+   "name": "HumanEval_92_any_int",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "0c1d147b16f985203e1ba16be742e7b966fcb2e80820d2c8d95a2db78e78adc1"
+  },
+  {
+   "name": "HumanEval_2_truncate_number",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "cba46f513a08f249003e1da7b1ad9b5418fcbe9d672bb67972e4540630724a4c"
+  },
+  {
+   "name": "HumanEval_42_incr_list",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "fc18aed2516efa9d76385d8e725c3759ecec42bc289a57119b7d1363b43ca1d7"
+  },
+  {
+   "name": "HumanEval_150_x_or_y",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "dd29bf2552f1a02ce9e31f4819ae95a098b2b921c623f97d7ff59b35f843b520"
+  },
+  {
+   "name": "HumanEval_49_modp",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "386e7e4cb761be793d3ef4aa8a9854c50d0cff1baa5108a9e40789fdc4ab2976"
+  },
+  {
+   "name": "HumanEval_155_even_odd_count",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "6df3057adb17b674d4d392896c29381a27d306f3053e3a3353a7d13f2ce69a67"
+  },
+  {
+   "name": "HumanEval_80_is_happy",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "adc2c05cbc50209af03cec83c9f5f70c9b4d72f96753bff2e4dacb10d39082ed"
+  },
+  {
+   "name": "HumanEval_59_largest_prime_factor",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "d0848ae50150191a81431b68a11c3fb685d3e509bed1d160bc00a47a3646b551"
+  },
+  {
+   "name": "HumanEval_66_digitSum",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "9a210def1d3a0189c15053cc8e2133a2aeabdd9ab13572f1cdfcdbbabd5ed9d0"
+  },
+  {
+   "name": "HumanEval_21_rescale_to_unit",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "2948ea2e9cfd58fb8c97ef1cca4c0e74913260072e8a814bcd0ba2b6c8b17603"
+  },
+  {
+   "name": "HumanEval_121_solution",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "bcd6cc8b6eba3ff2751ae8dd0d2e0f8eb6503a4a44048fd4efa58f8b957640b9"
+  },
+  {
+   "name": "HumanEval_68_pluck",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "ef0160bee89acebaabc07c590ed48d37ff1b5c1bda3e508662b7b64e2f2984e1"
+  },
+  {
+   "name": "HumanEval_147_get_max_triples",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "f3c0a2aec14bd7d425adb741796cbdc81f2b3258b8f12a359d4f1b2e59bd51d1"
+  },
+  {
+   "name": "HumanEval_110_exchange",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "1b36d188ae7a685540d4512aec5c4d46d6b71d45951dbf4ebed72a6823d296b7"
+  },
+  {
+   "name": "HumanEval_47_median",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "9c833801839167230bb754ff9bf68ddbfe3757b00b9f7801ee7cdc8892b1af7a"
+  },
+  {
+   "name": "HumanEval_82_prime_length",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "46739a897421d60700afe171e668dd261519840b3d268845e5a8a6b771a9ed93"
+  },
+  {
+   "name": "HumanEval_73_smallest_change",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "52f2d3864b340390d2ab6bdf87ba367a978039a0dd01a4cbffc24a0dd435c3a3"
+  },
+  {
+   "name": "HumanEval_133_sum_squares",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "df935331603f2ef5fe8114489430880bfa020b24984b784afd976cd076cbfb20"
+  },
+  {
+   "name": "HumanEval_141_file_name_check",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "2b8dc7a36a9d34a34336db0be33abe9d0cbc5fcbb3c1420b313e84e9155deb3b"
+  },
+  {
+   "name": "HumanEval_40_triples_sum_to_zero",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "00b4410965b1e027bf801c683d39c22890ab3e369a27a200f6fcbe8f99397b96"
+  },
+  {
+   "name": "HumanEval_127_intersection",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "b01a876a0c056e713e6a1e21658ab267480e5f6c6f6073f7b21c04c5f41bcaa3"
+  },
+  {
+   "name": "HumanEval_1_separate_paren_groups",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "a33b6c19adfbd230002f711875606a6ca2d9635d5066fab772f5212077150434"
+  },
+  {
+   "name": "HumanEval_152_compare",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "7bc4fac5bbb8b3d41aea40f34df192d358f83e0e40987dff9ec6e9b51ab2c6d4"
+  },
+  {
+   "name": "HumanEval_83_starts_one_ends",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "5531bb65f9f510548a0b634dab0a601fd89b6fe210242755bc7f8a9760ec5fd1"
+  },
+  {
+   "name": "HumanEval_134_check_if_last_char_is_a_letter",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "7f8cb1b2fafffdbce18b110ac0fa902e449077787d50c62a0e802fc3002982ed"
+  },
+  {
+   "name": "HumanEval_124_valid_date",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "e7e7cf7987c6a9c352544d1133fd1ca71f13d5c878223dda440288635dcae423"
+  },
+  {
+   "name": "HumanEval_108_count_nums",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "533ba1cb325b60b4d419d7a1cb5edb853af9a81ee13d42ce39cb841f8bf8fad0"
+  },
+  {
+   "name": "HumanEval_86_anti_shuffle",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "4935e8a5b9da2cad5f9c6715428c43276671d1177b0223f0400b5e7f1c14c14b"
+  },
+  {
+   "name": "HumanEval_48_is_palindrome",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "7d1b9c262adf32666f21816178d816749d2a367ffb0153d74f32554e6ffa12cf"
+  },
+  {
+   "name": "HumanEval_118_get_closest_vowel",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "bee978aa91c069390d617f7a1ac1903555ae8b5dca57c3136115e7070e654af2"
+  },
+  {
+   "name": "HumanEval_31_is_prime",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "f4d58e02790bcb0aea72418953c7d3a807441535c241188ffe6f4ce9f2982dfe"
+  },
+  {
+   "name": "HumanEval_144_simplify",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "24c21041c21efd010adcd390bc2f2440fc3c1336173bdc205580f1d00ccb645c"
+  },
+  {
+   "name": "HumanEval_78_hex_key",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "ddb4055be3d5669d30085cbdc864af6e988db9920506df2f350d2500e477e3bc"
+  },
+  {
+   "name": "HumanEval_143_words_in_sentence",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "8289e8da8a63a040640960556e03164b0ff6cc6886951baa488599c00d29952d"
+  },
+  {
+   "name": "HumanEval_111_histogram",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "a4d8395df3763e1f488f5a2c63043ec84386fe4d63420297c14dbd702dfc4c32"
+  },
+  {
+   "name": "HumanEval_87_get_row",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "4dde068bfa89e84d1a11862ca4d019bd6db51377f6edae5ee3af4e1809d40020"
+  },
+  {
+   "name": "HumanEval_123_get_odd_collatz",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "305bb11cac2f9749fb6541a4fdf6fb4a1ee5d4567ac64a4a5ba73417d9cb183f"
+  },
+  {
+   "name": "HumanEval_135_can_arrange",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "7ccc596d5f253d16599a872ff985f69ca3ce0a453d5059605002ff3bb4f3f111"
+  },
+  {
+   "name": "HumanEval_19_sort_numbers",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "a4c895c49d7e6be520276caf59bbedf2dc584cca8cd3b3b2d3949e0ef0b795db"
+  },
+  {
+   "name": "HumanEval_65_circular_shift",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "e64e2de638bd17cbe70b532256d65cdff76e944802c4e333aa1c2cc266d2ba69"
+  },
+  {
+   "name": "HumanEval_142_sum_squares",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "a28f0282c9cbb2336cfd716d257613a8932c5432b3251d189c4b81cb72ef8b8c"
+  },
+  {
+   "name": "HumanEval_94_skjkasdkd",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "d2921a55a4b98dec9aee4e2acdffdc4c093b612ece3d1eca4495852370555496"
+  },
+  {
+   "name": "HumanEval_8_sum_product",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "1090673999fb8a61d59febeb87b3870500be42926cce4429662c73142b9cd70b"
+  },
+  {
+   "name": "HumanEval_102_choose_num",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "fe9eba73d5df555562184f225b2251de9cf42b5577afd5255cff0e601d674186"
+  },
+  {
+   "name": "HumanEval_136_largest_smallest_integers",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "a264c76bf3f915e60ef199e8310f28b1cc19300177c28bfab79fbfc1af8e6457"
+  },
+  {
+   "name": "HumanEval_16_count_distinct_characters",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "bca6851a1ab9011ca7702eed18573d5f8533c6383ff5f660ba1dafabff7926bf"
+  },
+  {
+   "name": "HumanEval_100_make_a_pile",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "cdd1d8ca0fda32b0d7481b6e4fce57720665a7e24d71d8bd271a51160c130133"
+  },
+  {
+   "name": "HumanEval_128_prod_signs",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "f6356dd7eff2e70c6bc0026eb3873d116ef5a08679dea43fea4db189912e5acf"
+  },
+  {
+   "name": "HumanEval_114_minSubArraySum",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "d6c2a7e3d817c115cf650cd85dde2ab2bc983ec88baea314c1862508bd6c7247"
+  },
+  {
+   "name": "HumanEval_15_string_sequence",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "b365246d0f5ca8eabe7f0e2596e4ea7e799c73c91dcf370ee226a24da10f1808"
+  },
+  {
+   "name": "HumanEval_154_cycpattern_check",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "8c575e0842924c073aff385d13270225c15a4727aea7c042932270ba4c99ad07"
+  },
+  {
+   "name": "HumanEval_57_monotonic",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "6286f0231073e7657d86b77b977ef5a67b41ab1142977347caab47c2e91805c4"
+  },
+  {
+   "name": "HumanEval_12_longest",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "38b4a10f37f42fb925d85465d803d22b231579f1ae27d3268fd80bd0c55fdf41"
+  },
+  {
+   "name": "HumanEval_52_below_threshold",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "cc0110e3bfaa02bc3b7ae3d180652caeed9193bb6c057e9ad2fa8060024be1eb"
+  },
+  {
+   "name": "HumanEval_75_is_multiply_prime",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "07733b6efa9e03a1b0494b6233906ad61e7c38e69e7f23bdfc026a6b50c2ebe6"
+  },
+  {
+   "name": "HumanEval_30_get_positive",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "e900c16fedb1ea25b89a49dde4ba2526cd107a895af45af5145536ebdbe5d68c"
+  },
+  {
+   "name": "HumanEval_33_sort_third",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "a6869ba7b652f7eab7af1c4d958a9044d1bdda4b1b728192c3b628fa3aca652c"
+  },
+  {
+   "name": "HumanEval_6_parse_nested_parens",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "a8a55a71845272acfdce668a505f98433430d8ba75044ef045918af59e66aed3"
+  },
+  {
+   "name": "HumanEval_45_triangle_area",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "d62054e180e727075d60c460f1d130d6c58524dcbf347ece7b525de17b9ab76d"
+  },
+  {
+   "name": "HumanEval_97_multiply",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "fd8f375e80cb202b3e9ba177144dd81241c7a2efc32b49ced3faffac9c229f47"
+  },
+  {
+   "name": "HumanEval_4_mean_absolute_deviation",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "8587daf5836ebf20974273c59460f6f61d5f6e05141187768d95c6897f4d5750"
+  },
+  {
+   "name": "HumanEval_58_common",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "eae1404b1b6ba4e283e2687c03bdbe938bfef29dcd76a61a0c944f73b9099933"
+  },
+  {
+   "name": "HumanEval_156_int_to_mini_roman",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "a2b311e13355a08c6e0654e851c29b8278f392dd3f0b05d7786a96692a231b46"
+  },
+  {
+   "name": "HumanEval_67_fruit_distribution",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "8b9a62554f7ea0c1d99c7265c2c86b6c5561bcdc3b7bdcd5496cc78a7be8ea34"
+  },
+  {
+   "name": "HumanEval_112_reverse_delete",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "bd5c06c4979227825536652b03cec4430ca519eb9d5631e38c065f10dff6123a"
+  },
+  {
+   "name": "HumanEval_13_greatest_common_divisor",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "8cf29485656b85f658b850b3d3e2ba0528731b9a1ce3a47e8e864e02ea431340"
+  },
+  {
+   "name": "HumanEval_125_split_words",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "cef46bf5c2c915bc15e78e993bce9b2cf55d7849c948a674ea5d7f0d8da91888"
+  },
+  {
+   "name": "HumanEval_116_sort_array",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "8d60a9231c466100d6b3592230ff95d0f65ac6d92ce42a19edfa05d0ba5afc14"
+  },
+  {
+   "name": "HumanEval_28_concatenate",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "3a1ddd6ff49dea278aec7578f45d61d8e4e12702cb7dc38369a85d5e9b128f92"
+  },
+  {
+   "name": "HumanEval_149_sorted_list_sum",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "c0622b42d95f029dc807eb9d68d38548fe2928fdcef13e3a64a1074d3bd7d818"
+  },
+  {
+   "name": "HumanEval_7_filter_by_substring",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "f1f61d64f9d3c3ca2b184850e324228c56022c4d8ebe7fc572129e76146463fe"
+  },
+  {
+   "name": "HumanEval_99_closest_integer",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "ddcba21584cec4ff745f8d9399f28a31a48c948483fe6788260796c45dbca5ef"
+  },
+  {
+   "name": "HumanEval_64_vowels_count",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "7d587ceb2792f9d02e3629681e3252785d1f223d53860f08ac8e74208623c62e"
+  },
+  {
+   "name": "HumanEval_158_find_max",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "ff4e93adc11bb67e16659b02fdefa909a3be572415ad5d5361fb9a490dee7b36"
+  },
+  {
+   "name": "HumanEval_162_string_to_md5",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "3df1c7fd7effebd0f42957a12ab873e81196a4ee5a6fa9f10515555ba8af89d9"
+  },
+  {
+   "name": "HumanEval_44_change_base",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "0126f061ef135508b465f561e72275230388d963410dcf9b28100a3374d56600"
+  },
+  {
+   "name": "HumanEval_157_right_angle_triangle",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "76eae7458919ced6c5d84ef0e7b3229964ecef23cdc693ef5f7aecfc3f7ff59b"
+  },
+  {
+   "name": "HumanEval_81_numerical_letter_grade",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "2cabfba2aa8b995d212a1e86948d9af6f7704be7d7e11172c7d599c086dc0f1b"
+  },
+  {
+   "name": "HumanEval_5_intersperse",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "83037284c5881b3549604bf9adaa610d2b4fe0ffec863664affae6975aa4232f"
+  },
+  {
+   "name": "HumanEval_146_specialFilter",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "731596666e4b1ddf8dc9f637d0576c070cb38e064b3bf348827cc35aa6159b08"
+  },
+  {
+   "name": "HumanEval_60_sum_to_n",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "e1d5b9070f8b7cc279023ea606fde550dca0743ad4d56f7e58c1b75c7a4832bd"
+  },
+  {
+   "name": "HumanEval_26_remove_duplicates",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "e6e4de13f92eaf97023fc91333e4ed8d7e637e6445ee4a6b29769fdb5e15dba8"
+  },
+  {
+   "name": "HumanEval_163_generate_integers",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "23aa5617ec58e0114bcc98047e36ec656f7fdd055e20c6786fd322f3c44b16fa"
+  },
+  {
+   "name": "HumanEval_9_rolling_max",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "2e7ef6993e8033decbd4be767d24f9270cfcaf72ccdb25c3508a49d1c49bd721"
+  },
+  {
+   "name": "HumanEval_3_below_zero",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "52fdb5188a25681703755eee8ea67704029fffa8b91931a8dc8411d8a91f79b5"
+  },
+  {
+   "name": "HumanEval_69_search",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "f66918970a987b191050e1f5345feef2c403f2e3d3dfdf43a3f0250c4d7d6a7f"
+  },
+  {
+   "name": "HumanEval_61_correct_bracketing",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "22994d0561bd131822889ea2c391d6876fe5344e27895f68c72ef591c131a1c4"
+  },
+  {
+   "name": "HumanEval_37_sort_even",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "7280773e1cda13f4b956764f55ba195e56fe735e78f1d20c0dcffff7d88f0bbd"
+  },
+  {
+   "name": "HumanEval_54_same_chars",
+   "solved": false,
+   "solved_in_clean_process": false,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "55757ac93fc489a37ecb6084c82f9d278860750af117abc54d56fd4cfd081e12"
+  },
+  {
+   "name": "HumanEval_56_correct_bracketing",
+   "solved": true,
+   "solved_in_clean_process": true,
+   "attempts": 1,
+   "ended_the_run": null,
+   "log_row": "c08470b5eab31d65d00cc2970d39dfc6b79d7daea8bff2573d85783b7f5c217f"
+  }
+ ]
+}

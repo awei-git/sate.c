@@ -1,0 +1,51 @@
+{
+ "actor_prompts": [
+  {
+   "case_lines": [],
+   "chars": 6574,
+   "sha256": "bc76a62b662d7e93e078927bbcdcd9b287afdb6cb48b782999ef446b5101d477"
+  },
+  {
+   "case_lines": [],
+   "chars": 6598,
+   "sha256": "c276345cd5dd07b7976522d1eec2c3039c9320fd171c46294851a7ea908591b1"
+  }
+ ],
+ "agent": "ReactReflectAgent",
+ "case": "Q07",
+ "reflector_prompts": [],
+ "strategy": "NONE",
+ "title": "ReAct: strategy NONE fails with an exception after the first wrong answer",
+ "trials": [
+  {
+   "answer": "Loire",
+   "correct": false,
+   "finished": true,
+   "halted": false,
+   "raised": null,
+   "reflections": [],
+   "reflections_text": {
+    "case_lines": [],
+    "chars": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "scratchpad": "\nThought 1: I will guess.\nAction 1: Finish[Loire]\nObservation 1: Answer is INCORRECT",
+   "steps": 2
+  },
+  {
+   "answer": "Loire",
+   "correct": false,
+   "finished": true,
+   "halted": false,
+   "raised": "NotImplementedError: Unknown reflection strategy: ReflexionStrategy.NONE",
+   "reflections": [],
+   "reflections_text": {
+    "case_lines": [],
+    "chars": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "scratchpad": "\nThought 1: I will guess.\nAction 1: Finish[Loire]\nObservation 1: Answer is INCORRECT",
+   "steps": 2
+  }
+ ]
+}

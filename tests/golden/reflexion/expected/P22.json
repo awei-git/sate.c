@@ -1,0 +1,157 @@
+{
+ "case": "P22",
+ "log": [
+  {
+   "is_solved": true,
+   "reflections": [
+    "Looks fine."
+   ],
+   "solution": "def add(a: int, b: int) -> int:\n    return a + b",
+   "task_id": "T/0"
+  }
+ ],
+ "max_iters": 2,
+ "model": "gpt-4",
+ "pass_at_k": 1,
+ "progress": [
+  "completed 1/1: acc = 1.0"
+ ],
+ "raised": null,
+ "requests": [
+  {
+   "endpoint": "chat",
+   "frequency_penalty": 0.0,
+   "max_tokens": 1024,
+   "messages": [
+    {
+     "case_lines": [
+      "```python",
+      "```"
+     ],
+     "chars": 295,
+     "role": "system",
+     "sha256": "cd55f16ec7c292cee1ea9e7284d80bb055d8ce1af2e1e5f2edcdd34b98a93d65"
+    },
+    {
+     "case_lines": [
+      "def add(a: int, b: int) -> int:",
+      "    \"\"\"Add two numbers.\"\"\""
+     ],
+     "chars": 59,
+     "role": "user",
+     "sha256": "1877fad862a5509cffb2e695b1ca766c9a89eaf3548c7acda5a0950cb4f55fa9"
+    }
+   ],
+   "model": "gpt-4",
+   "n": 1,
+   "presence_penalty": 0.0,
+   "temperature": 0.0,
+   "top_p": 1
+  },
+  {
+   "endpoint": "chat",
+   "frequency_penalty": 0.0,
+   "max_tokens": 1024,
+   "messages": [
+    {
+     "case_lines": [],
+     "chars": 357,
+     "role": "system",
+     "sha256": "846f248dda7a174b38ad55488138b9b6b35c053fbfee7908f45588bb1a077e82"
+    },
+    {
+     "case_lines": [
+      "```python",
+      "```",
+      "```python",
+      "```",
+      "```python",
+      "def add(a: int, b: int) -> int:",
+      "    return a + b",
+      "```"
+     ],
+     "chars": 3793,
+     "role": "user",
+     "sha256": "4b9b633a12261f0deab8a48b946c94775456b8e9d1e435d77e7a90e12b9629d7"
+    }
+   ],
+   "model": "gpt-4",
+   "n": 1,
+   "presence_penalty": 0.0,
+   "temperature": 0.2,
+   "top_p": 1
+  },
+  {
+   "endpoint": "chat",
+   "frequency_penalty": 0.0,
+   "max_tokens": 1024,
+   "messages": [
+    {
+     "case_lines": [
+      "```python",
+      "```"
+     ],
+     "chars": 325,
+     "role": "system",
+     "sha256": "b8c070a096b33ab83edc025deab6d1a1b79426b6a3f4034d1f948d7fe0aaff93"
+    },
+    {
+     "case_lines": [
+      "```python",
+      "def add(a: int, b: int) -> int:",
+      "```",
+      "```python",
+      "def add(a: int, b: int) -> int:",
+      "    return a + b",
+      "```"
+     ],
+     "chars": 886,
+     "role": "user",
+     "sha256": "c5a6de2bf96f6446e87cd975b44c5b6459cbac3de3d13d2aeee1d22f1f334f9a"
+    },
+    {
+     "case_lines": [
+      "```python",
+      "def add(a: int, b: int) -> int:",
+      "    return a + b",
+      "```"
+     ],
+     "chars": 62,
+     "role": "assistant",
+     "sha256": "b84df0621d880e4ce0800038feb4d1561fba895aa91f2cd6e9c853a127dbcdd7"
+    },
+    {
+     "case_lines": [],
+     "chars": 90,
+     "role": "user",
+     "sha256": "24b2e96521fbe4fbab56a7b5678a2f68b1dec553af214adfcb9f4abc826d620c"
+    },
+    {
+     "case_lines": [
+      "Looks fine."
+     ],
+     "chars": 11,
+     "role": "assistant",
+     "sha256": "f56b5c106d7efae1f1893cb5e07827eaa46ddfef0d64f87a4a908f6ca2e60208"
+    },
+    {
+     "case_lines": [
+      "def add(a: int, b: int) -> int:",
+      "    \"\"\"Add two numbers.\"\"\""
+     ],
+     "chars": 76,
+     "role": "user",
+     "sha256": "de96f44dff00e478031b683b57ad4fbb76e175ab88ab5215bd10f6b19c96b8b2"
+    }
+   ],
+   "model": "gpt-4",
+   "n": 1,
+   "presence_penalty": 0.0,
+   "temperature": 0.0,
+   "top_p": 1
+  }
+ ],
+ "strategy": "immediate-reflexion",
+ "title": "immediate-reflexion: always reflects, without any test results",
+ "unused_replies": 0
+}

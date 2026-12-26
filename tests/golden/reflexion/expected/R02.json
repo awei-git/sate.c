@@ -1,0 +1,7 @@
+{
+ "case": "R02",
+ "errors": [
+  ""
+ ],
+ "title": "panic text of current toolchains: seen, but the feedback is empty"
+}

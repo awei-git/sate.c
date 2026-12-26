@@ -1,0 +1,85 @@
+{
+ "case": "W02",
+ "environments": [
+  {
+   "is_success": false,
+   "memory": [
+    "Take the mug from the shelf first."
+   ],
+   "name": "env_0",
+   "skip": false
+  }
+ ],
+ "raised": null,
+ "requests": [
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 3340,
+     "role": "user",
+     "sha256": "ec5383c4bfc7676d976ab1553bf1dbe7a2f24906654455592163b304fbf55389"
+    }
+   ],
+   "model": "gpt-4",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 256,
+   "messages": [
+    {
+     "case_lines": [
+      "You are in a room.",
+      "Your task is to: put a mug in desk."
+     ],
+     "chars": 3371,
+     "role": "user",
+     "sha256": "d9b7e68e1bfa577db5dc9efa948b3b062e206642c01fc5d3d84b94e171aba1cb"
+    }
+   ],
+   "model": "gpt-4",
+   "stop": [
+    "\n"
+   ],
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "completion",
+   "frequency_penalty": 0.0,
+   "max_tokens": 256,
+   "model": "text-davinci-003",
+   "presence_penalty": 0.0,
+   "prompt": {
+    "case_lines": [
+     "You are in a room.",
+     "Your task is to: put a mug in desk."
+    ],
+    "chars": 4969,
+    "sha256": "f50e6d893a6c6c6ff99fab9fc883bdbb66cb7b5e895b45e75614e61ea8d4829f"
+   },
+   "temperature": 0.0,
+   "top_p": 1
+  }
+ ],
+ "title": "the same action twice ends the game; the reflection is written by a fixed model",
+ "world_log": [
+  "Environment #0 Trial #0: FAIL",
+  "",
+  "-----",
+  "SUCCESS: 0",
+  "ADDITIONAL SUCCESS: 0",
+  "FAIL: 1",
+  "TOTAL: 1",
+  "ACCURACY: 0.0",
+  "-----"
+ ]
+}

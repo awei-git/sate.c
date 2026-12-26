@@ -8,6 +8,11 @@ version may change the project-package format or the command line, and says so h
 
 ### Added
 
+- `docs/stage2/reflexion-archaeology.md` and `tests/golden/reflexion`: noahshinn/reflexion before any conversion. Its pinned
+  commit, 54 recorded behaviours under a seal, its defects, and what its published numbers rest on. Its only test script cannot start.
+- `tests/golden/reflexion/baseline.py`: a live baseline of the same upstream, before any conversion. HumanEval and HotPotQA in five
+  arms on an open-weights model, 10,934 requests recorded once and replayed in under a minute without a model. The first
+  request that is not the recorded one ends the run.
 - [`docs/stage2/autogen-archaeology.md`](docs/stage2/autogen-archaeology.md): Phase A for a third framework, microsoft/autogen, cut to
   two agents taking turns and a group in which a model picks the speaker. Its 41-line behaviour contract, the layers it lacks, 15 defects and
   silent failures reproduced at the pinned commit, and 63 recorded cases under `tests/golden/autogen`, sealed. No conversion code.

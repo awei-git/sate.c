@@ -1,0 +1,73 @@
+{
+ "actor_prompts": [
+  {
+   "case_lines": [],
+   "chars": 6574,
+   "sha256": "bc76a62b662d7e93e078927bbcdcd9b287afdb6cb48b782999ef446b5101d477"
+  },
+  {
+   "case_lines": [],
+   "chars": 6598,
+   "sha256": "c276345cd5dd07b7976522d1eec2c3039c9320fd171c46294851a7ea908591b1"
+  },
+  {
+   "case_lines": [],
+   "chars": 6870,
+   "sha256": "fedc89dda94d1b873e2ef194487487c4583aa73cf01a79c840a2ccfef0d79976"
+  },
+  {
+   "case_lines": [],
+   "chars": 6900,
+   "sha256": "740147a375eb6b18ab609a5357babbc9f1ac645ef8f8958dea38a93c71474d8f"
+  },
+  {
+   "case_lines": [],
+   "chars": 6972,
+   "sha256": "9e92866c2e4e22e8cbea10e44144fefb5a493e7ae49d8b396e07b13b1bcbd5c0"
+  },
+  {
+   "case_lines": [],
+   "chars": 6999,
+   "sha256": "b2c0c3d745abccdcb474c4a37a837b7080e36343cfaa0c4853d488c1d2f70e98"
+  }
+ ],
+ "agent": "ReactReflectAgent",
+ "case": "Q04",
+ "reflector_prompts": [],
+ "strategy": "LAST_ATTEMPT",
+ "title": "ReAct: the last attempt alone, no model call to reflect",
+ "trials": [
+  {
+   "answer": "Loire",
+   "correct": false,
+   "finished": true,
+   "halted": false,
+   "raised": null,
+   "reflections": [],
+   "reflections_text": {
+    "case_lines": [],
+    "chars": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "scratchpad": "\nThought 1: I will guess.\nAction 1: Finish[Loire]\nObservation 1: Answer is INCORRECT",
+   "steps": 2
+  },
+  {
+   "answer": "seine",
+   "correct": true,
+   "finished": true,
+   "halted": false,
+   "raised": null,
+   "reflections": [
+    "\nThought 1: I will guess.\nAction 1: Finish[Loire]\nObservation 1: Answer is INCORRECT"
+   ],
+   "reflections_text": {
+    "case_lines": [],
+    "chars": 296,
+    "sha256": "4202a2e6df0bc19d8b2b1d1ff87d16ebecbdbd66f4694010b6d3d456508371b2"
+   },
+   "scratchpad": "\nThought 1: I need the capital.\nAction 1: Search[Paris]\nObservation 1: Paris is the capital of France.\nThought 2: It is the Seine.\nAction 2: Finish[seine]\nObservation 2: Answer is CORRECT",
+   "steps": 3
+  }
+ ]
+}

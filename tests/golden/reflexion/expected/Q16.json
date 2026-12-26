@@ -1,0 +1,86 @@
+{
+ "case": "Q16",
+ "raised": null,
+ "requests": [
+  {
+   "endpoint": "chat",
+   "max_tokens": 100,
+   "messages": [
+    {
+     "case_lines": [],
+     "chars": 6574,
+     "role": "user",
+     "sha256": "bc76a62b662d7e93e078927bbcdcd9b287afdb6cb48b782999ef446b5101d477"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "n": 1,
+   "stop": "\n",
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 100,
+   "messages": [
+    {
+     "case_lines": [],
+     "chars": 6598,
+     "role": "user",
+     "sha256": "c276345cd5dd07b7976522d1eec2c3039c9320fd171c46294851a7ea908591b1"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "n": 1,
+   "stop": "\n",
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 250,
+   "messages": [
+    {
+     "case_lines": [],
+     "chars": 10214,
+     "role": "user",
+     "sha256": "a162cad58fd3b454fca72b86b32e6fadc319562ed4c2d7df935774b10f881f06"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "n": 1,
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 100,
+   "messages": [
+    {
+     "case_lines": [],
+     "chars": 6856,
+     "role": "user",
+     "sha256": "8f9ca576f12e01af9657d9ed67697f03460e1c68c380292d6da7950552b61fc6"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "n": 1,
+   "stop": "\n",
+   "temperature": 0.0
+  },
+  {
+   "endpoint": "chat",
+   "max_tokens": 100,
+   "messages": [
+    {
+     "case_lines": [],
+     "chars": 6880,
+     "role": "user",
+     "sha256": "90f97832e16326ad77cad4329d52e571075d31bf03b21f0a6d24ad7355534aad"
+    }
+   ],
+   "model": "gpt-3.5-turbo",
+   "n": 1,
+   "stop": "\n",
+   "temperature": 0.0
+  }
+ ],
+ "title": "the models a default agent calls, and how"
+}

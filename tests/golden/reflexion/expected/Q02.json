@@ -1,0 +1,79 @@
+{
+ "actor_prompts": [
+  {
+   "case_lines": [],
+   "chars": 6574,
+   "sha256": "bc76a62b662d7e93e078927bbcdcd9b287afdb6cb48b782999ef446b5101d477"
+  },
+  {
+   "case_lines": [],
+   "chars": 6598,
+   "sha256": "c276345cd5dd07b7976522d1eec2c3039c9320fd171c46294851a7ea908591b1"
+  },
+  {
+   "case_lines": [],
+   "chars": 6870,
+   "sha256": "acc1d5e5b9e6f65e28c7439a8bbf1beec25995714774c774396b3386f70ad57f"
+  },
+  {
+   "case_lines": [],
+   "chars": 6900,
+   "sha256": "49b2b2c268c0f7f634e106ee77474ccc820291832832ae8fca4b1977b51d5bc0"
+  },
+  {
+   "case_lines": [],
+   "chars": 6972,
+   "sha256": "5da2f5399d8336c8716715cce27d52fb50fdfee9a3305081459f311ec8315db3"
+  },
+  {
+   "case_lines": [],
+   "chars": 6999,
+   "sha256": "30c13d4f8b8cfab29719621c1f05bc132109a75e3139fd05993266ca0dfe420b"
+  }
+ ],
+ "agent": "ReactReflectAgent",
+ "case": "Q02",
+ "reflector_prompts": [
+  {
+   "case_lines": [],
+   "chars": 10214,
+   "sha256": "a162cad58fd3b454fca72b86b32e6fadc319562ed4c2d7df935774b10f881f06"
+  }
+ ],
+ "strategy": "REFLEXION",
+ "title": "ReAct: wrong, reflect, right; the reflection is in the prompts of trial two",
+ "trials": [
+  {
+   "answer": "Loire",
+   "correct": false,
+   "finished": true,
+   "halted": false,
+   "raised": null,
+   "reflections": [],
+   "reflections_text": {
+    "case_lines": [],
+    "chars": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "scratchpad": "\nThought 1: I will guess.\nAction 1: Finish[Loire]\nObservation 1: Answer is INCORRECT",
+   "steps": 2
+  },
+  {
+   "answer": "seine",
+   "correct": true,
+   "finished": true,
+   "halted": false,
+   "raised": null,
+   "reflections": [
+    "I shouldsearch first."
+   ],
+   "reflections_text": {
+    "case_lines": [],
+    "chars": 296,
+    "sha256": "e8e6757b954de32824832039df2555ac32872ebc631f4deb83ec5f36f515da4e"
+   },
+   "scratchpad": "\nThought 1: I need the capital.\nAction 1: Search[Paris]\nObservation 1: Paris is the capital of France.\nThought 2: It is the Seine.\nAction 2: Finish[seine]\nObservation 2: Answer is CORRECT",
+   "steps": 3
+  }
+ ]
+}
