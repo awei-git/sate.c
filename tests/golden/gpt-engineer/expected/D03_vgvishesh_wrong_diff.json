@@ -1,0 +1,125 @@
+{
+  "case": "D03_vgvishesh_wrong_diff",
+  "files": {
+    "src/components/SocialLinks.tsx": {
+      "sha256": "cad2e1b81df2606d8359755fc0145516b4235abd209eedb3ab042d0e38d371cb",
+      "lines": 13
+    }
+  },
+  "model_calls": [
+    [
+      {
+        "type": "system",
+        "content": {
+          "sha256": "5bcf392bf3df0877864e29a97cd4181578300d133b2052c202bba72db936d0fb",
+          "chars": 3470,
+          "head": "You will get instructions for code to write.\nYou will write a very long answer. Make sure that every detail of the architecture is, in the end, implemented as code.\nThink step by step and reason yours",
+          "tail": "ery complex bits of logic.\nAlways follow the best practices for the requested languages for folder/file structure and how to package the project.\n\n\nPython toolbelt preferences:\n- pytest\n- dataclasses\n"
+        }
+      },
+      {
+        "type": "human",
+        "content": "```\nFile: src/components/SocialLinks.tsx\n1 import React from 'react';\n2 \n3 export const SocialLinks: React.FC = () => {\n4   const profiles = {\n5     linkedIn: 'https://www.linkedin.com/',\n6     github: 'https://github.com/',\n7     whatsapp: 'https://',\n8     twitter: 'https://twitter.com/',\n9   };\n10 \n11   return (\n12     <div className=\"social-links\">\n13 \n\n```\n\nRequest: apply"
+      }
+    ],
+    [
+      {
+        "type": "system",
+        "content": {
+          "sha256": "5bcf392bf3df0877864e29a97cd4181578300d133b2052c202bba72db936d0fb",
+          "chars": 3470,
+          "head": "You will get instructions for code to write.\nYou will write a very long answer. Make sure that every detail of the architecture is, in the end, implemented as code.\nThink step by step and reason yours",
+          "tail": "ery complex bits of logic.\nAlways follow the best practices for the requested languages for folder/file structure and how to package the project.\n\n\nPython toolbelt preferences:\n- pytest\n- dataclasses\n"
+        }
+      },
+      {
+        "type": "human",
+        "content": "```\nFile: src/components/SocialLinks.tsx\n1 import React from 'react';\n2 \n3 export const SocialLinks: React.FC = () => {\n4   const profiles = {\n5     linkedIn: 'https://www.linkedin.com/',\n6     github: 'https://github.com/',\n7     whatsapp: 'https://',\n8     twitter: 'https://twitter.com/',\n9   };\n10 \n11   return (\n12     <div className=\"social-links\">\n13 \n\n```\n\nRequest: apply"
+      },
+      {
+        "type": "ai",
+        "content": "Planning:\n........\n\n```diff\n--- src/components/SocialLinks.tsx\n+++ src/components/SocialLinks.tsx\n@@ -1,10 +1,11 @@\n import React from 'react';\n\n+export const profiles = {\n-  const profiles = {\n     linkedIn: 'https://www.linkedin.com/',\n     github: 'https://github.com/',\n     whatsapp: 'https://',\n     twitter: 'https://twitter.com/',\n-  };\n+};\n\n export const SocialLinks: React.FC = () => {\n```\n"
+      },
+      {
+        "type": "human",
+        "content": {
+          "sha256": "ee96500bc57556d91250e1a9b85ec587df4bdd50d86a17698b0c8dd40cccda80",
+          "chars": 678,
+          "head": "Some previously produced diffs were not on the requested format, or the code part was not found in the code. Details:\nIn Hunk:@@ -1,10 +1,11 @@\n import React from 'react';\n \n+export const profiles = {",
+          "tail": "e was at least one mismatch.\n Only rewrite the problematic diffs, making sure that the failing ones are now on the correct format and can be found in the code. Make sure to not repeat past mistakes. \n"
+        }
+      }
+    ],
+    [
+      {
+        "type": "system",
+        "content": {
+          "sha256": "5bcf392bf3df0877864e29a97cd4181578300d133b2052c202bba72db936d0fb",
+          "chars": 3470,
+          "head": "You will get instructions for code to write.\nYou will write a very long answer. Make sure that every detail of the architecture is, in the end, implemented as code.\nThink step by step and reason yours",
+          "tail": "ery complex bits of logic.\nAlways follow the best practices for the requested languages for folder/file structure and how to package the project.\n\n\nPython toolbelt preferences:\n- pytest\n- dataclasses\n"
+        }
+      },
+      {
+        "type": "human",
+        "content": "```\nFile: src/components/SocialLinks.tsx\n1 import React from 'react';\n2 \n3 export const SocialLinks: React.FC = () => {\n4   const profiles = {\n5     linkedIn: 'https://www.linkedin.com/',\n6     github: 'https://github.com/',\n7     whatsapp: 'https://',\n8     twitter: 'https://twitter.com/',\n9   };\n10 \n11   return (\n12     <div className=\"social-links\">\n13 \n\n```\n\nRequest: apply"
+      },
+      {
+        "type": "ai",
+        "content": "Planning:\n........\n\n```diff\n--- src/components/SocialLinks.tsx\n+++ src/components/SocialLinks.tsx\n@@ -1,10 +1,11 @@\n import React from 'react';\n\n+export const profiles = {\n-  const profiles = {\n     linkedIn: 'https://www.linkedin.com/',\n     github: 'https://github.com/',\n     whatsapp: 'https://',\n     twitter: 'https://twitter.com/',\n-  };\n+};\n\n export const SocialLinks: React.FC = () => {\n```\n"
+      },
+      {
+        "type": "human",
+        "content": {
+          "sha256": "ee96500bc57556d91250e1a9b85ec587df4bdd50d86a17698b0c8dd40cccda80",
+          "chars": 678,
+          "head": "Some previously produced diffs were not on the requested format, or the code part was not found in the code. Details:\nIn Hunk:@@ -1,10 +1,11 @@\n import React from 'react';\n \n+export const profiles = {",
+          "tail": "e was at least one mismatch.\n Only rewrite the problematic diffs, making sure that the failing ones are now on the correct format and can be found in the code. Make sure to not repeat past mistakes. \n"
+        }
+      },
+      {
+        "type": "ai",
+        "content": "Planning:\n........\n\n```diff\n--- src/components/SocialLinks.tsx\n+++ src/components/SocialLinks.tsx\n@@ -1,10 +1,11 @@\n import React from 'react';\n\n+export const profiles = {\n-  const profiles = {\n     linkedIn: 'https://www.linkedin.com/',\n     github: 'https://github.com/',\n     whatsapp: 'https://',\n     twitter: 'https://twitter.com/',\n-  };\n+};\n\n export const SocialLinks: React.FC = () => {\n```\n"
+      },
+      {
+        "type": "human",
+        "content": {
+          "sha256": "ee96500bc57556d91250e1a9b85ec587df4bdd50d86a17698b0c8dd40cccda80",
+          "chars": 678,
+          "head": "Some previously produced diffs were not on the requested format, or the code part was not found in the code. Details:\nIn Hunk:@@ -1,10 +1,11 @@\n import React from 'react';\n \n+export const profiles = {",
+          "tail": "e was at least one mismatch.\n Only rewrite the problematic diffs, making sure that the failing ones are now on the correct format and can be found in the code. Make sure to not repeat past mistakes. \n"
+        }
+      }
+    ]
+  ],
+  "n_model_calls": 3,
+  "unused_script_steps": 3,
+  "tokens": [
+    {
+      "step": "_improve_loop",
+      "in": 878,
+      "out": 108
+    },
+    {
+      "step": "_improve_loop",
+      "in": 1165,
+      "out": 108
+    },
+    {
+      "step": "_improve_loop",
+      "in": 1452,
+      "out": 108
+    }
+  ],
+  "memory_logs": {
+    "debug_log_file.txt": "\n<ts>\nUPLOADED FILES:\nFile: src/components/SocialLinks.tsx\nimport React from 'react';\n\nexport const SocialLinks: React.FC = () => {\n  const profiles = {\n    linkedIn: 'https://www.linkedin.com/',\n    github: 'https://github.com/',\n    whatsapp: 'https://',\n    twitter: 'https://twitter.com/',\n  };\n\n  return (\n    <div className=\"social-links\">\n\n\nPROMPT:\napply\n",
+    "diff_errors.txt": "\n<ts>\nIn Hunk:@@ -1,10 +1,11 @@\n import React from 'react';\n \n+export const profiles = {\n export const SocialLinks: React.FC = () => {\n-  const profiles = {\n     linkedIn: 'https://www.linkedin.com/',\n     github: 'https://github.com/',\n     whatsapp: 'https://',\n     twitter: 'https://twitter.com/',\n-  };\n+};\n \n export const SocialLinks: React.FC = () => {\n, there was at least one mismatch.\n\n<ts>\nIn Hunk:@@ -1,10 +1,11 @@\n import React from 'react';\n \n+export const profiles = {\n export const SocialLinks: React.FC = () => {\n-  const profiles = {\n     linkedIn: 'https://www.linkedin.com/',\n     github: 'https://github.com/',\n     whatsapp: 'https://',\n     twitter: 'https://twitter.com/',\n-  };\n+};\n \n export const SocialLinks: React.FC = () => {\n, there was at least one mismatch.\n\n<ts>\nIn Hunk:@@ -1,10 +1,11 @@\n import React from 'react';\n \n+export const profiles = {\n export const SocialLinks: React.FC = () => {\n-  const profiles = {\n     linkedIn: 'https://www.linkedin.com/',\n     github: 'https://github.com/',\n     whatsapp: 'https://',\n     twitter: 'https://twitter.com/',\n-  };\n+};\n \n export const SocialLinks: React.FC = () => {\n, there was at least one mismatch.\n",
+    "improve.txt": {
+      "sha256": "7a1e563f6e594f4f478760f12118d6cbe0f1367f6ff08ea9a55c75e6091fb7d3",
+      "chars": 17250,
+      "head": "\n<ts>\n================================ System Message ================================\n\nYou will get instructions for code to write.\nYou will write a very long answer. Make sure that every detail of t",
+      "tail": "inkedIn: 'https://www.linkedin.com/',\n     github: 'https://github.com/',\n     whatsapp: 'https://',\n     twitter: 'https://twitter.com/',\n-  };\n+};\n\n export const SocialLinks: React.FC = () => {\n```\n"
+    }
+  },
+  "stdout_has_confirm_prompt": false
+}

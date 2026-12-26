@@ -1,0 +1,214 @@
+{
+  "case": "S15_tool_exception_propagates_and_loses_run",
+  "exception": {
+    "type": "ValueError",
+    "message": "tool failed"
+  },
+  "requests": [
+    {
+      "model": "gpt-4o",
+      "tool_choice": null,
+      "stream": false,
+      "parallel_tool_calls": true,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_weather",
+            "description": "Get the weather for a location.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "location": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "location"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "count_items",
+            "description": "Return a non-string.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "n": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "n"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "boom",
+            "description": "Always raises.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "shadowed",
+            "description": "Has a local named context_variables, which upstream mistakes for the injected parameter.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "x"
+              ]
+            }
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a helpful agent."
+        },
+        {
+          "role": "user",
+          "content": "hi"
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o",
+      "tool_choice": null,
+      "stream": false,
+      "parallel_tool_calls": true,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_weather",
+            "description": "Get the weather for a location.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "location": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "location"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "count_items",
+            "description": "Return a non-string.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "n": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "n"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "boom",
+            "description": "Always raises.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "shadowed",
+            "description": "Has a local named context_variables, which upstream mistakes for the injected parameter.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "x"
+              ]
+            }
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a helpful agent."
+        },
+        {
+          "role": "user",
+          "content": "hi"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "sender": "tools",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "name": "get_weather",
+              "arguments": "{\"location\": \"Paris\"}"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "sunny in Paris",
+          "tool_call_id": "c1",
+          "tool_name": "get_weather"
+        }
+      ]
+    }
+  ],
+  "tool_log": [
+    {
+      "tool": "get_weather",
+      "location": "Paris",
+      "unit": "c"
+    },
+    {
+      "tool": "boom"
+    }
+  ],
+  "unused_script_steps": 0,
+  "input_unchanged": true
+}

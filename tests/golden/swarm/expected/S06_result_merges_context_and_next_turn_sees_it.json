@@ -1,0 +1,222 @@
+{
+  "case": "S06_result_merges_context_and_next_turn_sees_it",
+  "response": {
+    "agent": "triage",
+    "context_variables": {
+      "user": "ann",
+      "tier": "gold"
+    },
+    "messages": [
+      {
+        "role": "assistant",
+        "content": "",
+        "sender": "triage",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "name": "set_tier",
+            "arguments": "{\"tier\": \"gold\"}"
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "ok",
+        "tool_call_id": "c1",
+        "tool_name": "set_tier"
+      },
+      {
+        "role": "assistant",
+        "content": "ok",
+        "sender": "triage",
+        "tool_calls": null
+      }
+    ]
+  },
+  "requests": [
+    {
+      "model": "gpt-4o",
+      "tool_choice": null,
+      "stream": false,
+      "parallel_tool_calls": true,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "transfer_to_billing",
+            "description": "Hand the conversation to billing.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "transfer_with_result",
+            "description": "Hand off through a Result that also sets context.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "reason"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "lookup_user",
+            "description": "Read the caller's context.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_tier",
+            "description": "Update context through a Result.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "tier": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "tier"
+              ]
+            }
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "system",
+          "content": "Triage for ann tier="
+        },
+        {
+          "role": "user",
+          "content": "hi"
+        }
+      ]
+    },
+    {
+      "model": "gpt-4o",
+      "tool_choice": null,
+      "stream": false,
+      "parallel_tool_calls": true,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "transfer_to_billing",
+            "description": "Hand the conversation to billing.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "transfer_with_result",
+            "description": "Hand off through a Result that also sets context.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "reason"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "lookup_user",
+            "description": "Read the caller's context.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_tier",
+            "description": "Update context through a Result.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "tier": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "tier"
+              ]
+            }
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "system",
+          "content": "Triage for ann tier=gold"
+        },
+        {
+          "role": "user",
+          "content": "hi"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "sender": "triage",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "name": "set_tier",
+              "arguments": "{\"tier\": \"gold\"}"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "ok",
+          "tool_call_id": "c1",
+          "tool_name": "set_tier"
+        }
+      ]
+    }
+  ],
+  "tool_log": [
+    {
+      "tool": "set_tier",
+      "tier": "gold"
+    }
+  ],
+  "unused_script_steps": 0,
+  "input_unchanged": true
+}

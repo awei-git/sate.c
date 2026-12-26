@@ -1,0 +1,27 @@
+{
+  "case": "S02_with_two_agents_the_model_is_asked_once",
+  "speakers": [
+    "bob",
+    "alice",
+    "bob"
+  ],
+  "stop_reason": "Maximum number of turns 3 reached.",
+  "requests": [
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are in a role play game. The following roles are available:\nalice: An agent that provides assistance with ability to use tools.\nbob: An agent that provides assistance with ability to use tools..\nRead the following conversation. Then select the next role from ['alice', 'bob'] to play. Only return the role.\n\nuser: start\n\n\n\nRead the above conversation. Then select the next role from ['alice', 'bob'] to play. Only return the role.\n"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ]
+  ],
+  "tool_log": [],
+  "unused_script_steps": [
+    0
+  ]
+}

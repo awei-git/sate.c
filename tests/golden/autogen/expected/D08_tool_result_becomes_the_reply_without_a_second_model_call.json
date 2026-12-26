@@ -1,0 +1,103 @@
+{
+  "case": "D08_tool_result_becomes_the_reply_without_a_second_model_call",
+  "run": {
+    "stream": [
+      {
+        "type": "TextMessage",
+        "source": "user",
+        "content": "weather?"
+      },
+      {
+        "type": "ToolCallRequestEvent",
+        "source": "alice",
+        "content": [
+          {
+            "call": "get_weather",
+            "id": "c1",
+            "arguments": "{\"city\": \"Paris\"}"
+          }
+        ],
+        "tokens": 15
+      },
+      {
+        "type": "ToolCallExecutionEvent",
+        "source": "alice",
+        "content": [
+          {
+            "result_of": "get_weather",
+            "id": "c1",
+            "content": "sunny in Paris",
+            "is_error": false
+          }
+        ]
+      },
+      {
+        "type": "ToolCallSummaryMessage",
+        "source": "alice",
+        "content": "sunny in Paris"
+      },
+      {
+        "type": "TextMessage",
+        "source": "bob",
+        "content": "b1",
+        "tokens": 15
+      }
+    ],
+    "stop_reason": "Maximum number of turns 2 reached.",
+    "messages_in_result": 5
+  },
+  "requests": [
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are alice."
+          },
+          {
+            "type": "UserMessage",
+            "content": "weather?",
+            "source": "user"
+          }
+        ],
+        "tools": [
+          "get_weather"
+        ],
+        "tool_choice": "auto"
+      }
+    ],
+    [
+      {
+        "messages": [
+          {
+            "type": "SystemMessage",
+            "content": "You are bob."
+          },
+          {
+            "type": "UserMessage",
+            "content": "weather?",
+            "source": "user"
+          },
+          {
+            "type": "UserMessage",
+            "content": "sunny in Paris",
+            "source": "alice"
+          }
+        ],
+        "tools": [],
+        "tool_choice": "auto"
+      }
+    ]
+  ],
+  "tool_log": [
+    [
+      "get_weather",
+      "Paris",
+      "c"
+    ]
+  ],
+  "unused_script_steps": [
+    0,
+    0
+  ]
+}

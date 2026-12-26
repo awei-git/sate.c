@@ -1,0 +1,37 @@
+{
+  "case": "S01_plain_reply",
+  "response": {
+    "agent": "plain",
+    "context_variables": {},
+    "messages": [
+      {
+        "role": "assistant",
+        "content": "hello",
+        "sender": "plain",
+        "tool_calls": null
+      }
+    ]
+  },
+  "requests": [
+    {
+      "model": "gpt-4o",
+      "tool_choice": null,
+      "stream": false,
+      "parallel_tool_calls": "<absent>",
+      "tools": null,
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a helpful agent."
+        },
+        {
+          "role": "user",
+          "content": "hi"
+        }
+      ]
+    }
+  ],
+  "tool_log": [],
+  "unused_script_steps": 0,
+  "input_unchanged": true
+}
