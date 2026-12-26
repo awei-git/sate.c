@@ -14,6 +14,7 @@ and the package only chooses kinds and fixes their scope.
       - {name: prompt.read, kind: memory_read, source: prompts, timeout_s: 5}
       - {name: ask.checker, kind: delegate,   agent: checker, timeout_s: 300}
       - {name: ask.desk,    kind: delegate,   system: desk, timeout_s: 900, budget: {money_usd: 0.5}}
+      - {name: to.refunds,  kind: handoff,    agent: refunds}
       - {name: check.fix,   kind: script,     script: oracles/check.py, sha256: "<64 hex digits>",
                             argv: [python3, "{script}", "{file}"], args: {file: "^checks/[a-z_]+[.]py$"},
                             timeout_s: 20}
@@ -33,9 +34,12 @@ The kinds, and the verb of U each one is:
     write_file                       act       one file of the world inside `paths`; every write is
                                                read back before it counts
     delegate                         delegate  another agent of this system, or a whole child system
+    handoff                          handoff   another agent of this system, which takes the task over:
+                                               the caller's run ends there and nothing comes back to it
 
-The world is the folder a system is pointed at when it is built. Every tool has a timeout. Which
-tools one agent may call is fixed per agent at Create and enforced by the interface.
+The world is the folder a system is pointed at when it is built. Every tool has a timeout, except
+a `handoff`, which nobody waits for. Which tools one agent may call is fixed per agent at Create and
+enforced by the interface.
 
 A `run` tool is for a command that reads, such as `git log`. Nothing here can tell what a command
 does, so a command that changes the world would be a write with no read-back: the package author
@@ -68,13 +72,14 @@ from hurm import sandbox
 from records import BadCall, PackageError
 
 KINDS = {"read_file": "observe", "list_files": "observe", "search": "observe", "run": "observe",
-         "script": "observe", "memory_read": "observe", "write_file": "act", "delegate": "delegate"}
+         "script": "observe", "memory_read": "observe", "write_file": "act", "delegate": "delegate",
+         "handoff": "handoff"}
 SCOPED = ("read_file", "list_files", "search", "write_file")
 KEYS = {"read_file": {"paths", "exclude", "max_lines"}, "list_files": {"paths", "exclude"},
         "search": {"paths", "exclude", "max_hits"}, "write_file": {"paths", "exclude"},
         "run": {"argv", "args", "max_chars"}, "script": {"script", "sha256", "argv", "args", "max_chars"},
         "memory_read": {"source"},
-        "delegate": {"agent", "system", "budget"}}
+        "delegate": {"agent", "system", "budget"}, "handoff": {"agent"}}
 MARK = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
 ORACLES = "oracles"                                  # the package's protected folder of scripts
 TOOLS = "tools"                                      # its command lines that judge nothing
@@ -89,13 +94,13 @@ class Tool:
     name: str
     kind: str
     mode: str
-    timeout_s: float
+    timeout_s: float | None                          # None: a handoff, which nobody waits for
     spec: dict = field(default_factory=dict)
     takes: list = field(default_factory=list)       # the argument names the caller may give
     needs: list = field(default_factory=list)       # the ones it must give
     function: Callable | None = None                 # observe, act: fn(ctx, **args) -> dict
     readback: Callable | None = None                 # act: fn(ctx, args, result) -> bool
-    target: str | None = None                        # delegate: the agent or child system it reaches
+    target: str | None = None                        # delegate, handoff: the agent or child system it reaches
     budget: dict = field(default_factory=dict)
     unit: object = None                              # delegate: bound by the build file
     code: bytes | None = None                        # script: the script as the package was read with it
@@ -370,7 +375,7 @@ class ToolUse:
         self.home = Path(home) if home else None   # the package's folder: where its scripts are looked at again
         for t in spec["tools"]:
             kind = t["kind"]
-            tool = Tool(name=t["name"], kind=kind, mode=KINDS[kind], timeout_s=t["timeout_s"],
+            tool = Tool(name=t["name"], kind=kind, mode=KINDS[kind], timeout_s=t.get("timeout_s"),
                         spec={k: v for k, v in t.items() if k not in ("name", "kind", "timeout_s")},
                         target=t.get("agent") or t.get("system"), budget=dict(t.get("budget") or {}))
             scope = Scope(t) if kind in SCOPED else None
@@ -401,7 +406,7 @@ class ToolUse:
     def misfit(self, name: str, args: dict) -> str | None:
         """Why ARGS do not fit the tool, found before anything runs. None: they fit."""
         tool = self.tools[name]
-        if tool.mode == "delegate":
+        if tool.mode in ("delegate", "handoff"):
             return None
         unknown = sorted(set(args) - set(tool.takes))
         missing = [a for a in tool.needs if a not in args]
@@ -433,7 +438,10 @@ def check(spec: dict, agents=(), systems=(), sources=()) -> list:
             errors.append(f"tool {name!r}: kind must be one of {', '.join(KINDS)}")
             continue
         timeout = t.get("timeout_s")
-        if not isinstance(timeout, (int, float)) or isinstance(timeout, bool) or timeout <= 0:
+        if kind == "handoff":
+            if "timeout_s" in t:
+                errors.append(f"tool {name!r}: a handoff has no `timeout_s`; the caller's run ends and waits for nothing")
+        elif not isinstance(timeout, (int, float)) or isinstance(timeout, bool) or timeout <= 0:
             errors.append(f"tool {name!r}: every tool carries a timeout (`timeout_s`, seconds)")
         unknown = set(t) - {"name", "kind", "timeout_s"} - KEYS[kind]
         if unknown:
@@ -448,6 +456,9 @@ def check(spec: dict, agents=(), systems=(), sources=()) -> list:
                 errors.append(f"tool {name!r}: there is no agent {t['agent']!r} in this package")
             elif t.get("system") and t["system"] not in systems:
                 errors.append(f"tool {name!r}: there is no child system {t['system']!r} in this package")
+        if kind == "handoff" and t.get("agent") not in agents:
+            errors.append(f"tool {name!r}: a handoff tool names the `agent` of this package that takes over; "
+                          f"there is no agent {t.get('agent')!r}")
         if kind == "memory_read" and t.get("source") not in sources:
             errors.append(f"tool {name!r}: source {t.get('source')!r} is not a memory source")
         if kind == "run":

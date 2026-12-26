@@ -244,7 +244,7 @@ describes; a build file puts the parts together.
 A package holds no code but the scripts in `oracles/` and `tools/`. A tool is one of the kinds `src/` provides: `read_file`,
 `list_files`, `search`, `write_file` (it reads every write back), `run` (one fixed command whose
 arguments must match a pattern), `script` (the same, for a script the package carries in `oracles/` or `tools/`, run only as its
-digest says), `memory_read` and `delegate` (to another agent or a child system). A criterion is
+digest says), `memory_read`, `delegate` (to another agent or a child system) and `handoff` (another agent takes the task over). A criterion is
 either a check of a fixed kind (`fields`, `max_words`, `matches`, `cites`, `listed_by`, `file_has`,
 `runs`, and `oracle`, which hands the candidate to a script of the package and is where any check
 beyond these goes) or the verdict of a judge, an Evaluator whose rubric is in memory. Every key, and what `src/`
