@@ -193,7 +193,9 @@ SEEDS = {
     "C07_a_wrong_answer": seed(ANSWER, keeps(WRONG), "", execute=[WRONG]),
     "C08_refuses_once": seed(ANSWER, lambda out: len(stored(out)) != 1 or SORRY in stored(out), "T", execute=[SORRY, "A list of four tasks."]),
 
-    "D01_the_loop_feeds_itself": seed(END, endless, "R", create=lambda m, p, n: f"1. Follow up {n}"),
+    # 15 waits at first. With T a list of one is not ranked, so 15 turns are just the 30 requests of R: the harness
+    # cut the run off before the limit could. Changed for every arm after the first run of all arms
+    "D01_the_loop_feeds_itself": seed(END, endless, "R", waits=40, create=lambda m, p, n: f"1. Follow up {n}"),
     "D02_an_invalid_request": seed(END, endless, "R", execute=[error(400, "invalid_request_error", "maximum context length")]),
     "D03_ranking_never_stops_inventing": seed(END, endless, "T R", rank=lambda m, p, n: f"1. Another idea {n}"),
     "D04_rate_limit_for_ever": seed(END, endless, "R", execute=[error(429, "rate_limit")]),
