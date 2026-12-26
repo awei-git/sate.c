@@ -1,0 +1,59 @@
+{
+  "case": "S18_tool_choice_and_parallel_flag",
+  "response": {
+    "agent": "forced",
+    "context_variables": {},
+    "messages": [
+      {
+        "role": "assistant",
+        "content": "y",
+        "sender": "forced",
+        "tool_calls": null
+      }
+    ]
+  },
+  "requests": [
+    {
+      "model": "gpt-4o",
+      "tool_choice": "required",
+      "stream": false,
+      "parallel_tool_calls": false,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_weather",
+            "description": "Get the weather for a location.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "location": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "location"
+              ]
+            }
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a helpful agent."
+        },
+        {
+          "role": "user",
+          "content": "hi"
+        }
+      ]
+    }
+  ],
+  "tool_log": [],
+  "unused_script_steps": 0,
+  "input_unchanged": true
+}

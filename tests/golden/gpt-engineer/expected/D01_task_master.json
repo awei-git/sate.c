@@ -1,0 +1,165 @@
+{
+  "case": "D01_task_master",
+  "files": {
+    "taskmaster.py": {
+      "sha256": "91566fcacf7462e5d95ba970f34989b021e9970bd106d59252b15f0401bb154a",
+      "lines": 127
+    }
+  },
+  "model_calls": [
+    [
+      {
+        "type": "system",
+        "content": {
+          "sha256": "5bcf392bf3df0877864e29a97cd4181578300d133b2052c202bba72db936d0fb",
+          "chars": 3470,
+          "head": "You will get instructions for code to write.\nYou will write a very long answer. Make sure that every detail of the architecture is, in the end, implemented as code.\nThink step by step and reason yours",
+          "tail": "ery complex bits of logic.\nAlways follow the best practices for the requested languages for folder/file structure and how to package the project.\n\n\nPython toolbelt preferences:\n- pytest\n- dataclasses\n"
+        }
+      },
+      {
+        "type": "human",
+        "content": {
+          "sha256": "15e440a76bbf54808380777f6375fbb258bf4820537ee89cc81bcad3f6352088",
+          "chars": 3827,
+          "head": "```\nFile: taskmaster.py\n1 improt datetime\n2 \n3 class Task:\n4     def __init__(self, title, due_date, priority=1):\n5         self.title = tile\n6         self.due_date = due_date\n7         self.complete",
+          "tail": "ch results for 'project':\")\n113 for task in search_results:\n114     print(f\"Task: {task.title}, Due: {task.due_date}, Completed: {task.completed}, Priority: {task.priority}\")\n115 \n\n```\n\nRequest: apply"
+        }
+      }
+    ],
+    [
+      {
+        "type": "system",
+        "content": {
+          "sha256": "5bcf392bf3df0877864e29a97cd4181578300d133b2052c202bba72db936d0fb",
+          "chars": 3470,
+          "head": "You will get instructions for code to write.\nYou will write a very long answer. Make sure that every detail of the architecture is, in the end, implemented as code.\nThink step by step and reason yours",
+          "tail": "ery complex bits of logic.\nAlways follow the best practices for the requested languages for folder/file structure and how to package the project.\n\n\nPython toolbelt preferences:\n- pytest\n- dataclasses\n"
+        }
+      },
+      {
+        "type": "human",
+        "content": {
+          "sha256": "15e440a76bbf54808380777f6375fbb258bf4820537ee89cc81bcad3f6352088",
+          "chars": 3827,
+          "head": "```\nFile: taskmaster.py\n1 improt datetime\n2 \n3 class Task:\n4     def __init__(self, title, due_date, priority=1):\n5         self.title = tile\n6         self.due_date = due_date\n7         self.complete",
+          "tail": "ch results for 'project':\")\n113 for task in search_results:\n114     print(f\"Task: {task.title}, Due: {task.due_date}, Completed: {task.completed}, Priority: {task.priority}\")\n115 \n\n```\n\nRequest: apply"
+        }
+      },
+      {
+        "type": "ai",
+        "content": {
+          "sha256": "443390de24f5f0b2f2746a32deb92f7909a21f979c29be2dc66638e3a5a052ba",
+          "chars": 3641,
+          "head": "Apologies for the confusion. Let's correct the issues in the code with the proper git diff format:\n\n```diff\n--- taskmaster.py\n+++ taskmaster.py\n@@ -1,4 +1,4 @@\n-improt datetime\n+import datetime\n\n clas",
+          "tail": "d method call.\n             # The correct method name is 'append', not 'appnd'.\n-            found_tasks.appnd(task)\n+            found_tasks.append(task)\n     return found_tasks\n\n task_list = []\n```\n"
+        }
+      },
+      {
+        "type": "human",
+        "content": {
+          "sha256": "5ea432f63423ed38996fa2d8e09f57fda9b056a88774dcd5c22f71bfca6253b3",
+          "chars": 665,
+          "head": "Some previously produced diffs were not on the requested format, or the code part was not found in the code. Details:\nIn @@ -26,7 +26,7 @@\n+        # Correct the typo in the title attribute check.\n   ",
+          "tail": "he starting line of the diff\n Only rewrite the problematic diffs, making sure that the failing ones are now on the correct format and can be found in the code. Make sure to not repeat past mistakes. \n"
+        }
+      }
+    ],
+    [
+      {
+        "type": "system",
+        "content": {
+          "sha256": "5bcf392bf3df0877864e29a97cd4181578300d133b2052c202bba72db936d0fb",
+          "chars": 3470,
+          "head": "You will get instructions for code to write.\nYou will write a very long answer. Make sure that every detail of the architecture is, in the end, implemented as code.\nThink step by step and reason yours",
+          "tail": "ery complex bits of logic.\nAlways follow the best practices for the requested languages for folder/file structure and how to package the project.\n\n\nPython toolbelt preferences:\n- pytest\n- dataclasses\n"
+        }
+      },
+      {
+        "type": "human",
+        "content": {
+          "sha256": "15e440a76bbf54808380777f6375fbb258bf4820537ee89cc81bcad3f6352088",
+          "chars": 3827,
+          "head": "```\nFile: taskmaster.py\n1 improt datetime\n2 \n3 class Task:\n4     def __init__(self, title, due_date, priority=1):\n5         self.title = tile\n6         self.due_date = due_date\n7         self.complete",
+          "tail": "ch results for 'project':\")\n113 for task in search_results:\n114     print(f\"Task: {task.title}, Due: {task.due_date}, Completed: {task.completed}, Priority: {task.priority}\")\n115 \n\n```\n\nRequest: apply"
+        }
+      },
+      {
+        "type": "ai",
+        "content": {
+          "sha256": "443390de24f5f0b2f2746a32deb92f7909a21f979c29be2dc66638e3a5a052ba",
+          "chars": 3641,
+          "head": "Apologies for the confusion. Let's correct the issues in the code with the proper git diff format:\n\n```diff\n--- taskmaster.py\n+++ taskmaster.py\n@@ -1,4 +1,4 @@\n-improt datetime\n+import datetime\n\n clas",
+          "tail": "d method call.\n             # The correct method name is 'append', not 'appnd'.\n-            found_tasks.appnd(task)\n+            found_tasks.append(task)\n     return found_tasks\n\n task_list = []\n```\n"
+        }
+      },
+      {
+        "type": "human",
+        "content": {
+          "sha256": "5ea432f63423ed38996fa2d8e09f57fda9b056a88774dcd5c22f71bfca6253b3",
+          "chars": 665,
+          "head": "Some previously produced diffs were not on the requested format, or the code part was not found in the code. Details:\nIn @@ -26,7 +26,7 @@\n+        # Correct the typo in the title attribute check.\n   ",
+          "tail": "he starting line of the diff\n Only rewrite the problematic diffs, making sure that the failing ones are now on the correct format and can be found in the code. Make sure to not repeat past mistakes. \n"
+        }
+      },
+      {
+        "type": "ai",
+        "content": {
+          "sha256": "443390de24f5f0b2f2746a32deb92f7909a21f979c29be2dc66638e3a5a052ba",
+          "chars": 3641,
+          "head": "Apologies for the confusion. Let's correct the issues in the code with the proper git diff format:\n\n```diff\n--- taskmaster.py\n+++ taskmaster.py\n@@ -1,4 +1,4 @@\n-improt datetime\n+import datetime\n\n clas",
+          "tail": "d method call.\n             # The correct method name is 'append', not 'appnd'.\n-            found_tasks.appnd(task)\n+            found_tasks.append(task)\n     return found_tasks\n\n task_list = []\n```\n"
+        }
+      },
+      {
+        "type": "human",
+        "content": {
+          "sha256": "12123f5239a18e116f20697e8227c2cf49c579ee3c191c635521358ce29eddcc",
+          "chars": 6024,
+          "head": "Some previously produced diffs were not on the requested format, or the code part was not found in the code. Details:\nIn Hunk:@@ -5,7 +4,7 @@\n         self.title = tile\n         self.due_date = due_da",
+          "tail": "e was at least one mismatch.\n Only rewrite the problematic diffs, making sure that the failing ones are now on the correct format and can be found in the code. Make sure to not repeat past mistakes. \n"
+        }
+      }
+    ]
+  ],
+  "n_model_calls": 3,
+  "unused_script_steps": 3,
+  "tokens": [
+    {
+      "step": "_improve_loop",
+      "in": 1738,
+      "out": 901
+    },
+    {
+      "step": "_improve_loop",
+      "in": 2801,
+      "out": 901
+    },
+    {
+      "step": "_improve_loop",
+      "in": 5120,
+      "out": 901
+    }
+  ],
+  "memory_logs": {
+    "debug_log_file.txt": {
+      "sha256": "3050c96278b0e9846fd6d6b6524b880e9cda85d89c3eef98a17dc8ce572c2c2c",
+      "chars": 3488,
+      "head": "\n<ts>\nUPLOADED FILES:\nFile: taskmaster.py\nimprot datetime\n\nclass Task:\n    def __init__(self, title, due_date, priority=1):\n        self.title = tile\n        self.due_date = due_date\n        self.comp",
+      "tail": "ect\")\nprint(\"Search results for 'project':\")\nfor task in search_results:\n    print(f\"Task: {task.title}, Due: {task.due_date}, Completed: {task.completed}, Priority: {task.priority}\")\n\n\nPROMPT:\napply\n"
+    },
+    "diff_errors.txt": {
+      "sha256": "322d7800c1570d88c552937311535e6b98bc6f3d0b85f29f7644e21da916017c",
+      "chars": 11863,
+      "head": "\n<ts>\nIn @@ -26,7 +26,7 @@\n+        # Correct the typo in the title attribute check.\n         # The correct attribute name is 'title', not 'titel'.\n         if task.titel == task_title:\n-            t",
+      "tail": ", not 'appnd'.\n-            overdue_tasks.appnd(task)\n+            overdue_tasks.append(task)\n     return overdue_tasks\n \n def search_tasks(task_list, search_term):\n, there was at least one mismatch.\n"
+    },
+    "improve.txt": {
+      "sha256": "4368c8c1dafefce452fd3e98fcdbec4a15a5d6f3007223a0772790bf513648bf",
+      "chars": 52360,
+      "head": "\n<ts>\n================================ System Message ================================\n\nYou will get instructions for code to write.\nYou will write a very long answer. Make sure that every detail of t",
+      "tail": "d method call.\n             # The correct method name is 'append', not 'appnd'.\n-            found_tasks.appnd(task)\n+            found_tasks.append(task)\n     return found_tasks\n\n task_list = []\n```\n"
+    }
+  },
+  "stdout_has_confirm_prompt": false
+}
