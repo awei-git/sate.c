@@ -46,11 +46,15 @@ class Calls:
         """What call number PLACE came to before, if it was made."""
         return None
 
+    def read(self, place, text) -> dict:
+        """The arguments of call number PLACE, from the TEXT the model wrote."""
+        return json.loads(text)
+
     def make(self, place, name, func, arguments, context_variables, cast) -> Result:
         return cast(invoke(func, arguments, context_variables))
 
-    def note(self, place, message, result):
-        """Call number PLACE came to RESULT, and the model is told MESSAGE."""
+    def note(self, place, result):
+        """Call number PLACE came to RESULT."""
 
 
 def dispatch(tool_calls, functions, context_variables, debug, cast, calls) -> Response:
@@ -65,12 +69,11 @@ def dispatch(tool_calls, functions, context_variables, debug, cast, calls) -> Re
             debug_print(debug, f"Tool {name} not found in function map.")
             result = Result(value=f"Error: Tool {name} not found.")
         elif result is None:
-            arguments = json.loads(tool_call.function.arguments)
+            arguments = calls.read(place, tool_call.function.arguments)
             debug_print(debug, f"Processing tool call: {name} with arguments {arguments}")
             result = calls.make(place, name, function_map[name], arguments, context_variables, cast)
-        message = answer(tool_call, result.value)
-        calls.note(place, message, result)
-        partial.messages.append(message)
+        calls.note(place, result)
+        partial.messages.append(answer(tool_call, result.value))
         partial.context_variables.update(result.context_variables)
         if result.agent:
             partial.agent = result.agent
