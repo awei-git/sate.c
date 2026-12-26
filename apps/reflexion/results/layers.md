@@ -9,3 +9,4 @@ for word, and the same rows.
 | 0. upstream as it is | 54/54 | 161/161 | 408/408 | 1012/1012 | 4580/4580 | 4773/4773 |
 | 1. `programming_runs`: six strategies | 54/54 | 161/161 | 408/408 | 1012/1012 | 4580/4580 | 4773/4773 |
 | 2. `hotpotqa_runs`: the question agents | 54/54 | 161/161 | 408/408 | 1012/1012 | 4580/4580 | 4773/4773 |
+| 3. `alfworld_runs`: the household trials (no baseline arm uses them) | 54/54 | 161/161 | 408/408 | 1012/1012 | 4580/4580 | 4773/4773 |

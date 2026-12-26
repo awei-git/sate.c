@@ -10,6 +10,13 @@ import alfworld
 import alfworld.agents.environment
 from utils import Model, get_chat, get_completion
 from env_history import EnvironmentHistory
+from pathlib import Path
+
+HOME = str(Path(__file__).resolve().parents[1])
+if HOME not in sys.path:
+    sys.path.append(HOME)
+
+from harness.engine import Part, Stop, Unit
 
 from typing import List, Dict, Any, Tuple
  
@@ -19,19 +26,22 @@ PROMPT_FILE = 'alfworld_3prompts.json'
 with open(os.path.join(FOLDER, PROMPT_FILE), 'r') as f:
     d = json.load(f)
 
-def llm(prompt: str, model: Model, stop: List[str] = ["\n"]):
+def llm(prompt: str, model: Model, stop: List[str] = ["\n"], turn=None):
+    send = turn.unit.request if turn else (lambda ask, **kwargs: ask(**kwargs))
     try:
         cur_try = 0
         while cur_try < 6:
             if model == "text-davinci-003":
-                text = get_completion(prompt=prompt, temperature=cur_try * 0.2, stop_strs=stop)
+                text = send(get_completion, prompt=prompt, temperature=cur_try * 0.2, stop_strs=stop)
             else:
-                text = get_chat(prompt=prompt, model=model, temperature=cur_try * 0.2, stop_strs=stop)
+                text = send(get_chat, prompt=prompt, model=model, temperature=cur_try * 0.2, stop_strs=stop)
             # dumb way to do this
             if len(text.strip()) >= 5:
                 return text
             cur_try += 1
         return ""
+    except Stop:                                     # the engine's own word, not a request that failed
+        raise
     except Exception as e:
         print(prompt)
         print(e)
@@ -43,7 +53,8 @@ def process_ob(ob):
         ob = ob[ob.find('. ')+2:]    
     return ob
 
-def alfworld_run(env, base_prompt, memory: List[str], to_print=True, ob='', model: Model = "text-davinci-003") -> Tuple[EnvironmentHistory, bool]:
+def alfworld_run(env, base_prompt, memory: List[str], to_print=True, ob='', model: Model = "text-davinci-003", turn=None) -> Tuple[EnvironmentHistory, bool]:
+    step = (lambda action: turn.use('step', action=action)) if turn else (lambda action: env.step([action]))
     if len(memory) > 3:
         env_history = EnvironmentHistory(base_prompt, ob, memory[-3:], [])
     else:
@@ -54,9 +65,9 @@ def alfworld_run(env, base_prompt, memory: List[str], to_print=True, ob='', mode
         sys.stdout.flush()
     cur_step = 0
     while cur_step < 49:
-        action = llm(str(env_history) + ">", stop=['\n'], model=model).strip()
+        action = llm(str(env_history) + ">", stop=['\n'], model=model, turn=turn).strip()
         env_history.add("action", action)
-        observation, reward, done, info = env.step([action])
+        observation, reward, done, info = step(action)
         observation, reward, done = process_ob(observation[0]), info['won'][0], done[0]
         if action.startswith('think:'):
             observation = 'OK.'
@@ -98,6 +109,22 @@ def run_trial(
     env = getattr(alfworld.agents.environment, config["env"]["type"])(config, train_eval=split)
     env = env.init_env(batch_size=1)
 
+    # One trial is one unit: the trial goes through the games and keeps the logs, a player plays one game
+    def play(turn):
+        history, won = alfworld_run(env, to_print=True, model=model, turn=turn, **turn.given)
+        return {"history": str(history), "won": won}
+
+    Unit("trial", [
+        Part("trial", "every game once, and the logs",
+             lambda turn: go_through(turn, env, trial_log_path, world_log_path, trial_idx, env_configs, use_memory), asks=("player",)),
+        Part("player", "one game", play, checks={"won": lambda turn, played: (played["won"], "")},
+             # a step changes the simulated household and nothing else; its reply is the state read back
+             tools={"step": (("action",), lambda action: env.step([action]))})]).go()
+    return env_configs
+
+
+def go_through(turn, env, trial_log_path, world_log_path, trial_idx, env_configs, use_memory) -> None:
+
     num_successes: int = 0
     num_additional_successes: int = 0
     num_envs: int = len(env_configs)
@@ -122,7 +149,8 @@ def run_trial(
         for i, (k, v) in enumerate(PREFIXES.items()):
             if name.startswith(k):
                 base_prompt = 'Interact with a household to solve a task. Here are two examples.\n' + d[f'react_{v}_1'] + d[f'react_{v}_0']
-                final_env_history, is_success = alfworld_run(env, base_prompt, env_config["memory"] if use_memory else [], to_print=True, ob=ob, model=model)
+                played = turn.ask("player", base_prompt=base_prompt, memory=env_config["memory"] if use_memory else [], ob=ob)
+                final_env_history, is_success = played.answer["history"], played.ok
 
                 # update env config
                 if is_success:
@@ -139,7 +167,7 @@ def run_trial(
 
                 # log env results to trial log
                 with open(trial_log_path, 'a') as wf:
-                    wf.write(f'\n#####\n\nEnvironment #{z}:\n{str(final_env_history)}\n\nSTATUS: {"OK" if is_success else "FAIL"}\n\n#####\n')
+                    wf.write(f'\n#####\n\nEnvironment #{z}:\n{final_env_history}\n\nSTATUS: {"OK" if is_success else "FAIL"}\n\n#####\n')
 
     # close environment object
     env.close()
@@ -157,5 +185,3 @@ ACCURACY: {round(num_successes / num_envs, 2)}
         wf.write(log_str)
     with open(world_log_path, 'a') as wf:
         wf.write(log_str + '\n')
-
-    return env_configs

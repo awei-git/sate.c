@@ -1,4 +1,13 @@
+import sys
+from pathlib import Path
+
 from utils import get_completion
+
+HOME = str(Path(__file__).resolve().parents[1])
+if HOME not in sys.path:
+    sys.path.append(HOME)
+
+from harness.engine import Part, Unit
 
 from typing import List, Dict, Any
 
@@ -28,6 +37,15 @@ def _generate_reflection_query(log_str: str, memory: List[str]) -> str:
 
 def update_memory(trial_log_path: str, env_configs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """Updates the given env_config with the appropriate reflections."""
+    Unit("memory", [
+        Part("memory", "a plan for every game that was lost", lambda turn: go_through(turn, trial_log_path, env_configs),
+             asks=("reflector",)),
+        Part("reflector", "why one game was lost, and a new plan",
+             lambda turn: turn.unit.request(get_completion, turn.given["query"]))]).go()
+    return env_configs
+
+
+def go_through(turn, trial_log_path: str, env_configs: List[Dict[str, Any]]) -> None:
     with open(trial_log_path, 'r') as f:
         full_log: str = f.read()
         
@@ -41,7 +59,5 @@ def update_memory(trial_log_path: str, env_configs: List[Dict[str, Any]]) -> Lis
             else:
                 memory: List[str] = env['memory']
             reflection_query: str = _generate_reflection_query(env_logs[i], memory)
-            reflection: str = get_completion(reflection_query) # type: ignore
+            reflection: str = turn.ask("reflector", query=reflection_query).answer
             env_configs[i]['memory'] += [reflection]
-                
-    return env_configs
