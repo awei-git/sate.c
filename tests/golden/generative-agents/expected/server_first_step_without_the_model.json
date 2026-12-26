@@ -1,0 +1,24 @@
+{
+ "step": {
+  "raises": "IndexError"
+ },
+ "server step and clock": [
+  0,
+  "2023-02-13 00:00:00"
+ ],
+ "schedules": {
+  "Isabella Rodriguez": [
+   [
+    "TOKEN LIMIT EXCEEDED",
+    1440
+   ]
+  ],
+  "Maria Lopez": [],
+  "Klaus Mueller": []
+ },
+ "doing": {
+  "Isabella Rodriguez": null,
+  "Maria Lopez": null,
+  "Klaus Mueller": null
+ }
+}

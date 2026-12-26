@@ -1,0 +1,55 @@
+{
+ "around a wall": {
+  "returns": [
+   [
+    0,
+    1
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    0
+   ],
+   [
+    2,
+    0
+   ],
+   [
+    3,
+    0
+   ],
+   [
+    3,
+    1
+   ]
+  ]
+ },
+ "to itself": {
+  "returns": [
+   [
+    0,
+    0
+   ]
+  ]
+ },
+ "no way through": {
+  "returns": [
+   [
+    2,
+    0
+   ]
+  ]
+ },
+ "140 tiles straight": 141,
+ "160 tiles straight": {
+  "returns": [
+   [
+    160,
+    0
+   ]
+  ]
+ }
+}

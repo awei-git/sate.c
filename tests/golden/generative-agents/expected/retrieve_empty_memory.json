@@ -1,0 +1,8 @@
+{
+ "no memories": {
+  "raises": "ValueError"
+ },
+ "only idle ones": {
+  "raises": "ValueError"
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "step": {
+  "raises": "RuntimeError"
+ },
+ "server step and clock": [
+  0,
+  "2023-02-13 00:00:00"
+ ],
+ "persona clocks": {
+  "Isabella Rodriguez": "2023-02-13 00:00:00",
+  "Maria Lopez": null,
+  "Klaus Mueller": null
+ },
+ "movement file written": false,
+ "asked to save": {
+  "raises": "AttributeError"
+ },
+ "running the step again": {
+  "raises": "IndexError"
+ },
+ "daily plans in memory afterwards": {
+  "Isabella Rodriguez": 0,
+  "Maria Lopez": 0,
+  "Klaus Mueller": 0
+ }
+}

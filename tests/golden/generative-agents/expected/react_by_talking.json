@@ -1,0 +1,138 @@
+{
+ "Isabella Rodriguez": {
+  "address": "<persona> Maria Lopez",
+  "doing": "conversing about conversing about the party",
+  "minutes": 1,
+  "ends": "2023-02-13 12:11:00",
+  "buffer": {
+   "Maria Lopez": 800
+  },
+  "chat": [
+   [
+    "Isabella Rodriguez",
+    "Will you be at the party?"
+   ],
+   [
+    "Maria Lopez",
+    "Yes, when is it?"
+   ],
+   [
+    "Isabella Rodriguez",
+    "Tomorrow at five."
+   ],
+   [
+    "Maria Lopez",
+    "See you there."
+   ]
+  ],
+  "schedule": [
+   [
+    "sleeping",
+    360
+   ],
+   [
+    "getting ready for the day",
+    120
+   ],
+   [
+    "opening the cafe",
+    60
+   ],
+   [
+    "serving customers at the cafe (on the way to serving customers at the caf)",
+    240
+   ],
+   [
+    "serving customers at the cafe (conversing about conversing about the party)",
+    1
+   ],
+   [
+    "inviting guests to the party",
+    120
+   ],
+   [
+    "serving customers at the cafe",
+    300
+   ],
+   [
+    "reading at home",
+    120
+   ],
+   [
+    "sleeping",
+    120
+   ]
+  ],
+  "minutes in schedule": 1441
+ },
+ "Maria Lopez": {
+  "address": "<persona> Isabella Rodriguez",
+  "doing": "conversing about conversing about the party",
+  "minutes": 1,
+  "ends": "2023-02-13 12:11:00",
+  "buffer": {
+   "Isabella Rodriguez": 800
+  },
+  "chat": [
+   [
+    "Isabella Rodriguez",
+    "Will you be at the party?"
+   ],
+   [
+    "Maria Lopez",
+    "Yes, when is it?"
+   ],
+   [
+    "Isabella Rodriguez",
+    "Tomorrow at five."
+   ],
+   [
+    "Maria Lopez",
+    "See you there."
+   ]
+  ],
+  "schedule": [
+   [
+    "sleeping",
+    420
+   ],
+   [
+    "getting ready for the day",
+    120
+   ],
+   [
+    "studying physics at the cafe",
+    180
+   ],
+   [
+    "having lunch at the cafe",
+    60
+   ],
+   [
+    "studying physics at the library (on the way to studying physics at the librar)",
+    0
+   ],
+   [
+    "studying physics at the library (conversing about conversing about the party)",
+    1
+   ],
+   [
+    "studying physics at the library",
+    239
+   ],
+   [
+    "having dinner at the cafe",
+    60
+   ],
+   [
+    "streaming games at home",
+    240
+   ],
+   [
+    "sleeping",
+    120
+   ]
+  ],
+  "minutes in schedule": 1440
+ }
+}

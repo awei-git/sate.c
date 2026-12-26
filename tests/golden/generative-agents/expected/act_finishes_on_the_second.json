@@ -1,0 +1,6 @@
+{
+ "start 09:00:00": true,
+ "start 09:00:20, rounded up": true,
+ "ten seconds late": false,
+ "next day, same clock": true
+}

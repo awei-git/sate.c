@@ -1,0 +1,273 @@
+{
+ "calls": 2427,
+ "embeddings": 258,
+ "not recognised": 0,
+ "by prompt": {
+  "action_arena (text-davinci-003)": 170,
+  "action_object (text-davinci-003)": 170,
+  "action_sector (text-davinci-002)": 170,
+  "daily_plan (text-davinci-003)": 3,
+  "decide_to_react (text-davinci-003)": 86,
+  "decide_to_talk (text-davinci-003)": 103,
+  "emoji (gpt-3.5-turbo)": 340,
+  "event_triple (text-davinci-003)": 418,
+  "focal_points (gpt-3.5-turbo)": 11,
+  "hourly_schedule (text-davinci-003)": 104,
+  "insights (text-davinci-003)": 33,
+  "memo_after_chat (gpt-3.5-turbo)": 6,
+  "next_utterance (gpt-3.5-turbo)": 12,
+  "object_state (gpt-3.5-turbo)": 170,
+  "planning_after_chat (text-davinci-003)": 6,
+  "poignancy_chat (gpt-3.5-turbo)": 7,
+  "poignancy_event (gpt-3.5-turbo)": 530,
+  "relationship (gpt-3.5-turbo)": 12,
+  "revise_identity (gpt-3.5-turbo)": 12,
+  "revise_schedule (text-davinci-003)": 6,
+  "summarize_conversation (gpt-3.5-turbo)": 3,
+  "task_decomp (text-davinci-003)": 49,
+  "wake_up_hour (text-davinci-002)": 6
+ },
+ "first 40": [
+  {
+   "prompt": "wake_up_hour",
+   "model": "text-davinci-002",
+   "chars": 925,
+   "sha256": "5fb6a3d78cc09667"
+  },
+  {
+   "prompt": "daily_plan",
+   "model": "text-davinci-003",
+   "chars": 1120,
+   "sha256": "52d1104efc36afff"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 2964,
+   "sha256": "736b0f8fb2a1ae19"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 3057,
+   "sha256": "08db528a4b10a97d"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 3150,
+   "sha256": "79a9c8029cfc98fa"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 3234,
+   "sha256": "80adfbdbf49f3765"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 3331,
+   "sha256": "538c36546f547f85"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 3428,
+   "sha256": "48cd6abb26ae8b8f"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 3525,
+   "sha256": "043037b8ef52ce7f"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 3622,
+   "sha256": "cf6ca4770d5f3d73"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 3718,
+   "sha256": "9fe36926fd3015ad"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 3814,
+   "sha256": "b36005302b8297b0"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 3911,
+   "sha256": "3c91f64ea15973cf"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 4008,
+   "sha256": "865052408940b14e"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 4105,
+   "sha256": "9bc0b5680727a80d"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 4202,
+   "sha256": "6980774be1bc9cfe"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 4299,
+   "sha256": "2d8911f7bd847c19"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 4382,
+   "sha256": "a82e1f167d2b7c2e"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 4465,
+   "sha256": "6c89f5138c9f04d8"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 4541,
+   "sha256": "c34756a047954e27"
+  },
+  {
+   "prompt": "task_decomp",
+   "model": "text-davinci-003",
+   "chars": 3271,
+   "sha256": "f99632ea232df3ae"
+  },
+  {
+   "prompt": "action_sector",
+   "model": "text-davinci-002",
+   "chars": 2042,
+   "sha256": "c6190418930fb431"
+  },
+  {
+   "prompt": "action_arena",
+   "model": "text-davinci-003",
+   "chars": 1115,
+   "sha256": "c24a2c3573a9e770"
+  },
+  {
+   "prompt": "action_object",
+   "model": "text-davinci-003",
+   "chars": 1029,
+   "sha256": "677c3eab2c7b8a60"
+  },
+  {
+   "prompt": "emoji",
+   "model": "gpt-3.5-turbo",
+   "chars": 268,
+   "sha256": "54e245ec70e686d7"
+  },
+  {
+   "prompt": "event_triple",
+   "model": "text-davinci-003",
+   "chars": 651,
+   "sha256": "7923d5feca9f9480"
+  },
+  {
+   "prompt": "object_state",
+   "model": "gpt-3.5-turbo",
+   "chars": 415,
+   "sha256": "1001915d74b3c8f1"
+  },
+  {
+   "prompt": "emoji",
+   "model": "gpt-3.5-turbo",
+   "chars": 266,
+   "sha256": "8c31173c17f81bb2"
+  },
+  {
+   "prompt": "event_triple",
+   "model": "text-davinci-003",
+   "chars": 619,
+   "sha256": "029482d713ca871a"
+  },
+  {
+   "prompt": "wake_up_hour",
+   "model": "text-davinci-002",
+   "chars": 877,
+   "sha256": "86274d6fc596793d"
+  },
+  {
+   "prompt": "daily_plan",
+   "model": "text-davinci-003",
+   "chars": 1072,
+   "sha256": "0981dd7e2e1f8fd8"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 2911,
+   "sha256": "be922a236aebf891"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 3001,
+   "sha256": "13cff39f4be8e697"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 3091,
+   "sha256": "0e4c7a4fb1ba0444"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 3184,
+   "sha256": "20480f1bec3f5e4e"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 3277,
+   "sha256": "8b8a03ebc68ffd72"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 3370,
+   "sha256": "e39702ef5b97ad66"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 3459,
+   "sha256": "d01c4a04941a272d"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 3555,
+   "sha256": "97f563be9a70010b"
+  },
+  {
+   "prompt": "hourly_schedule",
+   "model": "text-davinci-003",
+   "chars": 3651,
+   "sha256": "1fcc0e8a1d460cd3"
+  }
+ ],
+ "sha256 of every request": "167100492d67acc5f003a0f947a368bb9c2d100dadfab6c7d1e76b198ca9cba6"
+}

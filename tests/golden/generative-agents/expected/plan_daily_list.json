@@ -1,0 +1,31 @@
+{
+ "two items after the first": {
+  "returns": [
+   "wake up and complete the morning routine at 6:00 am",
+   "open the cafe at 8:00"
+  ],
+  "calls": 1
+ },
+ "five items": {
+  "returns": [
+   "wake up and complete the morning routine at 6:00 am",
+   "a at 8:00",
+   "b at 9:00",
+   "c at 10:00"
+  ],
+  "calls": 1
+ },
+ "ends in a bracket": {
+  "returns": [
+   "wake up and complete the morning routine at 6:00 am",
+   "wake up and complete the morning routine at 6:00 am",
+   "eat breakfast at 7:00 am",
+   "read a book from 8:00 am to 12:00 pm",
+   "have lunch at 12:00 pm",
+   "take a nap from 1:00 pm to 4:00 pm",
+   "relax and watch TV from 7:00 pm to 8:00 pm",
+   "go to bed at 11:00 pm"
+  ],
+  "calls": 5
+ }
+}

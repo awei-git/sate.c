@@ -1,0 +1,18 @@
+{
+ "oldest to newest": [
+  0.995,
+  0.990025,
+  0.985075,
+  0.98015,
+  0.975249
+ ],
+ "top 2 when all else is equal, by age (1 = oldest)": [
+  1,
+  2
+ ],
+ "retrieved nodes are stamped with the current time": true,
+ "relevance and poignancy": [
+  "a wedding",
+  "library shelf"
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "a list written as a string": {
+  "returns": [
+   "one",
+   "two"
+  ],
+  "asked": [
+   "focal_points"
+  ]
+ },
+ "a JSON list": {
+  "returns": [
+   "Who is coming to the cafe",
+   "What is studied at the library",
+   "Who meets there"
+  ],
+  "asked": [
+   "focal_points",
+   "focal_points",
+   "focal_points",
+   "focal_points_fallback"
+  ]
+ },
+ "a plain sentence": {
+  "returns": [
+   "Who is coming to the cafe",
+   "What is studied at the library",
+   "Who meets there"
+  ],
+  "asked": [
+   "focal_points",
+   "focal_points",
+   "focal_points",
+   "focal_points_fallback"
+  ]
+ }
+}

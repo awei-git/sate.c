@@ -1,0 +1,72 @@
+{
+ "three looks at the same scene": [
+  [
+   [
+    "the Ville:Hobbs Cafe:cafe:behind the cafe counter",
+    "behind the cafe counter is idle",
+    1
+   ],
+   [
+    "Guest 0",
+    "Guest 0 is eating",
+    3
+   ],
+   [
+    "Guest 1",
+    "Guest 1 is eating",
+    3
+   ],
+   [
+    "Guest 2",
+    "Guest 2 is eating",
+    3
+   ]
+  ],
+  [
+   [
+    "the Ville:Hobbs Cafe:cafe:behind the cafe counter",
+    "behind the cafe counter is idle",
+    1
+   ],
+   [
+    "Guest 0",
+    "Guest 0 is eating",
+    3
+   ],
+   [
+    "Guest 1",
+    "Guest 1 is eating",
+    3
+   ],
+   [
+    "Guest 2",
+    "Guest 2 is eating",
+    3
+   ]
+  ],
+  [
+   [
+    "the Ville:Hobbs Cafe:cafe:behind the cafe counter",
+    "behind the cafe counter is idle",
+    1
+   ],
+   [
+    "Guest 0",
+    "Guest 0 is eating",
+    3
+   ],
+   [
+    "Guest 1",
+    "Guest 1 is eating",
+    3
+   ],
+   [
+    "Guest 2",
+    "Guest 2 is eating",
+    3
+   ]
+  ]
+ ],
+ "importance left": 120,
+ "importance count": 12
+}

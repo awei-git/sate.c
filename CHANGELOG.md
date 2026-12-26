@@ -8,6 +8,9 @@ version may change the project-package format or the command line, and says so h
 
 ### Added
 
+- [`docs/stage2/generative-agents-archaeology.md`](docs/stage2/generative-agents-archaeology.md): Phase A for the Generative Agents
+  simulation, cut to its official three agents. A 33-line behaviour contract, ten checkpoints in place of the paper's human ratings and what they
+  cannot show, the layers it lacks, 31 defects and silent failures, and 45 recorded cases under `tests/golden/generative-agents`, sealed.
 - `SATEC_SANDBOX_GATE`: a port of this machine that an agent run and a model's client reach, and nothing else. What listens
   there is the deployment's own proxy, which decides what may be called and spent.
 - With the user's home named in `SATEC_SANDBOX_HIDE`, a client installed in it starts: the folder it is installed in is read.

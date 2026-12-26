@@ -1,0 +1,8 @@
+{
+ "last block 60 minutes": {
+  "raises": "IndexError"
+ },
+ "last block 120 minutes": {
+  "returns": null
+ }
+}

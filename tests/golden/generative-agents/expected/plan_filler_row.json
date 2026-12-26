@@ -1,0 +1,34 @@
+{
+ "rows of zero length after 1, 2 and 3 actions": [
+  [
+   [
+    "sleeping",
+    0
+   ]
+  ],
+  [
+   [
+    "sleeping",
+    0
+   ],
+   [
+    "sleeping",
+    0
+   ]
+  ],
+  [
+   [
+    "sleeping",
+    0
+   ],
+   [
+    "sleeping",
+    0
+   ],
+   [
+    "sleeping",
+    0
+   ]
+  ]
+ ]
+}

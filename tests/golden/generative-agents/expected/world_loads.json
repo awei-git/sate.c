@@ -1,0 +1,140 @@
+{
+ "size": [
+  140,
+  100,
+  32
+ ],
+ "addresses": 306,
+ "sectors": [
+  "Adam Smith's house",
+  "Arthur Burton's apartment",
+  "Carlos Gomez's apartment",
+  "Dorm for Oak Hill College",
+  "Giorgio Rossi's apartment",
+  "Harvey Oak Supply Store",
+  "Hobbs Cafe",
+  "Isabella Rodriguez's apartment",
+  "Johnson Park",
+  "Lin family's house",
+  "Moore family's house",
+  "Moreno family's house",
+  "Oak Hill College",
+  "Ryan Park's apartment",
+  "Tamara Taylor and Carmen Ortiz's house",
+  "The Rose and Crown Pub",
+  "The Willows Market and Pharmacy",
+  "Yuriko Yamamoto's house",
+  "artist's co-living space"
+ ],
+ "blocked tiles": 2064,
+ "personas": {
+  "Isabella Rodriguez": {
+   "tile": [
+    72,
+    14
+   ],
+   "knows": {
+    "Hobbs Cafe": [
+     "cafe"
+    ],
+    "Isabella Rodriguez's apartment": [
+     "main room"
+    ],
+    "The Rose and Crown Pub": [
+     "pub"
+    ],
+    "Harvey Oak Supply Store": [
+     "supply store"
+    ],
+    "The Willows Market and Pharmacy": [
+     "store"
+    ],
+    "Dorm for Oak Hill College": [
+     "common room",
+     "garden"
+    ],
+    "Johnson Park": [
+     "park"
+    ]
+   },
+   "nodes": 0
+  },
+  "Maria Lopez": {
+   "tile": [
+    123,
+    57
+   ],
+   "knows": {
+    "Oak Hill College": [
+     "classroom",
+     "hallway",
+     "library"
+    ],
+    "Dorm for Oak Hill College": [
+     "Maria Lopez's room",
+     "common room",
+     "garden",
+     "man's bathroom",
+     "woman's bathroom"
+    ],
+    "The Willows Market and Pharmacy": [
+     "store"
+    ],
+    "Harvey Oak Supply Store": [
+     "supply store"
+    ],
+    "Johnson Park": [
+     "park"
+    ],
+    "The Rose and Crown Pub": [
+     "pub"
+    ],
+    "Hobbs Cafe": [
+     "cafe"
+    ]
+   },
+   "nodes": 0
+  },
+  "Klaus Mueller": {
+   "tile": [
+    126,
+    46
+   ],
+   "knows": {
+    "Oak Hill College": [
+     "classroom",
+     "hallway",
+     "library"
+    ],
+    "Dorm for Oak Hill College": [
+     "Klaus Mueller's room",
+     "common room",
+     "garden",
+     "man's bathroom",
+     "woman's bathroom"
+    ],
+    "The Willows Market and Pharmacy": [
+     "store"
+    ],
+    "Harvey Oak Supply Store": [
+     "supply store"
+    ],
+    "Johnson Park": [
+     "park"
+    ],
+    "The Rose and Crown Pub": [
+     "pub"
+    ],
+    "Hobbs Cafe": [
+     "cafe"
+    ]
+   },
+   "nodes": 0
+  }
+ },
+ "clock": [
+  "2023-02-13 00:00:00",
+  10,
+  0
+ ]
+}
