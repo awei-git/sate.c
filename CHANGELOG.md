@@ -8,6 +8,20 @@ version may change the project-package format or the command line, and says so h
 
 ### Added
 
+- `apps/babyagi`: BabyAGI's loop on SATE.C's engine, equal to upstream on the 41 recorded cases. Upstream has no tests, so that gate is
+  recorded as none. Switched on, a check of each reply, a kept list and a limit prevent 30 of 33 scripted failures. What the conversion showed
+  about the framework is A-23 to A-28 of the [check record](docs/stage2/architecture-check.md).
+- `apps/swarm`: openai/swarm moved onto the engine, the first conversion of [stage 2](docs/stage2/README.md). Upstream's
+  tests and the 27 golden replays pass unchanged. Approval, limits, a check of the answer and kept runs can be
+  switched on; what each stopped, and what the move showed about the framework, is in the
+  [check record](docs/stage2/architecture-check.md).
+- A tool kind `handoff`: an agent gives its task to another agent of the package for good, where `delegate` waits for the answer.
+  Who may hand to whom is each agent's whitelist, the budget line `handoffs` caps the hops of one task, and `system.yaml` says
+  whether a task may go back to an agent that had it (`handoffs: {loops: counted}` or `refused`). The agent that hands over ends
+  `handed_off`, and that attempt is not evaluated; the one that finishes is. A task cut off after a handoff goes on from it, with the hops it made
+  and what it had written. A package with no `handoff` tool is read and run as before.
+- `System.run(..., conversation=...)` and `--conversation`: the next task of a conversation starts at the agent that finished
+  the last one, also in a new process.
 - [`docs/stage2/babyagi-archaeology.md`](docs/stage2/babyagi-archaeology.md): what BabyAGI does at one pinned commit, before any
   conversion: 33 points of behaviour, 22 bugs, where SATE.C's layers are missing, and 41 recorded cases, sealed, in
   `tests/golden/babyagi/`. Upstream has no tests of its own, so that gate has nothing to run on.
@@ -19,6 +33,7 @@ version may change the project-package format or the command line, and says so h
 - [`docs/stage2/autogen-archaeology.md`](docs/stage2/autogen-archaeology.md): Phase A for a third framework, microsoft/autogen, cut to
   two agents taking turns and a group in which a model picks the speaker. Its 41-line behaviour contract, the layers it lacks, 15 defects and
   silent failures reproduced at the pinned commit, and 63 recorded cases under `tests/golden/autogen`, sealed. No conversion code.
+
 - [`docs/stage2/generative-agents-archaeology.md`](docs/stage2/generative-agents-archaeology.md): Phase A for the Generative Agents
   simulation, cut to its official three agents. A 33-line behaviour contract, ten checkpoints in place of the paper's human ratings and what they
   cannot show, the layers it lacks, 31 defects and silent failures, and 45 recorded cases under `tests/golden/generative-agents`, sealed.
@@ -45,7 +60,7 @@ version may change the project-package format or the command line, and says so h
   conversion has to answer equally. It has no tests of its own. Nothing is converted.
 - [`docs/stage2`](docs/stage2/) and [`tests/golden`](tests/golden/): two older frameworks, openai/swarm and gpt-engineer, read and
   measured before any conversion, the ten places where they strain this architecture, and 47 recorded cases a conversion has to
-  answer equally. The tests hold the recorded files to their manifests. Nothing is converted yet.
+  answer equally. The tests hold the recorded files to their manifests.
 - A model call whose service gave no reply is told apart from one whose reply cannot be read (`NoService`), and a call that never told its
   price is counted (`Runtime.unpriced`).
 - README: two projects built on this repository and stopped after their first round, with what it showed. A
@@ -78,6 +93,7 @@ version may change the project-package format or the command line, and says so h
 
 ### Changed
 
+- Every Output has a field `handoff`, empty unless its status is `handed_off`.
 - `llms.txt` lists the four essays by number, as the README and `docs/index.html` do.
 - The command of a `run` or `script` tool reads files only in the world or its copy, its own
   folders, the system's folders, and of the place its program was installed under the program's

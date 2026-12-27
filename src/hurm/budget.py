@@ -84,16 +84,18 @@ class Budget:
         self.epoch, self.out = 0, []                  # out: the assignments given a budget and not ended yet
         self.reset()
 
-    def reset(self, limits: dict | None = None) -> Frame:
+    def reset(self, limits: dict | None = None, spent: dict | None = None) -> Frame:
         """A new top-level task. Its lines start from the package's own, whatever the task before
         was allowed or widened to. LIMITS is what its assignment allows: a cap can come down, never
-        up. Returns the task's frame; work of an earlier task that is still running no longer
-        spends on this ledger."""
+        up. SPENT is what the task had used before it was cut off, where that still counts: it is on
+        the ledger from the start, and the next charge is held to it. Returns the task's frame; work
+        of an earlier task that is still running no longer spends on this ledger."""
         with BUDGET_LOCK:
             self.epoch += 1
             self.out = []                             # what an earlier task still has out holds nothing of this one
             self.lines = {d: dict(line) for d, line in self.base.items()}
-            self.spent, self.warned, self.events = {d: 0.0 for d in self.lines}, {}, []
+            self.spent = {d: float((spent or {}).get(d, 0.0)) for d in self.lines}
+            self.warned, self.events = {}, []
             for dimension, most in (limits or {}).items():
                 if dimension in self.lines and most < self.lines[dimension]["hard_cap"]:
                     self.lines[dimension] = {"warning": min(self.lines[dimension]["warning"], most), "hard_cap": most}

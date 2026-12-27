@@ -109,6 +109,8 @@ class Interface:
             hurm.human.hold("unlisted_tool_request", {"agent": self.agent, "tool": name, "run": run.run_id})
             raise Blocked(f"{self.agent}: tool {name!r} is not on its whitelist; blocked, logged, held for a human")
         problem = hurm.tooluse.misfit(name, args)
+        if tool.mode == "handoff":
+            problem = self.contact.loop(run, tool)
         if problem:                                   # nothing ran; the caller is told and may call again
             self._log(run, ToolCall(name, tool.mode, fingerprint(args), "refused"))
             raise BadCall(f"{self.agent}: {problem}")
@@ -126,11 +128,14 @@ class Interface:
                                          "script": tool.spec["script"], "problem": why})
             hurm.human.freeze({"agent": self.agent, "run": run.run_id, "tool": name, "why": why})
             raise HumanStop(f"{self.agent}: {name}: {why}; it is not run: frozen until a human answers")
-        hurm.runtime.budget.charge("delegations" if tool.mode == "delegate" else "tool_calls", 1, f"{self.agent}.{name}")
+        hurm.runtime.budget.charge({"delegate": "delegations", "handoff": "handoffs"}.get(tool.mode, "tool_calls"), 1,
+                                   f"{self.agent}.{name}")
         started, call = hurm.runtime.clock(), ToolCall(name, tool.mode, fingerprint(args), "ok")
         try:
             if tool.mode == "delegate":
                 return self.contact.assign(self, run, tool, args)
+            if tool.mode == "handoff":
+                return self.contact.hand_over(self, run, tool, args)
             ctx = ToolContext(self.agent, run.run_id, run.assignment.task_id, world_of(hurm.world),
                               hurm.memory.workspace(run.run_id), self.read)
             if tool.mode == "act":
@@ -202,7 +207,8 @@ class Interface:
 
     # -- 5. the probe
 
-    def stamp(self, run: Run, status: str, artifact, verdict, error: Stop | None, detail: str = "") -> Output:
+    def stamp(self, run: Run, status: str, artifact, verdict, error: Stop | None, detail: str = "",
+              handoff=None) -> Output:
         runtime, binding = self.hurm.runtime, run.binding
         with BUDGET_LOCK:                             # what was spent under its own piece of work since it began: not
             now = run.frame.spent if run.frame is not None else runtime.budget.spent     # what another spent meanwhile
@@ -218,6 +224,6 @@ class Interface:
             no_output=artifact is None)
         output = Output(run.assignment.task_id, self.agent, run.run_id, status, artifact, probe,
                         list(run.stages), detail or (str(error) if error else ""),
-                        [] if status == "accepted" else list(run.failed))
+                        [] if status == "accepted" else list(run.failed), handoff)
         runtime.persist(output)
         return output

@@ -6,7 +6,8 @@
 
 An Output that is not accepted, blocked, or ended in an error is an error: Runtime writes it down
 before anything else happens to it. Improve starts only from an error; an accepted Output goes
-straight to Deliver.
+straight to Deliver. An agent that hands its task to another in the middle of Act has no candidate:
+its Output is `handed_off`, it is no error, and Evaluate runs at the agent that finishes the task.
 
 Every agent in every role runs exactly this. A role changes what the stages work on and who may
 write what; it adds no stage. There is one class here and no subclass of it anywhere.
@@ -49,7 +50,7 @@ class Agent:
         run.stages.append("deliver")
         output.stages = list(run.stages)
         hurm.runtime.persist(output)
-        if output.status == "accepted":               # nothing is owed any more
+        if output.status in ("accepted", "handed_off"):    # nothing is owed any more, or not by this agent
             hurm.memory.set_restore_point(self.name, assignment.task_id, None)
         hurm.runtime.beat(self.name, run.run_id, "deliver", status="idle")
         return output
@@ -79,6 +80,10 @@ class Agent:
                 hurm.runtime.budget.charge("attempts", 1, f"{self.name}, attempt {attempt}")
                 run.stages.append("act")
                 candidate = self.act.run(self, run, feedback)
+                if candidate.handoff is not None:     # nothing to evaluate here: the agent that finishes it is evaluated
+                    run.stages.append("output")
+                    return run, iface.stamp(run, "handed_off", None, None, None, f"handed to {candidate.handoff.to}",
+                                            candidate.handoff)
                 run.stages.append("eval")
                 verdict = self.evaluate.run(self, run, candidate, attempt)
                 run.failed = verdict.feedback

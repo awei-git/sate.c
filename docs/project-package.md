@@ -100,10 +100,23 @@ systems:
   qa: ../repo-qa
 ```
 
-It has exactly these four keys. `entry` must be one of the agents in `agents/`. `systems` maps a
+It has exactly these four keys, and `handoffs` when agents hand tasks over (below). `entry` must be one of the agents in `agents/`. `systems` maps a
 child's name to its package folder, relative to this one; `{}` means there are none. A child is a
 whole package of its own. A parent reaches a child through a `delegate` tool, the same way it
 reaches one of its own agents.
+
+**Handoffs.** An agent gives its task to another agent of the package for good through a `handoff`
+tool. A package with such a tool says three things, and is refused if one is missing:
+
+| What | Where |
+|---|---|
+| who may hand to whom | the `handoff` tools on each agent's whitelist, one for each agent it may hand to |
+| how often | the budget line `handoffs` in `runtime.yaml`: its hard cap is the most hops one task may make, a task that was cut off and goes on included |
+| whether a task may go back to an agent that had it | `handoffs: {loops: counted}` in `system.yaml` (it may, and the hop counts like any other) or `{loops: refused}` (the agent is told, nothing is spent, and it goes on) |
+
+Only a worker whose act is a `model` hands a task over, and only to a worker or an orchestrator. An
+agent that may hand its task over cannot also be the target of a `delegate` tool: an assignment must come
+back from the agent it was sent to.
 
 ### human.yaml
 
@@ -159,7 +172,7 @@ tools:
     timeout_s: 20
 ```
 
-Every tool has a name, a kind and a timeout. The kinds are written in
+Every tool has a name, a kind and a timeout, except a `handoff`, which nobody waits for. The kinds are written in
 [`hurm/tooluse.py`](../src/hurm/tooluse.py):
 
 | Kind | Mode | Arguments the agent gives | What the package fixes |
@@ -172,6 +185,7 @@ Every tool has a name, a kind and a timeout. The kinds are written in
 | `memory_read` | observe | `name` | `source` |
 | `write_file` | act | `path`, `text` | `paths` |
 | `delegate` | delegate | the payload | `agent` or `system`, and a `budget`: what the one assignment may spend, enforced for an agent of the same system as for a child system |
+| `handoff` | handoff | what the next agent is told | `agent` |
 
 - **Mode comes from the kind.** It is not set separately. Mode decides how a call is charged and
   checked; only `write_file` acts.
@@ -661,6 +675,31 @@ Input ─▶ admit ─▶ Create ─▶ Act ⇄ Evaluate ─▶ Output ─▶ De
 
 A delegate call is the same run one level down. The child gets its own receipt, budget and
 timeout. What it spends is charged to the caller, and the caller sees only the child's Output.
+
+A handoff passes the task itself on. It ends Act: that attempt has no candidate, so no criterion is read on it, the Output is
+`handed_off`, and no error is written down. An agent with more than one attempt may first be turned down by its own Evaluate,
+read why, and then hand over; what failed there stays in its Output. The next agent starts at Create with the task as it was first
+given and one key added, `handoff: {from, said}`: who had it, and the arguments of the call. So nobody can rewrite
+the task they pass on, and `handoff` is a key a payload of such a package leaves free. The agent that finishes the task is evaluated, and its Output is the task's. The whole chain is one task:
+one id, one budget, one copy of the world. What an agent wrote before it handed over is delivered if the last Output
+is accepted, and only the criteria of the last agent were read on it: put the criteria of a file on every agent
+that may finish the task. Each hop is a line in `handoffs.jsonl`, and each agent's Output is kept; the cost in an Output is its own run's.
+
+**A conversation** is several tasks one after another. `System.run(..., conversation="c1")`, or `--conversation c1` with `--run`
+and the same `--state`, starts the task at the agent that finished the last one of that name, whatever came of it, and at the entry
+agent the first time. Memory keeps who that is (`memory/owners/c1.json`); Create's side restores it. While a task is under way the
+file also holds the handoff that brought it to its owner, what was said in the call included; when the task ends, only who has the
+conversation is left. An owner that
+is no longer an agent of the package is refused until the caller names one (`to`). Of two tasks run at once in one conversation, the last to write is the owner.
+
+**A task cut off** (the process was killed) and run again under its own id in the same conversation goes on from its last handoff.
+A handoff is made once the sender's Output says `handed_off`: cut off before that, the sender runs again; after it, the receiver
+starts, and is told of the same sender and the same words. The hops made so far still count against the cap on `handoffs`; every
+other line of the budget starts anew. What the task had written when it was last handed over is delivered as if nothing had
+happened, except a file that has changed since: a run that was cut off wrote it, so it goes into the world only if the agent that goes
+on writes it or reads it back as its own (`withheld.jsonl` names what did not). Without a conversation nothing says who
+had the task: it starts over at the entry agent, its hops too. A task that had ended, however it ended, or whose caller names the
+agent (`to`) starts over as well, at the owner of the conversation or at the agent named.
 
 Before the call is made, the tool's `budget` is taken out of what the sender has left, and a call that is not covered is not made (the Output is `blocked`). Neither is one sent with not one model call left here, or given less than one; to an agent of the same system, which counts its attempts on the same ledger, the same holds for attempts. A child system counts its own attempts. A child system whose tool names no money is given what is left here, up to its own cap; with nothing left it is given nothing, and can still do work that costs nothing. What the receiver spends is written to the sender's ledger as it is spent; across systems that is money and model calls only. If the sender stops waiting at the timeout, the amount stays held until the work really ends, and so does the budget of any assignment above it; what is held is not there for anyone else to spend. Work for which no thread could be started holds nothing. What late work spends after its task is over is written to that task's frame and to no later task.
 
