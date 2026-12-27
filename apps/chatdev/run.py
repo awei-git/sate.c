@@ -36,7 +36,9 @@ parser.add_argument('--path', type=str, default="",
 args = parser.parse_args()
 
 try:
-    company = Company(get_config(args.config), args.task, args.name, args.org, MODELS[args.model], os.path.join(root, "WareHouse"))
+    house = os.path.join(root, "WareHouse")
+    os.makedirs(house, exist_ok=True)
+    company = Company(get_config(args.config), args.task, args.name, args.org, MODELS[args.model], house)
 except NotConverted as missing:
     sys.exit(f"{args.config}: {missing}")
 logging.basicConfig(filename=company.log, level=logging.INFO, format='[%(asctime)s %(levelname)s] %(message)s',
