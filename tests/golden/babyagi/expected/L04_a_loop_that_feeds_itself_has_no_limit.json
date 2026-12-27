@@ -1,0 +1,1295 @@
+{
+ "script_left": 0,
+ "starts": [
+  {
+   "ended_by": "Stopped: the case's limit of waits",
+   "events": [
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 107,
+       "found": [],
+       "role": "system",
+       "sha256": "158bbb89e516f8d4c108286de732ebbbb7e4ece9035a3327082beb5959f02f52"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 6,
+       "found": [],
+       "sha256": "3021b79d98631dfc0841f6e1e930d0ec2c225f0a47ab5c3af6b3ca5a09ade245"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 707,
+       "found": [],
+       "role": "system",
+       "sha256": "f13bd64ac5cd7579485c0efc7eec4098ca16f5d3c42a0430d80f3e5e4263b9b6"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 622,
+       "found": [],
+       "role": "system",
+       "sha256": "f9183d312d4b3b7e66179cb2e68bf8b9b5e58583bb3149beb46f5928be5cc849"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 13,
+       "found": [],
+       "sha256": "fae610e40862d1539a7f8c06254d3a751447ee6fbf3fedeee5aabf03f1ddf0e0"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 169,
+       "found": [],
+       "role": "system",
+       "sha256": "6680417a521de5ac4549838262aa041aaf82d7b25f9a08de8c0c4a8027b70af2"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 6,
+       "found": [],
+       "sha256": "d8e340e1a7c4574ef741e5709be2cc56ff18304b590818a12404ae123d1a8736"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 699,
+       "found": [],
+       "role": "system",
+       "sha256": "6d7c8a845a40fe902d4a7aac6bcb6a9e6ad5d95b69862436f49f3762e056ac47"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 622,
+       "found": [],
+       "role": "system",
+       "sha256": "0c24fd3a6ed920ebc16d04c8c13f6977c68a826cfb25d9701b7d5e1f0c0fc924"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 13,
+       "found": [],
+       "sha256": "fae610e40862d1539a7f8c06254d3a751447ee6fbf3fedeee5aabf03f1ddf0e0"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 181,
+       "found": [],
+       "role": "system",
+       "sha256": "44237d1745b085786968627362410ba9a232e689cfbc6bdb27a3cc1513034507"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 6,
+       "found": [],
+       "sha256": "c2f4dde59c4a43ba7cf25256c7c8e4e33963a1fd1fc3ca6d148d7b470277d1b9"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 699,
+       "found": [],
+       "role": "system",
+       "sha256": "2f32ce169de0ab70d2083e7d3cef37542b41ffab5ddf1bea3b2aa432e98301aa"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 622,
+       "found": [],
+       "role": "system",
+       "sha256": "43c44b5bb0c1674f1bf76ba33dcd7111f29182d089439c78195a7518cd3ce56f"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 13,
+       "found": [],
+       "sha256": "fae610e40862d1539a7f8c06254d3a751447ee6fbf3fedeee5aabf03f1ddf0e0"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 193,
+       "found": [],
+       "role": "system",
+       "sha256": "b4f25956733ec7ef95bb6440862d86b1f48f9a6f920a444ae177513428fa75b6"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 6,
+       "found": [],
+       "sha256": "707a79b084baf049c7934c31fc82d5d60094986fdb45ebd0d9cdb6289d088ce3"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 699,
+       "found": [],
+       "role": "system",
+       "sha256": "92a7b4c868589be39eee0660aa6ffbaf7a11ae3311155ea43abeee136eabbb62"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 622,
+       "found": [],
+       "role": "system",
+       "sha256": "0896ac0b773ddd1c585b76c1b744dbe18d452777211aaba98e906b81a2663da4"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 13,
+       "found": [],
+       "sha256": "fae610e40862d1539a7f8c06254d3a751447ee6fbf3fedeee5aabf03f1ddf0e0"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 205,
+       "found": [],
+       "role": "system",
+       "sha256": "002f38cba8402783a22049f8509645c2512900592f90474f47d4f67c70adc7c1"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 6,
+       "found": [],
+       "sha256": "82529cc7f635f9631a2e79168cc49646e6886b0d873a3b404abf8d73f1dfaade"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 699,
+       "found": [],
+       "role": "system",
+       "sha256": "54fc829fe9f39eb5dc138cfeae55bd800faf5e9c32b90bd3ffaa5f4f5f8e8e66"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 622,
+       "found": [],
+       "role": "system",
+       "sha256": "fa2d40ec942988fcda30c7165be0d106070d1a08150b393dbf5323ef97ec8b23"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 13,
+       "found": [],
+       "sha256": "fae610e40862d1539a7f8c06254d3a751447ee6fbf3fedeee5aabf03f1ddf0e0"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 217,
+       "found": [],
+       "role": "system",
+       "sha256": "6917d95b5fb7c7db9bc7a46c40b0b6da405ff9d199528ea1afc6f0dccad1dc7b"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 6,
+       "found": [],
+       "sha256": "3cd1dcbf3abaaa4fbd35c241dcce7c0d5073838ccb6a548bfee06b249981c787"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 699,
+       "found": [],
+       "role": "system",
+       "sha256": "5afa58fe6d280367234c4df99e0f0eca21ccedce8bf8ea99adbacdf42b4c3eaa"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 622,
+       "found": [],
+       "role": "system",
+       "sha256": "6686dea71a27d889e48c8a3842803400934c4477ca7c6be6bce08b9e7d19e208"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 13,
+       "found": [],
+       "sha256": "fae610e40862d1539a7f8c06254d3a751447ee6fbf3fedeee5aabf03f1ddf0e0"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 209,
+       "found": [],
+       "role": "system",
+       "sha256": "4ce551163c8e9326d330e715fdd0a44723bbb0d3b39f25363ed62addff991faa"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 6,
+       "found": [],
+       "sha256": "6cfcdc2e0276d08aee07dc7c9043796f1b6114abd3d1ea52d2f316a4c9a4311e"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 699,
+       "found": [],
+       "role": "system",
+       "sha256": "f5e691c85361a28ef03487cdf4e7678aa4fcf5db4928ae837eed2634ccfe3c30"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 622,
+       "found": [],
+       "role": "system",
+       "sha256": "540a00b8f1998c2a3bed768b765eb052675ee15c132cf3f0b1ffd1ad439e5c78"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 13,
+       "found": [],
+       "sha256": "fae610e40862d1539a7f8c06254d3a751447ee6fbf3fedeee5aabf03f1ddf0e0"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 209,
+       "found": [],
+       "role": "system",
+       "sha256": "6ef2a8ffec6c97acb7da844da07742628611a8ba854da45b6949560b8e457c64"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 6,
+       "found": [],
+       "sha256": "d1c88acf16a72cc61ec1954a74d96d72d8da5c0f1482ee6b7f203377295f8894"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 699,
+       "found": [],
+       "role": "system",
+       "sha256": "c86fffea58c32bd0d40829136b0ede663885d6f76d00caa82269c083f00d2980"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 622,
+       "found": [],
+       "role": "system",
+       "sha256": "f5b0bed1890562f592964b3fdba8b3a370ddc46531cb411c6842df2759486afb"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 13,
+       "found": [],
+       "sha256": "fae610e40862d1539a7f8c06254d3a751447ee6fbf3fedeee5aabf03f1ddf0e0"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 209,
+       "found": [],
+       "role": "system",
+       "sha256": "bcdc22dd81f01b4ed7ab4b5d31ca133f7331a4edfcdf1c8eecd4a55b814d6574"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 6,
+       "found": [],
+       "sha256": "7daf17dadbc392034f6faa902c96fa097febeae9211a6b71a3687cc1e419de84"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 699,
+       "found": [],
+       "role": "system",
+       "sha256": "16d711c58f7ddbc0eb7178815513dde91ef334603b9a7ff56ac6beda5b99edf9"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 622,
+       "found": [],
+       "role": "system",
+       "sha256": "d16c21140d72ff022032cb7d15a7cce61090c20134165e89ec9533b2be21e687"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 13,
+       "found": [],
+       "sha256": "fae610e40862d1539a7f8c06254d3a751447ee6fbf3fedeee5aabf03f1ddf0e0"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 209,
+       "found": [],
+       "role": "system",
+       "sha256": "f0a16e6d6f1bf334854ef129efc7556e9d224399d4eb769903658d8783b37d1c"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 6,
+       "found": [],
+       "sha256": "b21063d2a115f80e4b743b25607397b4168fac5a9dc444670c708e778be9b077"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 699,
+       "found": [],
+       "role": "system",
+       "sha256": "c86fe2cb0a5eb1dddf4cf6f9ace4e328573a96df6a06768e5814e3adc66a4574"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 622,
+       "found": [],
+       "role": "system",
+       "sha256": "7c9ee2a392e942e7e513c4ffe5bd1f2d240399f45f76cdb731304ee05b66482a"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 13,
+       "found": [],
+       "sha256": "fae610e40862d1539a7f8c06254d3a751447ee6fbf3fedeee5aabf03f1ddf0e0"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 209,
+       "found": [],
+       "role": "system",
+       "sha256": "466db02b97ee31847a088c5e82cf7ec1dec60f3daf79f9bf304ddacc6002dda4"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 7,
+       "found": [],
+       "sha256": "10d9ad66c4617e742a8bf83663bc68d1a36dff56728b4a6ad227be88eb997b3c"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 700,
+       "found": [],
+       "role": "system",
+       "sha256": "b2d8b1af43dd1da6d672aacf83cb303fe43c5a856e81d40c130497c88a8dd7a0"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 623,
+       "found": [],
+       "role": "system",
+       "sha256": "f285f11f4814c7bdcb384c84cde1cd0dfd1ac83e630b4bf340523c75ca2ea178"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 13,
+       "found": [],
+       "sha256": "fae610e40862d1539a7f8c06254d3a751447ee6fbf3fedeee5aabf03f1ddf0e0"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 210,
+       "found": [],
+       "role": "system",
+       "sha256": "0dc6275a76dede66cbda03eb5a23a5139096dd7c91e2f70ace9ce597f2268027"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 7,
+       "found": [],
+       "sha256": "c2592f61ab1d1f140d55f750a8fac93bcabec25279a3530aba63ce536776bfef"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 701,
+       "found": [],
+       "role": "system",
+       "sha256": "6cc07822b3b12756c14b20bb2b65657adbd7d62b426b0ea004fecc2841037bf3"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 623,
+       "found": [],
+       "role": "system",
+       "sha256": "9d71fa20262853d70cb3587bf687038a74cf762b5a237874ad4e38d28f47d7b4"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    }
+   ],
+   "exit": 1,
+   "printed": [
+    "",
+    "*****CONFIGURATION*****",
+    "",
+    "Name  : BabyAGI",
+    "Mode  : alone",
+    "LLM   : gpt-3.5-turbo",
+    "",
+    "*****OBJECTIVE*****",
+    "",
+    "Plan a garden",
+    "",
+    "Initial task: Develop a task list",
+    "",
+    "Using results storage: Chroma (Default)",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Develop a task list",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Develop a task list",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Done 0",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt 094b58692572bce90159bf849b2c9cefaf7b03174fa21c3780341e7fd8e6da0b>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "1. Follow up 0",
+    "",
+    "Adding new tasks to task_storage",
+    "{'task_name': 'Follow up 0', 'task_id': 2}",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt b951cfc95b338c21399a289d935f1c350fd45f21fdfa7d195d9a2c2f70a6385f>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Follow up 0",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Follow up 0",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Done 1",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt 8d8d86458790f047a02dd144365d83dc20beff1370b074889f309b03e27ea869>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "1. Follow up 1",
+    "",
+    "Adding new tasks to task_storage",
+    "{'task_name': 'Follow up 1', 'task_id': 3}",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt 96ddfc47c13446bef4d58858f860a5a29eff0c37a316158dd9bb5e4f3991fe13>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Follow up 1",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Follow up 1",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Done 2",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt eec104fceb375ef8a8e86d40868a2d5afe44b182d2d5fd6f222e63eb072ccf65>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "1. Follow up 2",
+    "",
+    "Adding new tasks to task_storage",
+    "{'task_name': 'Follow up 2', 'task_id': 4}",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt 3b341fd92a73d06505bbde873cd3128918501cdf18c84ad4db0cd6ecaea53c28>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Follow up 2",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Follow up 2",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Done 3",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt aaea9e473734f9ba44ee603509e61bedc4b8eb991d9ae05f13cdd0c82d77636a>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "1. Follow up 3",
+    "",
+    "Adding new tasks to task_storage",
+    "{'task_name': 'Follow up 3', 'task_id': 5}",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt f405c6f23f37035ccbed0e8b8e2f9cc77b407627848e8d9f7552ab69b39acd50>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Follow up 3",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Follow up 3",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Done 4",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt ec54bf33474d5d69fc03af65c711ecfe05c01c70c1de55053cc4b9398881ba27>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "1. Follow up 4",
+    "",
+    "Adding new tasks to task_storage",
+    "{'task_name': 'Follow up 4', 'task_id': 6}",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt ed78e7b58ab6013b8e52252f5e2d579a21a9c451c56581c156a222e12b50fb63>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Follow up 4",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Follow up 4",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Done 5",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt 1f0495fc877cb6d2d6985cb5ea70f596a1438e03f205d22e9825119eb339df78>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "1. Follow up 5",
+    "",
+    "Adding new tasks to task_storage",
+    "{'task_name': 'Follow up 5', 'task_id': 7}",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt 3567ec5c51e884e9ef94f86834e54528210d7af68cc30d3d22ffc1d4d2d3a791>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Follow up 5",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Follow up 5",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Done 6",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt 549aa1a88135df60d593976e1dcc63ef2af807f6f172ffeba165fd47ea4486ef>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "1. Follow up 6",
+    "",
+    "Adding new tasks to task_storage",
+    "{'task_name': 'Follow up 6', 'task_id': 8}",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt 5797dcd7a5e14debbbb16ab55e567f7d38755ac61a14d2c292286c7d46a75969>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Follow up 6",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Follow up 6",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Done 7",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt 7ceda8e5ce4e67de32fbc2e23cb77f8176f386c8586c351be729c41ac934e401>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "1. Follow up 7",
+    "",
+    "Adding new tasks to task_storage",
+    "{'task_name': 'Follow up 7', 'task_id': 9}",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt a1e5c4c1523e26f7743d5b1befeff4d0a17b09f89a0c0e8778a9073097237eaa>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Follow up 7",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Follow up 7",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Done 8",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt 0b425b22ab88f443bfa4f0d78f92b6e95c9cdec5273818f72a0294eee9c44115>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "1. Follow up 8",
+    "",
+    "Adding new tasks to task_storage",
+    "{'task_name': 'Follow up 8', 'task_id': 10}",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt c7a34aa9295ccf74e6f84b95928d3a27e0f1c52cc6347e3c577e31eeb7b438d2>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Follow up 8",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Follow up 8",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Done 9",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt 1cdd3e797d361a0174d7867814e40f9dfc23c0a63e7d67b7b2a32025679de976>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "1. Follow up 9",
+    "",
+    "Adding new tasks to task_storage",
+    "{'task_name': 'Follow up 9', 'task_id': 11}",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt 496d54e3adccd0234c04296a47e337ebfdb9b4936a3e4c0de670a53ec1dd95f2>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Follow up 9",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Follow up 9",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Done 10",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt a9af2302a634bea3d3443a50bb061b9f16343dbfcb9748243567eeec8b238184>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "1. Follow up 10",
+    "",
+    "Adding new tasks to task_storage",
+    "{'task_name': 'Follow up 10', 'task_id': 12}",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt c5903a3fcff81dfaecc487bdb573e8aead99605e848399bb7dd8ff17dab25ac6>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Follow up 10",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Follow up 10",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Done 11",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt 91303f9659cd964d252315728b57df518d6e8c40ce00a3793579f2a1457ff895>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "1. Follow up 11",
+    "",
+    "Adding new tasks to task_storage",
+    "{'task_name': 'Follow up 11', 'task_id': 13}",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt b8b1f10de992ebded42bab1b338d0d20bf1e15c952a2bc56dbce0208be12a00a>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    ""
+   ]
+  }
+ ],
+ "store": {
+  "golden-table": [
+   {
+    "document": "Done 0",
+    "id": "result_1",
+    "metadata": {
+     "result": "Done 0",
+     "task": "Develop a task list"
+    }
+   },
+   {
+    "document": "Done 9",
+    "id": "result_10",
+    "metadata": {
+     "result": "Done 9",
+     "task": "Follow up 8"
+    }
+   },
+   {
+    "document": "Done 10",
+    "id": "result_11",
+    "metadata": {
+     "result": "Done 10",
+     "task": "Follow up 9"
+    }
+   },
+   {
+    "document": "Done 11",
+    "id": "result_12",
+    "metadata": {
+     "result": "Done 11",
+     "task": "Follow up 10"
+    }
+   },
+   {
+    "document": "Done 1",
+    "id": "result_2",
+    "metadata": {
+     "result": "Done 1",
+     "task": "Follow up 0"
+    }
+   },
+   {
+    "document": "Done 2",
+    "id": "result_3",
+    "metadata": {
+     "result": "Done 2",
+     "task": "Follow up 1"
+    }
+   },
+   {
+    "document": "Done 3",
+    "id": "result_4",
+    "metadata": {
+     "result": "Done 3",
+     "task": "Follow up 2"
+    }
+   },
+   {
+    "document": "Done 4",
+    "id": "result_5",
+    "metadata": {
+     "result": "Done 4",
+     "task": "Follow up 3"
+    }
+   },
+   {
+    "document": "Done 5",
+    "id": "result_6",
+    "metadata": {
+     "result": "Done 5",
+     "task": "Follow up 4"
+    }
+   },
+   {
+    "document": "Done 6",
+    "id": "result_7",
+    "metadata": {
+     "result": "Done 6",
+     "task": "Follow up 5"
+    }
+   },
+   {
+    "document": "Done 7",
+    "id": "result_8",
+    "metadata": {
+     "result": "Done 7",
+     "task": "Follow up 6"
+    }
+   },
+   {
+    "document": "Done 8",
+    "id": "result_9",
+    "metadata": {
+     "result": "Done 8",
+     "task": "Follow up 7"
+    }
+   }
+  ]
+ }
+}

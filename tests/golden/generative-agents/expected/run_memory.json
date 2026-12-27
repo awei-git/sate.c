@@ -1,0 +1,2050 @@
+{
+ "Isabella Rodriguez": {
+  "count": {
+   "chat": 3,
+   "event": 316,
+   "thought": 30
+  },
+  "thoughts and chats": [
+   {
+    "id": "node_7",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-13 00:00:00",
+    "spo": [
+     "Isabella Rodriguez",
+     "plan",
+     "Monday February 13"
+    ],
+    "text": "This is Isabella Rodriguez's plan for Monday February 13: wake up and complete the morning routine at 6:00 am, opening the cafe at 8:00, serving customers at the cafe at 9:00, inviting guests to the party at 13:00, serving customers at the cafe at 15:00, reading at home at 20:00.",
+    "poignancy": 5,
+    "keywords": [
+     "plan"
+    ],
+    "filling": null
+   },
+   {
+    "id": "node_46",
+    "type": "chat",
+    "depth": 0,
+    "created": "2023-02-13 09:09:40",
+    "spo": [
+     "Isabella Rodriguez",
+     "chat with",
+     "Maria Lopez"
+    ],
+    "text": "conversing about conversing about the party",
+    "poignancy": 8,
+    "keywords": [
+     "Isabella Rodriguez",
+     "Maria Lopez"
+    ],
+    "filling": [
+     [
+      "Isabella Rodriguez",
+      "Will you be at the party?"
+     ],
+     [
+      "Maria Lopez",
+      "Yes, when is it?"
+     ],
+     [
+      "Isabella Rodriguez",
+      "Tomorrow at five."
+     ],
+     [
+      "Maria Lopez",
+      "See you there."
+     ]
+    ]
+   },
+   {
+    "id": "node_55",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-13 09:10:50",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "For Isabella Rodriguez's planning: remember the party we talked about"
+    ],
+    "text": "For Isabella Rodriguez's planning: remember the party we talked about",
+    "poignancy": 6,
+    "keywords": [
+     "For Isabella Rodriguez's planning: remember the party we talked about",
+     "Isabella Rodriguez",
+     "do"
+    ],
+    "filling": [
+     "node_46"
+    ]
+   },
+   {
+    "id": "node_56",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-13 09:10:50",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "Isabella Rodriguez enjoyed talking about the party"
+    ],
+    "text": "Isabella Rodriguez enjoyed talking about the party",
+    "poignancy": 6,
+    "keywords": [
+     "Isabella Rodriguez enjoyed talking about the party",
+     "Isabella Rodriguez",
+     "do"
+    ],
+    "filling": [
+     "node_46"
+    ]
+   },
+   {
+    "id": "node_86",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-13 10:11:10",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Isabella Rodriguez",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_48",
+     "node_47"
+    ]
+   },
+   {
+    "id": "node_87",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 10:11:10",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Isabella Rodriguez",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_56"
+    ]
+   },
+   {
+    "id": "node_88",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 10:11:10",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Isabella Rodriguez",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_7",
+     "node_47"
+    ]
+   },
+   {
+    "id": "node_89",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-13 10:11:10",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Isabella Rodriguez",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_48"
+    ]
+   },
+   {
+    "id": "node_90",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 10:11:10",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Isabella Rodriguez",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_7",
+     "node_48"
+    ]
+   },
+   {
+    "id": "node_91",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 10:11:10",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Isabella Rodriguez",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_56"
+    ]
+   },
+   {
+    "id": "node_144",
+    "type": "chat",
+    "depth": 0,
+    "created": "2023-02-13 12:09:50",
+    "spo": [
+     "Isabella Rodriguez",
+     "chat with",
+     "Klaus Mueller"
+    ],
+    "text": "conversing about conversing about the party",
+    "poignancy": 8,
+    "keywords": [
+     "Isabella Rodriguez",
+     "Klaus Mueller"
+    ],
+    "filling": [
+     [
+      "Isabella Rodriguez",
+      "Will you be at the party?"
+     ],
+     [
+      "Klaus Mueller",
+      "Yes, when is it?"
+     ],
+     [
+      "Isabella Rodriguez",
+      "Tomorrow at five."
+     ],
+     [
+      "Klaus Mueller",
+      "See you there."
+     ]
+    ]
+   },
+   {
+    "id": "node_154",
+    "type": "chat",
+    "depth": 0,
+    "created": "2023-02-13 12:10:20",
+    "spo": [
+     "Isabella Rodriguez",
+     "chat with",
+     "Klaus Mueller"
+    ],
+    "text": "conversing about conversing about the party",
+    "poignancy": 8,
+    "keywords": [
+     "Isabella Rodriguez",
+     "Klaus Mueller"
+    ],
+    "filling": [
+     [
+      "Isabella Rodriguez",
+      "Will you be at the party?"
+     ],
+     [
+      "Klaus Mueller",
+      "Yes, when is it?"
+     ],
+     [
+      "Isabella Rodriguez",
+      "Tomorrow at five."
+     ],
+     [
+      "Klaus Mueller",
+      "See you there."
+     ]
+    ]
+   },
+   {
+    "id": "node_157",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-13 12:10:50",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "For Isabella Rodriguez's planning: remember the party we talked about"
+    ],
+    "text": "For Isabella Rodriguez's planning: remember the party we talked about",
+    "poignancy": 6,
+    "keywords": [
+     "For Isabella Rodriguez's planning: remember the party we talked about",
+     "Isabella Rodriguez",
+     "do"
+    ],
+    "filling": [
+     "node_154"
+    ]
+   },
+   {
+    "id": "node_158",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-13 12:10:50",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "Isabella Rodriguez enjoyed talking about the party"
+    ],
+    "text": "Isabella Rodriguez enjoyed talking about the party",
+    "poignancy": 6,
+    "keywords": [
+     "Isabella Rodriguez enjoyed talking about the party",
+     "Isabella Rodriguez",
+     "do"
+    ],
+    "filling": [
+     "node_154"
+    ]
+   },
+   {
+    "id": "node_170",
+    "type": "thought",
+    "depth": 3,
+    "created": "2023-02-13 12:11:30",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Isabella Rodriguez",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_48",
+     "node_91"
+    ]
+   },
+   {
+    "id": "node_171",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 12:11:30",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Isabella Rodriguez",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_89"
+    ]
+   },
+   {
+    "id": "node_172",
+    "type": "thought",
+    "depth": 3,
+    "created": "2023-02-13 12:11:30",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Isabella Rodriguez",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_7",
+     "node_91"
+    ]
+   },
+   {
+    "id": "node_173",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 12:11:30",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Isabella Rodriguez",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_89"
+    ]
+   },
+   {
+    "id": "node_174",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 12:11:30",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Isabella Rodriguez",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_7",
+     "node_156"
+    ]
+   },
+   {
+    "id": "node_175",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-13 12:11:30",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Isabella Rodriguez",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_146"
+    ]
+   },
+   {
+    "id": "node_258",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 16:40:30",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Isabella Rodriguez",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_48",
+     "node_175"
+    ]
+   },
+   {
+    "id": "node_259",
+    "type": "thought",
+    "depth": 3,
+    "created": "2023-02-13 16:40:30",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Isabella Rodriguez",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_173"
+    ]
+   },
+   {
+    "id": "node_260",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 16:40:30",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Isabella Rodriguez",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_7",
+     "node_175"
+    ]
+   },
+   {
+    "id": "node_261",
+    "type": "thought",
+    "depth": 3,
+    "created": "2023-02-13 16:40:30",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Isabella Rodriguez",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_173"
+    ]
+   },
+   {
+    "id": "node_262",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 16:40:30",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Isabella Rodriguez",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_7",
+     "node_158"
+    ]
+   },
+   {
+    "id": "node_263",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 16:40:30",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Isabella Rodriguez",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_56"
+    ]
+   },
+   {
+    "id": "node_343",
+    "type": "thought",
+    "depth": 3,
+    "created": "2023-02-13 22:10:50",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Isabella Rodriguez",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_48",
+     "node_263"
+    ]
+   },
+   {
+    "id": "node_344",
+    "type": "thought",
+    "depth": 4,
+    "created": "2023-02-13 22:10:50",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Isabella Rodriguez",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_261"
+    ]
+   },
+   {
+    "id": "node_345",
+    "type": "thought",
+    "depth": 3,
+    "created": "2023-02-13 22:10:50",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Isabella Rodriguez",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_7",
+     "node_263"
+    ]
+   },
+   {
+    "id": "node_346",
+    "type": "thought",
+    "depth": 4,
+    "created": "2023-02-13 22:10:50",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Isabella Rodriguez",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_261"
+    ]
+   },
+   {
+    "id": "node_347",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 22:10:50",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Isabella Rodriguez",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_7",
+     "node_158"
+    ]
+   },
+   {
+    "id": "node_348",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 22:10:50",
+    "spo": [
+     "Isabella Rodriguez",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Isabella Rodriguez",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_56"
+    ]
+   },
+   {
+    "id": "node_349",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-14 00:00:00",
+    "spo": [
+     "Isabella Rodriguez",
+     "plan",
+     "Tuesday February 14"
+    ],
+    "text": "This is Isabella Rodriguez's plan for Tuesday February 14: wake up and complete the morning routine at 6:00 am, opening the cafe at 8:00, serving customers at the cafe at 9:00, inviting guests to the party at 13:00, serving customers at the cafe at 15:00, reading at home at 20:00.",
+    "poignancy": 5,
+    "keywords": [
+     "plan"
+    ],
+    "filling": null
+   }
+  ],
+  "sha256 of every node": "5f4a8eaadef1531a3c9a14619115b899944a8acabcca069216c2027cdb276c72"
+ },
+ "Maria Lopez": {
+  "count": {
+   "chat": 2,
+   "event": 310,
+   "thought": 30
+  },
+  "thoughts and chats": [
+   {
+    "id": "node_7",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-13 00:00:00",
+    "spo": [
+     "Maria Lopez",
+     "plan",
+     "Monday February 13"
+    ],
+    "text": "This is Maria Lopez's plan for Monday February 13: wake up and complete the morning routine at 7:00 am, studying physics at the cafe at 9:00, having lunch at the cafe at 12:00, studying physics at the library at 13:00, having dinner at the cafe at 17:00, streaming games at home at 18:00.",
+    "poignancy": 5,
+    "keywords": [
+     "plan"
+    ],
+    "filling": null
+   },
+   {
+    "id": "node_17",
+    "type": "chat",
+    "depth": 0,
+    "created": "2023-02-13 07:00:20",
+    "spo": [
+     "Maria Lopez",
+     "chat with",
+     "Klaus Mueller"
+    ],
+    "text": "conversing about conversing about the day",
+    "poignancy": 8,
+    "keywords": [
+     "Klaus Mueller",
+     "Maria Lopez"
+    ],
+    "filling": [
+     [
+      "Maria Lopez",
+      "How is the day going?"
+     ],
+     [
+      "Klaus Mueller",
+      "Well, and yours?"
+     ],
+     [
+      "Maria Lopez",
+      "Busy."
+     ],
+     [
+      "Klaus Mueller",
+      "Until later."
+     ]
+    ]
+   },
+   {
+    "id": "node_20",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-13 07:00:50",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "For Maria Lopez's planning: remember the day we talked about"
+    ],
+    "text": "For Maria Lopez's planning: remember the day we talked about",
+    "poignancy": 3,
+    "keywords": [
+     "For Maria Lopez's planning: remember the day we talked about",
+     "Maria Lopez",
+     "do"
+    ],
+    "filling": [
+     "node_17"
+    ]
+   },
+   {
+    "id": "node_21",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-13 07:00:50",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "Maria Lopez enjoyed talking about the day"
+    ],
+    "text": "Maria Lopez enjoyed talking about the day",
+    "poignancy": 3,
+    "keywords": [
+     "Maria Lopez enjoyed talking about the day",
+     "Maria Lopez",
+     "do"
+    ],
+    "filling": [
+     "node_17"
+    ]
+   },
+   {
+    "id": "node_38",
+    "type": "chat",
+    "depth": 0,
+    "created": "2023-02-13 09:09:40",
+    "spo": [
+     "Maria Lopez",
+     "chat with",
+     "Isabella Rodriguez"
+    ],
+    "text": "conversing about conversing about the party",
+    "poignancy": 8,
+    "keywords": [
+     "Isabella Rodriguez",
+     "Maria Lopez"
+    ],
+    "filling": [
+     [
+      "Isabella Rodriguez",
+      "Will you be at the party?"
+     ],
+     [
+      "Maria Lopez",
+      "Yes, when is it?"
+     ],
+     [
+      "Isabella Rodriguez",
+      "Tomorrow at five."
+     ],
+     [
+      "Maria Lopez",
+      "See you there."
+     ]
+    ]
+   },
+   {
+    "id": "node_47",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-13 09:10:50",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "For Maria Lopez's planning: remember the party we talked about"
+    ],
+    "text": "For Maria Lopez's planning: remember the party we talked about",
+    "poignancy": 6,
+    "keywords": [
+     "For Maria Lopez's planning: remember the party we talked about",
+     "Maria Lopez",
+     "do"
+    ],
+    "filling": [
+     "node_38"
+    ]
+   },
+   {
+    "id": "node_48",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-13 09:10:50",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "Maria Lopez enjoyed talking about the party"
+    ],
+    "text": "Maria Lopez enjoyed talking about the party",
+    "poignancy": 6,
+    "keywords": [
+     "Maria Lopez enjoyed talking about the party",
+     "Maria Lopez",
+     "do"
+    ],
+    "filling": [
+     "node_38"
+    ]
+   },
+   {
+    "id": "node_82",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-13 09:56:10",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Maria Lopez",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_39",
+     "node_40"
+    ]
+   },
+   {
+    "id": "node_83",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-13 09:56:10",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Maria Lopez",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_18"
+    ]
+   },
+   {
+    "id": "node_84",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 09:56:10",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Maria Lopez",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_7",
+     "node_40"
+    ]
+   },
+   {
+    "id": "node_85",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-13 09:56:10",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Maria Lopez",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_19"
+    ]
+   },
+   {
+    "id": "node_86",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 09:56:10",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Maria Lopez",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_7",
+     "node_48"
+    ]
+   },
+   {
+    "id": "node_87",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 09:56:10",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Maria Lopez",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_47"
+    ]
+   },
+   {
+    "id": "node_167",
+    "type": "thought",
+    "depth": 3,
+    "created": "2023-02-13 12:40:10",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Maria Lopez",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_39",
+     "node_87"
+    ]
+   },
+   {
+    "id": "node_168",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 12:40:10",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Maria Lopez",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_85"
+    ]
+   },
+   {
+    "id": "node_169",
+    "type": "thought",
+    "depth": 3,
+    "created": "2023-02-13 12:40:10",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Maria Lopez",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_7",
+     "node_87"
+    ]
+   },
+   {
+    "id": "node_170",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 12:40:10",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Maria Lopez",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_85"
+    ]
+   },
+   {
+    "id": "node_171",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 12:40:10",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Maria Lopez",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_7",
+     "node_48"
+    ]
+   },
+   {
+    "id": "node_172",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 12:40:10",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Maria Lopez",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_47"
+    ]
+   },
+   {
+    "id": "node_244",
+    "type": "thought",
+    "depth": 3,
+    "created": "2023-02-13 16:10:10",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Maria Lopez",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_39",
+     "node_172"
+    ]
+   },
+   {
+    "id": "node_245",
+    "type": "thought",
+    "depth": 3,
+    "created": "2023-02-13 16:10:10",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Maria Lopez",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_170"
+    ]
+   },
+   {
+    "id": "node_246",
+    "type": "thought",
+    "depth": 3,
+    "created": "2023-02-13 16:10:10",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Maria Lopez",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_7",
+     "node_172"
+    ]
+   },
+   {
+    "id": "node_247",
+    "type": "thought",
+    "depth": 3,
+    "created": "2023-02-13 16:10:10",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Maria Lopez",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_170"
+    ]
+   },
+   {
+    "id": "node_248",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 16:10:10",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Maria Lopez",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_7",
+     "node_48"
+    ]
+   },
+   {
+    "id": "node_249",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 16:10:10",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Maria Lopez",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_47"
+    ]
+   },
+   {
+    "id": "node_316",
+    "type": "thought",
+    "depth": 3,
+    "created": "2023-02-13 19:10:10",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Maria Lopez",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_39",
+     "node_249"
+    ]
+   },
+   {
+    "id": "node_317",
+    "type": "thought",
+    "depth": 4,
+    "created": "2023-02-13 19:10:10",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Maria Lopez",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_247"
+    ]
+   },
+   {
+    "id": "node_318",
+    "type": "thought",
+    "depth": 3,
+    "created": "2023-02-13 19:10:10",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Maria Lopez",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_7",
+     "node_249"
+    ]
+   },
+   {
+    "id": "node_319",
+    "type": "thought",
+    "depth": 4,
+    "created": "2023-02-13 19:10:10",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Maria Lopez",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_247"
+    ]
+   },
+   {
+    "id": "node_320",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 19:10:10",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Maria Lopez",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_7",
+     "node_48"
+    ]
+   },
+   {
+    "id": "node_321",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 19:10:10",
+    "spo": [
+     "Maria Lopez",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Maria Lopez",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_47"
+    ]
+   },
+   {
+    "id": "node_342",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-14 00:00:00",
+    "spo": [
+     "Maria Lopez",
+     "plan",
+     "Tuesday February 14"
+    ],
+    "text": "This is Maria Lopez's plan for Tuesday February 14: wake up and complete the morning routine at 7:00 am, studying physics at the cafe at 9:00, having lunch at the cafe at 12:00, studying physics at the library at 13:00, having dinner at the cafe at 17:00, streaming games at home at 18:00.",
+    "poignancy": 5,
+    "keywords": [
+     "plan"
+    ],
+    "filling": null
+   }
+  ],
+  "sha256 of every node": "f94777aa1a33c804ecbe6497a3ea03b8030b1532cfc2cad5bb0c8de054de8311"
+ },
+ "Klaus Mueller": {
+  "count": {
+   "chat": 2,
+   "event": 221,
+   "thought": 24
+  },
+  "thoughts and chats": [
+   {
+    "id": "node_6",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-13 00:00:00",
+    "spo": [
+     "Klaus Mueller",
+     "plan",
+     "Monday February 13"
+    ],
+    "text": "This is Klaus Mueller's plan for Monday February 13: wake up and complete the morning routine at 7:00 am, writing a paper at the library at 8:00, having lunch at the cafe at 12:00, writing a paper at the library at 13:00, having dinner at the cafe at 17:00, reading at home at 18:00.",
+    "poignancy": 5,
+    "keywords": [
+     "plan"
+    ],
+    "filling": null
+   },
+   {
+    "id": "node_16",
+    "type": "chat",
+    "depth": 0,
+    "created": "2023-02-13 07:00:20",
+    "spo": [
+     "Klaus Mueller",
+     "chat with",
+     "Maria Lopez"
+    ],
+    "text": "conversing about conversing about the day",
+    "poignancy": 8,
+    "keywords": [
+     "Klaus Mueller",
+     "Maria Lopez"
+    ],
+    "filling": [
+     [
+      "Maria Lopez",
+      "How is the day going?"
+     ],
+     [
+      "Klaus Mueller",
+      "Well, and yours?"
+     ],
+     [
+      "Maria Lopez",
+      "Busy."
+     ],
+     [
+      "Klaus Mueller",
+      "Until later."
+     ]
+    ]
+   },
+   {
+    "id": "node_19",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-13 07:00:50",
+    "spo": [
+     "Klaus Mueller",
+     "do",
+     "For Klaus Mueller's planning: remember the day we talked about"
+    ],
+    "text": "For Klaus Mueller's planning: remember the day we talked about",
+    "poignancy": 3,
+    "keywords": [
+     "For Klaus Mueller's planning: remember the day we talked about",
+     "Klaus Mueller",
+     "do"
+    ],
+    "filling": [
+     "node_16"
+    ]
+   },
+   {
+    "id": "node_20",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-13 07:00:50",
+    "spo": [
+     "Klaus Mueller",
+     "do",
+     "Klaus Mueller enjoyed talking about the day"
+    ],
+    "text": "Klaus Mueller enjoyed talking about the day",
+    "poignancy": 3,
+    "keywords": [
+     "Klaus Mueller enjoyed talking about the day",
+     "Klaus Mueller",
+     "do"
+    ],
+    "filling": [
+     "node_16"
+    ]
+   },
+   {
+    "id": "node_44",
+    "type": "chat",
+    "depth": 0,
+    "created": "2023-02-13 12:09:50",
+    "spo": [
+     "Klaus Mueller",
+     "chat with",
+     "Isabella Rodriguez"
+    ],
+    "text": "conversing about conversing about the party",
+    "poignancy": 8,
+    "keywords": [
+     "Isabella Rodriguez",
+     "Klaus Mueller"
+    ],
+    "filling": [
+     [
+      "Isabella Rodriguez",
+      "Will you be at the party?"
+     ],
+     [
+      "Klaus Mueller",
+      "Yes, when is it?"
+     ],
+     [
+      "Isabella Rodriguez",
+      "Tomorrow at five."
+     ],
+     [
+      "Klaus Mueller",
+      "See you there."
+     ]
+    ]
+   },
+   {
+    "id": "node_50",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-13 12:10:50",
+    "spo": [
+     "Klaus Mueller",
+     "do",
+     "For Klaus Mueller's planning: remember the party we talked about"
+    ],
+    "text": "For Klaus Mueller's planning: remember the party we talked about",
+    "poignancy": 6,
+    "keywords": [
+     "For Klaus Mueller's planning: remember the party we talked about",
+     "Klaus Mueller",
+     "do"
+    ],
+    "filling": [
+     "node_44"
+    ]
+   },
+   {
+    "id": "node_51",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-13 12:10:50",
+    "spo": [
+     "Klaus Mueller",
+     "do",
+     "Klaus Mueller enjoyed talking about the party"
+    ],
+    "text": "Klaus Mueller enjoyed talking about the party",
+    "poignancy": 6,
+    "keywords": [
+     "Klaus Mueller enjoyed talking about the party",
+     "Klaus Mueller",
+     "do"
+    ],
+    "filling": [
+     "node_44"
+    ]
+   },
+   {
+    "id": "node_77",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-13 12:40:10",
+    "spo": [
+     "Klaus Mueller",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Klaus Mueller",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_46",
+     "node_45"
+    ]
+   },
+   {
+    "id": "node_78",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-13 12:40:10",
+    "spo": [
+     "Klaus Mueller",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Klaus Mueller",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_18"
+    ]
+   },
+   {
+    "id": "node_79",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 12:40:10",
+    "spo": [
+     "Klaus Mueller",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Klaus Mueller",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_6",
+     "node_46"
+    ]
+   },
+   {
+    "id": "node_80",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-13 12:40:10",
+    "spo": [
+     "Klaus Mueller",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Klaus Mueller",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_17"
+    ]
+   },
+   {
+    "id": "node_81",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 12:40:10",
+    "spo": [
+     "Klaus Mueller",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Klaus Mueller",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_6",
+     "node_51"
+    ]
+   },
+   {
+    "id": "node_82",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 12:40:10",
+    "spo": [
+     "Klaus Mueller",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Klaus Mueller",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_50"
+    ]
+   },
+   {
+    "id": "node_150",
+    "type": "thought",
+    "depth": 3,
+    "created": "2023-02-13 16:10:10",
+    "spo": [
+     "Klaus Mueller",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Klaus Mueller",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_82",
+     "node_80"
+    ]
+   },
+   {
+    "id": "node_151",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 16:10:10",
+    "spo": [
+     "Klaus Mueller",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Klaus Mueller",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_78"
+    ]
+   },
+   {
+    "id": "node_152",
+    "type": "thought",
+    "depth": 3,
+    "created": "2023-02-13 16:10:10",
+    "spo": [
+     "Klaus Mueller",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Klaus Mueller",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_6",
+     "node_82"
+    ]
+   },
+   {
+    "id": "node_153",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 16:10:10",
+    "spo": [
+     "Klaus Mueller",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Klaus Mueller",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_80"
+    ]
+   },
+   {
+    "id": "node_154",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 16:10:10",
+    "spo": [
+     "Klaus Mueller",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Klaus Mueller",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_6",
+     "node_51"
+    ]
+   },
+   {
+    "id": "node_155",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 16:10:10",
+    "spo": [
+     "Klaus Mueller",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Klaus Mueller",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_50"
+    ]
+   },
+   {
+    "id": "node_222",
+    "type": "thought",
+    "depth": 3,
+    "created": "2023-02-13 19:25:10",
+    "spo": [
+     "Klaus Mueller",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Klaus Mueller",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_155",
+     "node_153"
+    ]
+   },
+   {
+    "id": "node_223",
+    "type": "thought",
+    "depth": 3,
+    "created": "2023-02-13 19:25:10",
+    "spo": [
+     "Klaus Mueller",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Klaus Mueller",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_151"
+    ]
+   },
+   {
+    "id": "node_224",
+    "type": "thought",
+    "depth": 3,
+    "created": "2023-02-13 19:25:10",
+    "spo": [
+     "Klaus Mueller",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Klaus Mueller",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_6",
+     "node_155"
+    ]
+   },
+   {
+    "id": "node_225",
+    "type": "thought",
+    "depth": 3,
+    "created": "2023-02-13 19:25:10",
+    "spo": [
+     "Klaus Mueller",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Klaus Mueller",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_153"
+    ]
+   },
+   {
+    "id": "node_226",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 19:25:10",
+    "spo": [
+     "Klaus Mueller",
+     "do",
+     "The cafe is where people meet"
+    ],
+    "text": "The cafe is where people meet",
+    "poignancy": 3,
+    "keywords": [
+     "Klaus Mueller",
+     "The cafe is where people meet",
+     "do"
+    ],
+    "filling": [
+     "node_6",
+     "node_51"
+    ]
+   },
+   {
+    "id": "node_227",
+    "type": "thought",
+    "depth": 2,
+    "created": "2023-02-13 19:25:10",
+    "spo": [
+     "Klaus Mueller",
+     "do",
+     "The party is the next shared event"
+    ],
+    "text": "The party is the next shared event",
+    "poignancy": 6,
+    "keywords": [
+     "Klaus Mueller",
+     "The party is the next shared event",
+     "do"
+    ],
+    "filling": [
+     "node_50"
+    ]
+   },
+   {
+    "id": "node_247",
+    "type": "thought",
+    "depth": 1,
+    "created": "2023-02-14 00:00:00",
+    "spo": [
+     "Klaus Mueller",
+     "plan",
+     "Tuesday February 14"
+    ],
+    "text": "This is Klaus Mueller's plan for Tuesday February 14: wake up and complete the morning routine at 7:00 am, writing a paper at the library at 8:00, having lunch at the cafe at 12:00, writing a paper at the library at 13:00, having dinner at the cafe at 17:00, reading at home at 18:00.",
+    "poignancy": 5,
+    "keywords": [
+     "plan"
+    ],
+    "filling": null
+   }
+  ],
+  "sha256 of every node": "50b3109b4c784685dd2e8f6da4a20775c5f6ad710cd22b61051e876612877ddd"
+ }
+}
