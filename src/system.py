@@ -39,15 +39,17 @@ class System:
             raise PackageError(f"{self.name}: no agent {to!r}")
         runtime, kept = self.hurm.runtime, None
         if conversation is not None:
-            kept = recreate.owner(self.hurm.memory, conversation, task_id, self.agents, to)
+            kept = recreate.owner(self.hurm, conversation, task_id, self.agents, to)
         begins = to or (kept or {}).get("agent") or self.entry
         assignment = Assignment(task_id or runtime.new_task_id(), begins, sender, payload, budget=budget or {})
         runtime.log("tasks", {"task_id": assignment.task_id, "to": assignment.to, "sender": sender, "payload": payload})
-        with runtime.budget.reset(budget):            # the task's own ledger; what it spends is its caller's too
+        # The task's own ledger; what it spends is its caller's too. A task that goes on has the hops it made on it:
+        with runtime.budget.reset(budget, {"handoffs": (kept or {}).get("hops", 0)}):       # their cap is the task's
             held = candidate.for_task(self, assignment.task_id)
             if held is None:                          # nothing here writes, or the caller's copy is this one's too
                 return self._pass_on(assignment, conversation, kept)
             with held:
+                held.go_on_from((kept or {}).get("run"))
                 output = self._pass_on(assignment, conversation, kept)
                 if held.settle(output):               # accepted on the way, and not delivered: the record of every
                     stuck = improve.not_delivered(held.accepted, output)      # such run of the task says so too
@@ -62,18 +64,20 @@ class System:
         the world. Whoever takes over gets the task as it was given, with HANDED_OVER added: who had
         it and what they said. So no agent can rewrite the task it passes on."""
         task, memory, handed = assignment.payload, self.hurm.memory, (kept or {}).get("handoff")
+        hops, by = (kept or {}).get("hops", 0), (kept or {}).get("run")
         if handed:                                    # cut off under way: it goes on from the last handoff
-            assignment = replace(assignment, payload={**task, HANDED_OVER: handed}, had=kept["had"])
+            assignment = replace(assignment, sender=handed["from"], payload={**task, HANDED_OVER: handed}, had=kept["had"])
         while True:
             if conversation is not None:
                 memory.set_owner(conversation, {"agent": assignment.to, "task_id": assignment.task_id, "handoff": handed,
-                                                "had": assignment.had})
+                                                "had": assignment.had, "hops": hops, "run": by,
+                                                "past": len(self.hurm.runtime.handed_over(assignment.task_id))})
             output = self.agents[assignment.to].run(assignment)
             if output.handoff is None:
                 if conversation is not None:          # the task is over; who has the conversation stays
                     memory.set_owner(conversation, {"agent": output.agent})
                 return output
-            handed = {"from": output.agent, "said": output.handoff.said}
+            handed, hops, by = {"from": output.agent, "said": output.handoff.said}, hops + 1, output.run_id
             assignment = replace(assignment, to=output.handoff.to, sender=output.agent, had=[*assignment.had, output.agent],
                                  payload={**task, HANDED_OVER: handed})
 

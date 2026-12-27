@@ -193,8 +193,10 @@ class Memory:
             write_atomic(path, json.dumps(value, ensure_ascii=False, sort_keys=True))
 
     def owner(self, conversation: str) -> dict | None:
-        """Who has CONVERSATION: {"agent", "task_id"}, and of a task that is under way, the handoff
-        that brought it there ("handoff", "had"). None: nobody had it yet."""
+        """Who has CONVERSATION ("agent"), and while a task of it is under way: the task ("task_id"), the
+        handoff that brought it there ("handoff", and "run", the run that made it), who had it before
+        ("had"), how many hops it has made ("hops"), and how many handoffs of that task were on record
+        then ("past"). None: nobody had it yet."""
         path = self.dir / "owners" / f"{conversation}.json"
         return json.loads(path.read_text()) if path.exists() else None
 
@@ -202,7 +204,7 @@ class Memory:
         path = self.dir / "owners" / f"{conversation}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         write_atomic(path, json.dumps(value, ensure_ascii=False, sort_keys=True))
-        if (self.owner(conversation) or {}).get("agent") != value["agent"]:
+        if self.owner(conversation) != json.loads(json.dumps(value)):
             raise ReadbackMismatch(f"memory: {conversation} was given to {value['agent']} and does not read back")
 
 
