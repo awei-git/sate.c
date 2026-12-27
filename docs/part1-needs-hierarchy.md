@@ -168,6 +168,8 @@ The framework doubles as an audit. For any agent system, ask five questions:
 
 Where a question has no answer, a layer is unsated, and the hunger underneath it is already speaking through the layer above.
 
+*Part 2 builds the system: [Let's Build an Agentic System](https://uncountablemira.substack.com/p/satec-lets-build-an-agentic-system).*
+
 Spec, runnable prototype and reference project files: [github.com/awei-git/sate.c](https://github.com/awei-git/sate.c). To see the lifecycle next to a system without it, run `python -m satec contrast` in `prototype/`: eight situations, offline, no API key.
 
 ---
