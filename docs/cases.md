@@ -17,7 +17,7 @@ what the number does not show. The README has [the longer account](../README.md#
 | [Case 6](../bench/case6/README.md), old systems that improve themselves ([second round](../bench/case6/round-two.md)) | A system can get better at work it has not seen by a change a model wrote and a person approved; on the public benchmark it took a second round and more to read | A trading desk: 75 → 91 of 96, passed. LangChain's SQL agent: 159 → 171 of 251, **not passed**; second round 121 → 161 of 198, passed, at 1.9 times the cost of an answer. A private review of articles: 182 → 200 of 200, passed, and nobody outside can check it | 31.7 |
 | [Case 7](../bench/case7/README.md), a gate for changes | What the gate said of a change held on questions nobody had used; seven changes are too few for a rate | Seven changes: it passed 3, refused 2 and said of 2 that nothing was shown. Of the 6 it tried, the other questions bear it out on 5, leave 1 open and show it wrong on 0 | 27.39 |
 
-## The four experiments
+## The five experiments
 
 | | Conclusion | Key numbers | USD |
 |---|---|---|---|
@@ -25,6 +25,7 @@ what the number does not show. The README has [the longer account](../README.md#
 | [tool-by-request](../apps/tool-by-request/README.md) | An agent with no tool for a question got one, tested and approved, and then answered right | 12 of 12 runs over four kinds of tool, where the bar was 10; about 0.08 USD a run | 1.06 |
 | [quote-checked](../apps/quote-checked/README.md) | **No gain; closed.** The model never misquoted, so the check had nothing to catch | Wrong citations in the second round: 0 of 142 with the check, 0 of 139 without. [More](#quote-checked-looking-up-every-quote-gave-no-gain) | 1.23 |
 | [move-in](../apps/move-in/README.md) | **No gain shown.** Once the move kept the rules a little worse and cost far more; once it changed neither | Runs that kept every rule: 30 → 28 of 30 at 3.9 times the cost; 39 → 39 of 45 at 1.00 times. [More](#move-in-moving-an-old-agent-in-gave-no-gain) | 2.38 |
+| [reflexion](../apps/reflexion/README.md) | An old agent that reflects on its failures runs on the engine as it did before, and what it lacks can be switched on. One of the limits costs a question where it does not fit | Recorded requests that came again word for word: 10,934 of 10,934. Failures prevented: 0 of 24 as it was, 23 with the added layers, with a script for the model. Ending an item that repeats itself: 37% fewer requests in one arm, and 48 → 47 of 100 questions in another | 0 |
 
 ## Negative results
 
@@ -102,3 +103,4 @@ nor are readers and checkers from outside that were not metered.
 | tool-by-request | 1.06 | Its page: 0.0910 and 0.9737. An earlier run that broke off, about 0.07, has no record and is not in it |
 | quote-checked | 1.23 | Its page: 0.1436 and 1.0891. Two starts that broke off, under 0.03, are not in it |
 | move-in | 2.38 | Added up here: 1.00 for [round one](https://github.com/awei-git/sate.c/blob/a4b23292ae6f8e1f50d86b9d82e81ff4bd0f264d/apps/move-in/README.md); 0.21 for round two and 1.17 for its first try, from its page. Some runs of that try were not recorded |
+| reflexion | 0 | No paid model was called: a recording, and an open model on our own machine |

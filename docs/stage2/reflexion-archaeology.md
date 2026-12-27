@@ -404,6 +404,8 @@ would be needed first; the limit proposed for one recording is $20.
 
 ## 9. Module order for Phase B (plan only, if it is approved)
 
+*Done since: [`apps/reflexion`](../../apps/reflexion/README.md), on 2026-12-26, without WebShop. The rest of this file is as it was before.*
+
 Rerun the golden set after each step: text helpers (`EM`, `parse_action`, `format_step`, `parse`) → model
 access behind one interface → executors → the programming loop → the question agents → the other
 strategies. ALFWorld and WebShop last, or not at all: both need an environment to install, and one of their models is gone.
