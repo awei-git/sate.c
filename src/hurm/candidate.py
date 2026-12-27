@@ -24,6 +24,10 @@ What judges the run sees the same: while Evaluate runs, the tools look at a view
 which each of those files is as the world has it. A run is not accepted on a file it would not
 deliver.
 
+A task that was cut off after one agent had handed it to another, and that goes on from that
+handoff, is the exception: the agent that handed it over had ended its run, so what the task had
+written by then counts as this run's own, each file as long as it is still what it was then.
+
 What decides is the Output of the task that was handed in from outside, and nothing below it: a
 child system that was accepted has changed the copy, and the world only if its caller is
 accepted too.
@@ -78,6 +82,14 @@ def wrote(world: Path, path):
     held = CANDIDATE.get()
     if held is not None and held.real == world and not held.closed:
         held.claim(path)
+
+
+def hand_over(world: Path, run_id: str):
+    """The run RUN_ID of a system whose world is WORLD hands its task over: what the task has written
+    is kept with the copy, for the case that the task is cut off before it ends."""
+    held = CANDIDATE.get()
+    if held is not None and held.real == world and not held.closed:
+        held.note(run_id)
 
 
 def write_scopes(system) -> list:
@@ -140,6 +152,28 @@ class Candidate:
         """A write tool of this run wrote PATH in the copy, or read it back as the write it owed."""
         if isinstance(path, str) and path:
             self.claimed.add(_name(Path(*Path(path).parts).as_posix()))
+
+    def note(self, run_id: str):
+        """Keep which files the task had written, and as what, when RUN_ID handed it over."""
+        try:
+            now = {r: d for r, d in self._files(self.dir).items() if _name(r) in self.claimed}
+        except Exception:                          # unreadable now: settle finds that, and nothing is put
+            now = {}
+        write_atomic(self.home / "handed-over.json", json.dumps({**self._noted(), run_id: now}))
+
+    def _noted(self) -> dict:
+        """By run. The one before is kept: until the Output of the run that hands over now is written, the
+        task goes on from there."""
+        path = self.home / "handed-over.json"
+        return json.loads(path.read_text()) if path.exists() else {}
+
+    def go_on_from(self, run_id: str | None):
+        """The task goes on from the handoff RUN_ID made. That run ended, so what the task had written
+        by then is the task's own, as it is when nothing is cut off. A file that has changed since is
+        not: whoever had the task next was cut off after writing it."""
+        for rel, was in self._noted().get(run_id, {}).items():
+            if self.inherited.get(rel, was) == was:
+                self.claim(rel)
 
     def owed_by_others(self) -> list:
         """The files a run cut off changed in the copy that this run has not written or read back."""

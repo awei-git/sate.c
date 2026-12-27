@@ -10,7 +10,7 @@ The options are the ones build_agent.py takes.
 Every agent is built exactly as build_agent.py builds one. What this file adds is C: the agents
 share one HURM base, and each delegate tool that names an agent is connected to that agent
 (satec/interaction.py), so that one agent hands work to another through a tool call with a
-receipt, a budget and a timeout.
+receipt, a budget and a timeout. A handoff tool needs no connecting: the system passes the task on.
 """
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ def assemble(package: dict, state_dir, world=None, replies=None, answers=None, o
     hurm = build_agent.hurm_base(package, state_dir, world, replies, answers, overrides, recorded)
     contact = Contact(hurm, package["name"])
     agents = {spec["name"]: build_agent.agent(spec, hurm, contact, trial) for spec in package["agents"]}
-    contact.agents = agents
+    contact.agents, contact.loops = agents, (package.get("handoffs") or {}).get("loops")
     for tool in hurm.tooluse.tools.values():
         if tool.mode == "delegate":
             hurm.tooluse.bind(tool.name, agents.get(tool.target) or (children or {})[tool.target])

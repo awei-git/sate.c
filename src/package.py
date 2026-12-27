@@ -39,6 +39,7 @@ from satec import ROLES
 
 FILES = ("system.yaml", "human.yaml", "tooluse.yaml", "runtime.yaml", "memory.yaml", "cases.yaml")
 SYSTEM = ("name", "goal", "entry", "systems")
+LOOPS = ("counted", "refused")                       # what `handoffs.loops` of system.yaml may say
 SATE = ("recreate", "act", "evaluate", "improve")
 CASE = {"id", "payload", "expect", "to", "human", "world", "input"}
 
@@ -47,7 +48,7 @@ CASE = {"id", "payload", "expect", "to", "human", "world", "input"}
 # missing or unknown is left to the checks that follow, which say what belongs there.
 ANY, NUM, LIST = object, (int, float), [object]
 SHAPE = {
-    "system": {"name": str, "goal": str, "entry": str, "systems": (None, {"*": str})},
+    "system": {"name": str, "goal": str, "entry": str, "systems": (None, {"*": str}), "handoffs": {"loops": str}},
     "human": {"authorities": [{"id": str, "holds": [str]}], "protected": [str],
               "judgment_points": [{"point": str, "daily_cap": int, "timeout_s": NUM, "on_timeout": str,
                                    "escalate_to": [str], "via": str, "rule": {"choice": str, "says": str}}]},
@@ -188,8 +189,8 @@ def check(package: dict, package_dir, children_at=None) -> list:
 
 def _check(package: dict, package_dir: Path, children_at=None) -> list:
     system = {k: v for k, v in package.items() if k not in ("hurm", "agents", "cases")}
-    if set(system) != set(SYSTEM):
-        return [f"system.yaml has exactly these keys: {', '.join(SYSTEM)}"]
+    if set(system) - {"handoffs"} != set(SYSTEM):
+        return [f"system.yaml has exactly these keys: {', '.join(SYSTEM)}; and `handoffs` when agents hand tasks over"]
     hurm, agents, systems = package["hurm"], package["agents"], package["systems"] or {}
     if not isinstance(systems, dict):
         return ["system.yaml: `systems` maps a child's name to its package folder ({} for none)"]
@@ -241,6 +242,40 @@ def _check(package: dict, package_dir: Path, children_at=None) -> list:
                 if sid in hurm["human"]["protected"]:
                     found.append(f"{name}: {sid!r} holds the protected criteria and is in its writes")
         errors += found
+    return errors + handoffs_check(package, tools)
+
+
+def handoffs_check(package: dict, tools: dict) -> list:
+    """What is wrong with how agents hand tasks to each other: who may, to whom, how often, and
+    whether a task may go back to an agent that had it."""
+    handing = {n: t for n, t in tools.items() if t["kind"] == "handoff"}
+    if not handing:
+        return ["system.yaml: `handoffs` is said for a package with no handoff tool"] if "handoffs" in package else []
+    errors, agents, holds = [], {a["name"]: a for a in package["agents"]}, {}
+    if set(package.get("handoffs") or {}) != {"loops"} or package["handoffs"]["loops"] not in LOOPS:
+        errors.append("system.yaml: agents hand tasks over here, so `handoffs: {loops: ...}` says whether a task may go "
+                      f"back to an agent that had it: {' or '.join(LOOPS)}")
+    if not any(b["dimension"] == "handoffs" for b in package["hurm"]["runtime"]["budget"]):
+        errors.append("runtime.yaml: agents hand tasks over here, so the budget has a line `handoffs`: "
+                      "the most hops one task may make")
+    for name, a in agents.items():
+        for t in [handing[n] for n in (a.get("recreate") or {}).get("tools") or [] if n in handing]:
+            holds.setdefault(name, []).append(t["name"])
+            if t["agent"] == name:
+                errors.append(f"{name}: {t['name']!r} hands the task to the agent that has it")
+    for name, held in holds.items():
+        if agents[name].get("role") != "worker":
+            errors.append(f"{name}: only a worker hands its task over; {', '.join(held)} is on the list of a {agents[name].get('role')}")
+        elif agents[name]["act"].get("kind") != "model":
+            errors.append(f"{name}: an agent run calls no tool, so it hands no task over ({', '.join(held)})")
+    for t in handing.values():
+        if agents[t["agent"]].get("role") not in ("worker", "orchestrator"):
+            errors.append(f"tool {t['name']!r}: the role of {t['agent']} is {agents[t['agent']].get('role')}; a task is handed to "
+                          "an agent that does the work")
+    for t in tools.values():                         # an assignment comes back to its sender, from whom it was sent to
+        if t["kind"] == "delegate" and t.get("agent") in holds:
+            errors.append(f"tool {t['name']!r}: {t['agent']} may hand its task over, and an assignment must come back from the "
+                          "agent it was sent to")
     return errors
 
 
