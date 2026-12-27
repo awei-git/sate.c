@@ -133,7 +133,7 @@ are about being the same, and mending comes after, where it can be measured.
 | B-25 | If both are bound for the same place, the persona may wait until the other is done | `plan.py` 746–804, 907 | `react_by_waiting` |
 | B-26 | A talk is written whole, in one step: up to eight turns each, until one says it is over. Each line is asked for with the speaker's memories of the other | `converse.py` 126–183 | `talk_ends` |
 | B-27 | The talk goes into both schedules, at a minute for each 240 characters, rounded up | `plan.py` 806–904 | `react_by_talking` |
-| B-28 | Just before it ends, each side stores the talk, what it means for its plans, and what it found worth keeping. † Only with 10-second steps | `reflect.py` 189–270 | `reflect_after_talking`, `step_length` |
+| B-28 | Each side stores the talk itself while it is going on, when it perceives it. Just before the end it also stores what the talk means for its plans and what it found worth keeping. † These two only with 10-second steps | `perceive.py` 155–172, `reflect.py` 189–270 | `reflect_after_talking`, `step_length` |
 
 **Reflecting and moving**
 
@@ -170,7 +170,7 @@ the architecture to have worked. They are read off the finished run (`run_checkp
 | C-7 | Goes back to a plan afterwards | 3 of 3 | not measured |
 | C-8 | Reflects, citing memories | 3 of 3 | 3 of 3 |
 | C-9 | Knows of the party, which only Isabella starts with | 3 of 3 | 3 of 3 |
-| C-10 | Wakes on the second day with a plan | 3 of 3 | 3 of 3 |
+| C-10 | Has a plan for the second day; both runs end soon after midnight, before anybody wakes | 3 of 3 | 3 of 3 |
 
 The right-hand column comes from a run with a real model that upstream keeps in its repository (the
 chain of saves `July1_the_ville_isabella_maria_klaus-step-3-1` to `-20`, 8,655 steps, none missing).
@@ -207,7 +207,7 @@ stops, saves and goes on, beside a run that did not stop. The other 37 put one p
   seal it, and hold the new code to it. It is the accepted practice for changing code that has no tests.
 - **What is replaced**, all of it outside upstream's files: the `openai` module (prepared replies;
   embeddings made from the words), `utils`, `selenium` (imported, never used), `time.sleep`, the
-  browser (each environment file is made from the last movement file), and the random seed. There is no
+  browser (each environment file is made from the last movement file), the random seed, and Python's hash seed. There is no
   network, and nothing is written into the checkout.
 - **One more thing is replaced:** the sets of events on the map's tiles keep their order of arrival.
   Without that, no seed makes two runs alike before Python 3.12 (U-30).
@@ -215,7 +215,7 @@ stops, saves and goes on, beside a run that did not stop. The other 37 put one p
   carry on (U-9).
 - **Recorded from upstream** at the pin, before any conversion code exists, so a conversion cannot
   shape its own baseline.
-- **Repeats.** 45/45 equal on Python 3.9, 3.10, 3.11 and 3.12, and with another hash seed.
+- **Repeats.** 45/45 equal on Python 3.9, 3.10, 3.11 and 3.12. The script sets Python's hash seed to 0 itself, so another one is not covered.
 
 **Does it notice a change?** Fifteen copies of upstream, each with one change. All are caught:
 
@@ -304,11 +304,11 @@ they were seen. "Silent" means that nothing in the simulation says so, though a 
 
 | # | Symptom | Trigger | Evidence |
 |---|---|---|---|
-| U-9 | An outage becomes a memory or a plan. **Silent.** With the service down on the first step, Isabella's day is one block of 24 hours called "TOKEN LIMIT EXCEEDED" | Any exception in a text request: it is caught and returned as if the model had said it | `model_errors_become_text`, `server_first_step_without_the_model` |
+| U-9 | An outage becomes a memory or a plan. **Silent** where the text is taken as it is. With the service down on the first step, Isabella's day becomes one block of 24 hours called "TOKEN LIMIT EXCEEDED", and only after that does the step fail, with an `IndexError` | Any exception in a text request: it is caught and returned as if the model had said it | `model_errors_become_text`, `server_first_step_without_the_model` |
 | U-10 | A thought "this is blank" is stored, resting on memory number 1. **Silent.** It is in the authors' own run once | The model's insights cannot be read, or cite a memory that is not there | `reflect_failures` |
 | U-11 | Recency is upside down: the memory used longest ago scores highest. **Silent** | Every retrieval. Memories are sorted oldest first and the largest weight goes to the first. Reported upstream as [#212](https://github.com/joonspk-research/generative_agents/issues/212), open | `retrieve_scores` |
 | U-12 | Actions do not end. In two simulated hours three personas start 1, 2 and 2 actions in place of 4, 7 and 4. **Silent** | A step length that jumps over the end time, such as 7 seconds: the clock is compared for equality | `act_finishes_on_the_second`, `step_length` |
-| U-13 | Conversations leave no thought behind: 0 in place of 4. **Silent** | Any step length but 10 seconds, which is written into the code | `reflect_after_talking`, `step_length` |
+| U-13 | Conversations leave no thought behind: 0 in place of 4. **Silent** | A step length other than 10 seconds, which is written into the code (7 and 20 were tried) | `reflect_after_talking`, `step_length` |
 | U-14 | A persona stands still, and its path counts as set. **Silent** | A target more than 150 rounds of search away, or one that cannot be reached. 140 tiles is found, 160 is not | `path_finding`, `execute_out_of_reach` |
 | U-15 | The second day's schedule follows the first day's list. **Silent.** It is so in the authors' own run, for all three | Every new day: the line that should renew the list assigns it to itself. The rewritten description also keeps the word "Status:" from the prompt | `second_day` |
 | U-16 | Events in the last row and column of the map are not seen; in the corner, not even one's own tile. **Silent** | Standing near the right or bottom edge | `nearby_tiles` |
@@ -322,7 +322,7 @@ they were seen. "Silent" means that nothing in the simulation says so, though a 
 | U-24 | An event reads "Isabella Rodriguez, Isabella Rodriguez, is". **Silent** | The question about an event's triple fails: the name is put in front of an answer that already has it | `model_errors_become_text` |
 | U-25 | A correct JSON list of questions is refused three times, and another prompt is used | The check wants a list written as a string | `reflect_question_formats` |
 | U-26 | Sixteen lines of "..." and 64 model calls | A model that does not answer in JSON: failure counts as "not over yet" | `talk_ends` |
-| U-27 | A restored run differs from one that never stopped, here from step 355 on. **Silent** | Every save. The events on the map are not kept (17 tiles here), and putting them back by hand made the two runs equal (tried apart from the golden set). The time each memory was last used is not kept either, though it feeds U-11 | `run_save_restore` |
+| U-27 | A restored run differs from one that never stopped, here after 355 equal steps: saved at step 2,885, it parts from the other at step 3,240. **Silent** | Every save. The events on the map are not kept (17 tiles here), and putting them back by hand made the two runs equal (tried apart from the golden set). The time each memory was last used is not kept either, though it feeds U-11 | `run_save_restore` |
 | U-28 | The same scene, or the same conversation, is remembered again. In the scripted run Isabella has one talk with Klaus twice. **Silent** | More going on in view than the number of recent events compared | `perceive_filters`, `run_memory` |
 
 **Around it**
