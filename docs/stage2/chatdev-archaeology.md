@@ -76,15 +76,15 @@ starts.
 | D-01 | The phases run in one fixed order: demand, language, coding, completion, review, test, requirements, manual. A clean run makes 12 model calls | `chat_chain.py` 161–168; `CompanyConfig/Default` | C01 |
 | D-02 | A phase is a dialogue of two roles. In the first two phases they alternate until one reply's last line begins with `<INFO>`, at most 10 turns (20 calls) | `phase.py` 125–162; `chat_agent.py` 271 | C02, C04 |
 | D-03 | With no `<INFO>` after 10 turns, the whole dialogue goes to one more call, whose answer is the conclusion | `phase.py` 165–177 | C03 |
-| D-04 | The other phases are one call each; the reply is the conclusion | `phase.py` 179 | C01 |
-| D-05 | Every request carries `temperature` 0.2 and `max_tokens` = the model's limit less the counted prompt | `model_backend.py` 85–99 | all |
+| D-04 | The other phases are one call each, and the reply is the conclusion. Requirements takes a second call, a reflection on the first, and that reply is the conclusion | `phase.py` 179 | C01, C26 |
+| D-05 | Every request for a reply carries `temperature` 0.2 and `max_tokens` = the model's limit less the counted prompt | `model_backend.py` 85–99 | all |
 | D-06 | Files are read from the reply as a line with a name followed by a fenced block. Names are lowercased, folders dropped, `my-tool.py` becomes `tool.py` | `codes.py` 16–47 | C06 |
 | D-07 | A block that contains `__main__` is `main.py`, whatever its name | `codes.py` 41 | C08 |
 | D-08 | Blank lines are removed from code, also inside strings | `codes.py` 50 | C09 |
 | D-09 | A file with a line `pass` is sent back to be completed; the count that should allow 5 tries allows 2, then one call goes out with no file name in it | `phase.py` 411–426; `composed_phase.py` 149 | C10, C11 |
 | D-10 | Review is always three rounds of comment and change; code in the change is written at once | `composed_phase.py` 213–217 | C12, C13 |
 | D-11 | Test starts `main.py`, waits 3 seconds, stops it if it still runs, and calls it a bug only if its error output holds "Traceback" | `chat_env.py` 107–157 | C14, C17–C20 |
-| D-12 | A bug takes two calls, summary and change, for at most three rounds. The program is started twice per round | `composed_phase.py` 149, 152 | C14–C16 |
+| D-12 | A bug takes two calls, summary and change, for at most three rounds. For a missing module there is no summary, so one call a round. The program is started twice per round | `composed_phase.py` 149, 152 | C07, C14–C16, C21, C22 |
 | D-13 | After the third round the run goes on whatever the last test said | `composed_phase.py` 138–162 | C15, C16 |
 | D-14 | A missing module is installed with `pip` during the test, without asking | `chat_env.py` 75–80 | C21 |
 | D-15 | A `.png` named in the code is ordered from the image service and saved beside it | `chat_env.py` 215–256 | C25 |
@@ -142,7 +142,7 @@ expected/ does not match MANIFEST.sha256 (fixtures were edited)
 ```bash
 git clone -b chatdev1.0 https://github.com/OpenBMB/ChatDev && cd ChatDev && git checkout 31fd994
 python3.9 -m venv ../venv && ../venv/bin/pip install -r requirements.txt httpx==0.27.2
-CHATDEV_PYTHON=../venv/bin/python python3 <sate.c>/tests/golden/chatdev/golden.py check   # 34/34 cases equal
+CHATDEV_PYTHON=$PWD/../venv/bin/python python3 <sate.c>/tests/golden/chatdev/golden.py check   # 34/34 cases equal
 ```
 
 `golden.py` itself needs Python 3.9 or later. Give `CHATDEV_PYTHON` as an absolute path. `CHATDEV_ROOT`

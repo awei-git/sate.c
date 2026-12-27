@@ -647,7 +647,7 @@ def checkpoints(run):
                 any(n["filling"] and n["depth"] > 1 for n in thoughts),
             "B9 knows about the party (only Isabella starts with it)":
                 name == ISABELLA or any("party" in n["text"] for n in nodes[name]),
-            "B10 wakes on day two with a plan":
+            "B10 has a plan for day two":
                 sum(m for _, m in run["days"][DAY + 1][name]["hourly"]) == 1440,
         }
     return out
@@ -1436,6 +1436,9 @@ def main(command):
     if not MANIFEST.exists() or manifest() != MANIFEST.read_text(encoding="utf-8"):
         print("expected/ does not match MANIFEST.sha256 (fixtures were edited)")
         return 1
+    if {p.stem for p in EXPECTED.iterdir()} != set(CASES):
+        print("the cases here are not the ones in expected/")
+        return 1
     results, bad = all_results(checking=True), 0
     for name, value in results.items():
         path = EXPECTED / (name + ".json")
@@ -1443,6 +1446,9 @@ def main(command):
             print("DIFF %s" % name)
             bad += 1
     print("%d/%d cases equal" % (len(results) - bad, len(results)))
+    if len(results) < len(CASES):
+        print("GA_ONLY left %d out: this is no pass of the gate" % (len(CASES) - len(results)))
+        return 1
     return 1 if bad else 0
 
 
