@@ -91,6 +91,20 @@ def test_a_run_is_not_gone_on_with_under_another_guard(tmp_path):
     assert Swarm(Model(script), None, tmp_path, [shop(made)]).resume("c").messages[-1]["content"] == "Done."    # finished: read back
 
 
+def test_a_stream_is_held_to_the_guard_it_was_made_with(tmp_path):
+    made, script = [], until([("refund", {})])
+    held, none = Guard(approve=["refund"]), Guard()
+    swarm = Swarm(Model(script), held, tmp_path)
+    with pytest.raises(Stopped):
+        swarm.run(shop(made), ASKED, conversation="c")
+    other = Swarm(Model(script), none, tmp_path, [shop(made)])
+    events = other.resume("c", stream=True)          # not begun yet: what it is held to is settled here
+    other.guard = held
+    with pytest.raises(ValueError, match=r"another guard \(approve\)"):
+        list(events)
+    assert made == []
+
+
 def test_an_old_look_at_a_kept_run_cannot_bring_a_made_call_back(tmp_path):
     made = []
     swarm = Swarm(Model(until([("refund", {})])), Guard(approve=["refund"]), tmp_path)
