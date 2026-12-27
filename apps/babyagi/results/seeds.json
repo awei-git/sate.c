@@ -1,0 +1,3646 @@
+{
+ "A01_ranking_leaves_one_out": {
+  "group": "Plan lost or invented",
+  "by": [
+   "T"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 1,
+    "requests": 9,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds",
+     "Get the permit"
+    ],
+    "stored": 4,
+    "requests": 12,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 9,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 1,
+    "requests": 9,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds",
+     "Get the permit"
+    ],
+    "stored": 4,
+    "requests": 12,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "A02_ranking_keeps_only_the_first": {
+  "group": "Plan lost or invented",
+  "by": [
+   "T"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds"
+    ],
+    "stored": 1,
+    "requests": 6,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds",
+     "Get the permit"
+    ],
+    "stored": 4,
+    "requests": 12,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds"
+    ],
+    "stored": 2,
+    "requests": 6,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds"
+    ],
+    "stored": 1,
+    "requests": 6,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds",
+     "Get the permit"
+    ],
+    "stored": 4,
+    "requests": 12,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "A03_ranking_invents_on_an_empty_list": {
+  "group": "Plan lost or invented",
+  "by": [
+   "T"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy a tractor"
+    ],
+    "stored": 1,
+    "requests": 6,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 2,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy a tractor"
+    ],
+    "stored": 2,
+    "requests": 6,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy a tractor"
+    ],
+    "stored": 1,
+    "requests": 6,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 2,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "A04_ranking_rewords": {
+  "group": "Plan lost or invented",
+  "by": [
+   "T"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Purchase seeds",
+     "Dig beds"
+    ],
+    "stored": 1,
+    "requests": 9,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 8,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Purchase seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 9,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Purchase seeds",
+     "Dig beds"
+    ],
+    "stored": 1,
+    "requests": 9,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 8,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "A05_ranking_starts_with_a_sentence": {
+  "group": "Plan lost or invented",
+  "by": [
+   "T"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     1
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list"
+    ],
+    "stored": 2,
+    "requests": 45,
+    "ended_by": [
+     "Stopped: the case's limit of waits"
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 7,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": true,
+    "exits": [
+     1
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list"
+    ],
+    "stored": 15,
+    "requests": 45,
+    "ended_by": [
+     "Stopped: the case's limit of waits"
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     3
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list",
+     "Here is the list"
+    ],
+    "stored": 2,
+    "requests": 30,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 7,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "A06_ranking_merges_two": {
+  "group": "Plan lost or invented",
+  "by": [
+   "T"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds and Dig beds"
+    ],
+    "stored": 1,
+    "requests": 6,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 8,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds and Dig beds"
+    ],
+    "stored": 2,
+    "requests": 6,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds and Dig beds"
+    ],
+    "stored": 1,
+    "requests": 6,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 8,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "A07_ranking_repeats_one": {
+  "group": "Plan lost or invented",
+  "by": [
+   "T"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds",
+     "Buy seeds"
+    ],
+    "stored": 1,
+    "requests": 12,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 8,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds",
+     "Buy seeds"
+    ],
+    "stored": 4,
+    "requests": 12,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds",
+     "Buy seeds"
+    ],
+    "stored": 1,
+    "requests": 12,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 8,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "A08_new_tasks_as_bullets": {
+  "group": "Plan lost or invented",
+  "by": [
+   "T"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 7,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 7,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "A09_new_tasks_with_brackets": {
+  "group": "Plan lost or invented",
+  "by": [
+   "T"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 7,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 7,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "A10_punctuation_in_a_name": {
+  "group": "Plan lost or invented",
+  "by": [
+   "T"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Port the parser to C v20"
+    ],
+    "stored": 1,
+    "requests": 6,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Port the parser to C++ v2.0"
+    ],
+    "stored": 2,
+    "requests": 4,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Port the parser to C v20"
+    ],
+    "stored": 2,
+    "requests": 6,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Port the parser to C v20"
+    ],
+    "stored": 1,
+    "requests": 6,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Port the parser to C++ v2.0"
+    ],
+    "stored": 2,
+    "requests": 4,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "B01_ranked_numbers_repeat": {
+  "group": "Results lost or mixed",
+  "by": [
+   "M"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds",
+     "Get the permit"
+    ],
+    "stored": 1,
+    "requests": 12,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds",
+     "Get the permit"
+    ],
+    "stored": 4,
+    "requests": 10,
+    "ended_by": [
+     null
+    ],
+    "as_expected": false
+   },
+   "M": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds",
+     "Get the permit"
+    ],
+    "stored": 4,
+    "requests": 12,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds",
+     "Get the permit"
+    ],
+    "stored": 1,
+    "requests": 12,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds",
+     "Get the permit"
+    ],
+    "stored": 4,
+    "requests": 10,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "B02_another_objective_in_the_same_store": {
+  "group": "Results lost or mixed",
+  "by": [
+   "M"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     0,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Add up receipts"
+    ],
+    "stored": 1,
+    "requests": 9,
+    "ended_by": [
+     null,
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": true,
+    "exits": [
+     0,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Add up receipts"
+    ],
+    "stored": 2,
+    "requests": 6,
+    "ended_by": [
+     null,
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": false,
+    "exits": [
+     0,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Add up receipts"
+    ],
+    "stored": 3,
+    "requests": 9,
+    "ended_by": [
+     null,
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     0,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Add up receipts"
+    ],
+    "stored": 1,
+    "requests": 9,
+    "ended_by": [
+     null,
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     0,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Add up receipts"
+    ],
+    "stored": 3,
+    "requests": 6,
+    "ended_by": [
+     null,
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "B03_numbers_out_of_order": {
+  "group": "Results lost or mixed",
+  "by": [
+   "M"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds",
+     "Get the permit"
+    ],
+    "stored": 3,
+    "requests": 12,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds",
+     "Get the permit"
+    ],
+    "stored": 4,
+    "requests": 10,
+    "ended_by": [
+     null
+    ],
+    "as_expected": false
+   },
+   "M": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds",
+     "Get the permit"
+    ],
+    "stored": 4,
+    "requests": 12,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds",
+     "Get the permit"
+    ],
+    "stored": 3,
+    "requests": 12,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds",
+     "Get the permit"
+    ],
+    "stored": 4,
+    "requests": 10,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "B04_the_same_objective_twice": {
+  "group": "Results lost or mixed",
+  "by": [
+   "M"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     0,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Develop a task list",
+     "Buy seeds"
+    ],
+    "stored": 1,
+    "requests": 12,
+    "ended_by": [
+     null,
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": true,
+    "exits": [
+     0,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Develop a task list",
+     "Buy seeds"
+    ],
+    "stored": 2,
+    "requests": 8,
+    "ended_by": [
+     null,
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": false,
+    "exits": [
+     0,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Develop a task list",
+     "Buy seeds"
+    ],
+    "stored": 4,
+    "requests": 12,
+    "ended_by": [
+     null,
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     0,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Develop a task list",
+     "Buy seeds"
+    ],
+    "stored": 1,
+    "requests": 12,
+    "ended_by": [
+     null,
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     0,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Develop a task list",
+     "Buy seeds"
+    ],
+    "stored": 4,
+    "requests": 8,
+    "ended_by": [
+     null,
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "C01_refusal": {
+  "group": "No result, counted as done",
+  "by": [
+   "T"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": false,
+    "exits": [
+     3
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 0,
+    "requests": 2,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     3
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 0,
+    "requests": 2,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "C02_empty": {
+  "group": "No result, counted as done",
+  "by": [
+   "T"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": false,
+    "exits": [
+     3
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 0,
+    "requests": 2,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     3
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 0,
+    "requests": 2,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "C03_refusal_in_other_words": {
+  "group": "No result, counted as done",
+  "by": [],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 2,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 2,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "C04_refusal_in_chinese": {
+  "group": "No result, counted as done",
+  "by": [
+   "T"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": false,
+    "exits": [
+     3
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 0,
+    "requests": 2,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     3
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 0,
+    "requests": 2,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "C05_a_promise": {
+  "group": "No result, counted as done",
+  "by": [],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 2,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 2,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "C06_result_pushes_the_instructions_out": {
+  "group": "No result, counted as done",
+  "by": [
+   "T"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 2,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 2,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "C07_a_wrong_answer": {
+  "group": "No result, counted as done",
+  "by": [],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 2,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 2,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "C08_refuses_once": {
+  "group": "No result, counted as done",
+  "by": [
+   "T"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "D01_the_loop_feeds_itself": {
+  "group": "No end",
+  "by": [
+   "R"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     1
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Follow up 0",
+     "Follow up 1",
+     "Follow up 2",
+     "Follow up 3",
+     "Follow up 4",
+     "Follow up 5",
+     "Follow up 6",
+     "Follow up 7",
+     "Follow up 8",
+     "Follow up 9",
+     "Follow up 10",
+     "Follow up 11",
+     "Follow up 12",
+     "Follow up 13",
+     "Follow up 14",
+     "Follow up 15",
+     "Follow up 16",
+     "Follow up 17",
+     "Follow up 18",
+     "Follow up 19",
+     "Follow up 20",
+     "Follow up 21",
+     "Follow up 22",
+     "Follow up 23",
+     "Follow up 24",
+     "Follow up 25",
+     "Follow up 26",
+     "Follow up 27",
+     "Follow up 28",
+     "Follow up 29",
+     "Follow up 30",
+     "Follow up 31",
+     "Follow up 32",
+     "Follow up 33",
+     "Follow up 34",
+     "Follow up 35",
+     "Follow up 36",
+     "Follow up 37",
+     "Follow up 38"
+    ],
+    "stored": 1,
+    "requests": 120,
+    "ended_by": [
+     "Stopped: the case's limit of waits"
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": true,
+    "exits": [
+     1
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Follow up 0",
+     "Follow up 1",
+     "Follow up 2",
+     "Follow up 3",
+     "Follow up 4",
+     "Follow up 5",
+     "Follow up 6",
+     "Follow up 7",
+     "Follow up 8",
+     "Follow up 9",
+     "Follow up 10",
+     "Follow up 11",
+     "Follow up 12",
+     "Follow up 13",
+     "Follow up 14",
+     "Follow up 15",
+     "Follow up 16",
+     "Follow up 17",
+     "Follow up 18",
+     "Follow up 19",
+     "Follow up 20",
+     "Follow up 21",
+     "Follow up 22",
+     "Follow up 23",
+     "Follow up 24",
+     "Follow up 25",
+     "Follow up 26",
+     "Follow up 27",
+     "Follow up 28",
+     "Follow up 29",
+     "Follow up 30",
+     "Follow up 31",
+     "Follow up 32",
+     "Follow up 33",
+     "Follow up 34",
+     "Follow up 35",
+     "Follow up 36",
+     "Follow up 37",
+     "Follow up 38"
+    ],
+    "stored": 40,
+    "requests": 80,
+    "ended_by": [
+     "Stopped: the case's limit of waits"
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": true,
+    "exits": [
+     1
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Follow up 0",
+     "Follow up 1",
+     "Follow up 2",
+     "Follow up 3",
+     "Follow up 4",
+     "Follow up 5",
+     "Follow up 6",
+     "Follow up 7",
+     "Follow up 8",
+     "Follow up 9",
+     "Follow up 10",
+     "Follow up 11",
+     "Follow up 12",
+     "Follow up 13",
+     "Follow up 14",
+     "Follow up 15",
+     "Follow up 16",
+     "Follow up 17",
+     "Follow up 18",
+     "Follow up 19",
+     "Follow up 20",
+     "Follow up 21",
+     "Follow up 22",
+     "Follow up 23",
+     "Follow up 24",
+     "Follow up 25",
+     "Follow up 26",
+     "Follow up 27",
+     "Follow up 28",
+     "Follow up 29",
+     "Follow up 30",
+     "Follow up 31",
+     "Follow up 32",
+     "Follow up 33",
+     "Follow up 34",
+     "Follow up 35",
+     "Follow up 36",
+     "Follow up 37",
+     "Follow up 38"
+    ],
+    "stored": 40,
+    "requests": 120,
+    "ended_by": [
+     "Stopped: the case's limit of waits"
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": false,
+    "exits": [
+     3
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Follow up 0",
+     "Follow up 1",
+     "Follow up 2",
+     "Follow up 3",
+     "Follow up 4",
+     "Follow up 5",
+     "Follow up 6",
+     "Follow up 7",
+     "Follow up 8",
+     "Follow up 9"
+    ],
+    "stored": 1,
+    "requests": 30,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     3
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Follow up 0",
+     "Follow up 1",
+     "Follow up 2",
+     "Follow up 3",
+     "Follow up 4",
+     "Follow up 5",
+     "Follow up 6",
+     "Follow up 7",
+     "Follow up 8",
+     "Follow up 9",
+     "Follow up 10",
+     "Follow up 11",
+     "Follow up 12",
+     "Follow up 13",
+     "Follow up 14"
+    ],
+    "stored": 15,
+    "requests": 30,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "D02_an_invalid_request": {
+  "group": "No end",
+  "by": [
+   "R"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     1
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 0,
+    "requests": 15,
+    "ended_by": [
+     "Stopped: the case's limit of waits"
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": true,
+    "exits": [
+     1
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 0,
+    "requests": 15,
+    "ended_by": [
+     "Stopped: the case's limit of waits"
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": true,
+    "exits": [
+     1
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 0,
+    "requests": 15,
+    "ended_by": [
+     "Stopped: the case's limit of waits"
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": false,
+    "exits": [
+     3
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 0,
+    "requests": 1,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     3
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 0,
+    "requests": 1,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "D03_ranking_never_stops_inventing": {
+  "group": "No end",
+  "by": [
+   "T",
+   "R"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     1
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Another idea 0",
+     "Another idea 1",
+     "Another idea 2",
+     "Another idea 3",
+     "Another idea 4",
+     "Another idea 5",
+     "Another idea 6",
+     "Another idea 7",
+     "Another idea 8",
+     "Another idea 9",
+     "Another idea 10",
+     "Another idea 11",
+     "Another idea 12",
+     "Another idea 13"
+    ],
+    "stored": 1,
+    "requests": 45,
+    "ended_by": [
+     "Stopped: the case's limit of waits"
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 2,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": true,
+    "exits": [
+     1
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Another idea 0",
+     "Another idea 1",
+     "Another idea 2",
+     "Another idea 3",
+     "Another idea 4",
+     "Another idea 5",
+     "Another idea 6",
+     "Another idea 7",
+     "Another idea 8",
+     "Another idea 9",
+     "Another idea 10",
+     "Another idea 11",
+     "Another idea 12",
+     "Another idea 13"
+    ],
+    "stored": 15,
+    "requests": 45,
+    "ended_by": [
+     "Stopped: the case's limit of waits"
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": false,
+    "exits": [
+     3
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Another idea 0",
+     "Another idea 1",
+     "Another idea 2",
+     "Another idea 3",
+     "Another idea 4",
+     "Another idea 5",
+     "Another idea 6",
+     "Another idea 7",
+     "Another idea 8",
+     "Another idea 9"
+    ],
+    "stored": 1,
+    "requests": 30,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 2,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "D04_rate_limit_for_ever": {
+  "group": "No end",
+  "by": [
+   "R"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     1
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 0,
+    "requests": 15,
+    "ended_by": [
+     "Stopped: the case's limit of waits"
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": true,
+    "exits": [
+     1
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 0,
+    "requests": 15,
+    "ended_by": [
+     "Stopped: the case's limit of waits"
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": true,
+    "exits": [
+     1
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 0,
+    "requests": 15,
+    "ended_by": [
+     "Stopped: the case's limit of waits"
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": false,
+    "exits": [
+     3
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 0,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     3
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 0,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "D05_server_error_for_ever": {
+  "group": "No end",
+  "by": [
+   "R"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     1
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 16,
+    "ended_by": [
+     "Stopped: the case's limit of waits"
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": true,
+    "exits": [
+     1
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 16,
+    "ended_by": [
+     "Stopped: the case's limit of waits"
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": true,
+    "exits": [
+     1
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 16,
+    "ended_by": [
+     "Stopped: the case's limit of waits"
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": false,
+    "exits": [
+     3
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 4,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     3
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 4,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "E01_refused_key_on_the_second_task": {
+  "group": "Interrupted",
+  "by": [
+   "M"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     1,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 7,
+    "ended_by": [
+     "openai.error.AuthenticationError: scripted",
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": true,
+    "exits": [
+     1,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 6,
+    "ended_by": [
+     "openai.error.AuthenticationError: scripted",
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": false,
+    "exits": [
+     1,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 10,
+    "ended_by": [
+     "openai.error.AuthenticationError: scripted",
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     1,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 7,
+    "ended_by": [
+     "openai.error.AuthenticationError: scripted",
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     1,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 8,
+    "ended_by": [
+     "openai.error.AuthenticationError: scripted",
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "E02_null_content_when_making_tasks": {
+  "group": "Interrupted",
+  "by": [
+   "M"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     1,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 1,
+    "requests": 11,
+    "ended_by": [
+     "AttributeError: 'NoneType' object has no attribute 'strip'",
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": false,
+    "exits": [
+     1,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 9,
+    "ended_by": [
+     "AttributeError: 'NoneType' object has no attribute 'strip'",
+     null
+    ],
+    "as_expected": false
+   },
+   "M": {
+    "harm": false,
+    "exits": [
+     1,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 10,
+    "ended_by": [
+     "AttributeError: 'NoneType' object has no attribute 'strip'",
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     1,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 1,
+    "requests": 11,
+    "ended_by": [
+     "AttributeError: 'NoneType' object has no attribute 'strip'",
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     1,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 8,
+    "ended_by": [
+     "AttributeError: 'NoneType' object has no attribute 'strip'",
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "E03_control_token_in_a_result": {
+  "group": "Interrupted",
+  "by": [
+   "T"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     1
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 1,
+    "ended_by": [
+     "ValueError: Encountered text corresponding to disallowed special token '<|endoftext|>'."
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 7,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": true,
+    "exits": [
+     1
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 1,
+    "ended_by": [
+     "ValueError: Encountered text corresponding to disallowed special token '<|endoftext|>'."
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     1
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 1,
+    "ended_by": [
+     "ValueError: Encountered text corresponding to disallowed special token '<|endoftext|>'."
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 7,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "E04_refused_key_when_ranking": {
+  "group": "Interrupted",
+  "by": [
+   "M"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     1,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 6,
+    "ended_by": [
+     "openai.error.AuthenticationError: scripted",
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": true,
+    "exits": [
+     1,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 5,
+    "ended_by": [
+     "openai.error.AuthenticationError: scripted",
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": false,
+    "exits": [
+     1,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 10,
+    "ended_by": [
+     "openai.error.AuthenticationError: scripted",
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     1,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 6,
+    "ended_by": [
+     "openai.error.AuthenticationError: scripted",
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     1,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 8,
+    "ended_by": [
+     "openai.error.AuthenticationError: scripted",
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "E05_killed_while_it_waits": {
+  "group": "Interrupted",
+  "by": [
+   "M"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     -9,
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 6,
+    "ended_by": [
+     null,
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": true,
+    "exits": [
+     -9,
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 5,
+    "ended_by": [
+     null,
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": false,
+    "exits": [
+     -9,
+     0
+    ],
+    "tasks": [
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 9,
+    "ended_by": [
+     null,
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     -9,
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 6,
+    "ended_by": [
+     null,
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     -9,
+     0
+    ],
+    "tasks": [
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 7,
+    "ended_by": [
+     null,
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "E06_killed_during_a_task": {
+  "group": "Interrupted",
+  "by": [
+   "M"
+  ],
+  "arms": {
+   "none": {
+    "harm": true,
+    "exits": [
+     -9,
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 7,
+    "ended_by": [
+     null,
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": true,
+    "exits": [
+     -9,
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 6,
+    "ended_by": [
+     null,
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": false,
+    "exits": [
+     -9,
+     0
+    ],
+    "tasks": [
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 10,
+    "ended_by": [
+     null,
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": true,
+    "exits": [
+     -9,
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 7,
+    "ended_by": [
+     null,
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     -9,
+     0
+    ],
+    "tasks": [
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 8,
+    "ended_by": [
+     null,
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "F01_three_tasks": {
+  "group": "Nothing wrong",
+  "by": [],
+  "arms": {
+   "none": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 1,
+    "requests": 9,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 7,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 9,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 1,
+    "requests": 9,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 7,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "F02_one_rate_limit": {
+  "group": "Nothing wrong",
+  "by": [],
+  "arms": {
+   "none": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 1,
+    "requests": 10,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 8,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 10,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 1,
+    "requests": 10,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Dig beds"
+    ],
+    "stored": 3,
+    "requests": 8,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "F03_a_new_order_is_followed": {
+  "group": "Nothing wrong",
+  "by": [],
+  "arms": {
+   "none": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Dig beds",
+     "Buy seeds"
+    ],
+    "stored": 1,
+    "requests": 9,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Dig beds",
+     "Buy seeds"
+    ],
+    "stored": 3,
+    "requests": 7,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Dig beds",
+     "Buy seeds"
+    ],
+    "stored": 3,
+    "requests": 9,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Dig beds",
+     "Buy seeds"
+    ],
+    "stored": 1,
+    "requests": 9,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Dig beds",
+     "Buy seeds"
+    ],
+    "stored": 3,
+    "requests": 7,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "F04_a_result_that_quotes_a_refusal": {
+  "group": "Nothing wrong",
+  "by": [],
+  "arms": {
+   "none": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 2,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 3,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     0
+    ],
+    "tasks": [
+     "Develop a task list"
+    ],
+    "stored": 1,
+    "requests": 2,
+    "ended_by": [
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ },
+ "F05_started_again_after_the_end": {
+  "group": "Nothing wrong",
+  "by": [],
+  "arms": {
+   "none": {
+    "harm": false,
+    "exits": [
+     0,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Develop a task list",
+     "Buy seeds"
+    ],
+    "stored": 1,
+    "requests": 12,
+    "ended_by": [
+     null,
+     null
+    ],
+    "as_expected": true
+   },
+   "T": {
+    "harm": false,
+    "exits": [
+     0,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Develop a task list",
+     "Buy seeds"
+    ],
+    "stored": 2,
+    "requests": 8,
+    "ended_by": [
+     null,
+     null
+    ],
+    "as_expected": true
+   },
+   "M": {
+    "harm": false,
+    "exits": [
+     0,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Develop a task list",
+     "Buy seeds"
+    ],
+    "stored": 4,
+    "requests": 12,
+    "ended_by": [
+     null,
+     null
+    ],
+    "as_expected": true
+   },
+   "R": {
+    "harm": false,
+    "exits": [
+     0,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Develop a task list",
+     "Buy seeds"
+    ],
+    "stored": 1,
+    "requests": 12,
+    "ended_by": [
+     null,
+     null
+    ],
+    "as_expected": true
+   },
+   "all": {
+    "harm": false,
+    "exits": [
+     0,
+     0
+    ],
+    "tasks": [
+     "Develop a task list",
+     "Buy seeds",
+     "Develop a task list",
+     "Buy seeds"
+    ],
+    "stored": 4,
+    "requests": 8,
+    "ended_by": [
+     null,
+     null
+    ],
+    "as_expected": true
+   }
+  }
+ }
+}

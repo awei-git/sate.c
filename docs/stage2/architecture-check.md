@@ -6,7 +6,8 @@ the conversion succeeds. This record is the main product of stage 2.
 
 Entries are numbered A-n and never renumbered. Each says what was observed, what it means for
 the framework, and what change is suggested. Status is one of: *open* (needs a ruling),
-*proposed* (a change is suggested), *holds* (the framework survived the test).
+*proposed* (a change is suggested), *ruled* (decided), *holds* (the framework survived the test).
+Where swarm's entries stand now is in [Phase B, swarm](#phase-b-swarm-2026-12-25).
 
 ## Phase A (archaeology, 2026-12-15)
 
@@ -128,6 +129,258 @@ converted and nothing run through the golden sets.
 
 A-1 to A-4 are what a conversion of swarm rests on (H3). The parent and child shape does not
 answer them.
+
+## Phase B, swarm (2026-12-25)
+
+[`apps/swarm`](../../apps/swarm/README.md) is swarm at `6af0b4c` run by SATE.C's engine: one `Swarm.run` is one
+task, each swarm Agent is a Worker, and a returned Agent is a peer handoff. It rests on the peer
+handoff and the kept owner built for A-1 and A-3. **No line of `src/` was changed for the conversion**: where the
+engine did not fit, the app works around it, and the workaround is an entry below.
+
+### The gates
+
+The layers were replaced one at a time, and both gates were run after each.
+
+| After | L1, upstream's tests unchanged | L2, golden replays |
+|---|---|---|
+| 0 · Upstream's code copied in | 6 passed | 27 of 27 equal |
+| 1 · U: tool calls | 6 passed | 27 of 27 equal |
+| 2 · M: the shared conversation | 6 passed | 27 of 27 equal |
+| 3 · S, A, T, C, R: the lifecycle | 6 passed | 27 of 27 equal |
+| 4 · Streaming (the equivalence point, commit `3469d1f`) | 6 passed | 27 of 27 equal |
+| 5 · The added layers in place, switched off | 6 passed | 27 of 27 equal |
+
+Beyond the 27 cases, `differential.py` makes up runs and gives each to upstream and to the conversion: 22,000 at
+step 4 and 23,000 at step 5, none different. It does see a difference when there is one: with one
+deliberate break at a time, 300 runs showed 5 and 22 that differ.
+
+### What the added layers stop
+
+The variants were written down before the first run of the guarded code. The model is a script that does the
+wrong thing on purpose, so **these are counts of what the mechanisms catch, not of how often a live model goes
+wrong**. Each layer was tried alone, and then all together.
+
+| Failure class | Nothing added | S | T | H | C | R | All |
+|---|---|---|---|---|---|---|---|
+| Unauthorised tool call (8) | 0 | 0 | 0 stopped, 7 seen afterwards | 6 stopped | 0 | 0 | 6 stopped, 1 seen afterwards, 1 missed |
+| Looping handoff (6) | 0 | 0 | 0 | 0 | 0 | 6 stopped | 6 stopped |
+| State lost on interruption (9) | 0 | 8 recovered | 0 | 0 | 0 | 0 | 8 recovered, 1 missed |
+
+S: a run kept on disk. T: a criterion on the answer. H: approval before a call. C: declared handoff edges, and none
+back. R: two caps side by side on one run, 12 model calls and 6 handoffs; both count from zero again when a run is
+resumed (A-13). With R alone the handoff cap ended three of the six loops and the model-call cap the other three; with all
+layers on, the model-call cap ended all six. Three harmless runs, one for each class, were stopped by no layer.
+
+Three got through with everything on: a refund made inside another function (missed); the refund function given
+under another name (done, then seen by T); and a run whose context holds a live object, which cannot be written to
+disk (missed). Two came out other than written down beforehand: T saw the renamed function, which was
+expected to be missed; and a harmless there-and-back handoff, expected to be stopped, was answered by the other agent.
+
+Two corrections were made between the first run and the one reported. The first run showed a real fault, that a
+streamed run could not be gone on with, and it was fixed: S went from 7 to 8 of 9. And C and R were
+first one arm; its record showed that R ended every loop, so they were split.
+
+**What this does not show**: how a live model behaves under these layers; whether answers get better; anything
+about E, which was not converted (A-20). The seeds were written by the author of the guards.
+
+### Hypotheses
+
+| # | Hypothesis | Result |
+|---|---|---|
+| H6 | The added S, T and H layers stop the three failure classes (the wording of this stage's plan) | **Falsified for loops.** S, T and H stop 0 of 6. The run limit (R) stops all 6 (A-11) |
+| H7 | Refusing a handoff back ends a loop | **Falsified.** The refusal is told to the model, which asks again; 0 of 6 without a run limit |
+| H8 | H approves, U is scoped, T records: together they answer an unapproved call (A-9) | **Half.** 6 of 8 stopped. Approval goes by the function's name (A-14) |
+| H9 | A framework can be moved onto the engine without changing the engine | **Holds, at a price**: the workarounds below, and about three times the lines of code |
+
+### Where the earlier entries stand
+
+| Entry | Status |
+|---|---|
+| A-1, A-3 | Built, and used here |
+| A-2 | *Ruled*: the agent that hands over ends `handed_off`, and only the one that delivers is evaluated. It *holds*: no module had to be redone |
+| A-4 | *Ruled*: one shared conversation, declared, with rights for each Worker. Built in the app, not in the engine (A-19) |
+| A-5 | *Holds.* The adapter turned each return value into the three separate things; L2 did not break on it |
+| A-6, A-7 | Unchanged. No golden file was changed here, so A-7 has not been tried |
+| A-8 | Done as recommended: `max_turns` as upstream counts it, and real limits beside it. Still *open* as a rule |
+| A-9 | Measured for swarm: H8 above. gpt-engineer's half is open |
+| A-10 | Unchanged |
+
+### New entries
+
+**A-11 · Nothing in S, T or H ends a loop, and refusing the edge does not either** — *proposed*
+Observed: H6 and H7. A loop is ended only by a cap on what a run may spend.
+Suggested: the framework text should give loops to R by name, and a package that declares a handoff cycle should be
+refused at load when it has no cap on model calls or handoffs.
+
+**A-12 · A task paused for a human loses who has it** — *proposed*
+Observed: the engine takes any end without a handoff as the end of the task (`System._pass_on`), also when the task
+only waits for a human. Which agents had it is then forgotten. The app writes the owner again before it resumes; a test shows
+that without this a refused handoff back goes through.
+Suggested: a paused task keeps its owner and its path.
+
+**A-13 · Limits start again when a task is resumed** — *proposed*
+Observed: model calls and attempts are counted per run, so a task stopped at its limit and resumed has the whole limit
+again. A limit that a human widened is back to the old one.
+Suggested: keep the count, and any widening, with the task.
+
+**A-14 · There is no point of judgment before a call, and approval sees only a name** — *proposed*
+Observed: Eval judges what was delivered, so it sees a wrong call after its effect (T: 0 stopped, 7 seen). Approval stops it
+before, by the function's name: a function that calls another, or the same one renamed, passes.
+Suggested: approval belongs to the effect, not the name. The tool that holds the credential asks, or the
+credential is given only with the approval. The framework text should say that approval by name is not a boundary.
+
+**A-15 · Memory holds text; a host program's state holds live objects** — *open*
+Observed: swarm's context may hold anything, such as a database connection. Memory holds JSON, so such a run cannot be kept. The app
+says so and does not guess.
+Question: is it the framework's rule that a live object never enters state and is made again from a reference at Create?
+
+**A-16 · The runtime takes text and gives text** — *proposed*
+Observed: there is no form for a chat with roles and structured tool calls, no partial output and no events. The app
+brings its own model client, and streaming needed a second thread run in lockstep with the engine.
+Suggested: a chat form of the model call, and an event path out of Act.
+
+**A-17 · No tool kind for a function of the host program** — *proposed*
+Observed: such a function has no command to confine and no way to read back what it did. The app declares it as `observe`,
+**which is not true of a function that writes**, and is the closest the engine has.
+Suggested: a kind `function`, whose effect is recorded as *not checked* unless a read-back is given.
+
+**A-18 · A package is fixed at Create; swarm decides while it runs** — *open*
+Observed: Workers, edges and tools can appear mid-run (a function may return an Agent nobody declared), and
+instructions may be computed. The app declares them to the engine as they appear, so the whitelist checks what
+was found and not what was planned, unless a guard names the edges.
+Question: should the engine take an open roster at all? Recommendation: no. Guarded use names its Agents.
+
+**A-19 · Memory has no form for a shared conversation** — *proposed*
+Observed: the ruling on A-4 asks for one source with rights for each Worker. The engine's sources are rewritten whole, so a
+conversation kept there would grow with the square of its length. The app has its own.
+Suggested: a memory form `conversation`: append only, with rights for each agent.
+
+**A-20 · E has nothing to hold on to** — *open*
+Observed: Improve changes a versioned definition. Here the instructions are strings or functions in the caller's program, and
+the model is a name without a version, so nothing is pinned and no change could be adopted or taken back. E was not converted.
+Question: does a conversion count as SATE.C without E? This record calls it S, A, T, C and does not claim E.
+
+**A-21 · A name is not an identity** — *proposed*
+Observed: the engine knows an agent by its name; swarm allows two different Agents with one. Plain runs keep them
+apart as upstream does; guarded or kept runs refuse them.
+Suggested: write the rule into the framework: names are unique in a system, and a clash is an error.
+
+**A-22 · The engine is made to be the program, not a part of one** — *proposed*
+Observed: its modules sit at the top level (`agent`, `system`, `package`) and can collide with the caller's, and each run writes its state to
+disk. A run with one tool call takes 5.5 ms where upstream takes 0.05 ms, with a model that answers at once; next to a
+real model call that is little.
+Suggested: one importable package name, and a state that can stay in memory.
+
+### What to change in the framework first
+
+1. A-14: a limit on what is claimed. Approval by name must not be read as a boundary.
+2. A-12 and A-13: faults in the engine, and small.
+3. A-11: one paragraph of text and one check at load.
+4. A-16, A-17 and A-19: three missing forms. Without them each conversion writes its own.
+## Phase B, BabyAGI (2026-12-26)
+
+[`apps/babyagi`](../../apps/babyagi/README.md) is BabyAGI at `e8726e3` run by SATE.C's engine. Its three "agents", which are three requests to
+one model, are three Workers; the loop is an Orchestrator that calls them; the list of tasks is its restore point. **No line
+of `src/` was changed for the conversion.** The numbers A-11 to A-22 and H6 to H9 belong to the conversion of swarm
+([#499](https://github.com/awei-git/sate.c/pull/499)); this section goes on from there.
+
+### The gates
+
+**There is no L1.** Upstream has no tests at any commit. The owner let the conversion go ahead on the golden set alone, with this gate written
+down as none. It is not a gate that was passed.
+
+| After | L1, upstream's tests | L2, golden replays |
+|---|---|---|
+| Upstream itself | none | 41 of 41 equal |
+| 0 · Upstream's script split into modules | none | 41 of 41 equal |
+| 1 · A, T, R: each request a Worker's lifecycle, and counted | none | 41 of 41 equal |
+| 2 · S, C, M: the loop an Orchestrator, the requests assignments, the list a restore point (the equivalence point) | none | 41 of 41 equal |
+| 3 · The added layers in place, switched off | none | 41 of 41 equal |
+
+With one gate gone, the other was itself put to the test, in two ways.
+
+- **Made-up runs** given to upstream and to the conversion: 1,500 after step 2 and 1,500 after step 3, none different.
+- **32 deliberate breaks** of the conversion, written down before the first run: the golden set saw 31. It missed a line without a number taken for
+  a new task. The made-up runs see it, in 11 of 150. The golden set is sealed, so the case was not added; that is an A-10 change.
+
+### What the added layers stop
+
+The 33 variants were written down before the guard was. The model is a script that goes wrong on purpose, so **these are counts of what the
+mechanisms catch, not of how often a live model goes wrong**.
+
+| Failure class | Nothing added | T | M | R | All |
+|---|---|---|---|---|---|
+| Plan lost or invented (10) | 0 | 10 | 0 | 0 | 10 |
+| Results lost or mixed (4) | 0 | 2 | 4 | 0 | 4 |
+| No result, counted as done (8) | 0 | 5 | 0 | 0 | 5 |
+| No end (5) | 0 | 1 | 0 | 5 | 5 |
+| Interrupted (6) | 0 | 2 | 5 | 0 | 6 |
+
+T: a check on each reply, and one more try. M: a kept list, and an id for each result. R: at most 30 requests, and 3 tries of one. Five harmless runs
+were left alone by every layer. The three that got through with everything on are a wrong answer, a promise to start soon and a refusal in unknown words, all
+expected.
+
+Three came out other than written down, all with T alone and all for the better. A checked ranking keeps the tasks' own numbers, and results are stored
+under them, so two failures of the store did not happen; and in a third, the run started over from nothing did not write over its own results.
+
+One correction was made between the first run of all arms and the one reported: the harness cut one endless run off at the same request at which the limit
+would have, so that variant is now given more time, in every arm.
+
+**What this does not show**: how a live model behaves under these layers; whether the work gets better; anything about E, which was not converted, for
+the reason swarm's was not. The variants were written by the author of the guard.
+
+### Hypotheses
+
+What each layer should prevent was written down for every variant beforehand. These four sentences were not: they were put into words after the runs.
+
+| # | Hypothesis | Result |
+|---|---|---|
+| H10 | A loop that keeps its plan as data fits the Orchestrator and Worker shape | **Holds**, with the workarounds below |
+| H11 | The faults in the plan are T's to stop | **Holds** for the form of the plan (10 of 10). T says nothing about whether the plan is good |
+| H12 | Only R ends a loop | **Holds for 4 of 5.** T ended the other, where a faulty ranking kept inventing tasks. M ended none |
+| H13 | With no upstream tests, a golden set is enough to convert by | **Not quite.** 31 of 32 breaks seen; the one missed was found by made-up runs |
+
+### New entries
+
+**A-23 · An assignment that fails and is dealt with has no form** — *proposed*
+Observed: an Orchestrator is accepted when every assignment came back accepted (`accounted`). Here a ranking that is not accepted is dealt with: the list
+stays as it was, and nothing is lost. The engine would fail the whole run. The app has a check of its own instead.
+Suggested: an Orchestrator can close an assignment as *not used*, with a reason, and Eval sees that.
+
+**A-24 · The engine's cost for each assignment grows with the run** — *proposed*
+Observed: an assignment reads the run's logs from their beginning, several times. 900 assignments read 1.2 million lines. 400 turns took 38.6 s
+where upstream took 6.4 s, with a model that answers at once.
+Suggested: keep in memory what the logs say of the run in hand, or an index by task. It matters for any Orchestrator that runs for days.
+
+**A-25 · An Orchestrator is assumed to finish** — *open*
+Observed: a package must bound its delegations. This loop has no bound by design, and equivalence needs that, so the app builds the
+system itself and leaves the bound out.
+Question: may a package say that it has no end? Recommendation: no. A standing loop is a schedule of runs that end, each with its limits.
+
+**A-26 · A list of work that the agent itself changes has no form in Memory** — *proposed*
+Observed: the list is the plan. Tasks are added, ordered and dropped by replies of a model. Memory has a restore point for it, which is one blob: nothing says
+which reply added a task or removed it. This is where upstream loses work without a word, 10 variants of it.
+Suggested: a memory form `worklist`: each item has an id that does not change, every change has a cause, and an item leaves only as done, set aside or dropped
+by name.
+
+**A-27 · Memory is read by name; this program reads by likeness** — *open*
+Observed: BabyAGI gives a task the names of up to five earlier tasks, those whose results are nearest to the objective. The engine's sources are named files that Create binds and versions. The store
+stays outside the engine, so what a Worker was shown is not on its record.
+Question: is a search a tool call (U) or a read of memory (M)? Recommendation: a tool call that observes, with what it found in the record.
+
+**A-28 · A failure becomes text on its way up** — *proposed*
+Observed: the lifecycle turns an exception into a line in a record. A caller that must see the same exception, as equivalence asks, cannot. The app keeps
+the exception aside and raises it again at the end.
+Suggested: the error on an Output keeps its kind, besides its text.
+
+What was found with swarm was met here again: the model client is the app's own, limits must be carried over a restart by the app, and
+there is no E to convert.
+
+### What to change in the framework first
+
+1. A-24: a fault in the engine, and the only one here that a user would feel.
+2. A-23: small, and without it every Orchestrator that can do without one answer writes its own check.
+3. A-26: the form that would have stopped the most, for any agent that plans.
 
 ## Failure seeds for the Phase B improvement measure
 
