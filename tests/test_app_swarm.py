@@ -75,6 +75,38 @@ def test_a_run_waits_for_a_human_on_disk_and_another_swarm_goes_on_with_it(tmp_p
     assert later.resume("c").messages == response.messages and made == ["rug"]      # finished: answered as it was
 
 
+def test_a_run_is_not_gone_on_with_under_another_guard(tmp_path):
+    made, script = [], until([("refund", {})])
+    guard = lambda **other: Guard(**{"approve": ["refund"], "limits": {"model_calls": 5}, **other})      # noqa: E731
+    with pytest.raises(Stopped):
+        Swarm(Model(script), guard(), tmp_path).run(shop(made), ASKED, conversation="c")
+    for other, said in ((None, "approve, limits"), (guard(approve=[]), "approve"), (guard(limits={}), "limits")):
+        with pytest.raises(ValueError, match=rf"another guard \({said}\)"):
+            Swarm(Model(script), other, tmp_path, [shop(made)]).resume("c")
+    same = Swarm(Model(script), guard(wait_s=0.01), tmp_path, [shop(made)])
+    assert made == [] and same.unfinished()["c"]["function"] == "refund"
+    same.answer("c", "approve")
+    same.resume("c")
+    assert made == ["blanket"]
+    assert Swarm(Model(script), None, tmp_path, [shop(made)]).resume("c").messages[-1]["content"] == "Done."    # finished: read back
+
+
+def test_an_old_look_at_a_kept_run_cannot_bring_a_made_call_back(tmp_path):
+    made = []
+    swarm = Swarm(Model(until([("refund", {})])), Guard(approve=["refund"]), tmp_path)
+    with pytest.raises(Stopped):
+        swarm.run(shop(made), ASKED, conversation="c")
+    old = swarm.saved("c")
+    swarm.answer("c", "approve")
+    swarm.resume("c")
+    kept = (tmp_path / "c" / "conversation.json").read_text()
+    old.save()
+    old.came_to(0, "never")
+    assert (tmp_path / "c" / "conversation.json").read_text() == kept
+    swarm.resume("c")
+    assert made == ["blanket"]
+
+
 def test_a_refused_call_is_told_to_the_model_and_the_run_goes_on():
     made = []
     response = run(until([("refund", {}), ("refund", {"item": "rug"})]), shop(made),
@@ -296,7 +328,7 @@ def test_the_failure_variants_come_to_what_the_results_say(tmp_path):
     out = subprocess.run([sys.executable, str(APP / "seeds.py"), "--out", str(tmp_path / "s.json")], capture_output=True, text=True,
                          env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
     assert out.returncode == 0, out.stderr[-2000:]
-    came_to = lambda path: [(f["class"], f["variant"], f["arm"], f["came_to"]) for f in json.loads(path.read_text())]    # noqa: E731
+    came_to = lambda path: [(f["class"], f["variant"], f["arm"], f["came_to"], f["ended"]) for f in json.loads(path.read_text())]    # noqa: E731
     assert came_to(tmp_path / "s.json") == came_to(APP / "results" / "seeds.json")
 
 

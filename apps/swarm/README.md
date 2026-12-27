@@ -57,6 +57,7 @@ Every run is in [`results/seeds.json`](results/seeds.json).
   the approval if it matters.
 - Declaring handoff edges does not end a loop. `limits` does.
 - Limits count from zero when a run is resumed.
+- A run is resumed only under the guard it was started with. A criterion is compared by its name, not by what it does.
 - A context that holds a live object, such as a connection, cannot be kept, so that run cannot be resumed.
 - A kept run is the whole conversation in plain text in `state_dir`: as private as what was said.
 - Guarded and kept runs refuse two different Agents with one name.

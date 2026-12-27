@@ -55,11 +55,11 @@ class Shelf:
     # -- what is on disk
 
     def read(self, conversation: str):
-        """(the conversation, whether the file says all of it)"""
+        """(the conversation, whether the file says all of it). To be looked at: nothing done to it is written down."""
         path = self.dir / conversation / FILE
         if self.problem(conversation) or not path.exists():
             raise KeyError(f"no conversation {conversation!r} is kept here")
-        return Conversation.read(path.read_text(), lambda text: self.write(path, text))
+        return Conversation.read(path.read_text())
 
     def new(self, home, messages, context_variables):
         """(a new run's conversation in HOME, the last run's, or None)"""
@@ -68,11 +68,17 @@ class Shelf:
             raise ValueError(f"conversation {home.name}: its last run is not finished; resume it, or close it")
         return Conversation(messages, context_variables, lambda text: self.write(home / FILE, text)), last
 
-    def cut_off(self, conversation: str) -> Conversation:
+    def cut_off(self, conversation: str, guard: dict) -> Conversation:
+        """The conversation to go on with, for the run that has its folder. GUARD: what that run is held to."""
         talk, exact = self.read(conversation)
         if not exact:
             raise ValueError(f"conversation {conversation}: it holds values JSON cannot keep, so what is on disk is for "
                              "reading only; what is to be gone on with holds text, numbers, lists, and dicts with text keys")
+        if not talk.over and talk.guard != guard:
+            other = [k for k in guard if (talk.guard or {}).get(k) != guard[k]]
+            raise ValueError(f"conversation {conversation}: it was started under another guard ({', '.join(other)}), and what a "
+                             "run is held to does not change on the way; resume it with that one, or close it")
+        talk.keep = lambda text: self.write(self.dir / conversation / FILE, text)
         return talk
 
     def unfinished(self) -> dict:
