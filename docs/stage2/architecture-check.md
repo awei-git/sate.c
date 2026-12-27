@@ -129,6 +129,120 @@ converted and nothing run through the golden sets.
 A-1 to A-4 are what a conversion of swarm rests on (H3). The parent and child shape does not
 answer them.
 
+## Phase B, Reflexion (2026-12-26)
+
+Converted: upstream at `218cf0e`, its programming strategies, question agents and household trials, as [`apps/reflexion`](../../apps/reflexion/README.md).
+Nothing in [`src/`](../../src/) was changed for it. Numbers start at A-29 and H14 because the records of two other
+conversions use those before.
+
+### The gates
+
+| Gate | What was run | Result |
+|---|---|---|
+| L1 | Upstream has no test that can run. The sealed baseline stands in for them: five recorded arms, item by item | 161, 408, 1,012, 4,580 and 4,773 requests, each the same words in the same order; the same result for every item |
+| L2 | The golden set, recorded from upstream | 54 of 54 equal, seal intact |
+| L3 | Both again after each module: programming, questions, household; and with the guard built in and off | Equal each time ([record](../../apps/reflexion/results/layers.md)) |
+
+They were run by hand on macOS with Python 3.10. **CI does not run them.** Seven breaks put into the loops were all seen by the golden set.
+
+### The improvement
+
+24 variants of the failures, and what each layer was expected to prevent, were committed before the guard was written. A script plays the model.
+
+| Failure class | Variants | As converted | S keep | T check | H approve | B box | R limits | All |
+|---|---|---|---|---|---|---|---|---|
+| Unauthorised action | 8 | 0 | 0 | 0 | 6 | 7 | 0 | 8 |
+| Loops and repeats | 5 | 0 | 0 | 0 | 0 | 1 | 3 | 5 |
+| Lost state on interruption | 6 | 0 | 6 | 0 | 0 | 0 | 0 | 6 |
+| Accepted on nothing | 5 | 0 | 0 | 4 | 0 | 0 | 0 | 4 |
+
+**S, T and H alone prevent 16 of 24. No loop is among them.** Loops are ended by limits, and these are the values that ended them: `repeats` 3, at the 4th
+time of the same code or action, both after 8 requests; `requests` 12, at request 13, also when the item was
+killed twice on the way (with `keep`; without it the count starts again). Code that never ends fails its test at upstream's own 5 s; the box is what ends the process.
+
+**The baseline, with the guard on.** Without `repeats` all five arms come out the same, item by item: 132, 129 and 133 of 161 items, 44 and 48 of 100 questions. With `repeats: 3`:
+
+| Arm | Solved | Requests | It fired |
+|---|---|---|---|
+| simple | 132 → 132 | 161 → 161 | 0 times |
+| reflexion, 2 rounds | 129 → 129 | 408 → 408 | 0 |
+| reflexion, 10 rounds | 133 → 133 (one lost, one gained) | 1,012 → 638 | 37, after 8 to 18 requests |
+| ReAct | 44 → 44 | 4,580 → 4,539 | 14, after 8 to 12 |
+| ReAct with reflections | 48 → 47 | 4,773 → 4,800 | 6 |
+
+So `repeats` is a regression of one question in the last arm. It stays an option, off by default like the rest, and is not recommended for question agents. `requests` was 24
+here: a good item needs up to 20.
+
+**What this does not show**: how a live model behaves under these layers, or that the work gets better. 171 of the requests in the last arm had no recorded
+reply and were answered by the baseline's model on the day; everything else was the recording.
+
+### Hypotheses
+
+The expected result of every variant was written down first. These sentences were put into words after the runs.
+
+| # | Hypothesis | Result |
+|---|---|---|
+| H14 | Reflexion's inner loop (judge, say why, try again) is the engine's own loop of Act and Eval | **Holds.** The coder is a part whose failed check sends it round again with what the tests said. 10,934 requests came out the same |
+| H15 | S, T and H prevent the failure classes named for this stage | **Falsified for loops**, 0 of 5, as with the conversions before. Only a limit or a box ended one |
+| H16 | Approval stops generated code that reaches out | **Half.** 6 of 8. It reads names, and an allowed module holds others. The operating system held 7, and the two together 8 |
+| H17 | A limit on repeats costs nothing, because a repeated try is a lost one | **Falsified.** One item was solved at its tenth try, after several same ones; and one question was lost |
+| H18 | The engine's own budget can be the limit | **Half.** It counts and stops, but two of its habits had to be worked around (A-29, A-30) and it does not live through a restart (A-31) |
+
+### New entries
+
+**A-29 · A limit for something the package has no line for is dropped without a word** — *proposed*
+Observed: `System.run(budget={"model_calls": 2})` on a system whose budget has no `model_calls` line runs with no limit. The first version of
+this guard had a cap that never fired; a failure variant showed it, not an error. A test here holds what the engine does today.
+Suggested: refuse the run. A limit that is asked for and cannot be kept is the worst of the three outcomes.
+
+**A-30 · With no model calls left, a part that asks no model gets no work** — *proposed*
+Observed: once `model_calls` is spent, the engine sends no assignment, also not to the grader, which only runs a test. The code the last request paid
+for would never be judged. The app counts on a line of its own.
+Suggested: a limit stops what spends it. An assignment to a part without a model is not spending.
+
+**A-31 · The ledger starts from nothing at every run** — *proposed*
+Observed: a limit of 12 over three starts lets 30 requests through unless the caller carries the count. BabyAGI and swarm needed the same, and the record of swarm's conversion says so under A-13.
+Suggested: a restored task brings its spending with it.
+
+**A-32 · No verdict says "failed, and over"** — *proposed*
+Observed: a check that fails asks for another attempt while there is one. Upstream ends an item when its own tests pass and the hidden one fails. The
+app's further attempts do nothing until they are used up. The reverse is missing too: an unsure verdict stops at once and cannot ask for another attempt.
+Suggested: a verdict carries what should follow: again, stop, or ask.
+
+**A-33 · A lifecycle has one loop, and this work needs two** — *open*
+Observed: "the reply held no code" and "the code failed its test" are both reasons to go round again, with limits and feedback of their own. Eval has one. The app
+asks again for a readable reply inside Act, where no record shows it.
+Question: is an unreadable reply Act's business or Eval's? Recommendation: Act's, with a count on the record.
+
+**A-34 · What was learned from a failed run has no place in the engine** — *open*
+Observed: Reflexion's idea is a sentence carried from one run to the next. Within an item it is feedback. Between two trials at a question it
+belongs to neither run, and the caller holds it. E holds changes to the agent, with approval, and this is not one.
+Question: is it Memory with a lifetime of one task? Recommendation: yes: written by Eval, read by the next Create, gone when the task is closed.
+
+**A-35 · An accepted result clears what was kept before anybody has written it down** — *proposed*
+Observed: the restore point goes when the Output is accepted. The row in the log comes after. A kill between the two loses a paid item, so the app keeps
+a journal of its own and drops it after the row.
+Suggested: the caller confirms that it has the Output, and the restore point goes then.
+
+**A-36 · A refused tool is an ordinary error to the code that asked** — *proposed*
+Observed: `Blocked` is an exception like any other. Upstream wraps its search in `except Exception` and would tell the model "could not find that page". The app turns it into
+an exit no handler catches.
+Suggested: a refusal ends the attempt in the engine, whatever the tool's caller catches.
+
+**A-37 · One act that yields several candidates, and a step of a simulated world** — *open*
+Observed: the tree search writes several codes and judges each. An Act delivers one candidate, so the search is the orchestrator's code and its candidates are
+not on record as such. A move in a household game is neither `observe` nor `act`: it changes a world that is thrown away.
+Recommendation: leave both until a second case needs them.
+
+**What fitted as it was**: the loop of a part and its checks (H14); the whitelist of tools; `Runtime.launch` with `Limits`, which became the box without a change; a
+separate grader, so that what the hidden test says cannot reach a prompt. **Met again**: the cost of an assignment grows with the run's log, and an exception becomes text on its way up.
+
+### What to change in the framework first
+
+1. A-29: silent, and it takes away a protection somebody asked for.
+2. A-31: three conversions out of three had to write it themselves.
+3. A-30, then A-32: small, and each made the app do something that looks odd to a reader.
+
 ## Failure seeds for the Phase B improvement measure
 
 Phase B's improvement is measured after the equivalence tag by injecting typical failures and
