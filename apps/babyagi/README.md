@@ -71,8 +71,9 @@ that one (11 of 150 differ), and so does a test here. The golden set is sealed a
   it does not know all pass: the 3 of 33. A short good result that begins like a refusal is turned down.
 - The failures were written by the author of the layers.
 - `model_calls` counts requests to the model, not to the embedding service, and not money.
-- **A kept run that is killed between two of its notes repeats the step it was in.** The request to the model is made again; the result is stored
-  under the same id, so it is there once.
+- **A kept run that is killed between two of its notes may repeat the step it was in.** The request to the model may be made again: the charge
+  is kept before the request is sent, so a budget that has nothing left stops the run instead. In Chroma the result is stored under the same id, so it is
+  there once.
 - Raising the limit is up to a person: change the file and start again.
 - What a kept run costs in time grows with its length. With a model that answers at once, 100 turns took 4.2 s where upstream took 2.8 s, and 400
   turns 38.6 s where upstream took 6.4 s, kept or not (one measurement each, on a busy machine).
