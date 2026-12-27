@@ -1,0 +1,135 @@
+{
+ "script_left": 0,
+ "starts": [
+  {
+   "ended_by": null,
+   "events": [
+    {
+     "max_tokens": 2000,
+     "model": "gpt-4",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 104,
+       "found": [
+        "Older first task"
+       ],
+       "role": "system",
+       "sha256": "9183daf692086ad990aa104a46d45f972a803071d1bc2f834137c8ba3d9d5375"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.7
+    },
+    {
+     "embed": [
+      {
+       "chars": 4,
+       "found": [],
+       "sha256": "3b626360a6d43f87422e9caf4ab97966b2cc0f2525732849a44a7203f46546bb"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-4",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 702,
+       "found": [
+        "Older first task"
+       ],
+       "role": "system",
+       "sha256": "0d741fbdf2ce91d593157c13135aff1b18d3c46553ce73090a354ef9650e3033"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.7
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-4",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 611,
+       "found": [],
+       "role": "system",
+       "sha256": "ebe683029b87f7b10642d0edaaa34a2c99a7b766cce58c631b8cde668e6ca29e"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.7
+    },
+    {
+     "wait": 5.0
+    }
+   ],
+   "exit": 0,
+   "printed": [
+    "",
+    "*****CONFIGURATION*****",
+    "",
+    "Name  : Older",
+    "Mode  : alone",
+    "LLM   : gpt-4",
+    "",
+    "*****USING GPT-4. POTENTIALLY EXPENSIVE. MONITOR YOUR COSTS*****",
+    "",
+    "*****OBJECTIVE*****",
+    "",
+    "Plan a garden",
+    "",
+    "Initial task: Older first task",
+    "",
+    "Using results storage: Chroma (Default)",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Older first task",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Older first task",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "ok 0",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt 98426c01ce071981a6fb26be5735336e26014e0fb7928a28349e30f8548dd670>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "There are no tasks to add at this time.",
+    "",
+    "Adding new tasks to task_storage",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt 51a1ce0ef5857999234eafcb1c82405a95e2fa718e4968082ea4ffe5426054b8>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    "Done.",
+    ""
+   ]
+  }
+ ],
+ "store": {
+  "older-table": [
+   {
+    "document": "ok 0",
+    "id": "result_1",
+    "metadata": {
+     "result": "ok 0",
+     "task": "Older first task"
+    }
+   }
+  ]
+ }
+}

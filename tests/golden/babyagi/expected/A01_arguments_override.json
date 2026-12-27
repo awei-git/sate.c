@@ -1,0 +1,139 @@
+{
+ "script_left": 0,
+ "starts": [
+  {
+   "ended_by": null,
+   "events": [
+    {
+     "max_tokens": 2000,
+     "model": "gpt-4",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 105,
+       "found": [
+        "Paint the fence",
+        "Choose a colour"
+       ],
+       "role": "system",
+       "sha256": "4ad0f865ff0472b0b9484f568901a6db4e35a3e55831a2f7b684780e8b1aa51e"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 4,
+       "found": [],
+       "sha256": "3b626360a6d43f87422e9caf4ab97966b2cc0f2525732849a44a7203f46546bb"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-4",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 703,
+       "found": [
+        "Paint the fence",
+        "Choose a colour"
+       ],
+       "role": "system",
+       "sha256": "9a3bca75fd084c4179f79e47a10c09ddc85c1937ef695f6f2ba3edfb7421d5ff"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-4",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 613,
+       "found": [
+        "Paint the fence"
+       ],
+       "role": "system",
+       "sha256": "aa549aa267c96b0deb01a7d0ca8045c337e1c7378cfe617791db8cd858e4fe6a"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    }
+   ],
+   "exit": 0,
+   "printed": [
+    "",
+    "*****CONFIGURATION*****",
+    "",
+    "Name  : Painter",
+    "Mode  : alone",
+    "LLM   : gpt-4",
+    "",
+    "*****USING GPT-4. POTENTIALLY EXPENSIVE. MONITOR YOUR COSTS*****",
+    "",
+    "*****OBJECTIVE*****",
+    "",
+    "Paint the fence",
+    "",
+    "Initial task: Choose a colour",
+    "",
+    "Using results storage: Chroma (Default)",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Choose a colour",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Choose a colour",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "ok 0",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt d66c59257c153aaa6313be7466e87a3d557eac23c6f2e520b44f87367f7f74a5>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "There are no tasks to add at this time.",
+    "",
+    "Adding new tasks to task_storage",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt 0cf8b31a05fd5f78e6efb41335e54173f75064daa694d39908ef1cc6349b8177>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    "Done.",
+    ""
+   ]
+  }
+ ],
+ "store": {
+  "golden-table": [
+   {
+    "document": "ok 0",
+    "id": "result_1",
+    "metadata": {
+     "result": "ok 0",
+     "task": "Choose a colour"
+    }
+   }
+  ]
+ }
+}

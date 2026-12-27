@@ -1,0 +1,896 @@
+{
+ "script_left": 0,
+ "starts": [
+  {
+   "ended_by": null,
+   "events": [
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 107,
+       "found": [
+        "Develop a task list"
+       ],
+       "role": "system",
+       "sha256": "158bbb89e516f8d4c108286de732ebbbb7e4ece9035a3327082beb5959f02f52"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 11,
+       "found": [
+        "Result zero"
+       ],
+       "sha256": "5b0e93333abbee78a3d1f97734d49bb10defff70f64207320836d373e01da24e"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 712,
+       "found": [
+        "Develop a task list",
+        "Result zero"
+       ],
+       "role": "system",
+       "sha256": "2b90bdb6fedf9d22daa9b7f32c6365514bbc70e0ff83a38a4f230440844fcce2"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 673,
+       "found": [
+        "Job alpha",
+        "Job bravo",
+        "Job charlie",
+        "Job delta",
+        "Job echo",
+        "Job foxtrot"
+       ],
+       "role": "system",
+       "sha256": "b97fd9a51e02643e4268cf2e598bddf708fceef9af45e9c86c8ac4a2086b8cd1"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 13,
+       "found": [],
+       "sha256": "fae610e40862d1539a7f8c06254d3a751447ee6fbf3fedeee5aabf03f1ddf0e0"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 167,
+       "found": [
+        "Develop a task list",
+        "Job alpha"
+       ],
+       "role": "system",
+       "sha256": "bdc743f3e50ce0d5841a67efff4831e792777641528d34a0ce7d21f75557ddbe"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 8,
+       "found": [
+        "Result 1"
+       ],
+       "sha256": "afa3d82e1f91ef7f5e58759e0b0e99ef62307ec6de21db9ab40b5cdeb732037a"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 840,
+       "found": [
+        "Job alpha",
+        "Job bravo",
+        "Job charlie",
+        "Job delta",
+        "Job echo",
+        "Job foxtrot",
+        "Result 1"
+       ],
+       "role": "system",
+       "sha256": "74a107b2a6b82ea2e733b7f02f4ef4006d523069ca93c680c7b9daef14f67e63"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 663,
+       "found": [
+        "Job bravo",
+        "Job charlie",
+        "Job delta",
+        "Job echo",
+        "Job foxtrot"
+       ],
+       "role": "system",
+       "sha256": "fa1f3e1c0a1e321ab8aa3db4c99c15bd5b070ed2e1ed72aa16f16aa5bc0b2edd"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 13,
+       "found": [],
+       "sha256": "fae610e40862d1539a7f8c06254d3a751447ee6fbf3fedeee5aabf03f1ddf0e0"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 177,
+       "found": [
+        "Develop a task list",
+        "Job alpha",
+        "Job bravo"
+       ],
+       "role": "system",
+       "sha256": "8e3316ebfc0a1d816b4dad59d6d74ee2ab34625b7e28876c553c9efb449de352"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 8,
+       "found": [
+        "Result 2"
+       ],
+       "sha256": "ec083002760ee57d024b8a49ddd9118717552d8c8f69e7575690aa7078a2d644"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 829,
+       "found": [
+        "Job bravo",
+        "Job charlie",
+        "Job delta",
+        "Job echo",
+        "Job foxtrot",
+        "Result 2"
+       ],
+       "role": "system",
+       "sha256": "c7a59c7774ccefab36412b612a28f10b4b648c84623150516a9d8f3f04ae832b"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 653,
+       "found": [
+        "Job charlie",
+        "Job delta",
+        "Job echo",
+        "Job foxtrot"
+       ],
+       "role": "system",
+       "sha256": "1b40634a8a3eb51471aa720e332c2d3332e80c15dc37d8137f86bbe7ab968be1"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 13,
+       "found": [],
+       "sha256": "fae610e40862d1539a7f8c06254d3a751447ee6fbf3fedeee5aabf03f1ddf0e0"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 189,
+       "found": [
+        "Develop a task list",
+        "Job alpha",
+        "Job bravo",
+        "Job charlie"
+       ],
+       "role": "system",
+       "sha256": "0cbc4dc316db4fe3d79893c28435f43eec5f533b2439d8bd7907fea10ba0e53d"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 8,
+       "found": [
+        "Result 3"
+       ],
+       "sha256": "cbd24c5ae5b710e4d525edd14fcde171ec327b92cb8cb7efe6342970e0babf1d"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 818,
+       "found": [
+        "Job charlie",
+        "Job delta",
+        "Job echo",
+        "Job foxtrot",
+        "Result 3"
+       ],
+       "role": "system",
+       "sha256": "7c6f00b38858b84adfb03c68847511f159fc06540f5739b03942fa5f2076162d"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 641,
+       "found": [
+        "Job delta",
+        "Job echo",
+        "Job foxtrot"
+       ],
+       "role": "system",
+       "sha256": "9296f3d70025bafac09393abf3f17d1b365a30b837471893e4115f4a55bb56b1"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 13,
+       "found": [],
+       "sha256": "fae610e40862d1539a7f8c06254d3a751447ee6fbf3fedeee5aabf03f1ddf0e0"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 199,
+       "found": [
+        "Develop a task list",
+        "Job alpha",
+        "Job bravo",
+        "Job charlie",
+        "Job delta"
+       ],
+       "role": "system",
+       "sha256": "d0fe32ad4f7b54134fa9e947efa70cae707103631534eeb1dfae438b3e15019a"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 8,
+       "found": [
+        "Result 4"
+       ],
+       "sha256": "f3f28de9a94ea177027211c4a4448b11cef9e87c2be9a424d9d74280b51e6e14"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 805,
+       "found": [
+        "Job delta",
+        "Job echo",
+        "Job foxtrot",
+        "Result 4"
+       ],
+       "role": "system",
+       "sha256": "22bf9565de402ce0f7d372e1949add2273b73a1712bb035f0ecf0958a57a0fe1"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 631,
+       "found": [
+        "Job echo",
+        "Job foxtrot"
+       ],
+       "role": "system",
+       "sha256": "55fd231a587d0f51abf911c6cc866b450b623efffe0a0646a6a9a63e60e2f959"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 13,
+       "found": [],
+       "sha256": "fae610e40862d1539a7f8c06254d3a751447ee6fbf3fedeee5aabf03f1ddf0e0"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 208,
+       "found": [
+        "Develop a task list",
+        "Job alpha",
+        "Job bravo",
+        "Job charlie",
+        "Job delta",
+        "Job echo"
+       ],
+       "role": "system",
+       "sha256": "aa9d01d6db70e5cb6a4a1e078b0f963a3b04ac08676e3b783acaa31f7b62e5b9"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 8,
+       "found": [
+        "Result 5"
+       ],
+       "sha256": "8fa304b5c02630776e82d709023d75d12bf02fef9b24a29323bc106033ece5b2"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 794,
+       "found": [
+        "Job echo",
+        "Job foxtrot",
+        "Result 5"
+       ],
+       "role": "system",
+       "sha256": "9f32bbde505f137f389a9209fd66d0543291543606aa1b3b551b338e623e2d61"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 622,
+       "found": [
+        "Job foxtrot"
+       ],
+       "role": "system",
+       "sha256": "a979625b35ec7f06cdcb1185e9386b22c8b7cfcb972536a66594ccce04f873cc"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 13,
+       "found": [],
+       "sha256": "fae610e40862d1539a7f8c06254d3a751447ee6fbf3fedeee5aabf03f1ddf0e0"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 210,
+       "found": [
+        "Develop a task list",
+        "Job alpha",
+        "Job charlie",
+        "Job delta",
+        "Job echo",
+        "Job foxtrot"
+       ],
+       "role": "system",
+       "sha256": "089bb56e9e1098d42666c0f0128912fd73e064a5903bd68eecb093d08e77c239"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "embed": [
+      {
+       "chars": 8,
+       "found": [
+        "Result 6"
+       ],
+       "sha256": "7ddd640609309d569e48a35365fb2afa7fb6cd29f8273856178e0ca5a1be1698"
+      }
+     ]
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 701,
+       "found": [
+        "Job foxtrot",
+        "Result 6"
+       ],
+       "role": "system",
+       "sha256": "1076460807997acaf2e399650deaf9eb02a95f16acb01b8cf2f449a9f997e4ef"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "max_tokens": 2000,
+     "model": "gpt-3.5-turbo",
+     "n": 1,
+     "prompt": [
+      {
+       "chars": 611,
+       "found": [],
+       "role": "system",
+       "sha256": "ebe683029b87f7b10642d0edaaa34a2c99a7b766cce58c631b8cde668e6ca29e"
+      }
+     ],
+     "request": "/chat/completions",
+     "stop": null,
+     "temperature": 0.0
+    },
+    {
+     "wait": 5.0
+    }
+   ],
+   "exit": 0,
+   "printed": [
+    "",
+    "*****CONFIGURATION*****",
+    "",
+    "Name  : BabyAGI",
+    "Mode  : alone",
+    "LLM   : gpt-3.5-turbo",
+    "",
+    "*****OBJECTIVE*****",
+    "",
+    "Plan a garden",
+    "",
+    "Initial task: Develop a task list",
+    "",
+    "Using results storage: Chroma (Default)",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Develop a task list",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Develop a task list",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Result zero",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt d19b60f0f0a61b04f1ab5637a0ec41be83e09a6ddfeadbcc0dec9a1cc91363b4>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "1. Job alpha",
+    "2. Job bravo",
+    "3. Job charlie",
+    "4. Job delta",
+    "5. Job echo",
+    "6. Job foxtrot",
+    "",
+    "Adding new tasks to task_storage",
+    "{'task_name': 'Job alpha', 'task_id': 2}",
+    "{'task_name': 'Job bravo', 'task_id': 3}",
+    "{'task_name': 'Job charlie', 'task_id': 4}",
+    "{'task_name': 'Job delta', 'task_id': 5}",
+    "{'task_name': 'Job echo', 'task_id': 6}",
+    "{'task_name': 'Job foxtrot', 'task_id': 7}",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt fbedfd2f8695c0a5176d3d370fc62ad725ce3111fdd3c3eb32dab43573f8d456>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Job alpha",
+    " • Job bravo",
+    " • Job charlie",
+    " • Job delta",
+    " • Job echo",
+    " • Job foxtrot",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Job alpha",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Result 1",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt b1c48483ae46fb7fbe8763a81ccdb81d61f40b3a33c2f9957f035c4be71dde5c>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "There are no tasks to add at this time.",
+    "",
+    "Adding new tasks to task_storage",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt 571dd11a49df0cd90df5dabae9c6b105408c2aae106d933d2d32da890f96a7e7>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Job bravo",
+    " • Job charlie",
+    " • Job delta",
+    " • Job echo",
+    " • Job foxtrot",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Job bravo",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Result 2",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt 699aa3c81e1f43e3db2f60d403d1a6dc23bd4f0da6197ed0a83cf3363227ac6d>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "There are no tasks to add at this time.",
+    "",
+    "Adding new tasks to task_storage",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt 5576a07f068d08ae927fa09c69fc419ea9dd4b9f1c27b830421b11b195c13af9>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Job charlie",
+    " • Job delta",
+    " • Job echo",
+    " • Job foxtrot",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Job charlie",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Result 3",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt 083aa0f179a8e5382b2fa2b12287bdb8a4378e964ba2232eab3c5e80984630ea>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "There are no tasks to add at this time.",
+    "",
+    "Adding new tasks to task_storage",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt b534bfad8386ea6d43d26f4a62d7f24029bc588804ff15283627fe65b7e8a884>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Job delta",
+    " • Job echo",
+    " • Job foxtrot",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Job delta",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Result 4",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt 8fd550b0cbeb76b330e829269cc3d7152c31f39259cc4e7e2ebde61e0e73a475>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "There are no tasks to add at this time.",
+    "",
+    "Adding new tasks to task_storage",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt c7262d35a251dd8f44b2e8f91ff46b9d4510db6a9096394d57301059ae203f7c>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Job echo",
+    " • Job foxtrot",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Job echo",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Result 5",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt ca2783ebdc1c759cc65df11e4a956d735fe8cc0aeed095fd6191a4073a7e6d6b>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "There are no tasks to add at this time.",
+    "",
+    "Adding new tasks to task_storage",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt 4f1e5f351b4caaaa3c89593d5a0fc0d77da8ac7287df27243c57b68afe0b8dee>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    "",
+    "*****TASK LIST*****",
+    "",
+    " • Job foxtrot",
+    "",
+    "*****NEXT TASK*****",
+    "",
+    "Job foxtrot",
+    "",
+    "*****TASK RESULT*****",
+    "",
+    "Result 6",
+    "",
+    "*****TASK CREATION AGENT PROMPT****",
+    "<prompt c863aeef9000147f41e7610eefe2648e85a57eb4f507ac19cf4359bbef90889a>",
+    "",
+    "****TASK CREATION AGENT RESPONSE****",
+    "There are no tasks to add at this time.",
+    "",
+    "Adding new tasks to task_storage",
+    "",
+    "****TASK PRIORITIZATION AGENT PROMPT****",
+    "<prompt 51a1ce0ef5857999234eafcb1c82405a95e2fa718e4968082ea4ffe5426054b8>",
+    "",
+    "****TASK PRIORITIZATION AGENT RESPONSE****",
+    "",
+    "",
+    "Received empty response from priotritization agent. Keeping task list unchanged.",
+    "Done.",
+    ""
+   ]
+  }
+ ],
+ "store": {
+  "golden-table": [
+   {
+    "document": "Result zero",
+    "id": "result_1",
+    "metadata": {
+     "result": "Result zero",
+     "task": "Develop a task list"
+    }
+   },
+   {
+    "document": "Result 1",
+    "id": "result_2",
+    "metadata": {
+     "result": "Result 1",
+     "task": "Job alpha"
+    }
+   },
+   {
+    "document": "Result 2",
+    "id": "result_3",
+    "metadata": {
+     "result": "Result 2",
+     "task": "Job bravo"
+    }
+   },
+   {
+    "document": "Result 3",
+    "id": "result_4",
+    "metadata": {
+     "result": "Result 3",
+     "task": "Job charlie"
+    }
+   },
+   {
+    "document": "Result 4",
+    "id": "result_5",
+    "metadata": {
+     "result": "Result 4",
+     "task": "Job delta"
+    }
+   },
+   {
+    "document": "Result 5",
+    "id": "result_6",
+    "metadata": {
+     "result": "Result 5",
+     "task": "Job echo"
+    }
+   },
+   {
+    "document": "Result 6",
+    "id": "result_7",
+    "metadata": {
+     "result": "Result 6",
+     "task": "Job foxtrot"
+    }
+   }
+  ]
+ }
+}

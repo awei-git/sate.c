@@ -1,0 +1,17 @@
+{
+ "no evidence given": {
+  "returns": {
+   "this is blank": "node_1"
+  }
+ },
+ "evidence out of range": {
+  "returns": {
+   "this is blank": "node_1"
+  }
+ },
+ "service down": {
+  "returns": {
+   "this is blank": "node_1"
+  }
+ }
+}

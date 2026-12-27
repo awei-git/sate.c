@@ -1,0 +1,34 @@
+{
+ "as scripted": {
+  "lines": 4,
+  "last": [
+   "Maria Lopez",
+   "See you there."
+  ],
+  "model calls": 8
+ },
+ "never over": {
+  "lines": 16,
+  "last": [
+   "Maria Lopez",
+   "hello"
+  ],
+  "model calls": 32
+ },
+ "first speaker ends it": {
+  "lines": 1,
+  "last": [
+   "Isabella Rodriguez",
+   "hello"
+  ],
+  "model calls": 2
+ },
+ "not JSON": {
+  "lines": 16,
+  "last": [
+   "Maria Lopez",
+   "..."
+  ],
+  "model calls": 64
+ }
+}

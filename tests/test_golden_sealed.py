@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 GOLDEN = Path(__file__).resolve().parent / "golden"
-SETS = {"swarm": 27, "gpt-engineer": 20}
+SETS = {"swarm": 27, "gpt-engineer": 20, "chatdev": 34, "generative-agents": 45}
 
 
 def broken(folder):
