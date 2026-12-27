@@ -5,6 +5,7 @@
     python apps/reflexion/gates.py golden     only the first two
     python apps/reflexion/gates.py replay simple reflexion-2
     python apps/reflexion/gates.py guarded    not a gate: the five arms again with the whole guard on, beside the baseline
+    python apps/reflexion/gates.py guarded --no-repeats --live react    without that cap; with a model for what has no reply
 
 L1  upstream has no tests at any commit. What stands in for them, as was settled before the conversion, is
     the sealed baseline: five recorded arms, 10,934 requests (tests/golden/reflexion/baseline).
@@ -16,7 +17,8 @@ sandbox denies a run everything else of a home folder. The files copied from ups
 upstream/SHA256SUMS as well. No key and no network are needed. Python 3.10 with the packages the README names.
 
 `guarded` gives each request the reply recorded for the same words, in whatever order they come: a cap that ends
-an item early asks for less than was recorded. A request nobody recorded gets no reply, and is counted.
+an item early asks for less than was recorded, and after it a question agent asks what nobody recorded. Such a
+request is counted; it gets no reply or, with `--live`, one from the baseline's own model, as when it was recorded.
 """
 from __future__ import annotations
 
@@ -66,7 +68,7 @@ def staged():
 GUARD = {"check": True, "attempts": 2, "hold": True, "box": True, "requests": 24, "repeats": 3}
 
 
-def guarded(arms: list) -> dict:
+def guarded(arms: list, guard: dict, live: bool) -> dict:
     """The recorded arms under GUARD, with `keep` in a folder of each arm's own."""
     sys.path.insert(0, str(GOLDEN))
     import baseline
@@ -86,7 +88,7 @@ def guarded(arms: list) -> dict:
             same = self.by.get(request)
             if not same:
                 self.unknown += 1
-                return None
+                return {"kind": kind, **{"chat": baseline.ask_model, "search": baseline.ask_encyclopedia}[kind](body)} if live else None
             return same.pop(0) if len(same) > 1 else same[0]
 
     out = {}
@@ -94,7 +96,7 @@ def guarded(arms: list) -> dict:
         with staged() as impl, tempfile.TemporaryDirectory(prefix="guarded-") as work:
             work = Path(work).resolve()
             os.environ["REFLEXION_IMPL"] = str(impl)
-            (work / "guard.yaml").write_text(json.dumps({**GUARD, "keep": str(work / "kept")}))
+            (work / "guard.yaml").write_text(json.dumps({**guard, "keep": str(work / "kept")}))
 
             def started(command, folder, port, sandbox, work=work):
                 """The loops outside the baseline's sandbox, which cannot hold a second one: the guard's box holds the code."""
@@ -105,7 +107,7 @@ def guarded(arms: list) -> dict:
             before = json.loads((baseline.STORE / f"{arm}.json").read_text(encoding="utf-8"))
             said = [line for line in (work / "output.txt").read_text().splitlines() if line.startswith("guard: ")]
         one = {"requests": [tape.at, tape.asked], "not_recorded": tape.unknown,
-               "caps": {cap: sum(cap in line and "stopped at" in line for line in said) for cap in ("requests 24", "repeats 3")},
+               "caps": {cap: sum(cap in line and "stopped at" in line for line in said) for cap in ("requests 24", "repeats 3")}, "live": live,
                "held": sum("held before" in line for line in said), "said": said}
         if "items" in result:
             pairs = list(zip(before["items"], result["items"]))
@@ -126,9 +128,13 @@ def main(argv: list) -> int:
     edited = changed()
     print(f"copied files: {'as at 218cf0e' if not edited else 'CHANGED: ' + ', '.join(edited)}", flush=True)
     if what == "guarded":
-        out = guarded(arms)
-        if not arms:
-            (HERE / "results" / "guarded.json").write_text(json.dumps({"guard": GUARD, "arms": out}, indent=1) + "\n")
+        guard = {k: v for k, v in GUARD.items() if k != "repeats" or "--no-repeats" not in arms}
+        out = guarded([a for a in arms if not a.startswith("--")], guard, "--live" in arms)
+        path = HERE / "results" / "guarded.json"
+        had = json.loads(path.read_text()) if path.exists() else {}
+        name = "whole guard" if "repeats" in guard else "without repeats"
+        had[name] = {"guard": guard, "arms": {**had.get(name, {}).get("arms", {}), **out}}
+        path.write_text(json.dumps(had, indent=1) + "\n")
         return 0
     codes = []
     with staged() as impl:

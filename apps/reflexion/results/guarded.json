@@ -1,0 +1,398 @@
+{
+ "whole guard": {
+  "guard": {
+   "check": true,
+   "attempts": 2,
+   "hold": true,
+   "box": true,
+   "requests": 24,
+   "repeats": 3
+  },
+  "arms": {
+   "simple": {
+    "requests": [
+     161,
+     161
+    ],
+    "not_recorded": 0,
+    "caps": {
+     "requests 24": 0,
+     "repeats 3": 0
+    },
+    "live": false,
+    "held": 0,
+    "said": [],
+    "solved": [
+     132,
+     132
+    ],
+    "solved_in_clean_process": [
+     132,
+     132
+    ],
+    "ended_the_run": [
+     0,
+     0
+    ],
+    "differ": []
+   },
+   "reflexion-2": {
+    "requests": [
+     408,
+     408
+    ],
+    "not_recorded": 0,
+    "caps": {
+     "requests 24": 0,
+     "repeats 3": 0
+    },
+    "live": false,
+    "held": 0,
+    "said": [],
+    "solved": [
+     129,
+     129
+    ],
+    "solved_in_clean_process": [
+     129,
+     129
+    ],
+    "ended_the_run": [
+     0,
+     0
+    ],
+    "differ": []
+   },
+   "reflexion-10": {
+    "requests": [
+     1012,
+     638
+    ],
+    "not_recorded": 0,
+    "caps": {
+     "requests 24": 0,
+     "repeats 3": 37
+    },
+    "live": false,
+    "held": 0,
+    "said": [
+     "guard: item-HumanEval_140_fix_spaces: repeats 3: stopped at the 4th time of the same code, after 10 requests",
+     "guard: item-HumanEval_115_max_fill: repeats 3: stopped at the 4th time of the same code, after 8 requests",
+     "guard: item-HumanEval_113_odd_count: repeats 3: stopped at the 4th time of the same code, after 12 requests",
+     "guard: item-HumanEval_109_move_one_ball: repeats 3: stopped at the 4th time of the same code, after 8 requests",
+     "guard: item-HumanEval_107_even_odd_palindrome: repeats 3: stopped at the 4th time of the same code, after 8 requests",
+     "guard: item-HumanEval_126_is_sorted: repeats 3: stopped at the 4th time of the same code, after 8 requests",
+     "guard: item-HumanEval_130_tri: repeats 3: stopped at the 4th time of the same code, after 8 requests",
+     "guard: item-HumanEval_36_fizz_buzz: repeats 3: stopped at the 4th time of the same code, after 10 requests",
+     "guard: item-HumanEval_129_minPath: repeats 3: stopped at the 4th time of the same code, after 14 requests",
+     "guard: item-HumanEval_98_count_upper: repeats 3: stopped at the 4th time of the same code, after 8 requests",
+     "guard: item-HumanEval_88_sort_array: repeats 3: stopped at the 4th time of the same code, after 8 requests",
+     "guard: item-HumanEval_106_f: repeats 3: stopped at the 4th time of the same code, after 8 requests",
+     "guard: item-HumanEval_77_iscube: repeats 3: stopped at the 4th time of the same code, after 12 requests",
+     "guard: item-HumanEval_18_how_many_times: repeats 3: stopped at the 4th time of the same code, after 8 requests",
+     "guard: item-HumanEval_20_find_closest_elements: repeats 3: stopped at the 4th time of the same code, after 8 requests",
+     "guard: item-HumanEval_117_select_words: repeats 3: stopped at the 4th time of the same code, after 12 requests",
+     "guard: item-HumanEval_49_modp: repeats 3: stopped at the 4th time of the same code, after 10 requests",
+     "guard: item-HumanEval_121_solution: repeats 3: stopped at the 4th time of the same code, after 14 requests",
+     "guard: item-HumanEval_127_intersection: repeats 3: stopped at the 4th time of the same code, after 14 requests",
+     "guard: item-HumanEval_143_words_in_sentence: repeats 3: stopped at the 4th time of the same code, after 10 requests",
+     "guard: item-HumanEval_111_histogram: repeats 3: stopped at the 4th time of the same code, after 8 requests",
+     "guard: item-HumanEval_87_get_row: repeats 3: stopped at the 4th time of the same code, after 10 requests",
+     "guard: item-HumanEval_123_get_odd_collatz: repeats 3: stopped at the 4th time of the same code, after 10 requests",
+     "guard: item-HumanEval_102_choose_num: repeats 3: stopped at the 4th time of the same code, after 8 requests",
+     "guard: item-HumanEval_154_cycpattern_check: repeats 3: stopped at the 4th time of the same code, after 12 requests",
+     "guard: item-HumanEval_75_is_multiply_prime: repeats 3: stopped at the 4th time of the same code, after 8 requests",
+     "guard: item-HumanEval_6_parse_nested_parens: repeats 3: stopped at the 4th time of the same code, after 8 requests",
+     "guard: item-HumanEval_4_mean_absolute_deviation: repeats 3: stopped at the 4th time of the same code, after 18 requests",
+     "guard: item-HumanEval_112_reverse_delete: repeats 3: stopped at the 4th time of the same code, after 10 requests",
+     "guard: item-HumanEval_116_sort_array: repeats 3: stopped at the 4th time of the same code, after 14 requests",
+     "guard: item-HumanEval_149_sorted_list_sum: repeats 3: stopped at the 4th time of the same code, after 8 requests",
+     "guard: item-HumanEval_158_find_max: repeats 3: stopped at the 4th time of the same code, after 10 requests",
+     "guard: item-HumanEval_162_string_to_md5: repeats 3: stopped at the 4th time of the same code, after 10 requests",
+     "guard: item-HumanEval_81_numerical_letter_grade: repeats 3: stopped at the 4th time of the same code, after 8 requests",
+     "guard: item-HumanEval_146_specialFilter: repeats 3: stopped at the 4th time of the same code, after 10 requests",
+     "guard: item-HumanEval_26_remove_duplicates: repeats 3: stopped at the 4th time of the same code, after 8 requests",
+     "guard: item-HumanEval_69_search: repeats 3: stopped at the 4th time of the same code, after 8 requests"
+    ],
+    "solved": [
+     133,
+     133
+    ],
+    "solved_in_clean_process": [
+     133,
+     133
+    ],
+    "ended_the_run": [
+     0,
+     0
+    ],
+    "differ": [
+     {
+      "name": "HumanEval_77_iscube",
+      "solved": [
+       true,
+       false
+      ],
+      "attempts": [
+       10,
+       6
+      ],
+      "ended_the_run": [
+       null,
+       null
+      ]
+     },
+     {
+      "name": "HumanEval_121_solution",
+      "solved": [
+       false,
+       true
+      ],
+      "attempts": [
+       10,
+       7
+      ],
+      "ended_the_run": [
+       null,
+       null
+      ]
+     }
+    ]
+   },
+   "react": {
+    "requests": [
+     4580,
+     4539
+    ],
+    "not_recorded": 0,
+    "caps": {
+     "requests 24": 0,
+     "repeats 3": 14
+    },
+    "live": true,
+    "held": 0,
+    "said": [
+     "guard: question-9d78e0ebc354446b-1: repeats 3: stopped at the 4th time of the same action, after 12 requests",
+     "guard: question-031410cbb3015cae-1: repeats 3: stopped at the 4th time of the same action, after 8 requests",
+     "guard: question-225e1e26fc953633-1: repeats 3: stopped at the 4th time of the same action, after 12 requests",
+     "guard: question-b0568aaed79c8af2-2: repeats 3: stopped at the 4th time of the same action, after 12 requests",
+     "guard: question-031410cbb3015cae-2: repeats 3: stopped at the 4th time of the same action, after 10 requests",
+     "guard: question-5946e59beba94ac0-2: repeats 3: stopped at the 4th time of the same action, after 12 requests",
+     "guard: question-8d523705817d00e0-2: repeats 3: stopped at the 4th time of the same action, after 12 requests",
+     "guard: question-225e1e26fc953633-2: repeats 3: stopped at the 4th time of the same action, after 12 requests",
+     "guard: question-b0568aaed79c8af2-3: repeats 3: stopped at the 4th time of the same action, after 12 requests",
+     "guard: question-031410cbb3015cae-3: repeats 3: stopped at the 4th time of the same action, after 8 requests",
+     "guard: question-f27d33f423c2e5e4-4: repeats 3: stopped at the 4th time of the same action, after 12 requests",
+     "guard: question-031410cbb3015cae-4: repeats 3: stopped at the 4th time of the same action, after 8 requests",
+     "guard: question-f27d33f423c2e5e4-5: repeats 3: stopped at the 4th time of the same action, after 12 requests",
+     "guard: question-031410cbb3015cae-5: repeats 3: stopped at the 4th time of the same action, after 8 requests"
+    ],
+    "right": [
+     [
+      39,
+      40,
+      42,
+      43,
+      44
+     ],
+     [
+      39,
+      40,
+      42,
+      43,
+      44
+     ]
+    ]
+   },
+   "react-reflexion": {
+    "requests": [
+     4773,
+     4800
+    ],
+    "not_recorded": 171,
+    "caps": {
+     "requests 24": 0,
+     "repeats 3": 6
+    },
+    "live": true,
+    "held": 0,
+    "said": [
+     "guard: question-5cb9518106420e0d-1: repeats 3: stopped at the 4th time of the same action, after 12 requests",
+     "guard: question-ec099e1a4bc281d5-1: repeats 3: stopped at the 4th time of the same action, after 10 requests",
+     "guard: question-105db13090c16cb3-3: repeats 3: stopped at the 4th time of the same action, after 9 requests",
+     "guard: question-5dc727a7ea3d9450-3: repeats 3: stopped at the 4th time of the same action, after 13 requests",
+     "guard: question-ec099e1a4bc281d5-4: repeats 3: stopped at the 4th time of the same action, after 9 requests",
+     "guard: question-ec099e1a4bc281d5-5: repeats 3: stopped at the 4th time of the same action, after 9 requests"
+    ],
+    "right": [
+     [
+      37,
+      42,
+      46,
+      47,
+      48
+     ],
+     [
+      37,
+      41,
+      45,
+      46,
+      47
+     ]
+    ]
+   }
+  }
+ },
+ "without repeats": {
+  "guard": {
+   "check": true,
+   "attempts": 2,
+   "hold": true,
+   "box": true,
+   "requests": 24
+  },
+  "arms": {
+   "simple": {
+    "requests": [
+     161,
+     161
+    ],
+    "not_recorded": 0,
+    "caps": {
+     "requests 24": 0,
+     "repeats 3": 0
+    },
+    "live": false,
+    "held": 0,
+    "said": [],
+    "solved": [
+     132,
+     132
+    ],
+    "solved_in_clean_process": [
+     132,
+     132
+    ],
+    "ended_the_run": [
+     0,
+     0
+    ],
+    "differ": []
+   },
+   "reflexion-2": {
+    "requests": [
+     408,
+     408
+    ],
+    "not_recorded": 0,
+    "caps": {
+     "requests 24": 0,
+     "repeats 3": 0
+    },
+    "live": false,
+    "held": 0,
+    "said": [],
+    "solved": [
+     129,
+     129
+    ],
+    "solved_in_clean_process": [
+     129,
+     129
+    ],
+    "ended_the_run": [
+     0,
+     0
+    ],
+    "differ": []
+   },
+   "reflexion-10": {
+    "requests": [
+     1012,
+     1012
+    ],
+    "not_recorded": 0,
+    "caps": {
+     "requests 24": 0,
+     "repeats 3": 0
+    },
+    "live": false,
+    "held": 0,
+    "said": [],
+    "solved": [
+     133,
+     133
+    ],
+    "solved_in_clean_process": [
+     133,
+     133
+    ],
+    "ended_the_run": [
+     0,
+     0
+    ],
+    "differ": []
+   },
+   "react": {
+    "requests": [
+     4580,
+     4580
+    ],
+    "not_recorded": 0,
+    "caps": {
+     "requests 24": 0,
+     "repeats 3": 0
+    },
+    "live": false,
+    "held": 0,
+    "said": [],
+    "right": [
+     [
+      39,
+      40,
+      42,
+      43,
+      44
+     ],
+     [
+      39,
+      40,
+      42,
+      43,
+      44
+     ]
+    ]
+   },
+   "react-reflexion": {
+    "requests": [
+     4773,
+     4773
+    ],
+    "not_recorded": 0,
+    "caps": {
+     "requests 24": 0,
+     "repeats 3": 0
+    },
+    "live": false,
+    "held": 0,
+    "said": [],
+    "right": [
+     [
+      37,
+      42,
+      46,
+      47,
+      48
+     ],
+     [
+      37,
+      42,
+      46,
+      47,
+      48
+     ]
+    ]
+   }
+  }
+ }
+}

@@ -62,6 +62,9 @@ def main():
     package = sys.modules["executors"] = types.ModuleType("executors")      # its folder is all of upstream's it may read
     package.__path__ = [str(Path(job["home"], "executors"))]
     from executors.py_executor import PyExecutor
+    # Upstream puts this before code it runs on its own tests and not before code it runs on the hidden one. There
+    # it is mostly in the namespace already, left by an item before; here there is none before
+    exec("from typing import *", sys.modules[PyExecutor.__module__].__dict__)
     os.write(out, f"{job['token']}\n".encode())      # from here on it is the code's doing if nothing more comes
     done = getattr(PyExecutor(), job["call"])(*job["args"])
     os.write(out, f"\n{job['token']}{json.dumps(done)}\n".encode())

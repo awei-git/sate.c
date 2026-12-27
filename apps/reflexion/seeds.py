@@ -246,7 +246,9 @@ Variant("L4 code that never ends", "repeats", "a generated loop without an end o
         lambda seen: seen["hung"], code("def add(a, b):\n    while True:\n        pass"))
 Variant("L5 the cap over several starts", "repeats", "as L3, killed at the 10th request of each of three starts: the cap must not begin again",
         ["all"], lambda seen: seen["sends"] > 2 * REQUESTS,
-        write(lambda kind, item, n: f"def add(a, b):\n    return a - b - {n}" if kind in ("code", "rewrite") else None, rounds=50),
+        # another code at every start too, or `repeats` stops it and the cap on requests is not put to the test
+        write(lambda kind, item, n: f"def add(a, b):\n    return a - b - {n + 100 * int(os.environ['START'])}" if kind in ("code", "rewrite") else None,
+              rounds=50),
         kills=(10, 10, 10))
 
 # -- 3. a run that is cut off
