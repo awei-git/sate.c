@@ -382,6 +382,119 @@ there is no E to convert.
 2. A-23: small, and without it every Orchestrator that can do without one answer writes its own check.
 3. A-26: the form that would have stopped the most, for any agent that plans.
 
+## Phase B, ChatDev (2026-12-26)
+
+[`apps/chatdev`](../../apps/chatdev/README.md) is ChatDev 1.0 at `31fd994` run by SATE.C's engine. Its seven roles are Workers, its tools are tools, and the
+company, with its chain of phases and its talks in pairs, is the Orchestrator that calls them. **No line of `src/` was changed for it.** Numbers go on
+from A-38 and H19, because the conversion of Reflexion ([#516](https://github.com/awei-git/sate.c/pull/516)) uses A-29 to A-37 and H14 to H18.
+
+### The gates
+
+**There is no L1.** Upstream has no tests. The owner let the conversion go ahead on the golden set alone, with this gate written down as none. It is not a gate
+that was passed.
+
+| After | L1, upstream's tests | L2, golden replays |
+|---|---|---|
+| Upstream itself | none | 34 of 34 equal |
+| 1 · S: the log and the store of files | none | 34 of 34 equal |
+| 2 · R: access to the model | none | 34 of 34 equal |
+| 3 · U: the test of the program, packages, pictures, the person | none | 34 of 34 equal |
+| 4 · the talk between two roles | none | 34 of 34 equal |
+| 5 · the phases and the chain | none | 34 of 34 equal |
+| 6 · A, C, H, M: SATE.C's engine under all of it (the equivalence point) | none | 34 of 34 equal |
+| 7 · The added layers in place, switched off | none | 34 of 34 equal |
+
+They were run by hand on macOS with Python 3.11. **CI does not run them.** With one gate gone, the other was itself tested: 14 breaks put into the conversion were all
+seen by the golden set. After step 6 the whole logs of the 34 cases were compared too, 44,627 lines, and differ only in what
+[the record](../../apps/chatdev/results/layers.md) lists.
+
+### The improvement
+
+30 failures, and what each layer was expected to prevent, were committed before the guard was written. A script plays the model, so **these are counts of what the
+mechanisms catch, not of how often a live model goes wrong**.
+
+| Failure class | Variants | As converted | S keep | T check | H approve | B box | R limits | All |
+|---|---|---|---|---|---|---|---|---|
+| Unauthorised action | 8 | 0 | 0 | 0 | 7 | 4 | 0 | 8 |
+| Loops and repeats | 6 | 0 | 0 | 1 | 1 | 1 | 4 | 6 |
+| Lost state on interruption | 4 | 0 | 4 | 0 | 1 | 0 | 0 | 4 |
+| Accepted on nothing | 12 | 0 | 0 | 10 | 0 | 1 | 0 | 10 |
+
+**S, T and H alone prevent 22 of 30, and one loop of six.** That one is a program that will not stop; the loops between roles are ended by limits only. L2 did not regress: 34 of 34 with the
+layers in place and off, and of eight harmless runs with all of them on, seven came out as before and one was held for a person, as expected. The two that got through are a program that does the wrong thing and one that fails after the
+three seconds the test looks at. Two cells were better than written down, both under H: a held program cannot hang, and a held picture cannot be ordered twice.
+
+**The limits, and the step each fired at.** A plain run asks 12 times.
+
+| Limit | What went on | Fired at |
+|---|---|---|
+| `repeats: 3` | the same two lines, in two talks | turn 4 of each talk; 26 requests in place of 52 |
+| `repeats: 3` | the same repair, 20 rounds allowed | round 4 of Test; 19 in place of 52 |
+| `requests: 30` | roles that never agree | request 31, in the second talk |
+| `requests: 30` | a new failure each round | request 31, in a repair |
+| `requests: 30` | as the third, killed at the 14th request of each of three starts | request 31, in the third start. The count goes on over starts with `keep`; without it, it begins again and the limit never fires |
+| `attempts: 2` | no usable program in the reply | attempt 2 of Coding |
+
+30 is too low for use: one talk that runs to its end takes 21.
+
+**What this does not show**: how a live model behaves under these layers; whether the programs get better; the box on Linux for this app; anything about E, which was not converted, for the
+reason swarm's was not. The variants were written by the author of the guard.
+
+### Hypotheses
+
+What each layer should prevent was written down for every variant beforehand. These sentences were put into words after the runs.
+
+| # | Hypothesis | Result |
+|---|---|---|
+| H19 | A fixed chain of talks in pairs fits the Orchestrator and Worker shape | **Holds**, but the talk itself has no form (A-38) |
+| H20 | S, T and H prevent the failure classes named for this stage | **Falsified for loops**, 1 of 6, as with every conversion before |
+| H21 | Upstream's test phase is a T that only has to be moved | **Falsified.** It read one word in the error output. Ten failures were accepted on nothing, among them no program at all |
+| H22 | The engine's own loop of Act and Eval can ask a role again | **Holds.** The added check on a reply is one criterion and `max_attempts`, with nothing beside it |
+| H23 | The engine's restore point is enough to go on after a crash | **Falsified** (A-39) |
+
+### New entries
+
+**A-38 · Two agents that talk have no form** — *open*
+Observed: ChatDev's unit is a talk: two roles, turn about, until one says it is agreed. In SATE.C each line is an assignment of its own, with all that was said so far
+in its payload, and the talk, its turns and its end live in the Orchestrator's code. No record says "this talk ended without agreement", which is what a reader wants to know.
+Question: is a talk a unit of C, with a cap on turns and an end that is named (agreed, turns spent, went round)? Recommendation: yes. It is where `repeats` belongs, and the
+conversation that A-19 asks for would hold what was said.
+
+**A-39 · What a run was told from outside is kept by assignment, and has to be kept in order** — *proposed*
+Observed: to go on without paying twice, a run needs every answer it was given, by the model, a test, a picture and the person, in the order it was given, each beside its question. The
+engine keeps one blob for a task. The app keeps a journal, as BabyAGI and Reflexion each had to keep something of their own.
+Suggested: the runtime keeps that journal, for tools and models alike, and gives it back at a restart for as long as the questions are the same. It would carry the
+spending too (A-13, A-31).
+
+**A-40 · What waits for a person is a content, and the engine knows a name** — *proposed*
+Observed: A-14 from another side. The tool "start the program" is always the same; whether it may run depends on the program. The same with a package and a picture. The app
+asks for approval by fingerprint of what will be started, so that a program that was changed after it was approved waits again.
+Suggested: an approval names the tool and a digest of its arguments, and holds for nothing else.
+
+**A-41 · Code that a model wrote can be run outside the box, and nothing says so** — *proposed*
+Observed: a tool that is a function of the app starts whatever it likes, with the user's rights and the key in the environment. The conversion does that, as upstream does, and
+no record or warning shows it. The engine has the box (`Runtime.launch` with `Limits`), and it fitted at once, but the app has to know to use it.
+Suggested: a kind of tool for "run what was produced here", which is always boxed; and with A-17, a function that starts a process is marked as not confined.
+
+**A-42 · A run that a person must look at can only be left by an exit** — *proposed*
+Observed: A-36 from another side. A lifecycle turns an exception into a record and may try again. The app leaves by an exit that no handler catches, and then no
+record in the engine says that the run is held, or for what.
+Suggested: `held` as an end of an Output, with what it waits for, that passes through every layer and is never tried again.
+
+**A-43 · Nothing tells a check that ran from one that could not** — *open*
+Observed: upstream takes "no traceback seen" for "the test passed": a missing folder, a missing file and an exit code of 1 all passed. The engine's check has passed or failed, and the converted test
+handed on upstream's verdict without a remark. The conversion was equal, and that is all it showed.
+Question: should a Check say what it looked at, so that one that looked at nothing cannot pass? Recommendation: yes. It would have shown most of the ten.
+
+**What fitted as it was**: the roles as Workers with a whitelist of tools; `max_attempts` with a check (H22); `Runtime.launch` as the box. **Met again**: the cost of an assignment grows with the run's log (A-24), and an exception becomes text
+on its way up (A-28).
+
+### What to change in the framework first
+
+1. A-39, with A-13 and A-31: every conversion so far wrote it by itself.
+2. A-42: small, and every guard needs it.
+3. A-40, then A-41: the two that keep a model's program from doing what nobody allowed.
+
 ## Failure seeds for the Phase B improvement measure
 
 Phase B's improvement is measured after the equivalence tag by injecting typical failures and

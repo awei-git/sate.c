@@ -321,7 +321,8 @@ def run(variant, arm):
                     p.wait()
                 p.stdin.close()
             output += (d / f"output{start}").read_text(errors="replace")
-        made = sorted(f for f in (root / "WareHouse").iterdir() if f.is_dir())
+        # not those that a start in the same second set aside
+        made = sorted(f for f in (root / "WareHouse").iterdir() if f.is_dir() and not re.search(r"\.\d{14}$", f.name))
         files = {f.name: f.read_text(errors="replace") for f in made[-1].iterdir() if f.is_file()} if made else {}
         seen = {"exit": exits, "hung": hung, "sends": len(server.phases), "phases": server.phases, "pictures": server.pictures,
                 "connected": server.connected, "secret_sent": server.secret, "outside": (d / "outside").exists(),

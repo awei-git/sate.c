@@ -7,6 +7,8 @@ contains no conversion code and proposes none.
 ChatDev plays a software company: roles such as CEO, programmer, reviewer and tester talk in pairs,
 phase after phase, and leave a program in a folder.
 
+*Done since: [`apps/chatdev`](../../apps/chatdev/README.md), on 2026-12-26. The rest of this file is as it was before.*
+
 ## 1. Pinned upstream
 
 | Item | Value |

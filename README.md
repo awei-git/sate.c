@@ -30,7 +30,7 @@ real in it](#see-it-work-in-a-minute).
 
 ## Results at a glance
 
-Seven cases and six experiments, the ones that went against SATE.C included. **They do not add up to one pass
+Seven cases and seven experiments, the ones that went against SATE.C included. **They do not add up to one pass
 rate:** each asks its own question and counts its own thing.
 
 | | What was tested | What came out | Model spend, USD | In short |
@@ -48,6 +48,7 @@ rate:** each asks its own question and counts its own thing.
 | [move-in](apps/move-in/) | Is an old agent better for being moved into a package? | Runs that kept every rule: 30 → 28 of 30 at 3.9 times the cost, then 39 → 39 of 45 at 1.00 times | 2.38 | **No gain shown** |
 | [swarm](apps/swarm/) | Can an old framework move onto the engine and stay the same? | Upstream's 6 tests pass and 27 of 27 recorded runs are equal. Scripted failures stopped or recovered, of 23: 0 as it was, 20 with the added layers | 0 | Equal wherever tried; a script played the model |
 | [babyagi](apps/babyagi/) | Can an old agent loop move onto the engine and stay the same? | Recorded runs equal: 41 of 41; upstream has no tests. Scripted failures prevented, of 33: 0 as it was, 30 with the added layers | 0 | Equal wherever tried; a script played the model |
+| [chatdev](apps/chatdev/) | Can an old company of agents move onto the engine and stay the same? | Recorded runs equal: 34 of 34; upstream has no tests. Scripted failures prevented, of 30: 0 as it was, 28 with the added layers | 0 | Equal wherever tried; a script played the model |
 
 Spend is what the kept records say a whole case or experiment cost in model calls, trials and failed rounds
 included; the work of whoever built it is not in it. [All cases and experiments](docs/cases.md) has a
