@@ -8,6 +8,9 @@ version may change the project-package format or the command line, and says so h
 
 ### Added
 
+- `apps/chatdev`: ChatDev 1.0's company of seven roles on SATE.C's engine, equal to upstream on the 34 recorded cases. Upstream has no tests, so that gate is
+  recorded as none. Switched on, kept runs, checks, approval, a box and limits prevent 28 of 30 scripted failures. What the conversion showed
+  about the framework is A-38 to A-43 of the [check record](docs/stage2/architecture-check.md).
 - `apps/babyagi`: BabyAGI's loop on SATE.C's engine, equal to upstream on the 41 recorded cases. Upstream has no tests, so that gate is
   recorded as none. Switched on, a check of each reply, a kept list and a limit prevent 30 of 33 scripted failures. What the conversion showed
   about the framework is A-23 to A-28 of the [check record](docs/stage2/architecture-check.md).
