@@ -364,7 +364,7 @@ Suggested: a memory form `worklist`: each item has an id that does not change, e
 by name.
 
 **A-27 · Memory is read by name; this program reads by likeness** — *open*
-Observed: BabyAGI gives a task the five earlier results nearest to the objective. The engine's sources are named files that Create binds and versions. The store
+Observed: BabyAGI gives a task the names of up to five earlier tasks, those whose results are nearest to the objective. The engine's sources are named files that Create binds and versions. The store
 stays outside the engine, so what a Worker was shown is not on its record.
 Question: is a search a tool call (U) or a read of memory (M)? Recommendation: a tool call that observes, with what it found in the record.
 
