@@ -35,3 +35,12 @@ def test_an_edited_a_missing_and_an_added_file_are_each_found(tmp_path):
     assert done.returncode == 1
     assert done.stdout.split("\n")[:-1] == sorted(
         f"SEAL BROKEN  expected/{name}" for name in (edited.name, missing.name, "Z99.json"))
+
+
+def test_a_case_that_is_gone_from_the_script_is_found(tmp_path):
+    folder = tmp_path / "babyagi"
+    shutil.copytree(GOLDEN, folder)
+    script = (folder / "golden.py").read_text()
+    (folder / "golden.py").write_text(script.replace("\ndef main(", "\nCASES.popitem()\n\n\ndef main("))
+    done = check(folder)
+    assert done.returncode == 1 and "the cases here are not the ones in expected/" in done.stdout

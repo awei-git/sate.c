@@ -9,7 +9,7 @@
   "B7 goes back to a plan afterwards": true,
   "B8 reflects, citing memories": true,
   "B9 knows about the party (only Isabella starts with it)": true,
-  "B10 wakes on day two with a plan": true
+  "B10 has a plan for day two": true
  },
  "Maria Lopez": {
   "B1 sleeps until the planned hour, then acts": true,
@@ -21,7 +21,7 @@
   "B7 goes back to a plan afterwards": true,
   "B8 reflects, citing memories": true,
   "B9 knows about the party (only Isabella starts with it)": true,
-  "B10 wakes on day two with a plan": true
+  "B10 has a plan for day two": true
  },
  "Klaus Mueller": {
   "B1 sleeps until the planned hour, then acts": true,
@@ -33,6 +33,6 @@
   "B7 goes back to a plan afterwards": true,
   "B8 reflects, citing memories": true,
   "B9 knows about the party (only Isabella starts with it)": true,
-  "B10 wakes on day two with a plan": true
+  "B10 has a plan for day two": true
  }
 }

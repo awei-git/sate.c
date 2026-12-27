@@ -52,6 +52,13 @@ class Guard:
         """Whether nothing is asked that upstream does not have."""
         return self == Guard()
 
+    def words(self) -> dict:
+        """What a run is held to, as a kept run's file has it: all but who answers, and how long that is waited for.
+        A criterion is a function, and stands there by its name."""
+        return {"approve": sorted(self.approve), "handoffs": self.handoffs and {a: sorted(to) for a, to in self.handoffs.items()},
+                "loops": self.loops, "criteria": sorted(self.criteria), "attempts": self.attempts, "limits": dict(self.limits),
+                "rights": {a: sorted(held) for a, held in self.rights.items()}}
+
 
 class Stopped(Exception):
     """The run ended and its answer is not one to use. RESPONSE is as far as it came, STATUS and the

@@ -159,7 +159,8 @@ class Swarm:
     def resume(self, conversation: str, stream: bool = False, model_override: str = None, debug: bool = False,
                max_turns: int = float("inf"), execute_tools: bool = True):
         """Go on with a run where it stopped, with the options it was started with. A call that was made
-        is not made again. A run that is finished is answered as it was."""
+        is not made again. It takes the guard the run was started under: with another it is refused. A run that
+        is finished is answered as it was."""
         asked = Asked(model_override, debug, max_turns, execute_tools)
         if not stream:
             return self._again(Here(), asked, conversation).go()
@@ -167,7 +168,7 @@ class Swarm:
         return self._events(link, self._again(link, asked, conversation))
 
     def saved(self, conversation: str) -> Conversation:
-        """The conversation as it is on disk."""
+        """The conversation as it is on disk, to be looked at: a change to it goes nowhere."""
         return self._shelf().read(conversation)[0]
 
     def unfinished(self) -> dict:
@@ -201,6 +202,7 @@ class Swarm:
 
         def opens(run):
             talk, last = self.shelf.new(home, messages, context_variables)
+            talk.guard = self.guard.words()
             if run.first is None:
                 if last is None:
                     raise ValueError(f"conversation {conversation}: nobody has it yet; name the Agent it starts with")
@@ -211,4 +213,4 @@ class Swarm:
     def _again(self, link, asked, conversation) -> Exchange:
         self._shelf().read(conversation)             # one there is
         home = self.shelf.home(conversation)
-        return Exchange(self, link, lambda run: self.shelf.cut_off(conversation), asked, self.guard, None, home, self.shelf.known(home))
+        return Exchange(self, link, lambda run: self.shelf.cut_off(conversation, self.guard.words()), asked, self.guard, None, home, self.shelf.known(home))

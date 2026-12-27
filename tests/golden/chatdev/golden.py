@@ -249,7 +249,7 @@ def manifest():
 
 
 def main(command="", *names):
-    names = list(names) or list(CASES)
+    whole, names = not names, list(names) or list(CASES)
     if command not in ("record", "check"):
         print(__doc__)
         return 2
@@ -272,6 +272,9 @@ def main(command="", *names):
         if result != expected:
             different.append(name)
             print("DIFF", name, sorted(k for k in result.keys() | expected.keys() if result.get(k) != expected.get(k)))
+    if whole and {p.stem for p in EXPECTED.iterdir()} != set(CASES):
+        print("the cases here are not the ones in expected/")
+        return 1
     sealed = manifest() == (HERE / "MANIFEST.sha256").read_text()
     if not sealed:
         print("expected/ does not match MANIFEST.sha256 (fixtures were edited)")
