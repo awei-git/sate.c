@@ -323,6 +323,9 @@ def main(argv):
         for name in sorted({line.split("  ")[1] for line in set(was) ^ set(now)}):
             print(f"SEAL BROKEN  {name}")
         return 1
+    if mode == "check" and {p.stem for p in EXPECTED.iterdir()} != CASES.keys():
+        print("the cases here are not the ones in expected/")
+        return 1
     if not IMPL.is_file():
         sys.exit(f"no script at {IMPL}: run from the upstream checkout or set BABYAGI_IMPL")
     for folder in IMPL.parents:
