@@ -32,6 +32,10 @@ def start(folder: str) -> tuple:
 
 def install(module: str) -> None:
     subprocess.Popen(f"pip install {module}", shell=True).wait()
+    installed(module)
+
+
+def installed(module: str) -> None:
     say(f"**[CMD Execute]**\n\n[CMD] pip install {module}")
 
 

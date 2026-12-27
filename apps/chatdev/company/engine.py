@@ -5,7 +5,8 @@ at the door and every role is a part of its own, with a lifecycle for each messa
 
     S  Create binds a role's model; what it has heard is the input of its assignment, and goes back with its reply
     A  the company's: the phases in order (chain.py, phases.py, talk.py). A role's: one request (model.py)
-    T  none of the engine's: upstream has the program started and its error output read, inside a phase
+    T  none of the engine's: upstream has the program started and its error output read, inside a phase. A guard
+       (guard.py) adds the check of a role's reply, and a second attempt
     C  one message to a role is one assignment, and comes back before the next one goes out
     H  the person is asked by a tool, in a config that has them; the engine itself asks nobody
     U  starting the program, installing a package, ordering a picture, asking the person: the company's four tools
@@ -29,14 +30,14 @@ from agent import Agent                              # noqa: E402
 from hurm import human, memory, tooluse              # noqa: E402
 from hurm.runtime import Runtime                     # noqa: E402
 from interface import Hurm, Interface                # noqa: E402
-from records import Candidate, Stop                  # noqa: E402
+from records import Candidate, Check, Stop           # noqa: E402
 from sate import evaluate, improve, recreate         # noqa: E402
 from satec import Role                               # noqa: E402
 from satec.interaction import Contact                # noqa: E402
 from system import System                            # noqa: E402
 
 from . import model as models                        # noqa: E402
-from . import tools                                  # noqa: E402
+from .guard import Held, wrong                       # noqa: E402
 
 OWNER, MODEL, COMPANY = "owner", "asked", "company"
 POINTS = ("budget_widen", "unlisted_tool_request")
@@ -57,7 +58,7 @@ class InPlace(Runtime):
 class Part:
     name: str
     owns: str
-    do: object                                       # do(agent, run) -> what it delivers
+    do: object                                       # do(agent, run, feedback) -> what it delivers
     asks: tuple = ()                                 # the parts it may ask
     tools: dict = field(default_factory=dict)        # name -> (its arguments, function(**arguments))
 
@@ -67,18 +68,18 @@ class Act:
         self.unit, self.part = unit, part
 
     def run(self, agent, run, feedback) -> Candidate:
-        return Candidate(artifact=self.unit.doing(lambda: self.part.do(agent, run)))
+        return Candidate(artifact=self.unit.doing(lambda: self.part.do(agent, run, feedback)))
 
 
 class Run:
     """One run of a `Company` (chain.py)."""
 
     def __init__(self, company):
-        self.company, self.raised, self.requests = company, None, 0
+        self.company, self.watch, self.raised = company, company.watch, None
         roles = tuple(company.roles)
         self.parts = [Part(COMPANY, "the program, from the task to the folder", self._work, asks=roles, tools={
-            "program.start": (("folder",), tools.start), "package.install": (("module",), tools.install),
-            "picture.order": (("name", "wanted"), lambda name, wanted: tools.picture(wanted)), "person.ask": ((), tools.listen)})]
+            "program.start": (("folder",), self.watch.start), "package.install": (("module",), self.watch.install),
+            "picture.order": (("name", "wanted"), self.watch.picture), "person.ask": ((), self.watch.listen)})]
         self.parts += [Part(role, "its side of a talk", self._role) for role in roles]
 
     def go(self) -> str:
@@ -86,6 +87,7 @@ class Run:
         self.dir = Path(tempfile.mkdtemp(prefix="chatdev-"))
         try:
             self._build()
+            self.watch.open(self.company, self.hurm.runtime.launch)
             output = self.system.run({}, task_id="program")
         finally:
             shutil.rmtree(self.dir, ignore_errors=True)
@@ -93,15 +95,19 @@ class Run:
             raise self.raised from None
         if output.status not in ANSWERED:
             raise RuntimeError(output.detail)
+        self.watch.close()
         return output.artifact
 
-    def _work(self, agent, run) -> str:
-        def ask(role, phase, heard, said):
-            back = agent.interface.call(run, role, phase=phase, heard=heard, said=said)
+    def _work(self, agent, run, feedback) -> str:
+        def ask(role, phase, heard, said, wants):
+            back = agent.interface.call(run, role, phase=phase, heard=heard, said=said, wants=wants)
             if self.raised is not None:
                 raise self.raised
             if back["status"] not in ANSWERED:
                 raise Stop(back["detail"])
+            if back["status"] == "not_accepted":     # only a guard has a check that can refuse
+                guard = self.watch.guard
+                raise Held(f"check, attempts {guard.attempts}: stopped at attempt {guard.attempts} of {phase}: the {role} gave nothing that can be used")
             return back["artifact"]
 
         def use(tool, **args):
@@ -111,17 +117,29 @@ class Run:
                 raise (self.raised or failure) from None
         return self.company.work(ask, use)
 
-    def _role(self, agent, run) -> dict:
+    def _role(self, agent, run, feedback) -> dict:
         given = run.assignment.payload
-        heard = list(given["heard"])
-        text = models.answer(self.company.model, heard, given["said"], self.request)
+        heard, said = list(given["heard"]), given["said"]
+        self.watch.doing = f"{given['phase']}, {agent.name}"
+        for refused in (f["observation"] for f in feedback):         # the guard's: its last reply, and why it was no use
+            heard += [said, {**said, "role": "assistant", "name": agent.name, "content": refused["reply"]}]
+            said = {**said, "content": f"That reply cannot be used: {refused['wrong']}. Answer again, in full and in the format asked for."}
+        text = models.answer(self.company.model, heard, said, self.request)
+        if feedback:
+            heard = [*given["heard"], given["said"]]
         return {"text": text, "heard": heard, "ends": models.ends(text)}
 
     def request(self, model, messages: list) -> str:
         """One request to the model, charged before it is sent."""
-        self.hurm.runtime.budget.charge("model_calls", 1, "program")
-        self.requests += 1
-        return models._ask(model, messages)
+        def send():
+            self.hurm.runtime.budget.charge("model_calls", 1, "program")
+            return models._ask(model, messages)
+        return self.watch.request(model, messages, send)
+
+    def _usable(self, agent, run, candidate) -> Check:
+        reply = candidate.artifact["text"]
+        why = wrong(run.assignment.payload["wants"], reply)
+        return Check("usable", "outcome", not why, {"reply": reply, "wrong": why}, by="chatdev")
 
     def doing(self, fn):
         """FN. The lifecycle turns whatever it raises into a record; this keeps it, to be raised again."""
@@ -158,10 +176,13 @@ class Run:
 
     def _agent(self, part) -> Agent:
         named = [*part.asks, *part.tools]
-        role = Role("orchestrator" if part.asks else "worker", part.owns, "one attempt", _settle, checks=[])
+        guard = self.watch.guard
+        checks = [self._usable] if guard.check and not part.asks else []
+        role = Role("orchestrator" if part.asks else "worker", part.owns, "one attempt", _settle, checks=checks)
         create = {"model": MODEL, "config_version": "1", "seed": 0, "temperature": 0.0, "requires": [], "reads": [],
                   "writes": [], "tools": named}
-        return Agent(part.name, role, recreate.build(create), Act(self, part), evaluate.build({"max_attempts": 1, "criteria": []}),
+        attempts = guard.attempts if checks else 1
+        return Agent(part.name, role, recreate.build(create), Act(self, part), evaluate.build({"max_attempts": attempts, "criteria": []}),
                      improve.build({"n": 1}), Interface(part.name, self.hurm, [], [], named, self.contact))
 
 

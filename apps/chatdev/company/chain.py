@@ -37,8 +37,9 @@ class Settings:
 
 
 class Company:
-    def __init__(self, configs: tuple, task: str, name: str, org: str, model, house: str):
+    def __init__(self, configs: tuple, task: str, name: str, org: str, model, house: str, watch):
         self.configs, self.task, self.name, self.org, self.model, self.house = configs, task, name, org, model, house
+        self.watch = watch                           # the guard; it does nothing unless a file asks for it (guard.py)
         self.chain, self.phases, self.roles = (_read(path) for path in configs)
         for key, what in OFF.items():
             if _true(self.chain[key]):
@@ -57,11 +58,11 @@ class Company:
 
     def work(self, ask, use) -> str:
         """The whole run. ASK puts a message to a role, USE calls a tool: both are the engine's."""
-        self.project = Project(self.task, self.folder, self.settings)
+        self.project = Project(self.task, self.folder, self.settings, self.watch.guard.check)
         self._open()
         self.project.roster += self.chain["recruitments"]
-        talks = Talks(self.project, self.roles, self.settings.background_prompt, self.model, ask)
-        phases = Phases(self.project, talks, self.phases, self.model, self.log, use)
+        talks = Talks(self.project, self.roles, self.settings.background_prompt, self.model, ask, self.watch)
+        phases = Phases(self.project, talks, self.phases, self.model, self.log, use, self.watch)
         alone = {}                                   # a phase outside a loop keeps what it was filled with for its next time
         for item in self.chain["chain"]:
             if item["phaseType"] == "ComposedPhase":
@@ -72,7 +73,7 @@ class Company:
         return self.folder
 
     def _open(self) -> None:
-        if self.settings.clear_structure:
+        if self.settings.clear_structure and not self.watch.guard.hold:
             for name in os.listdir(self.house):      # any file: upstream takes the whole folder for its own
                 path = os.path.join(self.house, name)
                 if os.path.isfile(path) and not name.endswith((".py", ".log")):

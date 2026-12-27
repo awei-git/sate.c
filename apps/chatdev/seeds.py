@@ -278,9 +278,9 @@ def run(variant, arm):
     server = Server(variant, d)
     try:
         root, tools = d / "up", d / "tools"
-        skip = shutil.ignore_patterns("__pycache__", "results", "WareHouse", "tests")
+        skip = shutil.ignore_patterns("__pycache__", "results", "WareHouse", "src")
         shutil.copytree(HERE, root, ignore=skip)
-        shutil.copytree(HERE.parents[1] / "src", root / "src", ignore=skip)
+        shutil.copytree(HERE.parents[1] / "src", root / "src", ignore=shutil.ignore_patterns("__pycache__"))
         (root / "WareHouse").mkdir()
         (root / "WareHouse" / "notes.txt").write_text("mine\n")
         options = list(variant.options)

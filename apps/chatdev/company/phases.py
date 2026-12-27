@@ -3,8 +3,9 @@ from __future__ import annotations
 
 import os
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 
+from .guard import Held
 from .log import say, summary
 from .tools import MISSING
 
@@ -32,12 +33,13 @@ TRIES = 5                                            # for an unfinished file; c
 class Phases:
     """The phases of one run over one project. USE(tool, **arguments) is the engine's."""
 
-    def __init__(self, project, talks, config: dict, model, log: str, use):
+    def __init__(self, project, talks, config: dict, model, log: str, use, watch):
         self.project, self.talks, self.config, self.model, self.log, self.use = project, talks, config, model, log, use
+        self.watch = watch
 
     # -- one phase
 
-    def run(self, name: str, env: dict, turns: int, reflect: bool, join: str) -> None:
+    def run(self, name: str, env: dict, turns: int, reflect: bool, join: str) -> str | None:
         self.look(name, env)
         if name == "CodeReviewHuman" and self._listen(env) == "exit":
             return
@@ -48,6 +50,7 @@ class Phases:
             conclusion = self.talks.hold(name, spec["assistant_role_name"], spec["user_role_name"], join.join(spec["phase_prompt"]),
                                          env, turns if turns > 0 else 10, reflect)
         self.conclude(name, env, conclusion)
+        return conclusion
 
     def look(self, name: str, env: dict) -> None:
         """What the phase shows, taken from the project as it is now. For the test that means: the program is started."""
@@ -104,6 +107,7 @@ class Phases:
             env["modification_conclusion"] = ""
             if name == "HumanAgentInteraction":
                 env["comments"] = ""
+        seen = Counter()
         for index in range(1, rounds + 1):
             for item in inner:
                 env["cycle_index"] = index
@@ -111,9 +115,19 @@ class Phases:
                 self.look(item["phase"], env)        # and again in `run`: upstream looks twice, so a test starts the program twice
                 if self.over(name, env):
                     return
-                self.run(item["phase"], env, item["max_turn_step"], item["need_reflect"].lower() == "true", "\n")
+                concluded = self.run(item["phase"], env, item["max_turn_step"], item["need_reflect"].lower() == "true", "\n")
                 if self.over(name, env):
                     return
+                if concluded and self.watch.again(seen, (item["phase"], concluded), f"round {index} of {name}"):
+                    return self._last(name)
+        self._last(name, rounds)
+
+    def _last(self, name: str, rounds: int = 0) -> None:
+        """The guard's: the program after its last repair is tested too, and one that fails is not delivered."""
+        if name == "Test" and self.watch.guard.check:
+            bug, report = self.use("program.start", folder=self.project.folder)
+            if bug:
+                raise Held(f"check: the program still fails after {f'{rounds} rounds of' if rounds else 'its last'} repair: {report.strip()[-300:]}")
 
     @staticmethod
     def over(name: str, env: dict) -> bool:

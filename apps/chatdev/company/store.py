@@ -12,31 +12,43 @@ from .log import say
 BLOCK = re.compile(r"(.+?)\n```.*?\n(.*?)```", re.DOTALL)
 
 
-def code_in(reply: str) -> dict:
-    """The files of REPLY: a line with a name in it, then a fenced block. Upstream's rules, with what they lose."""
-    files = {}
+def blocks(reply: str, careful: bool = False, have=()) -> list:
+    """The files of REPLY, as (name, code): a line with a name in it, then a fenced block. Upstream's rules, with what
+    they lose. CAREFUL is the guard's: nothing is lost or changed on the way. HAVE are the names there are already."""
+    files = []
     for match in BLOCK.finditer(reply):
         above, code = match.groups()
-        if "CODE" in code:
+        if re.search(r"^CODE$", code, re.MULTILINE) if careful else "CODE" in code:      # the format, shown again
             continue
         names = re.findall(r"\w+\.\w+", above)
         name = names[-1].lower() if names else ""
-        if "__main__" in code:
+        if "__main__" in code and not (careful and name):
             name = "main.py"
         if not name:
             classes = re.findall(r"class (\S+?):\n", code)
             name = (classes[-1].lower().split("(")[0] if classes else "") + ".py"
         if code:
-            files[name] = "\n".join(line for line in code.split("\n") if line.strip())
+            files.append((name, code.rstrip("\n") if careful else "\n".join(line for line in code.split("\n") if line.strip())))
+    starts = [i for i, (_, code) in enumerate(files) if "__main__" in code]
+    if careful and len(starts) == 1:                 # the one file that can be started, under a name of its own
+        name, code = files[starts[0]]
+        if "main.py" not in dict(files) and name not in have:
+            files[starts[0]] = ("main.py", code)
     return files
 
 
+def requirements(reply: str, careful: bool = False):
+    """The last code block of REPLY, or None. Upstream sees only a block without a language."""
+    found = re.findall(r"```[^\n]*\n(.*?)```" if careful else r"```\n(.*?)```", reply, re.DOTALL)
+    return found[-1] if found else None
+
+
 class Codes:
-    def __init__(self, folder: str):
-        self.folder, self.version, self.files = folder, 0.0, {}
+    def __init__(self, folder: str, careful: bool = False):
+        self.folder, self.careful, self.version, self.files = folder, careful, 0.0, {}
 
     def take(self, reply: str) -> None:
-        for name, code in code_in(reply).items():
+        for name, code in dict(blocks(reply, self.careful, self.files)).items():
             if self.files.get(name) != code:
                 old = self.files.get(name, "# None")
                 diff = "\n".join(difflib.unified_diff(old.splitlines(), code.splitlines(), lineterm="", fromfile="Old", tofile="New"))
@@ -59,11 +71,11 @@ class Codes:
 class Project:
     """One program in the making. One writer: the company's own part of the engine."""
 
-    def __init__(self, task: str, folder: str, config):
+    def __init__(self, task: str, folder: str, config, careful: bool = False):
         self.task, self.folder, self.config = task, folder, config
         self.description = self.modality = self.ideas = self.language = ""
         self.comments = self.error = self.reports = ""
-        self.codes, self.requirements, self.manual = Codes(folder), None, ""
+        self.codes, self.requirements, self.manual = Codes(folder, careful), None, ""
         self.pictures, self.roster = {}, []
 
     def open(self) -> None:
@@ -82,7 +94,8 @@ class Project:
         return plain(name) in {plain(n) for n in self.roster}
 
     def take_requirements(self, reply: str) -> None:
-        for found in re.findall(r"```\n(.*?)```", reply, re.DOTALL):
+        found = requirements(reply, self.codes.careful)
+        if found is not None:
             self.requirements = found
         if self.requirements is not None:
             self._document("requirements.txt", self.requirements)

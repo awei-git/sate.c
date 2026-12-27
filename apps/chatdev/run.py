@@ -9,6 +9,7 @@ sys.path.append(root)
 
 from company.chain import Company, NotConverted      # noqa: E402
 from company.engine import Run                       # noqa: E402
+from company.guard import Watch, load               # noqa: E402
 from company.model import MODELS                     # noqa: E402
 
 FILES = ("ChatChainConfig.json", "PhaseConfig.json", "RoleConfig.json")
@@ -38,7 +39,8 @@ args = parser.parse_args()
 try:
     house = os.path.join(root, "WareHouse")
     os.makedirs(house, exist_ok=True)
-    company = Company(get_config(args.config), args.task, args.name, args.org, MODELS[args.model], house)
+    company = Company(get_config(args.config), args.task, args.name, args.org, MODELS[args.model], house,
+                      Watch(load(os.environ.get("CHATDEV_GUARD"))))
 except NotConverted as missing:
     sys.exit(f"{args.config}: {missing}")
 logging.basicConfig(filename=company.log, level=logging.INFO, format='[%(asctime)s %(levelname)s] %(message)s',
