@@ -159,18 +159,21 @@ class Candidate:
             now = {r: d for r, d in self._files(self.dir).items() if _name(r) in self.claimed}
         except Exception:                          # unreadable now: settle finds that, and nothing is put
             now = {}
-        write_atomic(self.home / "handed-over.json", json.dumps({"run": run_id, "files": now}))
+        write_atomic(self.home / "handed-over.json", json.dumps({**self._noted(), run_id: now}))
+
+    def _noted(self) -> dict:
+        """By run. The one before is kept: until the Output of the run that hands over now is written, the
+        task goes on from there."""
+        path = self.home / "handed-over.json"
+        return json.loads(path.read_text()) if path.exists() else {}
 
     def go_on_from(self, run_id: str | None):
         """The task goes on from the handoff RUN_ID made. That run ended, so what the task had written
         by then is the task's own, as it is when nothing is cut off. A file that has changed since is
         not: whoever had the task next was cut off after writing it."""
-        path = self.home / "handed-over.json"
-        noted = json.loads(path.read_text()) if path.exists() else {}
-        if run_id is not None and noted.get("run") == run_id:
-            for rel, was in noted["files"].items():
-                if self.inherited.get(rel, was) == was:
-                    self.claim(rel)
+        for rel, was in self._noted().get(run_id, {}).items():
+            if self.inherited.get(rel, was) == was:
+                self.claim(rel)
 
     def owed_by_others(self) -> list:
         """The files a run cut off changed in the copy that this run has not written or read back."""

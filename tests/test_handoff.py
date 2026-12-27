@@ -143,11 +143,14 @@ def test_the_chain_is_one_task_on_one_budget(desk, tmp_path):
 
 # -- writes on the way
 
+def writes(package):
+    """triage may write note.txt."""
+    package["hurm"]["tooluse"]["tools"].append({"name": "note", "kind": "write_file", "paths": ["note.txt"], "timeout_s": 5})
+    agent_spec(package, "triage")["recreate"]["tools"].append("note")
+
+
 @pytest.mark.parametrize("last, there", [(ANSWER, True), (BAD, False)])
 def test_what_was_written_before_a_handoff_is_delivered_with_the_task_or_not_at_all(desk, tmp_path, last, there):
-    def writes(package):
-        package["hurm"]["tooluse"]["tools"].append({"name": "note", "kind": "write_file", "paths": ["note.txt"], "timeout_s": 5})
-        agent_spec(package, "triage")["recreate"]["tools"].append("note")
     changed(desk, writes)
     world = tmp_path / "world"
     world.mkdir()
@@ -277,9 +280,6 @@ def test_the_hops_made_before_a_task_was_cut_off_count_against_its_cap(desk, tmp
 @CUT
 @pytest.mark.parametrize("since", [None, "a run that was cut off"])
 def test_what_the_sender_wrote_is_delivered_after_a_task_was_cut_off(desk, tmp_path, monkeypatch, when, since):
-    def writes(package):
-        package["hurm"]["tooluse"]["tools"].append({"name": "note", "kind": "write_file", "paths": ["note.txt"], "timeout_s": 5})
-        agent_spec(package, "triage")["recreate"]["tools"].append("note")
     changed(desk, writes)
     state, world = tmp_path / "s", tmp_path / "world"
     world.mkdir()
@@ -294,6 +294,26 @@ def test_what_the_sender_wrote_is_delivered_after_a_task_was_cut_off(desk, tmp_p
     assert again.run(QUESTION, task_id="t-1", conversation="c1").status == "accepted"
     assert (world / "note.txt").exists() is (since is None)
     assert [w["files"] for w in again.hurm.runtime.logged("withheld")] == ([["note.txt"]] if since else [])
+
+
+def test_what_the_first_sender_wrote_is_delivered_after_a_second_handoff_was_cut_off(desk, tmp_path, monkeypatch):
+    changed(desk, writes)
+    state, world = tmp_path / "s", tmp_path / "world"
+    world.mkdir()
+    first = build(desk, state, world=world, replies={"refunds": [hand("triage")], "triage": [
+        {"call": {"tool": "note", "args": {"path": "note.txt", "text": "12 days"}}}, hand("refunds")]})
+
+    def killed(output, keep=first.hurm.runtime.persist):
+        if output.agent == "refunds":                # it has called its handoff tool, and its Output is not written
+            raise KeyboardInterrupt
+        keep(output)
+    monkeypatch.setattr(first.hurm.runtime, "persist", killed)
+    with pytest.raises(KeyboardInterrupt):
+        first.run(QUESTION, task_id="t-1", conversation="c1")
+    assert len(first.hurm.runtime.logged("handoffs")) == 2
+    out = build(desk, state, world=world, replies={"triage": [], "refunds": [ANSWER]}).run(
+        QUESTION, task_id="t-1", conversation="c1")
+    assert (out.agent, out.status) == ("refunds", "accepted") and (world / "note.txt").read_text() == "12 days"
 
 
 def test_an_agent_turned_down_by_its_own_criteria_may_still_hand_over(desk, tmp_path):
