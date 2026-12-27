@@ -18,7 +18,8 @@ version may change the project-package format or the command line, and says so h
 - A tool kind `handoff`: an agent gives its task to another agent of the package for good, where `delegate` waits for the answer.
   Who may hand to whom is each agent's whitelist, the budget line `handoffs` caps the hops of one task, and `system.yaml` says
   whether a task may go back to an agent that had it (`handoffs: {loops: counted}` or `refused`). The agent that hands over ends
-  `handed_off` and is not evaluated; the one that finishes is. A package with no `handoff` tool is read and run as before.
+  `handed_off` and is not evaluated; the one that finishes is. A task cut off after a handoff goes on from it, with the hops it made
+  and what it had written. A package with no `handoff` tool is read and run as before.
 - `System.run(..., conversation=...)` and `--conversation`: the next task of a conversation starts at the agent that finished
   the last one, also in a new process.
 - [`docs/stage2/babyagi-archaeology.md`](docs/stage2/babyagi-archaeology.md): what BabyAGI does at one pinned commit, before any
