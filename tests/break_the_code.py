@@ -895,10 +895,16 @@ BREAKS = [
     ('I-10', 'an agent rewrites the task it hands over', 'src/system.py', '                                 payload={**task, HANDED_OVER: handed})', '                                 payload={**task, **handed["said"], HANDED_OVER: handed})', 'test_the_receiver_gets_the_task'),
     ('I-11', 'an assignment may go to an agent that never comes back', 'src/package.py', '        if t["kind"] == "delegate" and t.get("agent") in holds:', '        if False:', 'test_a_package_that_hands_over_wrongly'),
     ('I-3', 'agents hand tasks over with no cap on the hops', 'src/package.py', '    if not any(b["dimension"] == "handoffs" for b in', '    if False and not any(b["dimension"] == "handoffs" for b in', 'test_a_package_that_hands_over_wrongly'),
-    ('I-4', 'who has a conversation is not restored', 'src/sate/recreate.py', '    kept = memory.owner(conversation) if to is None else None', '    kept = None', 'test_the_next_task_of_a_conversation'),
+    ('I-4', 'who has a conversation is not restored', 'src/sate/recreate.py', '    kept = hurm.memory.owner(conversation) if to is None else None', '    kept = None', 'test_the_next_task_of_a_conversation'),
     ('I-4', 'an owner that is no agent any more is replaced unasked', 'src/sate/recreate.py', '    if kept["agent"] not in agents:\n', '    if kept["agent"] not in agents:\n        return None\n    if False:\n', 'test_an_owner_that_is_no_agent'),
+    ('I-4', 'a handoff that was made is made again when its task was cut off before the owner was written', 'src/sate/recreate.py', '    if "past" not in kept or len(made) <= kept["past"]:', '    if True:', 'test_a_handoff_that_was_made_is_not_made_again'),
+    ('I-4', 'a handoff its sender never ended on is taken for made', 'src/hurm/runtime.py', 'return path.exists() and json.loads(path.read_text())["status"] == "handed_off"', 'return True', 'test_a_handoff_the_sender_never_ended_on'),
+    ('I-4', 'a task that goes on is told of another sender', 'src/system.py', 'replace(assignment, sender=handed["from"], payload', 'replace(assignment, payload', 'test_a_handoff_that_was_made_is_not_made_again'),
+    ('I-3', 'the hops made before a task was cut off are forgotten', 'src/system.py', '{"handoffs": (kept or {}).get("hops", 0)}', '{"handoffs": 0}', 'test_the_hops_made_before_a_task_was_cut_off'),
+    ('I-4', 'what the sender wrote is lost when its task was cut off after the handoff', 'src/hurm/candidate.py', '        if run_id is not None and noted.get("run") == run_id:', '        if False:', 'test_what_the_sender_wrote_is_delivered_after'),
+    ('I-4', 'what a run cut off wrote after the handoff is delivered as the sender\'s', 'src/hurm/candidate.py', '                if self.inherited.get(rel, was) == was:', '                if True:', 'test_what_the_sender_wrote_is_delivered_after'),
     ('I-4', 'a task cut off under way forgets the handoff that brought it there', 'src/system.py', '        if handed:                                    # cut off', '        if False:                                    # cut off', 'test_a_task_cut_off_after_a_handoff'),
-    ('I-13', 'who has a conversation is not read back', 'src/hurm/memory.py', '        if (self.owner(conversation) or {}).get("agent") != value["agent"]:', '        if False:', 'test_an_owner_that_does_not_read_back'),
+    ('I-13', 'who has a conversation is not read back', 'src/hurm/memory.py', '        if self.owner(conversation) != json.loads(json.dumps(value)):', '        if False:', 'test_an_owner_that_does_not_read_back'),
 ]
 
 

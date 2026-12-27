@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import threading
 
+from hurm import candidate
 from hurm.budget import CARRIED, COUNTED
 from records import Assignment, Blocked, Disagreement, Handoff, NotSent, Timeout, fingerprint
 from sate.act import Act
@@ -101,7 +102,9 @@ class Contact:
 
     def hand_over(self, sender, run, tool, args: dict) -> Handoff:
         """Pass the task of RUN to the agent TOOL reaches, with ARGS as what it is told. The hop is
-        written down; the system starts the receiver when the sender's run has ended."""
+        written down, and so is what the task has written so far; the system starts the receiver when
+        the sender's run has ended."""
+        candidate.hand_over(self.hurm.world, run.run_id)
         self.hurm.runtime.log("handoffs", {"task_id": run.assignment.task_id, "hop": len(run.assignment.had) + 1,
                                            "from": sender.agent, "to": tool.target, "sender_run": run.run_id, "said": args})
         return Handoff(tool.target, args)

@@ -212,6 +212,99 @@ def test_a_task_cut_off_after_a_handoff_goes_on_from_it(desk, tmp_path):
     assert out.probe.tool_calls[0]["outcome"] == "refused"           # who had the task is still known
 
 
+def cut_off(system, monkeypatch, when):
+    """Run t-1 of c1 on SYSTEM and kill it at WHEN: in triage's delivery, before the owner is written, or
+    in the receiver, after it."""
+    def killed(*_):
+        raise KeyboardInterrupt
+    if when == "before the owner is written":
+        monkeypatch.setattr(system.hurm.memory, "set_restore_point", lambda agent, task_id, value, keep=system.hurm.memory.
+                            set_restore_point: killed() if value is None else keep(agent, task_id, value))
+    else:
+        system.agents["refunds"].run = killed
+    with pytest.raises(KeyboardInterrupt):
+        system.run(QUESTION, task_id="t-1", conversation="c1")
+    kept = json.loads(owner_file(system.hurm.memory.dir.parent, "c1").read_text())
+    assert kept["agent"] == ("triage" if when == "before the owner is written" else "refunds")
+
+
+CUT = pytest.mark.parametrize("when", ["before the owner is written", "after the owner is written"])
+
+
+@CUT
+def test_a_handoff_that_was_made_is_not_made_again(desk, tmp_path, monkeypatch, when):
+    state = tmp_path / "s"
+    cut_off(build(desk, state, replies={"triage": [hand("refunds", why="a refund")], "refunds": []}), monkeypatch, when)
+    again = build(desk, state, replies={"triage": [], "refunds": [ANSWER]})
+    seen, run = [], again.agents["refunds"].run
+    again.agents["refunds"].run = lambda assignment: seen.append(assignment) or run(assignment)
+    out = again.run(QUESTION, task_id="t-1", conversation="c1")
+    assert (out.agent, out.status) == ("refunds", "accepted")
+    assert seen[0].sender == "triage" and seen[0].had == ["triage"]
+    assert seen[0].payload == {**QUESTION, "handoff": {"from": "triage", "said": {"why": "a refund"}}}
+    assert len(again.hurm.runtime.logged("handoffs")) == 1
+    assert again.hurm.memory.restore_point("triage", "t-1") is None
+    assert again.hurm.memory.owner("c1") == {"agent": "refunds"}
+
+
+def test_a_handoff_the_sender_never_ended_on_is_not_taken_for_made(desk, tmp_path, monkeypatch):
+    state = tmp_path / "s"
+    system = build(desk, state, replies={"triage": [hand("refunds")], "refunds": []})
+
+    def killed(output):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(system.hurm.runtime, "persist", killed)
+    with pytest.raises(KeyboardInterrupt):
+        system.run(QUESTION, task_id="t-1", conversation="c1")
+    assert len(system.hurm.runtime.logged("handoffs")) == 1
+    out = build(desk, state, replies={"triage": [ANSWER], "refunds": []}).run(QUESTION, task_id="t-1", conversation="c1")
+    assert (out.agent, out.status) == ("triage", "accepted")
+
+
+@CUT
+def test_the_hops_made_before_a_task_was_cut_off_count_against_its_cap(desk, tmp_path, monkeypatch, when):
+    changed(desk, lambda p: next(b for b in p["hurm"]["runtime"]["budget"] if b["dimension"] == "handoffs").update(
+        warning=1, hard_cap=1))
+    state = tmp_path / "s"
+    cut_off(build(desk, state, replies={"triage": [hand("refunds")], "refunds": []}), monkeypatch, when)
+    again = build(desk, state, replies={"triage": [ANSWER], "refunds": [hand("triage"), hand("triage")]})
+    out = again.run(QUESTION, task_id="t-1", conversation="c1")
+    assert (out.agent, out.status) == ("refunds", "stopped") and "handoffs" in out.detail
+    out = again.run(QUESTION, task_id="t-1", conversation="c1")      # that ended the task: its hops begin at none
+    assert (out.agent, out.status) == ("triage", "accepted")
+
+
+@CUT
+@pytest.mark.parametrize("since", [None, "a run that was cut off"])
+def test_what_the_sender_wrote_is_delivered_after_a_task_was_cut_off(desk, tmp_path, monkeypatch, when, since):
+    def writes(package):
+        package["hurm"]["tooluse"]["tools"].append({"name": "note", "kind": "write_file", "paths": ["note.txt"], "timeout_s": 5})
+        agent_spec(package, "triage")["recreate"]["tools"].append("note")
+    changed(desk, writes)
+    state, world = tmp_path / "s", tmp_path / "world"
+    world.mkdir()
+    first = build(desk, state, world=world, replies={"refunds": [], "triage": [
+        {"call": {"tool": "note", "args": {"path": "note.txt", "text": "12 days"}}}, hand("refunds")]})
+    cut_off(first, monkeypatch, when)
+    copy_of = next((state / "candidates").glob("t-1/world")) / "note.txt"
+    assert copy_of.read_text() == "12 days" and not (world / "note.txt").exists()
+    if since:                                        # the receiver wrote it, and was cut off: nobody checked that
+        copy_of.write_text(since)
+    again = build(desk, state, world=world, replies={"triage": [], "refunds": [ANSWER]})
+    assert again.run(QUESTION, task_id="t-1", conversation="c1").status == "accepted"
+    assert (world / "note.txt").exists() is (since is None)
+    assert [w["files"] for w in again.hurm.runtime.logged("withheld")] == ([["note.txt"]] if since else [])
+
+
+def test_an_agent_turned_down_by_its_own_criteria_may_still_hand_over(desk, tmp_path):
+    changed(desk, lambda p: agent_spec(p, "triage")["evaluate"].update(max_attempts=2))
+    system = build(desk, tmp_path / "s", replies={"triage": [BAD, hand("refunds")], "refunds": [ANSWER]})
+    out = system.run(QUESTION)
+    first = next(r for r in system.hurm.runtime.fleet() if r["agent"] == "triage")
+    assert (out.agent, out.status, first["status"]) == ("refunds", "accepted", "handed_off")
+    assert first["stages"] == ["create", "act", "eval", "act", "output", "deliver"] and first["failed"]
+
+
 def test_another_task_of_a_conversation_does_not_get_the_handoff_of_the_one_cut_off(desk, tmp_path):
     system = build(desk, tmp_path / "s", replies={"triage": [], "refunds": [ANSWER]})
     system.hurm.memory.set_owner("c1", {"agent": "refunds", "task_id": "t-1", "handoff": {"from": "triage", "said": {}},

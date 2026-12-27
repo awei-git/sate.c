@@ -381,6 +381,14 @@ class Runtime:
         write_atomic(self.runs / f"{output.run_id}.json", 
             json.dumps(output.as_dict(), ensure_ascii=False, indent=1, default=str))
 
+    def handed_over(self, task_id: str) -> list:
+        """The handoffs of TASK_ID that were made, in order: the call is written down, and so is the
+        sender's Output that says the task is not its own any more."""
+        def made(run_id):
+            path = self.runs / f"{run_id}.json"
+            return path.exists() and json.loads(path.read_text())["status"] == "handed_off"
+        return [h for h in self.logged("handoffs") if h["task_id"] == task_id and made(h["sender_run"])]
+
     def fleet(self) -> list:
         return [json.loads(p.read_text()) for p in sorted(self.runs.glob("*.json"))]
 
