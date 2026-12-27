@@ -202,7 +202,7 @@ class Swarm:
 
         def opens(run):
             talk, last = self.shelf.new(home, messages, context_variables)
-            talk.guard = self.guard.words()
+            talk.guard = run.guard.words()
             if run.first is None:
                 if last is None:
                     raise ValueError(f"conversation {conversation}: nobody has it yet; name the Agent it starts with")
@@ -213,4 +213,4 @@ class Swarm:
     def _again(self, link, asked, conversation) -> Exchange:
         self._shelf().read(conversation)             # one there is
         home = self.shelf.home(conversation)
-        return Exchange(self, link, lambda run: self.shelf.cut_off(conversation, self.guard.words()), asked, self.guard, None, home, self.shelf.known(home))
+        return Exchange(self, link, lambda run: self.shelf.cut_off(conversation, run.guard.words()), asked, self.guard, None, home, self.shelf.known(home))
