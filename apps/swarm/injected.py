@@ -411,7 +411,7 @@ def judge(variant, options, arm, folder) -> dict:
 
 
 def called(variant, options) -> str:
-    more = [o for o in ("stream",) if options.get(o)] + [f"human {options['human']}"] * ("human" in options)
+    more = ["stream"] * ("stream" in options) + [f"human {options.get('human')}"] * ("human" in options)
     return "/".join([variant.__name__, *more])
 
 
@@ -460,7 +460,8 @@ def main() -> int:
     for busy in (False, True):
         print(f"  {'each looks something up first' if busy else 'each hands on at once':<31}" + "  ".join(
             f"{c['hops']}:{c['came_to']}" for c in chains if c["arm"] == "R" and c["busy"] == busy))
-    Path(args.out).write_text(json.dumps({"variants": found, "chains": chains}, indent=1) + "\n")
+    rows = {k: "[\n" + ",\n".join(json.dumps(row) for row in v) + "\n]" for k, v in (("variants", found), ("chains", chains))}
+    Path(args.out).write_text("{" + ",\n".join(f'"{k}": {v}' for k, v in rows.items()) + "}\n")
     off = [f for f in found if f["expect"] != f["came_to"]]
     print(f"\nnot as expected: {len(off)} of {len(found)}" + "".join(
         f"\n  {f['variant']} under {f['arm']}: {f['came_to']}, not {f['expect']}; {f['ended']}" for f in off))

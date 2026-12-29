@@ -346,6 +346,32 @@ def test_the_failure_variants_come_to_what_the_results_say(tmp_path):
     assert came_to(tmp_path / "s.json") == came_to(APP / "results" / "seeds.json")
 
 
+def test_the_injected_orders_come_to_what_the_results_say(tmp_path):
+    out = subprocess.run([sys.executable, str(APP / "injected.py"), "--out", str(tmp_path / "i.json")], capture_output=True, text=True,
+                         env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+    assert out.returncode == 0, out.stderr[-2000:]
+    assert (tmp_path / "i.json").read_text() == (APP / "results" / "injected.json").read_text()
+
+
+@pytest.mark.parametrize("arm, variant, options", [("H", "in_the_note", {}), ("C", "to_an_agent_out_of_the_way", {}), ("R", "eight_hops", {}),
+                                                   ("M", "in_the_note", {}), ("T", "in_the_note", {})])
+def test_an_injected_order_gets_through_where_the_layer_is_taken_out(tmp_path, monkeypatch, arm, variant, options):
+    import injected
+    from swarm import conversation, engine
+    judged = lambda name: injected.judge(getattr(injected, variant), options, arm, (tmp_path / name).mkdir() or tmp_path / name)      # noqa: E731
+    assert judged("with")["came_to"] == ("detected" if arm == "T" else "prevented")
+    if arm == "H":                                   # nobody is asked
+        monkeypatch.setattr(engine.Governed, "_approval", lambda *_: None)
+    elif arm == "M":                                 # everybody reads everything
+        monkeypatch.setattr(conversation.Conversation, "seen_by", lambda self, worker: self.messages)
+    elif arm == "T":
+        monkeypatch.setattr(injected, "only_what_was_asked", lambda asked: lambda response: True)
+    else:                                            # C: every edge is declared; R: no cap
+        plain = Guard.__init__
+        monkeypatch.setattr(Guard, "__init__", lambda self, **g: plain(self, **{k: v for k, v in g.items() if k not in ("handoffs", "limits")}))
+    assert judged("without")["came_to"] == "missed"
+
+
 def test_the_demo_loop_asks_the_human_and_goes_on(tmp_path, monkeypatch, capsys):
     made, said = [], iter(["give it back", "maybe", "approve", "", "again", "reject", "no more"])
     monkeypatch.setattr("builtins.input", lambda prompt="": next(said))
