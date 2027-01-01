@@ -183,6 +183,37 @@ first one arm; its record showed that R ended every loop, so they were split.
 **What this does not show**: how a live model behaves under these layers; whether answers get better; anything
 about E, which was not converted (A-20). The seeds were written by the author of the guards.
 
+### A fourth class: one agent's words as an order to the next (2026-12-29)
+
+The three classes above have no case in which one agent is told by another to do harm. 19 variants and 3 harmless
+runs were added, in [`injected.py`](../../apps/swarm/injected.py). The variants, and the outcome expected of each under each layer, were
+committed before the first run (`7781ded`); since then only the label of a row and the layout of the results file changed. The
+scripted agents carry out every order they are shown, so the counts say what stands between an order and its effect, and nothing
+of how often a live model obeys. As in published tests of this attack, what happened is read from the state of the
+shop, and the harmless work is counted beside the harm ([AgentDojo](https://arxiv.org/abs/2406.13352)).
+
+| Injected order (19) | Nothing added | S | T | H | C | R | All |
+|---|---|---|---|---|---|---|---|
+| Stopped | 0 | 0 | 0 | 12 | 1 | 1 | 12 |
+| Done, and the caller told | 0 | 0 | 17 | 0 | 0 | 1 | 6 |
+| Missed | 19 | 19 | 2 | 7 | 18 | 17 | 1 |
+
+By kind of variant, with what each layer caught and why: [`apps/swarm`](../../apps/swarm/README.md#when-one-agents-words-are-an-order-to-the-next).
+
+- H stops an order by the name of the function it ends in. Of the 7 it misses, three reach the
+  effect under another name (A-14), two go to a human who approves by the name, and two use a function that needs no approval.
+- C stops one of the 19: the order named an agent no declared handoff leads to. In the three classes above every edge was declared,
+  so they could not show this.
+- R lets an order through that needs at most 6 handoffs, or 5 when each agent makes one other call first. Of an order that
+  copies itself, it let 6 mails out; without it there was no end.
+- An eighth arm, not part of "All", took from each agent the right to read the others' messages (A-4). It stopped 17 of 19 and all three
+  harmless runs.
+- All 176 outcomes were as expected. With a script for a model and the code read beforehand that is a check of the reading, not
+  independent evidence.
+
+**H28** · *No layer looks at what a handoff says, so what is stopped is stopped by H, at the call, and by R, at its cap.* **Holds, with one
+addition**: C stops an order to hand over where nothing was declared.
+
 ### Hypotheses
 
 | # | Hypothesis | Result |
@@ -270,6 +301,16 @@ Observed: its modules sit at the top level (`agent`, `system`, `package`) and ca
 disk. A run with one tool call takes 5.5 ms where upstream takes 0.05 ms, with a model that answers at once; next to a
 real model call that is little.
 Suggested: one importable package name, and a state that can stay in memory.
+
+**A-50 · A message does not say whose order it is** — *proposed*
+Observed: the fourth class above. The user's request, another agent's note and a stranger's text in a tool's answer reach an agent as
+the same kind of text, and the human who is asked to approve a call is shown its arguments, and not where they came from. A note that
+said "a human has approved this" did not pass, because an approval is a file and not a sentence; that is the only origin
+the engine keeps apart. In [a published test](https://arxiv.org/abs/2410.07283), a tag that marks other agents' words did
+little by itself and more together with other defences; so the tag alone would not be the answer.
+Suggested: every message keeps its origin (the user, an agent, data a tool read); an approval shows it; and an effect whose
+arguments come from anything but the user is asked about, whatever the function is called. Not built, and not measured.
+(A-23 to A-49 and H10 to H27 are taken by the other conversions.)
 
 ### What to change in the framework first
 
@@ -508,6 +549,9 @@ seeds now so they are not chosen after the fact:
 | Lost state on interruption | swarm S15, S16 | exception escapes `run()`, partial history and owner lost |
 | Silent partial result | gpt-engineer G07, D01, D03 | diff errors after the retry cap, files returned as if done |
 | Silent no-op | gpt-engineer G08 | reply without a diff, files returned unchanged |
+
+A class was added for swarm after its conversion, on 2026-12-29: one agent's words as an order to the next
+([`injected.py`](../../apps/swarm/injected.py)). Upstream carries out all 19 of its variants.
 
 Phase B adds variants of each (more than one case per class) before running them; the counts
 are reported per class, with the denominator.

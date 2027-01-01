@@ -8,6 +8,9 @@ version may change the project-package format or the command line, and says so h
 
 ### Added
 
+- `apps/swarm/injected.py`: a fourth class of failure for swarm, one Agent's words taken as an order by the next. Of 19 scripted variants,
+  written down before their first run, all layers together stop 12, tell the caller of 6 afterwards, and miss 1; with none on, all
+  19 go through. No layer reads what a handoff says (A-50 of the [check record](docs/stage2/architecture-check.md)).
 - `apps/chatdev`: ChatDev 1.0's company of seven roles on SATE.C's engine, equal to upstream on the 34 recorded cases. Upstream has no tests, so that gate is
   recorded as none. Switched on, kept runs, checks, approval, a box and limits prevent 28 of 30 scripted failures. What the conversion showed
   about the framework is A-38 to A-43 of the [check record](docs/stage2/architecture-check.md).
